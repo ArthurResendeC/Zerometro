@@ -160,6 +160,19 @@ describe("temas dos perfis pela API", () => {
     expect(after.sales).toEqual([]);
   });
 
+  test("o modelo de um tema novo traz as cores da base, sem cobrar", async () => {
+    const { request } = await setup();
+    const res = await request("/api/themes/caderno/template");
+    expect(res.status).toBe(200);
+    const template = (await res.json()) as ThemeEditor;
+    expect(template.theme.id).toBe("caderno");
+    expect(template.colors.find((c) => c.token === "--background")).toMatchObject({
+      edited: false,
+      group: "base",
+    });
+    expect((await request("/api/themes/nao-existe/template")).status).toBe(404);
+  });
+
   test("recusa CSS, tokens desconhecidos e sons malformados", async () => {
     const { request } = await setup();
     const create = (extra: Record<string, unknown>) =>

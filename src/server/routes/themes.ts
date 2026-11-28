@@ -12,6 +12,7 @@ import {
   createVariant,
   deleteDraft,
   getDerivedEditor,
+  getThemeTemplate,
   publishTheme,
   unpublishTheme,
   updateTheme,
@@ -61,6 +62,9 @@ export function createThemeRoutes(deps: AppDeps) {
       // Criar e cuidar dos próprios temas.
       .post("/", validate("json", createThemeSchema), (c) =>
         c.json<ThemeEditor>(createTheme(webContext(deps, c), c.req.valid("json")), 201),
+      )
+      .get("/:id/template", (c) =>
+        c.json<ThemeEditor>(getThemeTemplate(webContext(deps, c), c.req.param("id"))),
       )
       .get("/:id/editor", (c) =>
         c.json<ThemeEditor>(getDerivedEditor(webContext(deps, c), c.req.param("id"))),

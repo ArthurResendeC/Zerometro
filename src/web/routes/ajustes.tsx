@@ -17,6 +17,7 @@ import { AppearanceCard } from "@/features/theme/appearance-card";
 import { CoinBalance } from "@/features/wallet/coin-balance";
 import { ThemePreviewCard } from "@/features/theme/theme-preview-card";
 import { PeopleCard } from "@/features/profile/people-card";
+import { AdminThemesCard } from "@/features/theme-editor/admin-themes-card";
 import { formatMinutes } from "@/lib/format";
 import { sessionQuery, settingsQuery, useUpdateSettings } from "@/lib/queries";
 
@@ -39,6 +40,7 @@ function SettingsPage() {
       <CoinBalance className="-my-2 w-fit sm:hidden" />
       {session && <AccountCard session={session} />}
       {session?.role === "admin" && <PeopleCard />}
+      {session?.role === "admin" && <AdminThemesCard />}
       <GroupSettingsCard settings={settings} />
       <DurationSettingCard
         key={`streak-${settings.streakMinMinutes}`}

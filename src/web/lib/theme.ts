@@ -155,16 +155,21 @@ interface ThemeState {
   accountSoundPack: SoundPackId | null;
   /** Tema em prévia, por cima do da conta (null = sem prévia). */
   preview: ThemeRef | null;
+  /** CSS de cores do rascunho em prévia (o editor de temas); null = o do servidor. */
+  previewCss: string | null;
   /** O que está na tela: a prévia, se houver, senão o da conta. */
   activeId: string;
   /** Sincroniza com os ajustes da conta (não interrompe uma prévia). */
   setAccount: (theme: ThemeRef, soundPack: SoundPackId | null) => void;
-  /** Mostra um tema sem salvar na conta. */
-  startPreview: (theme: ThemeRef) => void;
+  /**
+   * Mostra um tema sem salvar na conta. Com `css`, mostra essas cores (um rascunho do editor, que
+   * não é guardado para a próxima visita).
+   */
+  startPreview: (theme: ThemeRef, css?: string) => void;
   endPreview: () => void;
 }
 
-type Layers = Pick<ThemeState, "account" | "accountSoundPack" | "preview">;
+type Layers = Pick<ThemeState, "account" | "accountSoundPack" | "preview" | "previewCss">;
 
 const sameRef = (a: ThemeRef | null, b: ThemeRef | null) =>
   a === b || (a !== null && b !== null && a.id === b.id && a.version === b.version);
@@ -183,6 +188,11 @@ async function sync(layers: Layers) {
   if (typeof document === "undefined") return;
   const ticket = ++applying;
   const active = layers.preview ?? layers.account;
+  // Um rascunho do editor: as cores já vêm prontas, e nada vai para o localStorage.
+  if (layers.preview && layers.previewCss) {
+    applyToDocument(layers.preview, layers.previewCss);
+    return;
+  }
   // Baixa o CSS antes de trocar os atributos: sem piscar as cores de um tema na forma de outro.
   const css = await loadCss(active);
   if (ticket !== applying) return;
@@ -213,27 +223,32 @@ export const useTheme = create<ThemeState>((set, get) => {
     account,
     accountSoundPack: null,
     preview,
+    previewCss: null,
     activeId: (preview ?? account).id,
     setAccount: (theme, soundPack) => {
-      const { account: current, accountSoundPack, preview: previewing } = get();
+      const { account: current, accountSoundPack, preview: previewing, previewCss } = get();
       if (sameRef(current, theme) && accountSoundPack === soundPack) return;
+      const keep = previewing && !(previewing.id === theme.id && !previewCss);
       update({
         account: theme,
         accountSoundPack: soundPack,
-        preview: previewing && previewing.id === theme.id ? null : previewing,
+        preview: keep ? previewing : null,
+        previewCss: keep ? previewCss : null,
       });
     },
-    startPreview: (theme) => {
+    startPreview: (theme, css) => {
       const { account: current, accountSoundPack } = get();
+      const same = theme.id === current.id && !css;
       update({
         account: current,
         accountSoundPack,
-        preview: theme.id === current.id ? null : theme,
+        preview: same ? null : theme,
+        previewCss: same ? null : (css ?? null),
       });
     },
     endPreview: () => {
       const { account: current, accountSoundPack } = get();
-      update({ account: current, accountSoundPack, preview: null });
+      update({ account: current, accountSoundPack, preview: null, previewCss: null });
     },
   };
 });

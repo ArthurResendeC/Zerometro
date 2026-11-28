@@ -502,6 +502,8 @@ export interface ThemeSummary {
   soundPack: SoundPackId;
   /** O tema tem sons próprios (em `/api/themes/<id>/sounds`). */
   customSounds: boolean;
+  /** Preço de tabela, sem olhar temporada nem status (o que o editor mostra). */
+  listPrice: number | null;
   /** Preço agora (fora da temporada, null); null = não está à venda. */
   price: number | null;
   owned: boolean;

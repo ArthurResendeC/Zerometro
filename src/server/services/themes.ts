@@ -273,6 +273,7 @@ export function toSummary(
     season: theme.season,
     soundPack: theme.soundPack,
     customSounds: theme.sounds !== null,
+    listPrice: theme.listPrice,
     price: currentPrice(theme, now, timeZone, disabled),
     owned: owned.has(theme.id),
     mine: theme.ownerId !== null && theme.ownerId === ctx.userId,

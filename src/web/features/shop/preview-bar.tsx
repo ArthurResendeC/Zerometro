@@ -9,9 +9,10 @@ import { PurchaseButton } from "./purchase-button";
  * mesmo, comprar ou voltar ao tema da conta.
  */
 export function PreviewBar() {
-  const { preview, endPreview } = useTheme();
+  const { preview, previewCss, endPreview } = useTheme();
   const { data: shop } = useQuery({ ...shopQuery(), enabled: preview !== null });
-  if (!preview) return null;
+  // Um rascunho do editor de temas: o editor tem os próprios controles.
+  if (!preview || previewCss) return null;
 
   const item = shop?.items.find((i) => i.kind === "theme" && i.id === preview.id);
   return (

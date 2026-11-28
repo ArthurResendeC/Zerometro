@@ -24,6 +24,7 @@ import type { AuthSession } from "@/lib/auth";
 import { ThemeSync } from "@/features/theme/theme-sync";
 import { CoinBalance } from "@/features/wallet/coin-balance";
 import { PreviewBar } from "@/features/shop/preview-bar";
+import { SaleToasts } from "@/features/theme-editor/sale-toasts";
 import { sessionQuery } from "@/lib/queries";
 import { useLogSessionDialog } from "@/stores/log-session-dialog";
 
@@ -82,6 +83,7 @@ function SignedInLayout({ session: initial }: { session: AuthSession }) {
   return (
     <div className="min-h-dvh">
       <ThemeSync />
+      <SaleToasts />
       <header className="sticky top-0 z-40 border-b-(length:--rule-thick) border-border bg-background">
         <nav className="mx-auto flex max-w-6xl items-center px-4 py-2 max-sm:px-3 sm:gap-2">
           <Link

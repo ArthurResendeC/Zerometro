@@ -25,6 +25,8 @@ import { Route as AmigoHandleRouteImport } from "./routes/amigo.$handle"
 import { Route as ConviteCodeRouteImport } from "./routes/convite.$code"
 import { Route as JogoIgdbIdRouteImport } from "./routes/jogo.$igdbId"
 import { Route as JogosGameIdRouteImport } from "./routes/jogos.$gameId"
+import { Route as TemasIdRouteImport } from "./routes/temas.$id"
+import { Route as TemasNovoRouteImport } from "./routes/temas.novo"
 import { Route as JogoIgdbIdAvaliarRouteImport } from "./routes/jogo.$igdbId_.avaliar"
 
 const IndexRoute = IndexRouteImport.update({
@@ -107,6 +109,16 @@ const JogosGameIdRoute = JogosGameIdRouteImport.update({
   path: "/jogos/$gameId",
   getParentRoute: () => rootRouteImport,
 } as any)
+const TemasIdRoute = TemasIdRouteImport.update({
+  id: "/temas/$id",
+  path: "/temas/$id",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TemasNovoRoute = TemasNovoRouteImport.update({
+  id: "/temas/novo",
+  path: "/temas/novo",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JogoIgdbIdAvaliarRoute = JogoIgdbIdAvaliarRouteImport.update({
   id: "/jogo/$igdbId_/avaliar",
   path: "/jogo/$igdbId/avaliar",
@@ -130,6 +142,8 @@ export interface FileRoutesByFullPath {
   "/convite/$code": typeof ConviteCodeRoute
   "/jogo/$igdbId": typeof JogoIgdbIdRoute
   "/jogos/$gameId": typeof JogosGameIdRoute
+  "/temas/$id": typeof TemasIdRoute
+  "/temas/novo": typeof TemasNovoRoute
   "/jogo/$igdbId/avaliar": typeof JogoIgdbIdAvaliarRoute
 }
 export interface FileRoutesByTo {
@@ -149,6 +163,8 @@ export interface FileRoutesByTo {
   "/convite/$code": typeof ConviteCodeRoute
   "/jogo/$igdbId": typeof JogoIgdbIdRoute
   "/jogos/$gameId": typeof JogosGameIdRoute
+  "/temas/$id": typeof TemasIdRoute
+  "/temas/novo": typeof TemasNovoRoute
   "/jogo/$igdbId/avaliar": typeof JogoIgdbIdAvaliarRoute
 }
 export interface FileRoutesById {
@@ -169,6 +185,8 @@ export interface FileRoutesById {
   "/convite/$code": typeof ConviteCodeRoute
   "/jogo/$igdbId": typeof JogoIgdbIdRoute
   "/jogos/$gameId": typeof JogosGameIdRoute
+  "/temas/$id": typeof TemasIdRoute
+  "/temas/novo": typeof TemasNovoRoute
   "/jogo/$igdbId_/avaliar": typeof JogoIgdbIdAvaliarRoute
 }
 export interface FileRouteTypes {
@@ -190,6 +208,8 @@ export interface FileRouteTypes {
     | "/convite/$code"
     | "/jogo/$igdbId"
     | "/jogos/$gameId"
+    | "/temas/$id"
+    | "/temas/novo"
     | "/jogo/$igdbId/avaliar"
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -209,6 +229,8 @@ export interface FileRouteTypes {
     | "/convite/$code"
     | "/jogo/$igdbId"
     | "/jogos/$gameId"
+    | "/temas/$id"
+    | "/temas/novo"
     | "/jogo/$igdbId/avaliar"
   id:
     | "__root__"
@@ -228,6 +250,8 @@ export interface FileRouteTypes {
     | "/convite/$code"
     | "/jogo/$igdbId"
     | "/jogos/$gameId"
+    | "/temas/$id"
+    | "/temas/novo"
     | "/jogo/$igdbId_/avaliar"
   fileRoutesById: FileRoutesById
 }
@@ -248,6 +272,8 @@ export interface RootRouteChildren {
   ConviteCodeRoute: typeof ConviteCodeRoute
   JogoIgdbIdRoute: typeof JogoIgdbIdRoute
   JogosGameIdRoute: typeof JogosGameIdRoute
+  TemasIdRoute: typeof TemasIdRoute
+  TemasNovoRoute: typeof TemasNovoRoute
   JogoIgdbIdAvaliarRoute: typeof JogoIgdbIdAvaliarRoute
 }
 
@@ -365,6 +391,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof JogosGameIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/temas/$id": {
+      id: "/temas/$id"
+      path: "/temas/$id"
+      fullPath: "/temas/$id"
+      preLoaderRoute: typeof TemasIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/temas/novo": {
+      id: "/temas/novo"
+      path: "/temas/novo"
+      fullPath: "/temas/novo"
+      preLoaderRoute: typeof TemasNovoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/jogo/$igdbId_/avaliar": {
       id: "/jogo/$igdbId_/avaliar"
       path: "/jogo/$igdbId/avaliar"
@@ -392,6 +432,8 @@ const rootRouteChildren: RootRouteChildren = {
   ConviteCodeRoute: ConviteCodeRoute,
   JogoIgdbIdRoute: JogoIgdbIdRoute,
   JogosGameIdRoute: JogosGameIdRoute,
+  TemasIdRoute: TemasIdRoute,
+  TemasNovoRoute: TemasNovoRoute,
   JogoIgdbIdAvaliarRoute: JogoIgdbIdAvaliarRoute,
 }
 export const routeTree = rootRouteImport

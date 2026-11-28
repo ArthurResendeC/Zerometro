@@ -29,6 +29,8 @@ export async function unwrap<R extends ClientResponse<unknown, number, string>>(
   request: Promise<R>,
 ): Promise<SuccessBody<R>> {
   const res = await request;
+  // 204: sem corpo (ex.: desativar um perfil, excluir um rascunho de tema).
+  if (res.status === 204) return undefined as SuccessBody<R>;
   if (res.ok) return (await res.json()) as SuccessBody<R>;
 
   let body: Partial<ApiErrorBody> = {};

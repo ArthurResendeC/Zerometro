@@ -429,3 +429,23 @@ export function getDerivedEditor(
     sounds: row.data.sounds ?? null,
   };
 }
+
+/**
+ * Ponto de partida de um tema novo: as cores de um oficial no formato do editor (o padrão de cada
+ * cor é a da base). Não cria nada nem cobra: o perfil monta o tema com prévia e só então cria.
+ */
+export function getThemeTemplate(ctx: ServiceContext, baseId: ThemeId): ThemeEditor {
+  const base = baseTheme(ctx.db, baseId);
+  const tokens = base.colors[base.mode] ?? {};
+  const fxLabels = officialThemes[base.id as keyof typeof officialThemes]?.fxLabels;
+  return {
+    theme: toSummary(ctx, base, ownedIds(ctx, "theme")),
+    status: "draft",
+    colors: colorFields(tokens, fxLabels).map((field) =>
+      Object.assign(field, { defaultValue: field.value, edited: false, defaultChanged: false }),
+    ),
+    defaults: null,
+    contrastExempt: exemptionsFor(base.id),
+    sounds: null,
+  };
+}

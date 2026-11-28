@@ -3,11 +3,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { isSoundPackId, type ShopItem } from "@shared/items";
 import { type ThemeSummary, themeCategories, themeCategoryLabels } from "@shared/themes";
 import { CoinIcon, PlayIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAudioSettings } from "@/features/audio/audio-settings-store";
 import { previewSound } from "@/features/audio/sounds";
 import { PurchaseButton } from "@/features/shop/purchase-button";
+import { themeStatusLabels } from "@/features/theme-editor/status";
 import { formatCount } from "@/lib/format";
 import { settingsQuery, shopQuery, themesQuery, useUpdateSettings } from "@/lib/queries";
 import { toThemeRef, useTheme } from "@/lib/theme";
@@ -29,6 +30,9 @@ function ShopPage() {
   const themeGroups = themeCategories
     .map((category) => ({ category, items: shown.filter((t) => t.category === category) }))
     .filter((group) => group.items.length > 0);
+  const mine = catalog.filter((t) => t.mine);
+  const fromGroup = shown.filter((t) => t.kind !== "official" && !t.mine);
+  const baseNames = new Map(catalog.map((t) => [t.id, t]));
   const packItems = shop.items.filter((i) => i.kind === "sound_pack");
 
   return (
@@ -51,6 +55,42 @@ function ShopPage() {
         </Link>
       </div>
 
+      <section className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 className="mr-auto display-xs text-muted-foreground">Meus temas</h2>
+          <Link to="/temas/novo" search={{ base: "cartucho" }} className="text-sm underline">
+            Criar um tema
+          </Link>
+        </div>
+        {mine.length === 0 ? (
+          <p className="-mt-1 text-sm text-muted-foreground">
+            Monte um tema com as cores que quiser a partir de um oficial que você tem, use e ponha à
+            venda: cada venda rende moedas para você. Também dá para pedir ao Claude pelo MCP.
+          </p>
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {mine.map((theme) => (
+              <li key={theme.id} className="min-w-0">
+                <ThemeCard theme={theme} balance={shop.balance} bases={baseNames} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {fromGroup.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="display-xs text-muted-foreground">Temas · Do grupo</h2>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {fromGroup.map((theme) => (
+              <li key={theme.id} className="min-w-0">
+                <ThemeCard theme={theme} balance={shop.balance} bases={baseNames} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {themeGroups.map(({ category, items }) => (
         <section key={category} className="flex flex-col gap-3">
           <h2 className="display-xs text-muted-foreground">
@@ -59,7 +99,7 @@ function ShopPage() {
           <ul className="grid gap-4 sm:grid-cols-2">
             {items.map((theme) => (
               <li key={theme.id} className="min-w-0">
-                <ThemeCard theme={theme} balance={shop.balance} />
+                <ThemeCard theme={theme} balance={shop.balance} bases={baseNames} />
               </li>
             ))}
           </ul>
@@ -84,11 +124,22 @@ function ShopPage() {
   );
 }
 
-function ThemeCard({ theme, balance }: { theme: ThemeSummary; balance: number }) {
+function ThemeCard({
+  theme,
+  balance,
+  bases,
+}: {
+  theme: ThemeSummary;
+  balance: number;
+  bases: Map<string, ThemeSummary>;
+}) {
   const { data: settings } = useQuery(settingsQuery());
   const { activeId, preview, startPreview, endPreview } = useTheme();
   const applyTheme = useUpdateSettings();
   const inUse = settings?.themeId === theme.id;
+  const base = bases.get(theme.baseId);
+  // Um tema do grupo só serve para quem tem a base (a forma e os efeitos vêm dela).
+  const needsBase = theme.kind !== "official" && !theme.owned && base && !base.owned;
   const item: ShopItem = {
     kind: "theme",
     id: theme.id,
@@ -103,6 +154,15 @@ function ThemeCard({ theme, balance }: { theme: ThemeSummary; balance: number })
       <Swatch colors={theme.swatch} />
       <div className="space-y-1">
         <h3 className="display-sm">{theme.name}</h3>
+        {theme.kind !== "official" && (
+          <p className="text-sm">
+            {theme.creator ? `por @${theme.creator.handle}` : "da casa"}
+            {base && <span className="text-muted-foreground"> · base {base.name}</span>}
+            {theme.mine && (
+              <span className="text-muted-foreground"> · {themeStatusLabels[theme.status]}</span>
+            )}
+          </p>
+        )}
         <p className="text-sm text-muted-foreground">{theme.description}</p>
       </div>
       <div className="mt-auto flex flex-wrap items-center">
@@ -130,10 +190,36 @@ function ThemeCard({ theme, balance }: { theme: ThemeSummary; balance: number })
             >
               {activeId === theme.id ? "Experimentando" : "Experimentar"}
             </Button>
-            {theme.price !== null && (
-              <PurchaseButton item={{ ...item, price: theme.price }} balance={balance} />
+            {needsBase ? (
+              <span className="px-1 py-2 text-sm text-muted-foreground">
+                Requer o tema {base.name}
+              </span>
+            ) : (
+              theme.price !== null && (
+                <PurchaseButton item={{ ...item, price: theme.price }} balance={balance} />
+              )
             )}
           </>
+        )}
+        {theme.mine ? (
+          <Link
+            to="/temas/$id"
+            params={{ id: theme.id }}
+            className={buttonVariants({ size: "sm", variant: "outline" })}
+          >
+            {theme.status === "draft" ? "Editar" : "Abrir"}
+          </Link>
+        ) : (
+          theme.kind === "official" &&
+          theme.owned && (
+            <Link
+              to="/temas/novo"
+              search={{ base: theme.id }}
+              className={buttonVariants({ size: "sm", variant: "ghost" })}
+            >
+              Personalizar
+            </Link>
+          )
         )}
       </div>
     </Card>
