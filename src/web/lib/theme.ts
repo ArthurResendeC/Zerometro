@@ -1,6 +1,7 @@
 // Tema ativo: atributos do <html> (data-theme, data-theme-base, data-mode), o CSS de cores do
 // tema (gerado pelo servidor), as fontes e a <meta theme-color>. O tema da conta vem dos ajustes
-// (ThemeSync); uma prévia (a da loja e a de desenvolvimento) vale por cima dele até ser encerrada.
+// (ThemeSync); a visita ao /amigo de alguém mostra o tema dessa pessoa por cima dele, e uma
+// prévia (a da loja, a do editor e a de desenvolvimento) vale por cima de tudo até ser encerrada.
 // O script inline do index.html aplica o último tema (com o CSS guardado) antes da primeira
 // pintura. Contrato: docs/gamificacao/temas-contrato.md.
 
@@ -32,7 +33,7 @@ export type ThemeRef = Pick<
   | "soundsVersion"
 >;
 
-export function toThemeRef(theme: ThemeSummary): ThemeRef {
+export function toThemeRef(theme: ThemeRef): ThemeRef {
   const { id, baseId, name, mode, fontsHref, themeColor, version, soundPack, soundsVersion } =
     theme;
   return { id, baseId, name, mode, fontsHref, themeColor, version, soundPack, soundsVersion };
@@ -168,7 +169,9 @@ interface ThemeState {
   preview: ThemeRef | null;
   /** CSS de cores do rascunho em prévia (o editor de temas); null = o do servidor. */
   previewCss: string | null;
-  /** O que está na tela: a prévia, se houver, senão o da conta. */
+  /** Tema de quem está sendo visitado no /amigo (não muda os sons nem é guardado). */
+  visit: ThemeRef | null;
+  /** O que está na tela: a prévia, se houver; senão a visita; senão o da conta. */
   activeId: string;
   /** Sincroniza com os ajustes da conta (não interrompe uma prévia). */
   setAccount: (theme: ThemeRef, soundPack: SoundPackId | null) => void;
@@ -178,9 +181,12 @@ interface ThemeState {
    */
   startPreview: (theme: ThemeRef, css?: string) => void;
   endPreview: () => void;
+  /** Mostra o tema de alguém do grupo enquanto o /amigo dele está aberto. */
+  startVisit: (theme: ThemeRef) => void;
+  endVisit: () => void;
 }
 
-type Layers = Pick<ThemeState, "account" | "accountSoundPack" | "preview" | "previewCss">;
+type Layers = Pick<ThemeState, "account" | "accountSoundPack" | "preview" | "previewCss" | "visit">;
 
 const sameRef = (a: ThemeRef | null, b: ThemeRef | null) =>
   a === b || (a !== null && b !== null && a.id === b.id && a.version === b.version);
@@ -207,7 +213,7 @@ let applying = 0;
 async function sync(layers: Layers) {
   if (typeof document === "undefined") return;
   const ticket = ++applying;
-  const active = layers.preview ?? layers.account;
+  const active = layers.preview ?? layers.visit ?? layers.account;
   // Um rascunho do editor: as cores já vêm prontas, e nada vai para o localStorage.
   if (layers.preview && layers.previewCss) {
     applyToDocument(layers.preview, layers.previewCss);
@@ -217,6 +223,8 @@ async function sync(layers: Layers) {
   const css = await loadCss(active);
   if (ticket !== applying) return;
   applyToDocument(active, css);
+  // A visita não fica para a próxima abertura: o guardado continua sendo o da conta.
+  if (active === layers.visit) return;
   const isBase = active.id === DEFAULT_THEME && !layers.preview && !css;
   writeStored(
     isBase ? null : { ...active, css, account: layers.account, preview: Boolean(layers.preview) },
@@ -234,8 +242,17 @@ export const useTheme = create<ThemeState>((set, get) => {
     : (storedRef ?? DEFAULT_THEME_REF);
   const preview = stored?.preview ? storedRef : null;
 
-  const update = (next: Layers) => {
-    set({ ...next, activeId: (next.preview ?? next.account).id });
+  const update = (patch: Partial<Layers>) => {
+    const state = get();
+    const next: Layers = {
+      account: state.account,
+      accountSoundPack: state.accountSoundPack,
+      preview: state.preview,
+      previewCss: state.previewCss,
+      visit: state.visit,
+      ...patch,
+    };
+    set({ ...next, activeId: (next.preview ?? next.visit ?? next.account).id });
     void sync(next);
   };
 
@@ -244,6 +261,7 @@ export const useTheme = create<ThemeState>((set, get) => {
     accountSoundPack: null,
     preview,
     previewCss: null,
+    visit: null,
     activeId: (preview ?? account).id,
     setAccount: (theme, soundPack) => {
       const { account: current, accountSoundPack, preview: previewing, previewCss } = get();
@@ -257,18 +275,15 @@ export const useTheme = create<ThemeState>((set, get) => {
       });
     },
     startPreview: (theme, css) => {
-      const { account: current, accountSoundPack } = get();
-      const same = theme.id === current.id && !css;
-      update({
-        account: current,
-        accountSoundPack,
-        preview: same ? null : theme,
-        previewCss: same ? null : (css ?? null),
-      });
+      const same = theme.id === get().account.id && !css;
+      update({ preview: same ? null : theme, previewCss: same ? null : (css ?? null) });
     },
-    endPreview: () => {
-      const { account: current, accountSoundPack } = get();
-      update({ account: current, accountSoundPack, preview: null, previewCss: null });
+    endPreview: () => update({ preview: null, previewCss: null }),
+    startVisit: (theme) => {
+      if (!sameRef(get().visit, theme)) update({ visit: theme });
+    },
+    endVisit: () => {
+      if (get().visit) update({ visit: null });
     },
   };
 });

@@ -523,3 +523,14 @@ Os temas deixaram de ser só CSS no bundle. Cada tema tem duas camadas:
 - **Testes.** `src/web/themes/themes.test.ts` valida o seed (todos os tokens em hex, contraste, `--fx-*`
   usados no CSS existem e têm rótulo, o CSS não define cores); `src/shared/theme-css.test.ts` cobre as
   tentativas de injeção.
+- **Temas dos perfis.** Um derivado (`u-<n>`) tem só os dados: as cores por cima das da base e,
+  opcionalmente, sons próprios (o JSON do jsfxr, validado em `src/shared/sounds.ts`); forma e
+  efeitos vêm da base. Publicado, só o admin muda; o criador faz uma variante.
+- **Sons próprios.** O editor sorteia (presets do jsfxr), muta e ajusta cada som; `normalizeSound`
+  deixa tudo dentro do schema. O app baixa os sons de `GET /api/themes/<id>/sounds?v=<soundsVersion>`.
+  A ordem: pacote escolhido nos ajustes > sons do tema > pacote da base.
+- **Camadas na tela** (`src/web/lib/theme.ts`): prévia (loja, editor) > visita > conta. A visita é o
+  tema de quem está no `/amigo/<handle>` aberto (`settings.showFriendThemes`, padrão ligado): muda
+  cores, forma e fontes, mas não os sons, e não vai para o `localStorage`. O servidor libera o CSS
+  de um tema para quem não o veria no catálogo quando alguém do grupo (que aparece no grupo) o usa
+  (`isThemeOnDisplay`).

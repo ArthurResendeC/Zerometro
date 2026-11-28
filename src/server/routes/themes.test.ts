@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import type { GroupMemberProfile } from "../../shared/group";
 import type { ThemeEditor, ThemeSaleNotice } from "../../shared/theme-data";
 import type { ThemeCatalog } from "../../shared/themes";
 import { officialThemeIds, themeCssUrl } from "../../shared/themes";
@@ -158,6 +159,34 @@ describe("temas dos perfis pela API", () => {
       sales: ThemeSaleNotice[];
     };
     expect(after.sales).toEqual([]);
+  });
+
+  test("o /amigo mostra o tema da pessoa, e quem visita baixa as cores dele", async () => {
+    const { request, createMember } = await setup();
+    await request(
+      "/api/themes",
+      json({ baseId: "caderno", name: "Caderno de Outono", price: 100 }),
+    );
+    const friend = await createMember();
+    const css = () => friend.request("/api/themes/u-1.css");
+    const profile = async () =>
+      ((await (await friend.request("/api/group/members/owner")).json()) as GroupMemberProfile)
+        .theme;
+
+    // Rascunho que o dono ainda não usa: a amiga não vê.
+    expect((await css()).status).toBe(404);
+    expect((await profile())?.theme.id).toBe("cartucho");
+
+    await request("/api/settings", json({ themeId: "u-1" }, "PATCH"));
+    expect((await css()).status).toBe(200);
+    expect(await profile()).toMatchObject({
+      theme: { id: "u-1", baseId: "caderno", creator: { handle: "owner" }, owned: false },
+      inShop: false, // rascunho: não está na loja
+    });
+
+    // Saiu do grupo: o tema deixa de ser visível para quem visitaria.
+    await request("/api/settings", json({ shareWithGroup: false }, "PATCH"));
+    expect((await css()).status).toBe(404);
   });
 
   test("o modelo de um tema novo traz as cores da base, sem cobrar", async () => {

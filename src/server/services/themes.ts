@@ -30,6 +30,7 @@ import {
   type ThemeSummary,
   type ThemeTier,
 } from "../../shared/themes";
+import type { GroupMemberTheme } from "../../shared/group";
 import type { DbOrTx } from "../db/client";
 import { themes, user } from "../db/schema";
 import { ConflictError, NotFoundError, ValidationError } from "../errors";
@@ -330,6 +331,38 @@ export function getVisibleTheme(
   return canSee(theme, scope.userId, owned, disabledUsers(scope.db)) || alsoVisible(theme)
     ? theme
     : undefined;
+}
+
+/**
+ * O tema de alguém do grupo, como quem visita o vê (posse e preço dele). Vale mesmo quando o
+ * visitante não veria o tema no catálogo (um rascunho, um oculto): quem usa mostra.
+ */
+export function themeForVisitor(ctx: ServiceContext, id: ThemeId): GroupMemberTheme | null {
+  const theme = getTheme(ctx.db, id);
+  if (!theme) return null;
+  const owned = ownedIds(ctx, "theme");
+  const disabled = disabledUsers(ctx.db);
+  const summary = toSummary(ctx, theme, owned, disabled);
+  const inShop =
+    canSee(theme, ctx.userId, owned, disabled) && (summary.price !== null || summary.owned);
+  // Sem preço nem descrição: o perfil do grupo nunca leva preço (é a regra dos jogos também).
+  return {
+    theme: {
+      id: summary.id,
+      kind: summary.kind,
+      baseId: summary.baseId,
+      name: summary.name,
+      mode: summary.mode,
+      fontsHref: summary.fontsHref,
+      themeColor: summary.themeColor,
+      version: summary.version,
+      soundPack: summary.soundPack,
+      soundsVersion: summary.soundsVersion,
+      creator: summary.creator,
+      owned: summary.owned,
+    },
+    inShop,
+  };
 }
 
 /** O CSS de cores de um tema que o perfil pode ver; undefined se não existe ou não é visível. */

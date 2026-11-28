@@ -17,6 +17,7 @@ import {
   unpublishTheme,
   updateTheme,
 } from "../services/theme-creation";
+import { isThemeOnDisplay } from "../services/group";
 import { acknowledgeSales, pendingSales } from "../services/theme-sales";
 import { getThemeCss, getVisibleTheme, listThemes } from "../services/themes";
 
@@ -36,7 +37,8 @@ export function createThemeRoutes(deps: AppDeps) {
         const id = c.req.param("file").slice(0, -".css".length);
         if (!THEME_ID_PATTERN.test(id)) throw new NotFoundError("Tema não encontrado");
         const ctx = webContext(deps, c);
-        const theme = getThemeCss(ctx, id);
+        // Também o tema de alguém do grupo: o /amigo dessa pessoa aparece nele.
+        const theme = getThemeCss(ctx, id, () => isThemeOnDisplay(ctx, id));
         if (!theme) throw new NotFoundError("Tema não encontrado");
         const etag = `"${theme.version}"`;
         const pinned = c.req.query("v") === theme.version;

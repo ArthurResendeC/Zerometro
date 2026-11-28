@@ -19,6 +19,7 @@ export function GroupSettingsCard({ settings }: { settings: Settings }) {
   const update = useUpdateSettings();
   const { data: session } = useQuery(sessionQuery());
   const id = useId();
+  const friendThemesId = useId();
   const handle = session?.handle;
 
   return (
@@ -37,6 +38,18 @@ export function GroupSettingsCard({ settings }: { settings: Settings }) {
         seu perfil do grupo, só as seções que você deixar ligadas abaixo. Nunca as notas das sessões
         nem o "onde parei". Desligado, você continua vendo o grupo, mas sai dele.
       </p>
+
+      <div className="flex items-center justify-between gap-4">
+        <Label htmlFor={friendThemesId} className="font-normal">
+          Ver o perfil de cada amigo no tema que a pessoa usa
+        </Label>
+        <Switch
+          id={friendThemesId}
+          checked={settings.showFriendThemes}
+          disabled={update.isPending}
+          onCheckedChange={(checked) => update.mutate({ showFriendThemes: checked })}
+        />
+      </div>
 
       {settings.shareWithGroup && (
         <details>

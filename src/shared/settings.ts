@@ -40,6 +40,8 @@ export const settingsSchema = z.object({
   themeId: themeIdSchema,
   /** Pacote de sons; null = o do tema. */
   soundPackId: z.enum(soundPackIds).nullable(),
+  /** Ver o /amigo de cada um no tema que a pessoa usa (padrão: sim). */
+  showFriendThemes: z.boolean(),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 
@@ -53,6 +55,7 @@ export const DEFAULT_SETTINGS: Settings = {
   groupSections: {},
   themeId: DEFAULT_THEME as ThemeId,
   soundPackId: null,
+  showFriendThemes: true,
 };
 
 export const updateSettingsSchema = settingsSchema

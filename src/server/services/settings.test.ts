@@ -19,6 +19,7 @@ describe("settings", () => {
       groupSections: {},
       themeId: "cartucho",
       soundPackId: null,
+      showFriendThemes: true,
     });
   });
 

@@ -31,6 +31,7 @@ import {
   memberProfileQuery,
   memberStatsQuery,
 } from "@/features/group/queries";
+import { FriendTheme } from "@/features/group/friend-theme";
 import { ProfileAvatar } from "@/features/profile/avatars";
 import { ActivityHeatmap } from "@/features/stats/activity-heatmap";
 import { GamesCard, GenresCard } from "@/features/stats/breakdown-cards";
@@ -124,6 +125,7 @@ function FriendPage() {
           </p>
         </div>
       </div>
+      <FriendTheme profile={profile} />
 
       {member.isMe && (
         <p className="text-sm text-muted-foreground">

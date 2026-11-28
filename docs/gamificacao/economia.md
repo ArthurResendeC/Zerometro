@@ -90,6 +90,32 @@ como ajuste para todo mundo.
     quando o item vira "seu", e callbacks de componente desmontado não rodam;
   - a `/carteira` liga para a loja, e o card Aparência sempre aparece, com link para a loja.
 
+## Temas dos perfis (issue #11)
+
+Qualquer perfil cria um tema a partir de um oficial que tem (as cores e, se quiser, os sons) e põe à
+venda no grupo. Os números ficam em `shared/economy.ts`:
+
+| Regra           | Valor                                                                                   |
+| --------------- | --------------------------------------------------------------------------------------- |
+| Taxa de criação | 200 moedas (`THEME_CREATE_FEE`), cobrada ao criar o rascunho; vale também para variante |
+| Preço de venda  | de 50 a 400 (`THEME_PRICE`), escolhido pelo criador                                     |
+| Repasse         | 70% de cada venda para o criador, arredondado para baixo (`creatorShare`)               |
+| Temas ativos    | até 10 por perfil (rascunho ou à venda, `MAX_ACTIVE_THEMES`)                            |
+| Tema da casa    | criado pelo admin: sem taxa e sem repasse                                               |
+
+- **Lançamentos:** `theme_create` (débito da taxa, `ref_key` `theme:<id>`) e `theme_sale`
+  (crédito do criador, `ref_key` `theme_sale:<id>:<comprador>`, `details.buyer` com o @ de quem comprou). A compra continua sendo um
+  `purchase` para quem compra. Nenhuma das duas entra na reconciliação.
+- **Compra de um tema do grupo** (`purchaseItem`): numa transação só, confere que está à venda, que o
+  criador está ativo, que quem compra tem a base e não é o criador; lança o `purchase`, o
+  `theme_sale` e uma linha em `theme_sales`, e concede o tema.
+- **`theme_sales`:** uma linha por venda (preço, repasse, os ids dos dois lançamentos,
+  `notified_at` e `refunded_at`). É a fila do toast de venda ao criador
+  (`GET /api/themes/sales/pending` + `POST /api/themes/sales/ack`) e a base do **reembolso**, que
+  ainda não existe: estornar será lançar o inverso dos dois lançamentos e marcar `refunded_at`.
+- **Sem devolução da taxa:** nem ao excluir um rascunho, nem quando o admin oculta o tema.
+- **Criador suspenso:** os temas dele saem da loja; quem comprou fica com eles.
+
 ## Próximos passos
 
 1. **Insígnias e bônus simbólico do passado:** Platinador Veterano, Arqueólogo e Fundador.

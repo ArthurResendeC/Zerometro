@@ -46,6 +46,7 @@ import {
   getRhythm,
   minutesByDay,
 } from "./stats";
+import { themeForVisitor } from "./themes";
 import { getTimeline } from "./timeline";
 import { getActiveSession } from "./timer";
 
@@ -70,6 +71,16 @@ function visibleMembers(db: DbOrTx, viewerId: string): GroupMember[] {
       avatar: isAvatar(row.avatar) ? row.avatar : DEFAULT_AVATAR,
       isMe: row.id === viewerId,
     }));
+}
+
+/**
+ * Alguém do grupo (que não o próprio perfil) usa este tema: quem visita o /amigo dessa pessoa
+ * pode baixar as cores dele, mesmo sem o tema estar no catálogo de quem visita.
+ */
+export function isThemeOnDisplay(ctx: ServiceContext, themeId: string): boolean {
+  return visibleMembers(ctx.db, ctx.userId).some(
+    (m) => !m.isMe && getSettings({ db: ctx.db, userId: m.userId }).themeId === themeId,
+  );
 }
 
 /** Dias do período no fuso do usuário (o "sempre" começa no ano 0). */
@@ -252,7 +263,7 @@ const withoutRating = (game: GroupMemberGame): GroupMemberGame => ({ ...game, ra
 
 /** O perfil público de alguém do grupo, pelo @apelido (a aba Resumo). */
 export function getMemberProfile(ctx: ServiceContext, handle: string): GroupMemberProfile {
-  const { member, scope, shared } = findMember(ctx, handle);
+  const { member, scope, settings, shared } = findMember(ctx, handle);
   const library = listLibrary(scope);
   const showRating = shared.has("ratings");
   const game = (item: LibraryItem) =>
@@ -260,6 +271,7 @@ export function getMemberProfile(ctx: ServiceContext, handle: string): GroupMemb
 
   return {
     member,
+    theme: themeForVisitor(ctx, settings.themeId),
     playingNow: playingNow(scope),
     sections: [...shared],
     totals: when(shared.has("totals"), () => {
