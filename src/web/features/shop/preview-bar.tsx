@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { themes } from "@shared/themes";
 import { Button } from "@/components/ui/button";
 import { shopQuery } from "@/lib/queries";
 import { useTheme } from "@/lib/theme";
@@ -10,17 +9,17 @@ import { PurchaseButton } from "./purchase-button";
  * mesmo, comprar ou voltar ao tema da conta.
  */
 export function PreviewBar() {
-  const { previewId, endPreview } = useTheme();
-  const { data: shop } = useQuery({ ...shopQuery(), enabled: previewId !== null });
-  if (!previewId) return null;
+  const { preview, endPreview } = useTheme();
+  const { data: shop } = useQuery({ ...shopQuery(), enabled: preview !== null });
+  if (!preview) return null;
 
-  const item = shop?.items.find((i) => i.kind === "theme" && i.id === previewId);
+  const item = shop?.items.find((i) => i.kind === "theme" && i.id === preview.id);
   return (
     <output className="sticky bottom-0 z-40 block border-t-(length:--rule-thick) border-border bg-background">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
         <p className="mr-auto">
           <span className="text-muted-foreground">Prévia: </span>
-          {themes[previewId].name}
+          {preview.name}
         </p>
         {item && !item.owned && item.price !== null && shop && (
           <PurchaseButton item={{ ...item, price: item.price }} balance={shop.balance} />

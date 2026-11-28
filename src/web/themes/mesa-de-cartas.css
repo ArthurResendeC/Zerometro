@@ -17,7 +17,7 @@
   line-gap-override: 0%;
 }
 
-:root[data-theme="mesa-de-cartas"] {
+:root[data-theme-base="mesa-de-cartas"] {
   /* Tipografia: escala própria (10px aqui equivale a uns 17px de uma fonte comum) */
   --body-font: "Thin Sans", ui-monospace, monospace;
   --display-font: "Thin Sans", ui-monospace, monospace;
@@ -58,7 +58,7 @@
   --frame-spread: 2px;
   --frame-thin-offset: 0px;
   --frame-thin-spread: 2px;
-  --drop: 0 5px 0 0 rgb(0 0 0 / 0.45);
+  --drop: 0 5px 0 0 rgb(from var(--fx-shadow) r g b / 0.45);
   --bevel-size: 4px;
   --sunken-size: 0px;
   --press-translate: 0 4px;
@@ -72,7 +72,11 @@
 
   /* Textura: granulado do feltro e o canto escuro da tela de tubo */
   --page-texture:
-    radial-gradient(ellipse at center, transparent 45%, rgb(0 0 0 / 0.5) 100%),
+    radial-gradient(
+      ellipse at center in srgb,
+      transparent 45%,
+      rgb(from var(--fx-shadow) r g b / 0.5) 100%
+    ),
     url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.9%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.09 0%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E");
   --page-texture-size: 100% 100%, 160px 160px;
   --card-ridge: repeating-linear-gradient(90deg, var(--primary) 0 8px, var(--info) 8px 16px);
@@ -101,45 +105,45 @@
   --ease-progress: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-:root[data-theme="mesa-de-cartas"] body {
+:root[data-theme-base="mesa-de-cartas"] body {
   background-attachment: fixed;
 }
 
 /* As maiúsculas da Thin Sans passam de 1em: onde a linha é justa, o topo do texto saía cortado.
    Os rótulos do gráfico podem passar da borda do SVG, e os meses do mapa de atividade ganham a
    altura da própria fileira (1.25rem) como linha. */
-:root[data-theme="mesa-de-cartas"] [data-slot="chart"] .recharts-surface {
+:root[data-theme-base="mesa-de-cartas"] [data-slot="chart"] .recharts-surface {
   overflow: visible;
 }
-:root[data-theme="mesa-de-cartas"] [data-slot="heatmap-month"] {
+:root[data-theme-base="mesa-de-cartas"] [data-slot="heatmap-month"] {
   line-height: 1.25rem;
 }
 
 /* Cada card é uma carta do baralho: o naipe no canto de cima e, de ponta-cabeça, no de baixo,
    revezando ♠ ♥ ♣ ♦. Copas e ouros na ficha vermelha (primary), espadas e paus na azul (info).
    O naipe vem da posição entre irmãos ou, num card sozinho dentro de um <li>, da posição do li. */
-:root[data-theme="mesa-de-cartas"] [data-slot="card"] {
+:root[data-theme-base="mesa-de-cartas"] [data-slot="card"] {
   position: relative;
   --mc-suit: "♠";
   --mc-suit-color: var(--info);
 }
-:root[data-theme="mesa-de-cartas"]
+:root[data-theme-base="mesa-de-cartas"]
   :is([data-slot="card"]:nth-of-type(4n + 2), li:nth-child(4n + 2) > [data-slot="card"]) {
   --mc-suit: "♥";
   --mc-suit-color: var(--primary);
 }
-:root[data-theme="mesa-de-cartas"]
+:root[data-theme-base="mesa-de-cartas"]
   :is([data-slot="card"]:nth-of-type(4n + 3), li:nth-child(4n + 3) > [data-slot="card"]) {
   --mc-suit: "♣";
   --mc-suit-color: var(--info);
 }
-:root[data-theme="mesa-de-cartas"]
+:root[data-theme-base="mesa-de-cartas"]
   :is([data-slot="card"]:nth-of-type(4n), li:nth-child(4n) > [data-slot="card"]) {
   --mc-suit: "♦";
   --mc-suit-color: var(--primary);
 }
-:root[data-theme="mesa-de-cartas"] [data-slot="card"]::before,
-:root[data-theme="mesa-de-cartas"] [data-slot="card"]::after {
+:root[data-theme-base="mesa-de-cartas"] [data-slot="card"]::before,
+:root[data-theme-base="mesa-de-cartas"] [data-slot="card"]::after {
   content: var(--mc-suit);
   position: absolute;
   font:
@@ -150,74 +154,16 @@
   opacity: 0.6;
   pointer-events: none;
 }
-:root[data-theme="mesa-de-cartas"] [data-slot="card"]::before {
+:root[data-theme-base="mesa-de-cartas"] [data-slot="card"]::before {
   top: 2px;
   left: 4px;
 }
-:root[data-theme="mesa-de-cartas"] [data-slot="card"]::after {
+:root[data-theme-base="mesa-de-cartas"] [data-slot="card"]::after {
   right: 4px;
   bottom: 2px;
   rotate: 180deg;
 }
-:root[data-theme="mesa-de-cartas"] :is(.display-xl, .display-lg, .display-md) {
+:root[data-theme-base="mesa-de-cartas"] :is(.display-xl, .display-lg, .display-md) {
   text-transform: uppercase;
-  text-shadow: 0 3px 0 rgb(0 0 0 / 0.45);
-}
-
-:root[data-theme="mesa-de-cartas"][data-mode="dark"] {
-  --background: #16302e;
-  --foreground: #f4f1e8;
-  --card: #213d3b;
-  --card-foreground: #f4f1e8;
-  --popover: #26454a;
-  --popover-foreground: #f4f1e8;
-  --primary: #ff7a70;
-  --primary-foreground: #1a0402;
-  --primary-shade: #c0453c;
-  --secondary: #2c4d4b;
-  --secondary-foreground: #f4f1e8;
-  --muted: #284644;
-  --muted-foreground: #b9cdc8;
-  --accent: #2f5553;
-  --accent-foreground: #f4f1e8;
-  --destructive: #ff8a3d;
-  --destructive-foreground: #1a0800;
-  --border: #0d1f1e;
-  --input: #0d1f1e;
-  --ring: #ffd54a;
-  --pixel-shadow: #0a1514;
-  --info: #3aaeff;
-  --chart-1: #fe5f55;
-  --chart-2: #3aaeff;
-  --chart-3: #ffd54a;
-  --chart-4: #4fd18b;
-  --chart-5: #c27bff;
-  --status-playing: #fe5f55;
-  --status-playing-foreground: #1a0402;
-  --status-endless: #ff7ac0;
-  --status-endless-foreground: #26061a;
-  --status-finished: #4fd18b;
-  --status-finished-foreground: #04170c;
-  --status-backlog: #3aaeff;
-  --status-backlog-foreground: #00142a;
-  --status-wishlist: #c27bff;
-  --status-wishlist-foreground: #160a26;
-  --status-paused: #ffd54a;
-  --status-paused-foreground: #1a1403;
-  --status-dropped: #8aa39f;
-  --status-dropped-foreground: #0e1e1d;
-  --score-good: #4fd18b;
-  --score-good-foreground: #04170c;
-  --score-mixed: #ffd54a;
-  --score-mixed-foreground: #1a1403;
-  --score-bad: #fe5f55;
-  --score-bad-foreground: #1a0402;
-  --heat-0: #284644;
-  --heat-1: #5a2b2b;
-  --heat-2: #9a3a34;
-  --heat-3: #e0524a;
-  --heat-4: #ffa39c;
-  --flame: #fe5f55;
-  --flame-core: #ffd54a;
-  --coin: #ffd54a;
+  text-shadow: 0 3px 0 rgb(from var(--fx-shadow) r g b / 0.45);
 }

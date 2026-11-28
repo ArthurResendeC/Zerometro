@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { sfxr } from "jsfxr";
-import { soundPackIds, themeSoundPack } from "@shared/items";
-import { themeIds } from "@shared/themes";
+import { soundPackIds } from "@shared/items";
+import { officialThemeIds, officialThemes } from "@shared/themes";
 import { soundNames, soundPackLoaders } from "./sounds";
 
 // Todo pacote de som tem todos os sons, e cada um sintetiza algo audível e curto.
@@ -22,5 +22,5 @@ describe.each([...soundPackIds])("pacote %s", (id) => {
 });
 
 test("todo tema tem um pacote de som que existe", () => {
-  for (const theme of themeIds) expect(soundPackIds).toContain(themeSoundPack[theme]);
+  for (const id of officialThemeIds) expect(soundPackIds).toContain(officialThemes[id].soundPack);
 });

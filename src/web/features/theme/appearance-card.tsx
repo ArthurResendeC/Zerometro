@@ -1,29 +1,30 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
-import { isSoundPackId, soundPacks, themeSoundPack } from "@shared/items";
+import { isSoundPackId, soundPacks } from "@shared/items";
 import type { Settings } from "@shared/settings";
-import { isThemeId, themes } from "@shared/themes";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
-import { itemsQuery, useUpdateSettings } from "@/lib/queries";
+import { itemsQuery, themesQuery, useUpdateSettings } from "@/lib/queries";
 import { ThemeOption } from "./theme-option";
 
 /** Aparência: o tema e o pacote de sons da conta, entre os que o perfil tem; mais na loja. */
 export function AppearanceCard({ settings }: { settings: Settings }) {
   const { data: items = [] } = useQuery(itemsQuery());
+  const { data: catalog = [] } = useQuery(themesQuery());
   const update = useUpdateSettings();
   const soundId = useId();
 
-  const ownedThemes = items.flatMap((i) =>
-    i.kind === "theme" && isThemeId(i.itemId) ? [i.itemId] : [],
-  );
+  const owned = new Set(catalog.filter((t) => t.owned).map((t) => t.id));
+  // Um derivado só vale com a base.
+  const ownedThemes = catalog.filter((t) => t.owned && owned.has(t.baseId));
   const ownedPacks = items.flatMap((i) =>
     i.kind === "sound_pack" && isSoundPackId(i.itemId) ? [i.itemId] : [],
   );
 
-  const themePack = soundPacks[themeSoundPack[settings.themeId]];
+  const current = catalog.find((t) => t.id === settings.themeId);
+  const themePack = current ? soundPacks[current.soundPack] : null;
 
   return (
     <Card>
@@ -38,13 +39,13 @@ export function AppearanceCard({ settings }: { settings: Settings }) {
         </p>
       </div>
       <ul className="grid gap-3 sm:grid-cols-3">
-        {ownedThemes.map((id) => (
-          <li key={id}>
+        {ownedThemes.map((theme) => (
+          <li key={theme.id}>
             <ThemeOption
-              theme={themes[id]}
-              active={settings.themeId === id}
+              theme={theme}
+              active={settings.themeId === theme.id}
               disabled={update.isPending}
-              onSelect={() => update.mutate({ themeId: id })}
+              onSelect={() => update.mutate({ themeId: theme.id })}
             />
           </li>
         ))}
@@ -61,7 +62,7 @@ export function AppearanceCard({ settings }: { settings: Settings }) {
               update.mutate({ soundPackId: isSoundPackId(value) ? value : null });
             }}
           >
-            <option value="">Os do tema ({themePack.name})</option>
+            <option value="">Os do tema{themePack && ` (${themePack.name})`}</option>
             {ownedPacks.map((id) => (
               <option key={id} value={id}>
                 {soundPacks[id].name}

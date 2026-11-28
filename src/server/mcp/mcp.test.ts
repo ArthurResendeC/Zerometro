@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { activityLog } from "../db/schema";
+import { activityLog, coinLedger } from "../db/schema";
+import { grantItemIn } from "../services/items";
 import {
   createFakeIgdb,
   createFakeSteamUser,
@@ -188,6 +189,7 @@ describe("tools", () => {
       "get_rating_template",
       "get_recap",
       "get_stats",
+      "get_theme",
       "get_timeline",
       "get_wallet",
       "list_achievements",
@@ -195,6 +197,7 @@ describe("tools", () => {
       "list_objectives",
       "list_sessions",
       "list_steam_import",
+      "list_themes",
       "search_igdb",
       "suggest_next",
     ]);
@@ -875,5 +878,68 @@ describe("avaliação guiada", () => {
     expect(game.data).toMatchObject({ rating: 8, latestRating: { final: 8 } });
     const profile = await callJson(client, "get_profile");
     expect(profile.data.criteriaAverages[0]).toMatchObject({ average: 6, games: 1 });
+  });
+});
+
+describe("temas", () => {
+  test("vê as cores da base, cria com sementes (cobrando), edita o rascunho e publica", async () => {
+    grantItemIn(
+      t.db,
+      { userId: t.userId, actor: "web", now: t.clock.now() },
+      t.userId,
+      { kind: "theme", itemId: "caderno" },
+      "grant",
+    );
+    t.db
+      .insert(coinLedger)
+      .values({ userId: t.userId, amount: 500, reason: "grant", refKey: "grant:mcp", details: {} })
+      .run();
+    const client = await connect(t, await authorize(t));
+
+    const base = await callJson(client, "get_theme", { themeId: "caderno" });
+    expect(base.isError).toBe(false);
+    expect(
+      base.data.colors.find((c: { token: string }) => c.token === "--background"),
+    ).toMatchObject({ label: "Fundo da página", group: "base" });
+
+    const created = await callJson(client, "create_theme", {
+      baseId: "caderno",
+      name: "Caderno de Outono",
+      seeds: { background: "#f3e6d0", primary: "#8a3b12" },
+      price: 120,
+    });
+    expect(created.isError).toBe(false);
+    expect(created.data).toMatchObject({
+      theme: { id: "u-1", baseId: "caderno", mine: true },
+      status: "draft",
+      cost: 200,
+      balance: 300,
+    });
+    expect(created.data.colors["--background"]).toBe("#f3e6d0");
+
+    const unreadable = await callJson(client, "update_theme", {
+      themeId: "u-1",
+      colors: { "--foreground": "#f3e6d0" },
+    });
+    expect(unreadable.isError).toBe(true);
+    expect(unreadable.text).toContain("Contraste baixo");
+
+    const published = await callJson(client, "publish_theme", { themeId: "u-1" });
+    expect(published.data.status).toBe("published");
+    const locked = await callJson(client, "update_theme", { themeId: "u-1", name: "Outro" });
+    expect(locked.text).toContain("crie uma variante");
+
+    const mine = await callJson(client, "list_themes", { mine: true });
+    expect(mine.data.themes.map((theme: { id: string }) => theme.id)).toEqual(["u-1"]);
+
+    const variant = await callJson(client, "create_theme_variant", { themeId: "u-1" });
+    expect(variant.data).toMatchObject({ theme: { variantOf: "u-1" }, cost: 200, balance: 100 });
+
+    const broke = await callJson(client, "create_theme", {
+      baseId: "caderno",
+      name: "Sem dinheiro",
+    });
+    expect(broke.isError).toBe(true);
+    expect(broke.text).toContain("Faltam 100 moedas");
   });
 });

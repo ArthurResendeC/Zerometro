@@ -480,6 +480,46 @@ os testes de completude e contraste.
 ## 8. Fora de escopo por enquanto
 
 - Tema na imagem do recap (satori). Exige portar os tokens para objetos JS no servidor.
-- O amigo ver o seu tema no `/amigo`. Uma opção futura é uma "moldura de perfil" mais barata, em vez de
-  aplicar o tema inteiro na tela de outra pessoa.
-- Editor de tema do próprio usuário.
+- ~~O amigo ver o seu tema no `/amigo`~~ e ~~editor de tema do próprio usuário~~: entram com os
+  temas como dados (§9, issue #11).
+
+## 9. Temas como dados (issue #11)
+
+Os temas deixaram de ser só CSS no bundle. Cada tema tem duas camadas:
+
+| Camada              | O que tem                                                                                                       | Onde mora                                                                             | Quem edita                             |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------- |
+| **Dados**           | nome, descrição, preço, temporada, pacote de som e as **cores** (os 55 tokens de cor e os `--fx-*` dos efeitos) | banco (`themes`), com o seed em `src/shared/themes.ts` + `src/shared/theme-colors.ts` | admin (oficiais) e o criador (os dele) |
+| **Forma e efeitos** | tipografia, forma, textura, movimento, keyframes, pseudo-elementos, `@font-face`                                | `src/web/themes/<base>.css`, em `[data-theme-base="<base>"]`                          | só o repo                              |
+
+- O `<html>` tem `data-theme` (o tema), `data-theme-base` (o oficial de onde vêm forma e efeitos) e
+  `data-mode`. Num oficial, `data-theme` e `data-theme-base` são iguais.
+- As cores não ficam no CSS do bundle (fora as do Cartucho no `styles.css`, para a primeira pintura).
+  O servidor monta o bloco `:root[data-theme="<id>"][data-mode="<modo>"]` a partir dos dados
+  (`src/shared/theme-css.ts`: só tokens conhecidos e só `#rgb`/`#rrggbb`) e serve em
+  `GET /api/themes/<id>.css?v=<versão>`.
+- **Cores dos efeitos.** O que era cor fixa nos efeitos (brilhos, gradientes, neve) virou token:
+  um existente quando a cor era a mesma (`--primary`, `--pixel-shadow`…), ou um `--fx-*` com rótulo em
+  `fxLabels` (ex.: `--fx-snow`, "Neve e listras"). As transparências viraram cor relativa,
+  `rgb(from var(--fx-x) r g b / 0.3)`, que pinta igual ao `rgb(… / 0.3)` de antes. Ficaram de fora
+  os painéis SVG em `data:` do Ladrão Fantasma e do Noite Neon (cor dentro da imagem).
+- **Cuidado com `color-mix()` com `var()` nos temas.** O Tailwind v4 troca todo `color-mix()` por
+  um fallback (só a primeira cor, opaca) e só devolve o original num `@supports` quando o
+  `color-mix()` é o valor inteiro da declaração. Dentro de um gradiente numa propriedade
+  customizada (`--page-texture: radial-gradient(color-mix(…))`), fica só o fallback, e a
+  transparência some. Para cor com transparência a partir de um token, use
+  `rgb(from var(--x) r g b / alfa)`.
+- **Gradientes com cor de token declaram `in srgb`.** Sem isso, um gradiente com alguma cor que não
+  é "legada" (cor relativa, `color-mix()`) interpola em oklab, e um gradiente entre duas cores
+  opacas muda de tom. Os gradientes convertidos dizem `in srgb` para pintar como antes.
+- **Seed.** No boot (`runMigrations` → `syncOfficialThemes`), o seed de cada oficial é gravado no
+  banco. Só a coluna `seed` é reescrita: as edições do admin (`data`) ficam. Os ids continuam os slugs,
+  então `user_items` e `settings.themeId` não mudaram.
+- **Sem piscar.** `src/web/lib/theme.ts` baixa o CSS **antes** de trocar os atributos e guarda o CSS do
+  tema ativo no `localStorage` (`zerometro:theme`); o script inline do `index.html` injeta esse CSS antes
+  da primeira pintura.
+- **Catálogo.** `GET /api/themes` devolve cada tema como vale agora (`ThemeSummary`: seed + edições,
+  posse, preço na temporada, versão do CSS). A loja, a Aparência e a prévia leem daqui.
+- **Testes.** `src/web/themes/themes.test.ts` valida o seed (todos os tokens em hex, contraste, `--fx-*`
+  usados no CSS existem e têm rótulo, o CSS não define cores); `src/shared/theme-css.test.ts` cobre as
+  tentativas de injeção.

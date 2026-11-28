@@ -2,7 +2,7 @@
    branco, painéis recortados, títulos condensados e inclinados. Sem logos, personagens ou fontes
    dos jogos: só a paleta e a atitude. Prova do contrato no caso extremo (superfícies redesenhadas). */
 
-:root[data-theme="ladrao-fantasma"] {
+:root[data-theme-base="ladrao-fantasma"] {
   /* Tipografia */
   --body-font: "Barlow Semi Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
   --display-font: "Anton", Impact, "Arial Narrow", sans-serif;
@@ -56,12 +56,16 @@
   --focus-offset: 6px;
 
   /* Textura: retícula vermelha no fundo, listras na sobreposição dos dialogs, cursor em estrela */
-  --page-texture: radial-gradient(circle, rgb(229 25 28 / 0.16) 1.2px, transparent 1.7px);
+  --page-texture: radial-gradient(
+    circle in srgb,
+    rgb(from var(--primary) r g b / 0.16) 1.2px,
+    transparent 1.7px
+  );
   --page-texture-size: 10px 10px;
   --overlay-texture: repeating-linear-gradient(
-    -45deg,
+    -45deg in srgb,
     transparent 0 10px,
-    rgb(229 25 28 / 0.22) 10px 14px
+    rgb(from var(--primary) r g b / 0.22) 10px 14px
   );
   --menu-cursor-width: 14px;
   --menu-cursor-height: 14px;
@@ -88,66 +92,8 @@
   --lf-panel: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 viewBox=%270 0 100 100%27%3E%3Cpolygon points=%278,15 19,8 100,10 100,94 90,100 7,100%27 fill=%27%23e5191c%27/%3E%3Cpolygon points=%273,9 14,2 97,4 95,88 85,97 2,94%27 fill=%27%23141414%27 stroke=%27%23f4f4f4%27 stroke-width=%273%27 stroke-linejoin=%27miter%27/%3E%3C/svg%3E");
 }
 
-:root[data-theme="ladrao-fantasma"][data-mode="dark"] {
-  --background: #0b0b0b;
-  --foreground: #f4f4f4;
-  --card: #141414;
-  --card-foreground: #f4f4f4;
-  --popover: #141414;
-  --popover-foreground: #f4f4f4;
-  --primary: #e5191c;
-  --primary-foreground: #ffffff;
-  --primary-shade: #8f0d10;
-  --secondary: #262626;
-  --secondary-foreground: #f4f4f4;
-  --muted: #1f1f1f;
-  --muted-foreground: #b4b4b4;
-  --accent: #2e0c0d;
-  --accent-foreground: #f4f4f4;
-  --destructive: #ff4466;
-  --destructive-foreground: #1a0006;
-  --border: #f4f4f4;
-  --input: #f4f4f4;
-  --ring: #ffd400;
-  --pixel-shadow: #000000;
-  --info: #4dd0ff;
-  --chart-1: #e5191c;
-  --chart-2: #f4f4f4;
-  --chart-3: #ffd400;
-  --chart-4: #4dd0ff;
-  --chart-5: #ff7ab8;
-  --status-playing: #e5191c;
-  --status-playing-foreground: #ffffff;
-  --status-endless: #ff7ab8;
-  --status-endless-foreground: #22050f;
-  --status-finished: #f4f4f4;
-  --status-finished-foreground: #0b0b0b;
-  --status-backlog: #4dd0ff;
-  --status-backlog-foreground: #001a22;
-  --status-wishlist: #b58cff;
-  --status-wishlist-foreground: #150a24;
-  --status-paused: #ffd400;
-  --status-paused-foreground: #1a1500;
-  --status-dropped: #8a8a8a;
-  --status-dropped-foreground: #0b0b0b;
-  --score-good: #3ddc84;
-  --score-good-foreground: #04170c;
-  --score-mixed: #ffd400;
-  --score-mixed-foreground: #1a1500;
-  --score-bad: #e5191c;
-  --score-bad-foreground: #ffffff;
-  --heat-0: #1f1f1f;
-  --heat-1: #4a0b0d;
-  --heat-2: #8f0d10;
-  --heat-3: #c8141a;
-  --heat-4: #ff5054;
-  --flame: #e5191c;
-  --flame-core: #ffd400;
-  --coin: #ffd400;
-}
-
 /* Superfícies redesenhadas: cards e dialogs viram painéis recortados (a arte faz moldura e sombra). */
-:root[data-theme="ladrao-fantasma"]
+:root[data-theme-base="ladrao-fantasma"]
   :is([data-slot="card"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
   background-color: transparent;
   box-shadow: none;
@@ -157,13 +103,13 @@
 }
 
 /* Botões inclinados, como cartas de menu (os discretos ficam retos). */
-:root[data-theme="ladrao-fantasma"]
+:root[data-theme-base="ladrao-fantasma"]
   [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"]) {
   transform: skewX(-8deg);
 }
 
 /* Títulos em caixa alta, com o eco vermelho atrás. */
-:root[data-theme="ladrao-fantasma"] :is(.display-xl, .display-lg, .display-md) {
+:root[data-theme-base="ladrao-fantasma"] :is(.display-xl, .display-lg, .display-md) {
   text-transform: uppercase;
   text-shadow: 3px 3px 0 var(--primary);
 }

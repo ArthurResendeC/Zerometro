@@ -1,7 +1,8 @@
-import { themeIds, themes } from "@shared/themes";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { useTheme } from "@/lib/theme";
+import { themesQuery } from "@/lib/queries";
+import { toThemeRef, useTheme } from "@/lib/theme";
 import { ThemeOption } from "./theme-option";
 
 /**
@@ -9,7 +10,8 @@ import { ThemeOption } from "./theme-option";
  * mesma prévia). Some do build de produção (NODE_ENV fica fixo no bundle).
  */
 export function ThemePreviewCard() {
-  const { activeId, previewId, startPreview, endPreview } = useTheme();
+  const { activeId, preview, startPreview, endPreview } = useTheme();
+  const { data: catalog = [] } = useQuery(themesQuery());
 
   return (
     <Card>
@@ -20,17 +22,17 @@ export function ThemePreviewCard() {
         </p>
       </div>
       <ul className="grid gap-3 sm:grid-cols-3">
-        {themeIds.map((id) => (
-          <li key={id}>
+        {catalog.map((theme) => (
+          <li key={theme.id}>
             <ThemeOption
-              theme={themes[id]}
-              active={activeId === id}
-              onSelect={() => startPreview(id)}
+              theme={theme}
+              active={activeId === theme.id}
+              onSelect={() => startPreview(toThemeRef(theme))}
             />
           </li>
         ))}
       </ul>
-      {previewId && (
+      {preview && (
         <div>
           <Button variant="outline" size="sm" onClick={endPreview}>
             Voltar ao tema da conta

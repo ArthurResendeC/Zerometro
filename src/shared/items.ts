@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { freeThemeIds, inSeason, isThemeId, type ThemeId, themes } from "./themes";
+import { freeThemeIds, isOfficialThemeId, officialThemes } from "./themes";
 
 // Itens da personalização (temas e pacotes de som): o que existe, de onde vem a posse e o que é
 // de graça. A posse mora na tabela `user_items`; o que é grátis não precisa de linha.
@@ -10,9 +10,9 @@ export const itemKindSchema = z.enum(itemKinds);
 
 /**
  * Como o item chegou: comprado na loja, ganho por insígnia, presente de um amigo, bônus de
- * fundador ou concedido pelo admin.
+ * fundador, concedido pelo admin ou criado pelo próprio perfil (os temas que ele fez).
  */
-export const itemSources = ["purchase", "badge", "gift", "founder", "grant"] as const;
+export const itemSources = ["purchase", "badge", "gift", "founder", "grant", "creator"] as const;
 export type ItemSource = (typeof itemSources)[number];
 export const itemSourceSchema = z.enum(itemSources);
 
@@ -46,38 +46,13 @@ export function isSoundPackId(value: unknown): value is SoundPackId {
   return typeof value === "string" && (soundPackIds as readonly string[]).includes(value);
 }
 
-/**
- * O pacote de som que acompanha cada tema (quem tem o tema leva o pacote junto). Os temas sem
- * pacote próprio usam o mais parecido: bipes para os retrô, senoides para os sóbrios e graves
- * secos para os dramáticos.
- */
-export const themeSoundPack: Record<ThemeId, SoundPackId> = {
-  cartucho: "cartucho",
-  minimal: "minimal",
-  "ladrao-fantasma": "ladrao-fantasma",
-  fosforo: "cartucho",
-  tijolinho: "cartucho",
-  fliperama: "cartucho",
-  "janela-azul": "cartucho",
-  "minimal-claro": "minimal",
-  "alto-contraste": "minimal",
-  caderno: "minimal",
-  "costa-neon": "ladrao-fantasma",
-  cinzas: "ladrao-fantasma",
-  "reino-esquecido": "minimal",
-  "noite-neon": "ladrao-fantasma",
-  submundo: "ladrao-fantasma",
-  "pedra-antiga": "minimal",
-  "mesa-de-cartas": "cartucho",
-  fazendinha: "cartucho",
-  ilha: "minimal",
-  platina: "minimal",
-  abobora: "cartucho",
-  "noite-feliz": "minimal",
-};
+/** O pacote de som de um tema oficial (o derivado usa o da base, ou os sons próprios). */
+export function themeSoundPack(themeId: string): SoundPackId {
+  return isOfficialThemeId(themeId) ? officialThemes[themeId].soundPack : DEFAULT_SOUND_PACK;
+}
 
 export function isItemId(kind: ItemKind, id: unknown): boolean {
-  return kind === "theme" ? isThemeId(id) : isSoundPackId(id);
+  return kind === "theme" ? isOfficialThemeId(id) : isSoundPackId(id);
 }
 
 /** De graça para todo mundo: o tema base (com o pacote de som dele) e o de acessibilidade. */
@@ -108,53 +83,14 @@ export type GrantItemInput = z.infer<typeof grantItemSchema>;
 // Loja
 
 /**
- * Preço em moedas; null = não está à venda (grátis para todos, ou exclusivo de insígnia/fundador).
- * Referência: jogando no ritmo do demo rende ~18 moedas por dia, então 250 ≈ duas semanas.
- * Só cores (paleta) custa menos; os icônicos, mais. Os sazonais só ficam à venda na temporada.
+ * Preço dos pacotes de som; null = não está à venda. O preço dos temas vem do catálogo (seed +
+ * edições do admin; veja `ThemeSummary.price`).
  */
-export const themePrices: Record<ThemeId, number | null> = {
-  cartucho: null,
-  minimal: 250,
-  "ladrao-fantasma": 400,
-  fosforo: 250,
-  tijolinho: 150,
-  fliperama: 250,
-  "janela-azul": 250,
-  "minimal-claro": 150,
-  "alto-contraste": null,
-  caderno: 250,
-  "costa-neon": 400,
-  cinzas: 400,
-  "reino-esquecido": 400,
-  "noite-neon": 400,
-  submundo: 400,
-  "pedra-antiga": 400,
-  "mesa-de-cartas": 400,
-  fazendinha: 400,
-  ilha: 400,
-  // Exclusivo: vai ser prêmio de insígnia (platinar jogos); por ora, só concedido pelo admin.
-  platina: null,
-  abobora: 300,
-  "noite-feliz": 300,
-};
 export const soundPackPrices: Record<SoundPackId, number | null> = {
   cartucho: null,
   minimal: 80,
   "ladrao-fantasma": 80,
 };
-
-/** Preço em `now`, no fuso do perfil (os sazonais saem da vitrine fora da temporada). */
-export function priceOf(
-  kind: ItemKind,
-  id: string,
-  now: Date = new Date(),
-  timeZone?: string,
-): number | null {
-  if (kind === "theme") {
-    return isThemeId(id) && inSeason(id, now, timeZone) ? themePrices[id] : null;
-  }
-  return isSoundPackId(id) ? soundPackPrices[id] : null;
-}
 
 /** Um item na vitrine. */
 export interface ShopItem {
@@ -172,12 +108,14 @@ export interface Shop {
   items: ShopItem[];
 }
 
-export const purchaseSchema = grantItemSchema;
-export type PurchaseInput = GrantItemInput;
+/** Compra: o servidor confere se o item existe e está à venda (os temas vêm do catálogo). */
+export const purchaseSchema = z.object({
+  kind: itemKindSchema,
+  itemId: z.string().min(1).max(64),
+});
+export type PurchaseInput = z.infer<typeof purchaseSchema>;
 
-/** Nome para mostrar de um item. */
-export function itemName(kind: ItemKind, id: string): string {
-  if (kind === "theme" && isThemeId(id)) return themes[id].name;
-  if (kind === "sound_pack" && isSoundPackId(id)) return soundPacks[id].name;
-  return id;
+/** Nome de um pacote de som (o dos temas vem do catálogo). */
+export function soundPackName(id: string): string {
+  return isSoundPackId(id) ? soundPacks[id].name : id;
 }

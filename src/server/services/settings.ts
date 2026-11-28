@@ -4,11 +4,12 @@ import {
   settingsSchema,
   type UpdateSettingsInput,
 } from "../../shared/settings";
-import { itemName } from "../../shared/items";
-import { ItemNotOwnedError } from "../errors";
+import { soundPackName } from "../../shared/items";
+import { ItemNotOwnedError, NotFoundError } from "../errors";
 import { logActivity } from "./activity";
 import type { ServiceContext, UserScope } from "./context";
 import { ownsItem } from "./items";
+import { canUseTheme, getTheme } from "./themes";
 import { getKv, setKv } from "./kv";
 
 const settingsKey = (userId: string) => `settings:${userId}`;
@@ -19,7 +20,7 @@ const settingsKey = (userId: string) => `settings:${userId}`;
  */
 export function getSettings(scope: UserScope): Settings {
   const settings = readStored(scope);
-  if (!ownsItem(scope, "theme", settings.themeId)) settings.themeId = DEFAULT_SETTINGS.themeId;
+  if (!canUseTheme(scope, settings.themeId)) settings.themeId = DEFAULT_SETTINGS.themeId;
   if (settings.soundPackId && !ownsItem(scope, "sound_pack", settings.soundPackId)) {
     settings.soundPackId = null;
   }
@@ -44,12 +45,19 @@ function readStored({ db, userId }: UserScope): Settings {
 }
 
 export function updateSettings(ctx: ServiceContext, patch: UpdateSettingsInput): Settings {
-  if (patch.themeId && !ownsItem(ctx, "theme", patch.themeId)) {
-    throw new ItemNotOwnedError(`Você ainda não tem o tema ${itemName("theme", patch.themeId)}`);
+  if (patch.themeId && !canUseTheme(ctx, patch.themeId)) {
+    const theme = getTheme(ctx.db, patch.themeId);
+    if (!theme) throw new NotFoundError("Tema não encontrado");
+    const base = theme.baseId !== theme.id ? getTheme(ctx.db, theme.baseId) : undefined;
+    throw new ItemNotOwnedError(
+      ownsItem(ctx, "theme", theme.id) && base
+        ? `${theme.name} precisa do tema ${base.name}, que você ainda não tem`
+        : `Você ainda não tem o tema ${theme.name}`,
+    );
   }
   if (patch.soundPackId && !ownsItem(ctx, "sound_pack", patch.soundPackId)) {
     throw new ItemNotOwnedError(
-      `Você ainda não tem o pacote de sons ${itemName("sound_pack", patch.soundPackId)}`,
+      `Você ainda não tem o pacote de sons ${soundPackName(patch.soundPackId)}`,
     );
   }
   const settings = { ...getSettings(ctx), ...patch };

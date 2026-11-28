@@ -1,4 +1,4 @@
-import type { ThemeDef } from "@shared/themes";
+import type { ThemeSummary } from "@shared/themes";
 import { cn } from "@/lib/utils";
 
 /** Um tema para escolher: nome e descrição, com a moldura na cor primária quando ativo. */
@@ -8,7 +8,7 @@ export function ThemeOption({
   disabled,
   onSelect,
 }: {
-  theme: ThemeDef;
+  theme: Pick<ThemeSummary, "name" | "description">;
   active: boolean;
   disabled?: boolean;
   onSelect: () => void;

@@ -24,6 +24,7 @@ import { achievementSources, achievementUnlockOrigins } from "../../shared/achie
 import { progressGoals } from "../../shared/completions";
 import { type CoinEntryDetails, coinReasons } from "../../shared/economy";
 import { itemKinds, itemSources } from "../../shared/items";
+import { type OfficialThemeSeed, themeKinds, themeStatuses } from "../../shared/theme-data";
 import type { CriterionWeights } from "../../shared/rating-criteria";
 import { ratingPresets } from "../../shared/rating-criteria";
 import { type CriterionNotes, ratingModes, type RatingScores } from "../../shared/ratings";
@@ -496,6 +497,70 @@ export const userItems = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("user_items_user_kind_item_idx").on(t.userId, t.kind, t.itemId)],
+);
+
+/**
+ * Temas: os oficiais (seed do repo, reescrito no boot, mais as edições do admin em `data`) e os
+ * derivados de um oficial (da casa ou de um perfil, com tudo em `data`). Os ids oficiais são os
+ * slugs de sempre; os derivados são `u-<n>`. A posse continua em `user_items`.
+ */
+export const themes = sqliteTable(
+  "themes",
+  {
+    id: text("id").primaryKey(),
+    kind: text("kind", { enum: themeKinds }).notNull(),
+    /** Quem criou (só nos de perfil). */
+    ownerId: text("owner_id").references(() => user.id, { onDelete: "set null" }),
+    /** De onde vêm forma, tipografia e efeitos: sempre um oficial (o próprio, nos oficiais). */
+    baseThemeId: text("base_theme_id").notNull(),
+    /** O tema publicado de onde esta variante saiu (vendida à parte). */
+    variantOf: text("variant_of"),
+    status: text("status", { enum: themeStatuses }).notNull(),
+    /** Nome normalizado (minúsculo, sem acento) dos derivados: único na instância. */
+    nameKey: text("name_key"),
+    /** Só nos oficiais: metadados e cores do repo. */
+    seed: text("seed", { mode: "json" }).$type<OfficialThemeSeed>(),
+    /** Oficiais: as edições do admin (parciais). Derivados: o conteúdo inteiro. */
+    data: text("data", { mode: "json" }).$type<Record<string, unknown>>().notNull().default({}),
+    publishedAt: text("published_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("themes_owner_idx").on(t.ownerId),
+    uniqueIndex("themes_name_key_idx").on(t.nameKey),
+    check("themes_seed_only_official", sql`(${t.kind} = 'official') = (${t.seed} is not null)`),
+  ],
+);
+
+/**
+ * Vendas de temas dos perfis (e da casa): quem comprou, o preço, o repasse ao criador e os
+ * lançamentos no livro-razão. É a base de um reembolso futuro (`refunded_at`) e a fila do aviso de
+ * venda ao criador (`notified_at`).
+ */
+export const themeSales = sqliteTable(
+  "theme_sales",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    themeId: text("theme_id")
+      .notNull()
+      .references(() => themes.id),
+    buyerId: userId("buyer_id"),
+    /** Quem recebeu o repasse (null nos temas da casa). */
+    creatorId: text("creator_id").references(() => user.id, { onDelete: "set null" }),
+    price: integer("price").notNull(),
+    creatorShare: integer("creator_share").notNull(),
+    purchaseEntryId: integer("purchase_entry_id").notNull(),
+    saleEntryId: integer("sale_entry_id"),
+    createdAt: createdAt(),
+    /** Quando o criador viu o aviso da venda. */
+    notifiedAt: text("notified_at"),
+    refundedAt: text("refunded_at"),
+  },
+  (t) => [
+    uniqueIndex("theme_sales_theme_buyer_idx").on(t.themeId, t.buyerId),
+    index("theme_sales_creator_idx").on(t.creatorId, t.notifiedAt),
+  ],
 );
 
 /**

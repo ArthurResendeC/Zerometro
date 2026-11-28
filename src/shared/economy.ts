@@ -3,7 +3,14 @@
 // (`reconcileWallet`) lança a diferença como ajuste; nada é apagado.
 
 /** Por que entrou ou saiu moeda. */
-export const coinReasons = ["playtime", "achievement", "purchase", "grant"] as const;
+export const coinReasons = [
+  "playtime",
+  "achievement",
+  "purchase",
+  "grant",
+  "theme_create",
+  "theme_sale",
+] as const;
 export type CoinReason = (typeof coinReasons)[number];
 
 /** Motivos calculados a partir dos dados (sessões, conquistas): recalculáveis a qualquer hora. */
@@ -43,6 +50,25 @@ export function achievementCoins(rarity: number | null): number {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Temas dos perfis (docs/gamificacao/economia.md): criar custa uma taxa, cobrada ao criar o
+// rascunho (e de novo em cada variante); cada venda repassa uma parte ao criador e o resto sai de
+// circulação.
+
+/** Taxa para criar um tema (ou uma variante). */
+export const THEME_CREATE_FEE = 200;
+/** Parte do preço que vai para o criador a cada venda. */
+export const THEME_CREATOR_SHARE = 0.7;
+/** Faixa de preço de um tema de perfil. */
+export const THEME_PRICE = { min: 50, max: 400 } as const;
+/** Temas em rascunho ou à venda que um perfil pode ter ao mesmo tempo. */
+export const MAX_ACTIVE_THEMES = 10;
+
+/** Moedas que o criador recebe numa venda (arredonda para baixo). */
+export function creatorShare(price: number): number {
+  return Math.floor(price * THEME_CREATOR_SHARE);
+}
+
+// ---------------------------------------------------------------------------------------------
 // Carteira (o que a API devolve)
 
 /** Detalhes de um lançamento, para a interface descrever ("2h de jogo em 27/11"). */
@@ -56,6 +82,8 @@ export interface CoinEntryDetails {
   rarity?: number | null;
   /** Ajuste de um lançamento anterior (sessão editada/apagada, regra mudou). */
   adjustment?: boolean;
+  /** theme_sale: quem comprou (@apelido ou nome). */
+  buyer?: string | null;
 }
 
 export interface CoinEntry {

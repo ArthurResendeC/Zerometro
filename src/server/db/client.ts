@@ -6,6 +6,7 @@ import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import { DEFAULT_TIME_ZONE } from "../../shared/dates";
 import { runDataMigrations } from "./data-migrations";
 import * as schema from "./schema";
+import { syncOfficialThemes } from "./theme-seed";
 
 export const MIGRATIONS_FOLDER = join(import.meta.dir, "migrations");
 
@@ -28,8 +29,8 @@ export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export type DbOrTx = Db | Tx;
 
 /**
- * Migrations do Drizzle e, com a pasta do projeto (schema atual), as migrations de dados em TS.
- * `timeZone` é o do usuário (para os dias das sessões).
+ * Migrations do Drizzle e, com a pasta do projeto (schema atual), as migrations de dados em TS e
+ * o seed dos temas oficiais. `timeZone` é o do usuário (para os dias das sessões).
  */
 export function runMigrations(
   db: Db,
@@ -37,7 +38,10 @@ export function runMigrations(
   timeZone: string = DEFAULT_TIME_ZONE,
 ) {
   migrate(db, { migrationsFolder });
-  if (migrationsFolder === MIGRATIONS_FOLDER) runDataMigrations(db, timeZone);
+  if (migrationsFolder === MIGRATIONS_FOLDER) {
+    runDataMigrations(db, timeZone);
+    syncOfficialThemes(db);
+  }
 }
 
 /** Banco em memória já migrado, para testes. */

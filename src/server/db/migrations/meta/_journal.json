@@ -134,6 +134,20 @@
       "when": 1795856041319,
       "tag": "0018_moedas",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1795902011883,
+      "tag": "0019_temas",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1795902744921,
+      "tag": "0020_temas-dos-perfis",
+      "breakpoints": true
     }
   ]
 }

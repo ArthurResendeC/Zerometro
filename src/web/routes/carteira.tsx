@@ -135,5 +135,11 @@ function describe({ reason, details }: CoinEntry): string {
       return details.title ? `Compra: ${details.title}` : "Compra na loja";
     case "grant":
       return "Moedas concedidas";
+    case "theme_create":
+      return details.title ? `Criação do tema ${details.title}` : "Criação de tema";
+    case "theme_sale": {
+      const buyer = details.buyer ? ` para ${details.buyer}` : "";
+      return `Venda do tema ${details.title ?? ""}${buyer}`;
+    }
   }
 }

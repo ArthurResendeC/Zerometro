@@ -32,7 +32,6 @@ import type {
 } from "@shared/sessions";
 import type { UpdateSettingsInput } from "@shared/settings";
 import type { PurchaseInput } from "@shared/items";
-import { isThemeId } from "@shared/themes";
 import {
   type LinkSteamProfileInput,
   STEAM_SYNC_GAMES_BATCH,
@@ -444,6 +443,16 @@ export const shopQuery = () =>
     queryFn: () => unwrap(api.shop.$get()),
   });
 
+export const themeKeys = { all: ["themes"] as const };
+
+/** Catálogo de temas (oficiais e do grupo) com o que vale agora, a posse e o preço. */
+export const themesQuery = () =>
+  queryOptions({
+    queryKey: themeKeys.all,
+    queryFn: async () => (await unwrap(api.themes.$get())).themes,
+    staleTime: 5 * 60_000,
+  });
+
 /**
  * Compra com moedas: atualiza a vitrine, a carteira e os itens do perfil. Um tema comprado já
  * entra em uso na conta e encerra a prévia. Tudo aqui (e não no componente): o botão de comprar
@@ -455,7 +464,7 @@ export function usePurchase() {
   return useMutation({
     mutationFn: async (input: PurchaseInput) => {
       const shop = await unwrap(api.shop.purchase.$post({ json: input }));
-      if (input.kind !== "theme" || !isThemeId(input.itemId)) return { shop, settings: null };
+      if (input.kind !== "theme") return { shop, settings: null };
       // A compra já valeu; se aplicar o tema falhar, ele continua escolhível em Aparência.
       const settings = await unwrap(api.settings.$patch({ json: { themeId: input.itemId } })).then(
         (res) => res.settings,
@@ -477,6 +486,7 @@ export function usePurchase() {
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: walletQuery().queryKey }),
         queryClient.invalidateQueries({ queryKey: itemsQuery().queryKey }),
+        queryClient.invalidateQueries({ queryKey: themeKeys.all }),
       ]);
     },
     onError,

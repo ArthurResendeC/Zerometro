@@ -1,7 +1,7 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { isSoundPackId, type ShopItem } from "@shared/items";
-import { isThemeId, themeCategories, themeCategoryLabels, themes } from "@shared/themes";
+import { type ThemeSummary, themeCategories, themeCategoryLabels } from "@shared/themes";
 import { CoinIcon, PlayIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -9,23 +9,25 @@ import { useAudioSettings } from "@/features/audio/audio-settings-store";
 import { previewSound } from "@/features/audio/sounds";
 import { PurchaseButton } from "@/features/shop/purchase-button";
 import { formatCount } from "@/lib/format";
-import { settingsQuery, shopQuery, useUpdateSettings } from "@/lib/queries";
-import { useTheme } from "@/lib/theme";
+import { settingsQuery, shopQuery, themesQuery, useUpdateSettings } from "@/lib/queries";
+import { toThemeRef, useTheme } from "@/lib/theme";
 
 export const Route = createFileRoute("/loja")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(shopQuery()),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(shopQuery()),
+      context.queryClient.ensureQueryData(themesQuery()),
+    ]),
   component: ShopPage,
 });
 
 function ShopPage() {
   const { data: shop } = useSuspenseQuery(shopQuery());
+  const { data: catalog } = useSuspenseQuery(themesQuery());
+  // Na vitrine: o que está à venda e o que o perfil já tem.
+  const shown = catalog.filter((t) => t.price !== null || t.owned);
   const themeGroups = themeCategories
-    .map((category) => ({
-      category,
-      items: shop.items.filter(
-        (i) => i.kind === "theme" && isThemeId(i.id) && themes[i.id].category === category,
-      ),
-    }))
+    .map((category) => ({ category, items: shown.filter((t) => t.category === category) }))
     .filter((group) => group.items.length > 0);
   const packItems = shop.items.filter((i) => i.kind === "sound_pack");
 
@@ -55,9 +57,9 @@ function ShopPage() {
             Temas · {themeCategoryLabels[category]}
           </h2>
           <ul className="grid gap-4 sm:grid-cols-2">
-            {items.map((item) => (
-              <li key={item.id} className="min-w-0">
-                <ThemeCard item={item} balance={shop.balance} />
+            {items.map((theme) => (
+              <li key={theme.id} className="min-w-0">
+                <ThemeCard theme={theme} balance={shop.balance} />
               </li>
             ))}
           </ul>
@@ -82,34 +84,38 @@ function ShopPage() {
   );
 }
 
-function ThemeCard({ item, balance }: { item: ShopItem; balance: number }) {
+function ThemeCard({ theme, balance }: { theme: ThemeSummary; balance: number }) {
   const { data: settings } = useQuery(settingsQuery());
-  const { activeId, previewId, startPreview, endPreview } = useTheme();
+  const { activeId, preview, startPreview, endPreview } = useTheme();
   const applyTheme = useUpdateSettings();
-  if (!isThemeId(item.id)) return null;
-  const theme = themes[item.id];
-  const inUse = settings?.themeId === item.id;
+  const inUse = settings?.themeId === theme.id;
+  const item: ShopItem = {
+    kind: "theme",
+    id: theme.id,
+    name: theme.name,
+    description: theme.description,
+    price: theme.price,
+    owned: theme.owned,
+  };
 
   return (
     <Card className="h-full">
       <Swatch colors={theme.swatch} />
       <div className="space-y-1">
-        <h3 className="display-sm">{item.name}</h3>
-        <p className="text-sm text-muted-foreground">{item.description}</p>
+        <h3 className="display-sm">{theme.name}</h3>
+        <p className="text-sm text-muted-foreground">{theme.description}</p>
       </div>
       <div className="mt-auto flex flex-wrap items-center">
-        {item.owned ? (
-          inUse && !previewId ? (
+        {theme.owned ? (
+          inUse && !preview ? (
             <span className="display-xs px-1 py-2 text-muted-foreground">Em uso</span>
           ) : (
             <Button
               size="sm"
               disabled={applyTheme.isPending}
-              onClick={() => {
-                if (isThemeId(item.id)) {
-                  applyTheme.mutate({ themeId: item.id }, { onSuccess: () => endPreview() });
-                }
-              }}
+              onClick={() =>
+                applyTheme.mutate({ themeId: theme.id }, { onSuccess: () => endPreview() })
+              }
             >
               Usar
             </Button>
@@ -119,13 +125,13 @@ function ThemeCard({ item, balance }: { item: ShopItem; balance: number }) {
             <Button
               size="sm"
               variant="outline"
-              disabled={activeId === item.id}
-              onClick={() => startPreview(theme.id)}
+              disabled={activeId === theme.id}
+              onClick={() => startPreview(toThemeRef(theme))}
             >
-              {activeId === item.id ? "Experimentando" : "Experimentar"}
+              {activeId === theme.id ? "Experimentando" : "Experimentar"}
             </Button>
-            {item.price !== null && (
-              <PurchaseButton item={{ ...item, price: item.price }} balance={balance} />
+            {theme.price !== null && (
+              <PurchaseButton item={{ ...item, price: theme.price }} balance={balance} />
             )}
           </>
         )}

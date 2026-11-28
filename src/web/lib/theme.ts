@@ -1,34 +1,78 @@
-// Tema ativo: atributos do <html> (data-theme, data-mode), fontes do tema e <meta theme-color>.
-// O tema da conta vem dos ajustes (ThemeSync); uma prévia (a de desenvolvimento,
-// e a da loja no futuro) vale por cima dele até ser encerrada. O script inline do index.html
-// aplica o último tema antes da primeira pintura. Contrato: docs/gamificacao/temas-contrato.md.
+// Tema ativo: atributos do <html> (data-theme, data-theme-base, data-mode), o CSS de cores do
+// tema (gerado pelo servidor), as fontes e a <meta theme-color>. O tema da conta vem dos ajustes
+// (ThemeSync); uma prévia (a da loja e a de desenvolvimento) vale por cima dele até ser encerrada.
+// O script inline do index.html aplica o último tema (com o CSS guardado) antes da primeira
+// pintura. Contrato: docs/gamificacao/temas-contrato.md.
 
 import { create } from "zustand";
-import { type SoundPackId, themeSoundPack } from "@shared/items";
-import { DEFAULT_THEME, isThemeId, type ThemeId, type ThemeMode, themes } from "@shared/themes";
+import { DEFAULT_SOUND_PACK, type SoundPackId } from "@shared/items";
+import {
+  DEFAULT_THEME,
+  officialThemes,
+  THEME_ID_PATTERN,
+  type ThemeMode,
+  type ThemeSummary,
+  themeCssUrl,
+} from "@shared/themes";
 
 export type { ThemeMode };
 
-/** O que o script inline do index.html lê: já resolvido, para ele não precisar do registro. */
+/** O mínimo para aplicar um tema (vem do catálogo, `GET /api/themes`). */
+export type ThemeRef = Pick<
+  ThemeSummary,
+  "id" | "baseId" | "name" | "mode" | "fontsHref" | "themeColor" | "version" | "soundPack"
+>;
+
+export function toThemeRef(theme: ThemeSummary): ThemeRef {
+  const { id, baseId, name, mode, fontsHref, themeColor, version, soundPack } = theme;
+  return { id, baseId, name, mode, fontsHref, themeColor, version, soundPack };
+}
+
+/** O tema base antes de o catálogo chegar: as cores dele já estão no styles.css. */
+const baseDef = officialThemes[DEFAULT_THEME];
+export const DEFAULT_THEME_REF: ThemeRef = {
+  id: DEFAULT_THEME,
+  baseId: DEFAULT_THEME,
+  name: baseDef.name,
+  mode: baseDef.modes[0]!,
+  fontsHref: baseDef.fontsHref,
+  themeColor: baseDef.themeColor[baseDef.modes[0]!] ?? null,
+  version: "",
+  soundPack: baseDef.soundPack,
+};
+
+/** O que o script inline do index.html lê: já resolvido, para ele não precisar do catálogo. */
 export const THEME_STORAGE_KEY = "zerometro:theme";
-interface StoredTheme {
-  id: ThemeId;
-  mode: ThemeMode;
-  fontsHref: string | null;
-  themeColor: string | null;
+interface StoredTheme extends ThemeRef {
+  /** CSS de cores do tema (gerado pelo servidor), injetado antes da primeira pintura. */
+  css: string | null;
   /** Tema da conta guardado junto, para voltar a ele ao fim de uma prévia antes dos ajustes chegarem. */
-  accountId?: ThemeId;
+  account?: ThemeRef;
   /** Este tema é uma prévia (não é o da conta). */
   preview?: boolean;
 }
 
 const FONTS_LINK_ID = "theme-fonts";
+const TOKENS_STYLE_ID = "theme-tokens";
+
+function isRef(value: unknown): value is ThemeRef {
+  const ref = value as Partial<ThemeRef> | null;
+  return (
+    typeof ref?.id === "string" &&
+    THEME_ID_PATTERN.test(ref.id) &&
+    typeof ref.baseId === "string" &&
+    THEME_ID_PATTERN.test(ref.baseId) &&
+    (ref.mode === "dark" || ref.mode === "light")
+  );
+}
 
 function readStored(): StoredTheme | null {
   try {
     const raw = localStorage.getItem(THEME_STORAGE_KEY);
     const parsed = raw ? (JSON.parse(raw) as Partial<StoredTheme>) : null;
-    return parsed && isThemeId(parsed.id) ? (parsed as StoredTheme) : null;
+    return isRef(parsed)
+      ? ({ ...parsed, soundPack: parsed.soundPack ?? DEFAULT_SOUND_PACK } as StoredTheme)
+      : null;
   } catch {
     return null;
   }
@@ -43,104 +87,161 @@ function writeStored(value: StoredTheme | null) {
   }
 }
 
-function resolve(id: ThemeId): Omit<StoredTheme, "accountId" | "preview"> {
-  const def = themes[id];
-  const mode = def.modes[0]!;
-  return { id, mode, fontsHref: def.fontsHref, themeColor: def.themeColor[mode] ?? null };
+// ---------------------------------------------------------------------------------------------
+// CSS de cores
+
+/** CSS já baixado, por id e versão. */
+const cssCache = new Map<string, string>();
+const cacheKey = (ref: Pick<ThemeRef, "id" | "version">) => `${ref.id}@${ref.version}`;
+
+/** O CSS de cores do tema (do cache ou do servidor); null se não deu para baixar. */
+async function loadCss(ref: ThemeRef): Promise<string | null> {
+  if (!ref.version) return null;
+  const cached = cssCache.get(cacheKey(ref));
+  if (cached !== undefined) return cached;
+  try {
+    const res = await fetch(themeCssUrl(ref), { credentials: "same-origin" });
+    if (!res.ok) return null;
+    const css = await res.text();
+    cssCache.set(cacheKey(ref), css);
+    return css;
+  } catch {
+    return null;
+  }
 }
 
-/** Aplica um tema no documento: atributos, fontes e cor da barra do navegador. */
-function applyToDocument(id: ThemeId) {
-  const theme = resolve(id);
+/** Aplica um tema no documento: CSS de cores, atributos, fontes e cor da barra do navegador. */
+function applyToDocument(ref: ThemeRef, css: string | null) {
   const root = document.documentElement;
-  root.dataset.theme = theme.id;
-  root.dataset.mode = theme.mode;
+  let style = document.getElementById(TOKENS_STYLE_ID) as HTMLStyleElement | null;
+  if (css) {
+    if (!style) {
+      style = document.createElement("style");
+      style.id = TOKENS_STYLE_ID;
+      document.head.append(style);
+    }
+    if (style.textContent !== css) style.textContent = css;
+  } else if (ref.id === DEFAULT_THEME) {
+    style?.remove();
+  }
+  root.dataset.theme = ref.id;
+  root.dataset.themeBase = ref.baseId;
+  root.dataset.mode = ref.mode;
 
   let link = document.getElementById(FONTS_LINK_ID) as HTMLLinkElement | null;
-  if (theme.fontsHref) {
+  if (ref.fontsHref) {
     if (!link) {
       link = document.createElement("link");
       link.id = FONTS_LINK_ID;
       link.rel = "stylesheet";
       document.head.append(link);
     }
-    if (link.href !== theme.fontsHref) link.href = theme.fontsHref;
+    if (link.href !== ref.fontsHref) link.href = ref.fontsHref;
   } else {
     link?.remove();
   }
 
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  if (meta && theme.themeColor) meta.content = theme.themeColor;
+  if (meta && ref.themeColor) meta.content = ref.themeColor;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Estado
 
 interface ThemeState {
   /** Tema dos ajustes da conta. */
-  accountId: ThemeId;
+  account: ThemeRef;
   /** Pacote de sons escolhido na conta (null = o do tema). */
   accountSoundPack: SoundPackId | null;
   /** Tema em prévia, por cima do da conta (null = sem prévia). */
-  previewId: ThemeId | null;
+  preview: ThemeRef | null;
   /** O que está na tela: a prévia, se houver, senão o da conta. */
-  activeId: ThemeId;
+  activeId: string;
   /** Sincroniza com os ajustes da conta (não interrompe uma prévia). */
-  setAccount: (themeId: ThemeId, soundPack: SoundPackId | null) => void;
+  setAccount: (theme: ThemeRef, soundPack: SoundPackId | null) => void;
   /** Mostra um tema sem salvar na conta. */
-  startPreview: (id: ThemeId) => void;
+  startPreview: (theme: ThemeRef) => void;
   endPreview: () => void;
 }
 
-function sync(state: Pick<ThemeState, "accountId" | "accountSoundPack" | "previewId">) {
-  const activeId = state.previewId ?? state.accountId;
-  if (typeof document !== "undefined") {
-    applyToDocument(activeId);
-    const isBase = activeId === DEFAULT_THEME && !state.previewId;
-    writeStored(
-      isBase
-        ? null
-        : { ...resolve(activeId), accountId: state.accountId, preview: Boolean(state.previewId) },
-    );
-  }
-  return activeId;
-}
+type Layers = Pick<ThemeState, "account" | "accountSoundPack" | "preview">;
+
+const sameRef = (a: ThemeRef | null, b: ThemeRef | null) =>
+  a === b || (a !== null && b !== null && a.id === b.id && a.version === b.version);
 
 /** Pacote de sons que vale agora: na prévia, o do tema em prévia; fora dela, a escolha da conta. */
-export function activeSoundPack(
-  state: Pick<ThemeState, "accountId" | "accountSoundPack" | "previewId">,
-): SoundPackId {
-  return state.previewId
-    ? themeSoundPack[state.previewId]
-    : (state.accountSoundPack ?? themeSoundPack[state.accountId]);
+export function activeSoundPack(state: Layers): SoundPackId {
+  return state.preview
+    ? state.preview.soundPack
+    : (state.accountSoundPack ?? state.account.soundPack);
+}
+
+/** A última troca pedida: um CSS que chega atrasado não sobrescreve uma troca mais nova. */
+let applying = 0;
+
+async function sync(layers: Layers) {
+  if (typeof document === "undefined") return;
+  const ticket = ++applying;
+  const active = layers.preview ?? layers.account;
+  // Baixa o CSS antes de trocar os atributos: sem piscar as cores de um tema na forma de outro.
+  const css = await loadCss(active);
+  if (ticket !== applying) return;
+  applyToDocument(active, css);
+  const isBase = active.id === DEFAULT_THEME && !layers.preview && !css;
+  writeStored(
+    isBase ? null : { ...active, css, account: layers.account, preview: Boolean(layers.preview) },
+  );
 }
 
 export const useTheme = create<ThemeState>((set, get) => {
   const stored = typeof document === "undefined" ? null : readStored();
-  const accountId = stored?.preview
-    ? (stored.accountId ?? DEFAULT_THEME)
-    : (stored?.id ?? DEFAULT_THEME);
-  const previewId = stored?.preview ? stored.id : null;
-  const initial = { accountId, accountSoundPack: null, previewId };
+  if (stored?.css && stored.version) cssCache.set(cacheKey(stored), stored.css);
+  const storedRef = stored && toRef(stored);
+  const account = stored?.preview
+    ? isRef(stored.account)
+      ? stored.account
+      : DEFAULT_THEME_REF
+    : (storedRef ?? DEFAULT_THEME_REF);
+  const preview = stored?.preview ? storedRef : null;
+
+  const update = (next: Layers) => {
+    set({ ...next, activeId: (next.preview ?? next.account).id });
+    void sync(next);
+  };
 
   return {
-    ...initial,
-    activeId: previewId ?? accountId,
-    setAccount: (themeId, soundPack) => {
-      const { accountId: current, accountSoundPack, previewId: preview } = get();
-      if (current === themeId && accountSoundPack === soundPack) return;
-      const next = { accountId: themeId, accountSoundPack: soundPack, previewId: preview };
-      set({ ...next, activeId: sync(next) });
+    account,
+    accountSoundPack: null,
+    preview,
+    activeId: (preview ?? account).id,
+    setAccount: (theme, soundPack) => {
+      const { account: current, accountSoundPack, preview: previewing } = get();
+      if (sameRef(current, theme) && accountSoundPack === soundPack) return;
+      update({
+        account: theme,
+        accountSoundPack: soundPack,
+        preview: previewing && previewing.id === theme.id ? null : previewing,
+      });
     },
-    startPreview: (id) => {
-      const { accountId: account, accountSoundPack } = get();
-      const next = { accountId: account, accountSoundPack, previewId: id === account ? null : id };
-      set({ ...next, activeId: sync(next) });
+    startPreview: (theme) => {
+      const { account: current, accountSoundPack } = get();
+      update({
+        account: current,
+        accountSoundPack,
+        preview: theme.id === current.id ? null : theme,
+      });
     },
     endPreview: () => {
-      const { accountId: account, accountSoundPack } = get();
-      const next = { accountId: account, accountSoundPack, previewId: null };
-      set({ ...next, activeId: sync(next) });
+      const { account: current, accountSoundPack } = get();
+      update({ account: current, accountSoundPack, preview: null });
     },
   };
 });
+
+function toRef(stored: StoredTheme): ThemeRef {
+  const { id, baseId, name, mode, fontsHref, themeColor, version, soundPack } = stored;
+  return { id, baseId, name: name ?? id, mode, fontsHref, themeColor, version, soundPack };
+}
 
 /** Modo (claro/escuro) do tema ativo, para o que não lê o CSS (ex.: o sonner). */
 export function currentMode(): ThemeMode {

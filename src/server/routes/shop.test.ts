@@ -43,7 +43,8 @@ describe("/api/shop", () => {
     const settings = await request("/api/settings", json({ themeId: "minimal" }, "PATCH"));
     expect(settings.status).toBe(200);
 
+    // Os temas vêm do catálogo (banco): um id que não existe é 404, não erro de validação.
     const unknown = await request("/api/shop/purchase", json({ kind: "theme", itemId: "nada" }));
-    expect(unknown.status).toBe(400);
+    expect(unknown.status).toBe(404);
   });
 });

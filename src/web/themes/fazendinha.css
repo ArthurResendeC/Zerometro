@@ -2,7 +2,7 @@
    cards de pergaminho com moldura de madeira, tons quentes de fim de tarde. Títulos em Pixelify
    Sans e texto em Merriweather. */
 
-:root[data-theme="fazendinha"] {
+:root[data-theme-base="fazendinha"] {
   /* Tipografia */
   --body-font: "Merriweather", ui-serif, Georgia, serif;
   --display-font: "Pixelify Sans", ui-monospace, monospace;
@@ -43,7 +43,7 @@
   --frame-spread: 3px;
   --frame-thin-offset: 0px;
   --frame-thin-spread: 2px;
-  --drop: 0 4px 0 0 rgb(74 42 16 / 0.4);
+  --drop: 0 4px 0 0 rgb(from var(--pixel-shadow) r g b / 0.4);
   --bevel-size: 4px;
   --sunken-size: 3px;
   --press-translate: 0 3px;
@@ -57,9 +57,21 @@
 
   /* Textura: tábuas de madeira (juntas e veios) */
   --page-texture:
-    repeating-linear-gradient(0deg, transparent 0 46px, rgb(110 60 20 / 0.18) 46px 48px),
-    repeating-linear-gradient(0deg, transparent 0 9px, rgb(110 60 20 / 0.05) 9px 10px),
-    repeating-linear-gradient(90deg, transparent 0 237px, rgb(110 60 20 / 0.12) 237px 239px);
+    repeating-linear-gradient(
+      0deg in srgb,
+      transparent 0 46px,
+      rgb(from var(--fx-wood) r g b / 0.18) 46px 48px
+    ),
+    repeating-linear-gradient(
+      0deg in srgb,
+      transparent 0 9px,
+      rgb(from var(--fx-wood) r g b / 0.05) 9px 10px
+    ),
+    repeating-linear-gradient(
+      90deg in srgb,
+      transparent 0 237px,
+      rgb(from var(--fx-wood) r g b / 0.12) 237px 239px
+    );
   --page-texture-size: auto;
   --overlay-texture: none;
   --card-ridge: repeating-linear-gradient(90deg, var(--border) 0 6px, transparent 6px 10px);
@@ -73,62 +85,4 @@
   --ease-ui: steps(3);
   --ease-reveal: steps(5);
   --ease-progress: steps(12);
-}
-
-:root[data-theme="fazendinha"][data-mode="light"] {
-  --background: #e9c891;
-  --foreground: #3b2311;
-  --card: #fbe8c0;
-  --card-foreground: #3b2311;
-  --popover: #fdf0d2;
-  --popover-foreground: #3b2311;
-  --primary: #8a3a0f;
-  --primary-foreground: #ffffff;
-  --primary-shade: #5e2608;
-  --secondary: #f0d39c;
-  --secondary-foreground: #3b2311;
-  --muted: #f0d6a4;
-  --muted-foreground: #6b4a2a;
-  --accent: #f5dcaa;
-  --accent-foreground: #3b2311;
-  --destructive: #9e1f28;
-  --destructive-foreground: #ffffff;
-  --border: #8a4b1f;
-  --input: #8a4b1f;
-  --ring: #165a8a;
-  --pixel-shadow: #4a2a10;
-  --info: #165a8a;
-  --chart-1: #b8541c;
-  --chart-2: #2f7d3a;
-  --chart-3: #165a8a;
-  --chart-4: #c99a12;
-  --chart-5: #8a3f9e;
-  --status-playing: #b8541c;
-  --status-playing-foreground: #ffffff;
-  --status-endless: #b0306a;
-  --status-endless-foreground: #ffffff;
-  --status-finished: #2f7d3a;
-  --status-finished-foreground: #ffffff;
-  --status-backlog: #165a8a;
-  --status-backlog-foreground: #ffffff;
-  --status-wishlist: #7a3f9e;
-  --status-wishlist-foreground: #ffffff;
-  --status-paused: #e0b02a;
-  --status-paused-foreground: #3b2311;
-  --status-dropped: #7a6650;
-  --status-dropped-foreground: #ffffff;
-  --score-good: #2f7d3a;
-  --score-good-foreground: #ffffff;
-  --score-mixed: #e0b02a;
-  --score-mixed-foreground: #3b2311;
-  --score-bad: #b3262f;
-  --score-bad-foreground: #ffffff;
-  --heat-0: #f0d6a4;
-  --heat-1: #c8d98a;
-  --heat-2: #8fbf5a;
-  --heat-3: #4f9a3a;
-  --heat-4: #2a6a22;
-  --flame: #e06a1a;
-  --flame-core: #ffcf3a;
-  --coin: #5f4800;
 }

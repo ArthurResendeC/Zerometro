@@ -1,7 +1,7 @@
 /* Tema Ilha (icônico, claro, homenagem aos simuladores de vida numa ilha): pastel, bolinhas no
    fundo, tudo bem redondo, botões em pílula que afundam e quicam. Nunito em tudo. */
 
-:root[data-theme="ilha"] {
+:root[data-theme-base="ilha"] {
   /* Tipografia */
   --body-font: "Nunito", ui-rounded, ui-sans-serif, system-ui, sans-serif;
   --display-font: "Nunito", ui-rounded, ui-sans-serif, system-ui, sans-serif;
@@ -56,8 +56,8 @@
 
   /* Textura: bolinhas em duas camadas desencontradas */
   --page-texture:
-    radial-gradient(circle, rgb(13 127 110 / 0.09) 4px, transparent 4.5px),
-    radial-gradient(circle, rgb(242 155 56 / 0.09) 4px, transparent 4.5px);
+    radial-gradient(circle in srgb, rgb(from var(--fx-dots-1) r g b / 0.09) 4px, transparent 4.5px),
+    radial-gradient(circle in srgb, rgb(from var(--fx-dots-2) r g b / 0.09) 4px, transparent 4.5px);
   --page-texture-size: 36px 36px;
   --overlay-texture: none;
   --card-ridge: repeating-linear-gradient(90deg, var(--primary) 0 6px, transparent 6px 12px);
@@ -75,7 +75,7 @@
 }
 
 /* A segunda camada de bolinhas fica no meio da primeira. */
-:root[data-theme="ilha"] body {
+:root[data-theme-base="ilha"] body {
   background-position:
     0 0,
     18px 18px;
@@ -85,62 +85,4 @@
   50% {
     transform: translateY(-3px);
   }
-}
-
-:root[data-theme="ilha"][data-mode="light"] {
-  --background: #f7f1df;
-  --foreground: #4a3f2f;
-  --card: #fffcf2;
-  --card-foreground: #4a3f2f;
-  --popover: #fffcf2;
-  --popover-foreground: #4a3f2f;
-  --primary: #0b7465;
-  --primary-foreground: #ffffff;
-  --primary-shade: #075a4e;
-  --secondary: #f1e8cc;
-  --secondary-foreground: #4a3f2f;
-  --muted: #f1e8cc;
-  --muted-foreground: #74654d;
-  --accent: #e3f3ec;
-  --accent-foreground: #4a3f2f;
-  --destructive: #c43a4f;
-  --destructive-foreground: #ffffff;
-  --border: #e0d2ac;
-  --input: #d1c196;
-  --ring: #f29b38;
-  --pixel-shadow: #dccfa8;
-  --info: #1a6aa3;
-  --chart-1: #0d7f6e;
-  --chart-2: #f29b38;
-  --chart-3: #5b8ee6;
-  --chart-4: #e66b9a;
-  --chart-5: #9a7be0;
-  --status-playing: #0d7f6e;
-  --status-playing-foreground: #ffffff;
-  --status-endless: #c2407a;
-  --status-endless-foreground: #ffffff;
-  --status-finished: #357a22;
-  --status-finished-foreground: #ffffff;
-  --status-backlog: #1a6aa3;
-  --status-backlog-foreground: #ffffff;
-  --status-wishlist: #7d55c7;
-  --status-wishlist-foreground: #ffffff;
-  --status-paused: #f5c33b;
-  --status-paused-foreground: #4a3f2f;
-  --status-dropped: #74684f;
-  --status-dropped-foreground: #ffffff;
-  --score-good: #357a22;
-  --score-good-foreground: #ffffff;
-  --score-mixed: #f5c33b;
-  --score-mixed-foreground: #4a3f2f;
-  --score-bad: #c43a4f;
-  --score-bad-foreground: #ffffff;
-  --heat-0: #f1e8cc;
-  --heat-1: #c8ead9;
-  --heat-2: #86d1b4;
-  --heat-3: #2fae90;
-  --heat-4: #0d7f6e;
-  --flame: #f2803a;
-  --flame-core: #ffd54a;
-  --coin: #855c00;
 }

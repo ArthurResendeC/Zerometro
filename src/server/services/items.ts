@@ -8,7 +8,7 @@ import {
   type OwnedItem,
   themeSoundPack,
 } from "../../shared/items";
-import { freeThemeIds, isThemeId } from "../../shared/themes";
+import { freeThemeIds, isOfficialThemeId } from "../../shared/themes";
 import type { DbOrTx } from "../db/client";
 import { user, userItems } from "../db/schema";
 import { NotFoundError } from "../errors";
@@ -91,8 +91,8 @@ export function grantItemIn(
   if (!target) throw new NotFoundError("Perfil não encontrado");
 
   const grants: { kind: ItemKind; itemId: string }[] = [input];
-  if (input.kind === "theme" && isThemeId(input.itemId)) {
-    grants.push({ kind: "sound_pack", itemId: themeSoundPack[input.itemId] });
+  if (input.kind === "theme" && isOfficialThemeId(input.itemId)) {
+    grants.push({ kind: "sound_pack", itemId: themeSoundPack(input.itemId) });
   }
 
   let created = false;
