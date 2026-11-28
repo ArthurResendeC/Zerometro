@@ -502,6 +502,8 @@ export interface ThemeSummary {
   soundPack: SoundPackId;
   /** O tema tem sons próprios (em `/api/themes/<id>/sounds`). */
   customSounds: boolean;
+  /** Muda quando os sons próprios mudam (null = sem sons próprios): vai na URL dos sons. */
+  soundsVersion: string | null;
   /** Preço de tabela, sem olhar temporada nem status (o que o editor mostra). */
   listPrice: number | null;
   /** Preço agora (fora da temporada, null); null = não está à venda. */
@@ -521,4 +523,9 @@ export interface ThemeCatalog {
 /** URL do CSS de cores de um tema (gerado pelo servidor). */
 export function themeCssUrl(theme: Pick<ThemeSummary, "id" | "version">): string {
   return `/api/themes/${theme.id}.css?v=${theme.version}`;
+}
+
+/** Os sons próprios de um tema (só quando `soundsVersion` não é null). */
+export function themeSoundsUrl(id: string, soundsVersion: string): string {
+  return `/api/themes/${id}/sounds?v=${soundsVersion}`;
 }

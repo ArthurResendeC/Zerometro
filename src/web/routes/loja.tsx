@@ -6,7 +6,7 @@ import { CoinIcon, PlayIcon } from "@/components/icons";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAudioSettings } from "@/features/audio/audio-settings-store";
-import { previewSound } from "@/features/audio/sounds";
+import { packSource, previewSound } from "@/features/audio/sounds";
 import { PurchaseButton } from "@/features/shop/purchase-button";
 import { themeStatusLabels } from "@/features/theme-editor/status";
 import { formatCount } from "@/lib/format";
@@ -158,6 +158,7 @@ function ThemeCard({
           <p className="text-sm">
             {theme.creator ? `por @${theme.creator.handle}` : "da casa"}
             {base && <span className="text-muted-foreground"> · base {base.name}</span>}
+            {theme.customSounds && <span className="text-muted-foreground"> · sons próprios</span>}
             {theme.mine && (
               <span className="text-muted-foreground"> · {themeStatusLabels[theme.status]}</span>
             )}
@@ -243,7 +244,9 @@ function SoundPackCard({ item, balance }: { item: ShopItem; balance: number }) {
           variant="outline"
           aria-label={`Ouvir ${item.name}`}
           // Ouvir é pedido explícito: toca mesmo com os efeitos desligados (num volume audível).
-          onClick={() => void previewSound(pack, "game-finished", Math.max(volume, 0.4))}
+          onClick={() =>
+            void previewSound(packSource(pack), "game-finished", Math.max(volume, 0.4))
+          }
         >
           <PlayIcon /> Ouvir
         </Button>

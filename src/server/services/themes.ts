@@ -75,8 +75,10 @@ function cssFor(id: string, colors: EffectiveTheme["colors"]): { css: string; ve
   const css = Object.entries(colors)
     .map(([mode, tokens]) => renderThemeCss(id, mode as ThemeMode, tokens!))
     .join("");
-  return { css, version: createHash("sha256").update(css).digest("hex").slice(0, 12) };
+  return { css, version: hashOf(css) };
 }
+
+const hashOf = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 12);
 
 /** Oficial: o seed com as edições do admin por cima (as cores, no modo que o app usa). */
 function resolveOfficial(row: ThemeRow, seed: OfficialThemeSeed): EffectiveTheme {
@@ -273,6 +275,7 @@ export function toSummary(
     season: theme.season,
     soundPack: theme.soundPack,
     customSounds: theme.sounds !== null,
+    soundsVersion: theme.sounds && hashOf(JSON.stringify(theme.sounds)),
     listPrice: theme.listPrice,
     price: currentPrice(theme, now, timeZone, disabled),
     owned: owned.has(theme.id),

@@ -5,6 +5,7 @@
 // pintura. Contrato: docs/gamificacao/temas-contrato.md.
 
 import { create } from "zustand";
+import { packSource, type SoundSource, themeSoundSource } from "@/features/audio/sounds";
 import { DEFAULT_SOUND_PACK, type SoundPackId } from "@shared/items";
 import {
   DEFAULT_THEME,
@@ -20,12 +21,21 @@ export type { ThemeMode };
 /** O mínimo para aplicar um tema (vem do catálogo, `GET /api/themes`). */
 export type ThemeRef = Pick<
   ThemeSummary,
-  "id" | "baseId" | "name" | "mode" | "fontsHref" | "themeColor" | "version" | "soundPack"
+  | "id"
+  | "baseId"
+  | "name"
+  | "mode"
+  | "fontsHref"
+  | "themeColor"
+  | "version"
+  | "soundPack"
+  | "soundsVersion"
 >;
 
 export function toThemeRef(theme: ThemeSummary): ThemeRef {
-  const { id, baseId, name, mode, fontsHref, themeColor, version, soundPack } = theme;
-  return { id, baseId, name, mode, fontsHref, themeColor, version, soundPack };
+  const { id, baseId, name, mode, fontsHref, themeColor, version, soundPack, soundsVersion } =
+    theme;
+  return { id, baseId, name, mode, fontsHref, themeColor, version, soundPack, soundsVersion };
 }
 
 /** O tema base antes de o catálogo chegar: as cores dele já estão no styles.css. */
@@ -39,6 +49,7 @@ export const DEFAULT_THEME_REF: ThemeRef = {
   themeColor: baseDef.themeColor[baseDef.modes[0]!] ?? null,
   version: "",
   soundPack: baseDef.soundPack,
+  soundsVersion: null,
 };
 
 /** O que o script inline do index.html lê: já resolvido, para ele não precisar do catálogo. */
@@ -174,11 +185,20 @@ type Layers = Pick<ThemeState, "account" | "accountSoundPack" | "preview" | "pre
 const sameRef = (a: ThemeRef | null, b: ThemeRef | null) =>
   a === b || (a !== null && b !== null && a.id === b.id && a.version === b.version);
 
-/** Pacote de sons que vale agora: na prévia, o do tema em prévia; fora dela, a escolha da conta. */
-export function activeSoundPack(state: Layers): SoundPackId {
-  return state.preview
-    ? state.preview.soundPack
-    : (state.accountSoundPack ?? state.account.soundPack);
+/** Os sons de um tema: os próprios, se ele tiver; senão, o pacote da base. */
+function soundsOf(ref: ThemeRef): SoundSource {
+  return ref.soundsVersion
+    ? themeSoundSource(ref.id, ref.soundsVersion)
+    : packSource(ref.soundPack);
+}
+
+/**
+ * Os sons que valem agora: na prévia, os do tema em prévia; fora dela, o pacote escolhido na
+ * conta, ou os do tema da conta.
+ */
+export function activeSoundSource(state: Layers): SoundSource {
+  if (state.preview) return soundsOf(state.preview);
+  return state.accountSoundPack ? packSource(state.accountSoundPack) : soundsOf(state.account);
 }
 
 /** A última troca pedida: um CSS que chega atrasado não sobrescreve uma troca mais nova. */
@@ -255,7 +275,18 @@ export const useTheme = create<ThemeState>((set, get) => {
 
 function toRef(stored: StoredTheme): ThemeRef {
   const { id, baseId, name, mode, fontsHref, themeColor, version, soundPack } = stored;
-  return { id, baseId, name: name ?? id, mode, fontsHref, themeColor, version, soundPack };
+  const soundsVersion = typeof stored.soundsVersion === "string" ? stored.soundsVersion : null;
+  return {
+    id,
+    baseId,
+    name: name ?? id,
+    mode,
+    fontsHref,
+    themeColor,
+    version,
+    soundPack,
+    soundsVersion,
+  };
 }
 
 /** Modo (claro/escuro) do tema ativo, para o que não lê o CSS (ex.: o sonner). */

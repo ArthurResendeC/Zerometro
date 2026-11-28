@@ -8,6 +8,7 @@ import {
   THEME_PRICE,
 } from "@shared/economy";
 import { contrastProblems, MIN_TEXT_CONTRAST } from "@shared/theme-contrast";
+import type { SoundPack } from "@shared/sounds";
 import { renderThemeCss } from "@shared/theme-css";
 import type { ThemeEditor as ThemeEditorData } from "@shared/theme-data";
 import { deriveColors, type SeedName, seedLabels, seedNames, seedsOf } from "@shared/theme-derive";
@@ -26,6 +27,7 @@ import { settingsQuery, shopQuery, themesQuery, useUpdateSettings } from "@/lib/
 import { useTheme } from "@/lib/theme";
 import { ColorInput } from "./color-input";
 import { ConfirmButton } from "./confirm-button";
+import { SoundsEditor } from "./sounds-editor";
 import { useCreateTheme, useDeleteDraft, useSaveTheme, useThemeAction } from "./queries";
 import { themeStatusLabels } from "./status";
 
@@ -54,7 +56,15 @@ export interface ThemeEditorProps {
  */
 export function ThemeEditor(props: ThemeEditorProps) {
   const { theme, status } = props.editor;
-  const key = [theme.id, theme.version, theme.name, theme.description, theme.listPrice, status]
+  const key = [
+    theme.id,
+    theme.version,
+    theme.soundsVersion,
+    theme.name,
+    theme.description,
+    theme.listPrice,
+    status,
+  ]
     .concat(theme.season ?? [])
     .join("|");
   return <ThemeEditorForm key={key} {...props} />;
@@ -84,6 +94,7 @@ function ThemeEditorForm({ editor, mode, admin, house = false }: ThemeEditorProp
   const [price, setPrice] = useState(initialPrice);
   const [season, setSeason] = useState<number[] | null>(theme.season ? [...theme.season] : null);
   const [live, setLive] = useState(true);
+  const [sounds, setSounds] = useState<SoundPack | null>(editor.sounds);
   const { data: catalog } = useQuery(themesQuery());
   const baseName = catalog?.find((t) => t.id === theme.baseId)?.name ?? theme.baseId;
 
@@ -111,6 +122,7 @@ function ThemeEditorForm({ editor, mode, admin, house = false }: ThemeEditorProp
         themeColor: colors["--background"] ?? theme.themeColor,
         version: "rascunho",
         soundPack: theme.soundPack,
+        soundsVersion: theme.soundsVersion,
       },
       css,
     );
@@ -131,7 +143,8 @@ function ThemeEditorForm({ editor, mode, admin, house = false }: ThemeEditorProp
     description !== theme.description ||
     price !== initialPrice ||
     JSON.stringify(season) !== JSON.stringify(theme.season) ||
-    Object.entries(colors).some(([token, value]) => initialColors[token] !== value);
+    Object.entries(colors).some(([token, value]) => initialColors[token] !== value) ||
+    JSON.stringify(sounds) !== JSON.stringify(editor.sounds);
   const blocked = problems.length > 0 || priceProblem !== null || nameProblem !== null;
 
   const setSeed = (seed: SeedName, value: string) => {
@@ -266,6 +279,18 @@ function ThemeEditorForm({ editor, mode, admin, house = false }: ThemeEditorProp
         )}
       </Card>
 
+      {!official && (
+        <Card className="gap-4">
+          <Label>Sons</Label>
+          <SoundsEditor
+            sounds={sounds}
+            basePack={theme.soundPack}
+            editable={editable}
+            onChange={setSounds}
+          />
+        </Card>
+      )}
+
       <Actions
         editor={editor}
         isNew={isNew}
@@ -280,6 +305,7 @@ function ThemeEditorForm({ editor, mode, admin, house = false }: ThemeEditorProp
           price: priceNumber,
           season,
           colors,
+          sounds,
         }}
       />
     </div>
@@ -439,6 +465,7 @@ interface Payload {
   price: number | null;
   season: number[] | null;
   colors: Record<string, string>;
+  sounds: SoundPack | null;
 }
 
 function Actions({
@@ -484,6 +511,7 @@ function Actions({
           description: payload.description,
           price: payload.price,
           colors: payload.colors,
+          sounds: payload.sounds,
         },
         {
           onSuccess: (created) =>
@@ -545,6 +573,7 @@ function Actions({
                   description: payload.description,
                   price: payload.price,
                   colors: payload.colors,
+                  sounds: payload.sounds,
                 },
               },
         )

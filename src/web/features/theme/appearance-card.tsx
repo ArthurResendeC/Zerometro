@@ -62,7 +62,10 @@ export function AppearanceCard({ settings }: { settings: Settings }) {
               update.mutate({ soundPackId: isSoundPackId(value) ? value : null });
             }}
           >
-            <option value="">Os do tema{themePack && ` (${themePack.name})`}</option>
+            <option value="">
+              Os do tema
+              {current?.customSounds ? " (próprios)" : themePack && ` (${themePack.name})`}
+            </option>
             {ownedPacks.map((id) => (
               <option key={id} value={id}>
                 {soundPacks[id].name}

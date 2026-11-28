@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { setSoundPack } from "@/features/audio/sounds";
+import { setSoundSource } from "@/features/audio/sounds";
 import { settingsQuery, themesQuery } from "@/lib/queries";
-import { activeSoundPack, toThemeRef, useTheme } from "@/lib/theme";
+import { activeSoundSource, toThemeRef, useTheme } from "@/lib/theme";
 
 /**
  * Liga o tema e o pacote de sons aos ajustes da conta: quando os ajustes ou o catálogo chegam (ou
@@ -13,7 +13,7 @@ export function ThemeSync() {
   const { data: settings } = useQuery(settingsQuery());
   const { data: catalog } = useQuery(themesQuery());
   const setAccount = useTheme((state) => state.setAccount);
-  const soundPack = useTheme(activeSoundPack);
+  const sounds = useTheme(activeSoundSource);
 
   useEffect(() => {
     if (!settings || !catalog) return;
@@ -22,8 +22,8 @@ export function ThemeSync() {
   }, [settings, catalog, setAccount]);
 
   useEffect(() => {
-    void setSoundPack(soundPack);
-  }, [soundPack]);
+    void setSoundSource(sounds);
+  }, [sounds]);
 
   return null;
 }

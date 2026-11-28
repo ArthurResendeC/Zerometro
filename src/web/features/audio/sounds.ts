@@ -1,56 +1,70 @@
 import { type SfxrDefinition, sfxr } from "jsfxr";
-import { DEFAULT_SOUND_PACK, type SoundPackId } from "@shared/items";
+import { DEFAULT_SOUND_PACK, isSoundPackId, type SoundPackId } from "@shared/items";
+import type { SoundName, SoundPack } from "@shared/sounds";
+import { themeSoundsUrl } from "@shared/themes";
 import cartucho from "./packs/cartucho.json";
 
 // Efeitos sonoros sintetizados no navegador pelo jsfxr a partir de um pacote JSON (nada de .wav no
-// repo). Cada tema tem o seu pacote (packs/<id>.json); o do tema base vai no bundle e os outros
-// chegam sob demanda. Cada som é gerado uma vez por pacote, no primeiro play, e fica em cache.
+// repo). Cada tema oficial tem o seu pacote (packs/<id>.json); o do tema base vai no bundle e os
+// outros chegam sob demanda. Um tema criado por um perfil pode ter sons próprios, que vêm do
+// servidor. Cada som é gerado uma vez por pacote, no primeiro play, e fica em cache.
 
-export const soundNames = [
-  "session-start",
-  "session-stop",
-  "game-finished",
-  "streak-milestone",
-  "goal-reached",
-  "roulette-tick",
-  "roulette-win",
-] as const;
-export type SoundName = (typeof soundNames)[number];
-
-/** Um pacote: a definição jsfxr de cada som. */
-export type SoundPack = Record<SoundName, SfxrDefinition>;
-
-/** Nome de cada som na tela de ajustes. */
-export const soundLabels: Record<SoundName, string> = {
-  "session-start": "Começou a jogar",
-  "session-stop": "Parou de jogar",
-  "game-finished": "Jogo zerado",
-  "streak-milestone": "Marco da ofensiva",
-  "goal-reached": "Meta do ano batida",
-  "roulette-tick": "Roleta girando",
-  "roulette-win": "Roleta escolheu",
-};
+export { soundLabels, soundNames } from "@shared/sounds";
+export type { SoundName, SoundPack };
 
 /** Carregadores dos pacotes (o do tema base já está no bundle). */
 export const soundPackLoaders: Record<SoundPackId, () => Promise<SoundPack>> = {
-  cartucho: () => Promise.resolve(cartucho),
-  minimal: () => import("./packs/minimal.json").then((m) => m.default),
-  "ladrao-fantasma": () => import("./packs/ladrao-fantasma.json").then((m) => m.default),
+  cartucho: () => Promise.resolve(cartucho as SoundPack),
+  minimal: () => import("./packs/minimal.json").then((m) => m.default as SoundPack),
+  "ladrao-fantasma": () =>
+    import("./packs/ladrao-fantasma.json").then((m) => m.default as SoundPack),
 };
 
-let activePackId: SoundPackId = DEFAULT_SOUND_PACK;
-let definitions: SoundPack = cartucho;
+/**
+ * De onde vêm os sons, como texto (para comparar sem objeto novo a cada render):
+ * `pack:<id>` (um pacote oficial) ou `theme:<id>:<versão>` (os sons próprios de um tema).
+ */
+export type SoundSource = `pack:${SoundPackId}` | `theme:${string}:${string}`;
+
+export function packSource(id: SoundPackId): SoundSource {
+  return `pack:${id}`;
+}
+
+export function themeSoundSource(themeId: string, soundsVersion: string): SoundSource {
+  return `theme:${themeId}:${soundsVersion}`;
+}
+
+/** Pacotes já baixados, por fonte. */
+const loaded = new Map<SoundSource, SoundPack>();
+
+async function loadSource(source: SoundSource): Promise<SoundPack> {
+  const cached = loaded.get(source);
+  if (cached) return cached;
+  const [kind, id = "", version = ""] = source.split(":");
+  let pack: SoundPack;
+  if (kind === "pack" && isSoundPackId(id)) pack = await soundPackLoaders[id]();
+  else if (kind === "theme") {
+    const res = await fetch(themeSoundsUrl(id, version), { credentials: "same-origin" });
+    if (!res.ok) throw new Error(`Sons do tema ${id}: ${res.status}`);
+    pack = ((await res.json()) as { sounds: SoundPack }).sounds;
+  } else throw new Error(`Fonte de sons desconhecida: ${source}`);
+  loaded.set(source, pack);
+  return pack;
+}
+
+let activeSource: SoundSource = packSource(DEFAULT_SOUND_PACK);
+let definitions: SoundPack = cartucho as SoundPack;
 
 /**
- * Troca o pacote ativo. Até o novo chegar, os sons seguem no anterior; se ele não carregar
- * (offline, por exemplo), fica o anterior.
+ * Troca os sons ativos. Até os novos chegarem, os sons seguem nos anteriores; se eles não
+ * carregarem (offline, por exemplo), ficam os anteriores.
  */
-export async function setSoundPack(id: SoundPackId): Promise<void> {
-  if (id === activePackId) return;
-  activePackId = id;
+export async function setSoundSource(source: SoundSource): Promise<void> {
+  if (source === activeSource) return;
+  activeSource = source;
   try {
-    const pack = await soundPackLoaders[id]();
-    if (activePackId !== id) return; // trocou de novo enquanto carregava
+    const pack = await loadSource(source);
+    if (activeSource !== source) return; // trocou de novo enquanto carregava
     definitions = pack;
     buffers.clear();
   } catch (error) {
@@ -126,22 +140,33 @@ export function playSound(name: SoundName, volume: number): void {
   }
 }
 
-/**
- * Toca um som de um pacote sem trocar o pacote ativo (o "ouvir" da loja). Sintetiza na hora,
- * sem cache: é raro. Nunca lança.
- */
-export async function previewSound(pack: SoundPackId, name: SoundName, volume: number) {
+/** Toca um som avulso (o editor de temas, o "ouvir" da loja), sintetizado na hora. Nunca lança. */
+export async function playDefinition(definition: SfxrDefinition, volume: number): Promise<void> {
   try {
     const audio = getOutput();
     if (!audio) return;
-    const packDefinitions = await soundPackLoaders[pack]();
     const { context, master } = audio;
     if (context.state !== "running") await context.resume();
     master.gain.setValueAtTime(volume, context.currentTime);
-    const source = sfxr.toWebAudio(packDefinitions[name], context);
+    const source = sfxr.toWebAudio(definition, context);
     source.connect(master);
     source.start();
   } catch (error) {
     reportAudioError(error);
   }
+}
+
+/** Toca um som de um pacote sem trocar os sons ativos (o "ouvir" da loja). Nunca lança. */
+export async function previewSound(source: SoundSource, name: SoundName, volume: number) {
+  try {
+    const pack = await loadSource(source);
+    await playDefinition(pack[name], volume);
+  } catch (error) {
+    reportAudioError(error);
+  }
+}
+
+/** Um pacote oficial inteiro (o ponto de partida dos sons próprios de um tema). */
+export function loadSoundPack(id: SoundPackId): Promise<SoundPack> {
+  return loadSource(packSource(id));
 }
