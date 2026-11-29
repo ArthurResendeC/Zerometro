@@ -63,6 +63,20 @@ export const UploadIcon = pixelIcon(
   r(3, 0, 2, 1) + r(2, 1, 4, 1) + r(1, 2, 6, 1) + r(3, 3, 2, 3) + r(0, 6) + r(7, 6) + r(0, 7, 8, 1),
   "UploadIcon",
 );
+/** Seta circular (sentido horário): sincronizar, atualizar. */
+export const RefreshIcon = pixelIcon(
+  r(2, 0, 3) +
+    r(6, 0) +
+    r(1, 1) +
+    r(5, 1, 2) +
+    r(0, 2, 1, 4) +
+    r(4, 2, 3) +
+    r(7, 4, 1, 2) +
+    r(1, 6) +
+    r(6, 6) +
+    r(2, 7, 4),
+  "RefreshIcon",
+);
 export const PlusIcon = pixelIcon(r(3, 0, 2, 8) + r(0, 3, 8, 2), "PlusIcon");
 export const SearchIcon = pixelIcon(
   r(1, 0, 4, 1) + r(0, 1, 1, 4) + r(5, 1, 1, 4) + r(1, 5, 4, 1) + r(5, 5) + r(6, 6) + r(7, 7),

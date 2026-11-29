@@ -44,6 +44,7 @@ import { Switch } from "@/components/ui/switch";
 import { NativeSelect } from "@/components/ui/native-select";
 import { XpBar } from "@/components/ui/progress";
 import { PlaytimeSourceControl } from "@/features/steam/playtime-source";
+import { SteamSyncIconButton } from "@/features/steam/sync-game-button";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate, formatHoursFromSeconds, formatMinutes, formatPercent } from "@/lib/format";
 import { useRemoveFromLibrary, useUpdateLibraryEntry } from "@/lib/queries";
@@ -114,8 +115,12 @@ export function MySessions({
 
       {section === "sessoes" && (
         <section className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="display-md">Sessões</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1">
+              <h2 className="display-md">Sessões</h2>
+              {/* Faltou sessão que veio da Steam? Sincroniza daqui mesmo. */}
+              <SteamSyncIconButton item={item} />
+            </div>
             <div className="flex flex-wrap justify-end">
               <Button size="sm" variant="outline" onClick={() => openLogSession(item.gameId)}>
                 <TimerIcon /> Registrar sessão
