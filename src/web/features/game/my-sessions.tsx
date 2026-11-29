@@ -23,7 +23,6 @@ import { DateInput, dateField } from "@/components/date-input";
 import { DurationInput } from "@/components/duration-input";
 import { FieldErrors } from "@/components/field-errors";
 import { TimerIcon, TrashIcon } from "@/components/icons";
-import { SessionsTable } from "@/components/sessions-table";
 import { TimerButton } from "@/components/timer";
 import {
   AlertDialog,
@@ -48,6 +47,7 @@ import { SteamSyncIconButton } from "@/features/steam/sync-game-button";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate, formatHoursFromSeconds, formatMinutes, formatPercent } from "@/lib/format";
 import { useRemoveFromLibrary, useUpdateLibraryEntry } from "@/lib/queries";
+import { SessionsTimeline } from "./sessions-timeline";
 import { useLogSessionDialog } from "@/stores/log-session-dialog";
 import { CompleteDialog, CompletionsSection } from "./completions-section";
 import { ObjectivesSection } from "./objectives-section";
@@ -128,7 +128,7 @@ export function MySessions({
               <TimerButton gameId={item.gameId} size="sm" />
             </div>
           </div>
-          <SessionsTable gameId={item.gameId} />
+          <SessionsTimeline gameId={item.gameId} />
         </section>
       )}
 
