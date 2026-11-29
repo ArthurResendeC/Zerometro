@@ -1,4 +1,4 @@
-import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type {
   AuthSession,
@@ -8,11 +8,16 @@ import type {
   UpdateMeInput,
 } from "@shared/auth";
 import { api, unwrap } from "@/lib/api";
-import { authKeys } from "@/lib/queries";
+import { authKeys, sessionQuery } from "@/lib/queries";
 
 // A própria conta (/api/me) e a administração dos perfis (/api/admin, só o admin).
 
 const onError = (error: Error) => toast.error(error.message);
+
+/** Quem está logado (do cache; `undefined` só enquanto a sessão carrega). */
+export function useCurrentSession() {
+  return useQuery(sessionQuery()).data;
+}
 
 export function useUpdateMe() {
   const queryClient = useQueryClient();

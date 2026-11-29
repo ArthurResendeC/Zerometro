@@ -1,25 +1,7 @@
-import { useForm } from "@tanstack/react-form";
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
-import { LONG_SESSION_MINUTES, type Settings, STREAK_MIN_MINUTES } from "@shared/settings";
-import { DurationInput } from "@/components/duration-input";
-import { FieldErrors } from "@/components/field-errors";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { AudioSettingsCard } from "@/features/audio/audio-settings-card";
-import { RatingSettingsCard } from "@/features/rating/rating-settings-card";
-import { SteamSettingsCard } from "@/features/steam/steam-settings-card";
-import { GroupSettingsCard } from "@/features/group/group-settings-card";
-import { AccountCard } from "@/features/profile/account-card";
-import { AppearanceCard } from "@/features/theme/appearance-card";
-import { CoinBalance } from "@/features/wallet/coin-balance";
-import { ThemePreviewCard } from "@/features/theme/theme-preview-card";
-import { PeopleCard } from "@/features/profile/people-card";
-import { AdminThemesCard } from "@/features/theme-editor/admin-themes-card";
-import { formatMinutes } from "@/lib/format";
-import { sessionQuery, settingsQuery, useUpdateSettings } from "@/lib/queries";
+import { AccountSettings } from "@/features/settings/account-settings";
+import { PreferenceSettings } from "@/features/settings/preference-settings";
+import { settingsQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/ajustes")({
   loader: ({ context }) => context.queryClient.ensureQueryData(settingsQuery()),
@@ -27,160 +9,17 @@ export const Route = createFileRoute("/ajustes")({
 });
 
 function SettingsPage() {
-  const { data: settings } = useSuspenseQuery(settingsQuery());
-  const { data: session } = useQuery(sessionQuery());
-
   return (
-    <div className="max-w-xl space-y-6">
+    <div className="flex flex-col gap-6">
       <div>
         <h1 className="display-lg">Ajustes</h1>
         <p className="mt-2 text-muted-foreground">A sua conta e as preferências do Zerômetro.</p>
       </div>
-      {/* No celular o saldo não cabe no menu: a carteira fica aqui (o avatar do menu traz para cá). */}
-      <CoinBalance className="-my-2 w-fit sm:hidden" />
-      {session && <AccountCard session={session} />}
-      {session?.role === "admin" && <PeopleCard />}
-      {session?.role === "admin" && <AdminThemesCard />}
-      <GroupSettingsCard settings={settings} />
-      <DurationSettingCard
-        key={`streak-${settings.streakMinMinutes}`}
-        field="streakMinMinutes"
-        value={settings.streakMinMinutes}
-        bounds={STREAK_MIN_MINUTES}
-        presets={[15, 30, 60, 120]}
-        title="🔥 Mínimo por dia para a ofensiva"
-        description="Um dia só conta na ofensiva se você jogar pelo menos isso (somando todos os jogos)."
-      />
-      <DurationSettingCard
-        key={`long-${settings.longSessionMinutes}`}
-        field="longSessionMinutes"
-        value={settings.longSessionMinutes}
-        bounds={LONG_SESSION_MINUTES}
-        presets={[180, 360, 480, 720]}
-        title="⏱️ Aviso de sessão longa"
-        description='Ao parar um timer ligado há mais que isso, o Zerômetro pergunta "jogou tudo isso mesmo?" e deixa corrigir o horário em que você parou.'
-      />
-      <RatingSettingsCard settings={settings} />
-      <AppearanceCard settings={settings} />
-      <AudioSettingsCard />
-      {process.env.NODE_ENV !== "production" && <ThemePreviewCard />}
-      <SteamSettingsCard />
+      {/* No PC, a conta numa coluna e as preferências na outra; no celular, uma embaixo da outra. */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <AccountSettings />
+        <PreferenceSettings />
+      </div>
     </div>
-  );
-}
-
-interface DurationSettingCardProps {
-  field: keyof Settings;
-  value: number;
-  bounds: { min: number; max: number };
-  presets: number[];
-  title: string;
-  description: string;
-}
-
-function DurationSettingCard({
-  field,
-  value,
-  bounds,
-  presets,
-  title,
-  description,
-}: DurationSettingCardProps) {
-  const update = useUpdateSettings();
-  const schema = z
-    .object({ hours: z.number().int().min(0), minutes: z.number().int().min(0).max(59) })
-    .refine((v) => v.hours * 60 + v.minutes >= bounds.min, {
-      message: `Mínimo de ${formatMinutes(bounds.min)}`,
-      path: ["minutes"],
-    })
-    .refine((v) => v.hours * 60 + v.minutes <= bounds.max, {
-      message: `Máximo de ${formatMinutes(bounds.max)}`,
-      path: ["hours"],
-    });
-
-  const form = useForm({
-    defaultValues: { hours: Math.floor(value / 60), minutes: value % 60 },
-    validators: { onSubmit: schema },
-    onSubmit: async ({ value: v }) => {
-      await update.mutateAsync({ [field]: v.hours * 60 + v.minutes });
-    },
-  });
-
-  function setTotal(total: number) {
-    form.setFieldValue("hours", Math.floor(total / 60));
-    form.setFieldValue("minutes", total % 60);
-  }
-
-  return (
-    <Card>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void form.handleSubmit();
-        }}
-        className="space-y-4"
-      >
-        <div className="space-y-1">
-          <Label>{title}</Label>
-          <p className="text-sm text-muted-foreground">
-            {description} De {formatMinutes(bounds.min)} a {formatMinutes(bounds.max)}.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <form.Field name="hours">
-            {(f) => (
-              <DurationInput
-                label="horas"
-                max={Math.floor(bounds.max / 60)}
-                value={f.state.value}
-                onChange={f.handleChange}
-                invalid={f.state.meta.errors.length > 0}
-              />
-            )}
-          </form.Field>
-          <form.Field name="minutes">
-            {(f) => (
-              <DurationInput
-                label="min"
-                max={59}
-                value={f.state.value}
-                onChange={f.handleChange}
-                invalid={f.state.meta.errors.length > 0}
-              />
-            )}
-          </form.Field>
-          <div className="flex flex-wrap sm:ml-auto">
-            {presets.map((minutes) => (
-              <Button
-                key={minutes}
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setTotal(minutes)}
-              >
-                {formatMinutes(minutes)}
-              </Button>
-            ))}
-          </div>
-        </div>
-        <form.Subscribe
-          selector={(s) => [
-            ...(s.fieldMeta.hours?.errors ?? []),
-            ...(s.fieldMeta.minutes?.errors ?? []),
-          ]}
-        >
-          {(errors) => <FieldErrors errors={errors} />}
-        </form.Subscribe>
-
-        <form.Subscribe selector={(s) => s.isSubmitting}>
-          {(isSubmitting) => (
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Salvando…" : "Salvar"}
-            </Button>
-          )}
-        </form.Subscribe>
-      </form>
-    </Card>
   );
 }
