@@ -201,10 +201,11 @@ describe("tools", () => {
       "search_igdb",
       "suggest_next",
     ]);
-    // Só as que apagam conclusões e objetivos (e elas pedem confirm: true).
+    // Só as que apagam conclusões, objetivos e sessões (e elas pedem confirm: true).
     const destructive = tools.filter((tool) => tool.annotations?.destructiveHint);
     expect(destructive.map((tool) => tool.name).toSorted()).toEqual([
       "delete_objective",
+      "delete_session",
       "remove_completion",
     ]);
 
@@ -372,6 +373,24 @@ describe("tools", () => {
     });
     expect(
       (await callJson(client, "log_session", { game: "persona", minutes: 2000 })).isError,
+    ).toBe(true);
+
+    // Apagar sessão: sem confirm só mostra; com confirm some da lista.
+    const sessionId = logged.data.session.id;
+    const preview = await callJson(client, "delete_session", { session_id: sessionId });
+    expect(preview.data).toMatchObject({
+      confirmationNeeded: true,
+      wouldDelete: { id: sessionId, minutes: 90 },
+    });
+    const deleted = await callJson(client, "delete_session", {
+      session_id: sessionId,
+      confirm: true,
+    });
+    expect(deleted.data.deleted).toMatchObject({ id: sessionId, gameName: "Persona 5 Royal" });
+    const remaining = await callJson(client, "list_sessions", { game: "persona" });
+    expect(remaining.data.sessions).toEqual([]);
+    expect(
+      (await callJson(client, "delete_session", { session_id: sessionId, confirm: true })).isError,
     ).toBe(true);
 
     const finished = await callJson(client, "set_status", {

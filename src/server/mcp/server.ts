@@ -128,7 +128,13 @@ import {
   setObjectiveDone,
   updateObjective,
 } from "../services/objectives";
-import { listSessions, logSession, noteLastSession } from "../services/sessions";
+import {
+  deleteSession,
+  getSession,
+  listSessions,
+  logSession,
+  noteLastSession,
+} from "../services/sessions";
 import { getSettings } from "../services/settings";
 import { getWallet } from "../services/economy";
 import { importSteamGames, previewSteamImport } from "../services/steam-import";
@@ -924,6 +930,26 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
         const scope = ctx();
         const gameId = game === undefined ? undefined : resolveLibraryGame(scope, game).gameId;
         return { today: scope.today, sessions: listSessions(scope, { gameId, from, to, limit }) };
+      }),
+  );
+
+  server.registerTool(
+    "delete_session",
+    {
+      title: "Apagar sessão",
+      description:
+        "Apaga uma sessão encerrada (id em list_sessions), por exemplo uma registrada em duplicidade ou no jogo errado. Para corrigir duração, dia ou nota, prefira editar em vez de apagar. As moedas do dia são ajustadas na carteira. Sem confirm: true, só mostra o que seria apagado: confirme com o usuário antes.",
+      inputSchema: z.object({
+        session_id: z.number().int().positive(),
+        confirm: confirmSchema,
+      }),
+      annotations: destructive,
+    },
+    ({ session_id, confirm }) =>
+      run(() => {
+        const scope = ctx();
+        if (confirm !== true) return confirmationNeeded(getSession(scope, session_id));
+        return { deleted: deleteSession(scope, session_id) };
       }),
   );
 
