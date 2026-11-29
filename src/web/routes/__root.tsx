@@ -7,7 +7,8 @@ import {
   useLocation,
 } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChartIcon, ListIcon, TimerIcon, UserIcon, UsersIcon } from "@/components/icons";
+import { HeaderNav } from "@/components/header-nav";
+import { TimerIcon } from "@/components/icons";
 import { LogSessionDialog } from "@/components/log-session-dialog";
 import { SessionNoteDialog } from "@/components/session-note-dialog";
 import { StartSessionButton } from "@/components/start-session-dialog";
@@ -50,12 +51,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   notFoundComponent: () => <p className="text-muted-foreground">Página não encontrada.</p>,
 });
 
-// menu-cursor: o ▶ piscando aparece no hover e no link da página atual (aria-current).
-// A fonte pixel é larga: o menu só cabe por extenso a partir de lg (texto nos links) e xl (texto
-// nos botões). Abaixo disso vira ícone, senão o cabeçalho estoura a janela e cria scroll lateral.
-const navLinkClass =
-  "menu-cursor py-2 pr-2 display-xs max-lg:px-1 max-sm:px-0.5 max-xs:px-0 max-lg:before:hidden text-muted-foreground hover:bg-accent hover:text-foreground aria-[current=page]:text-foreground";
-
 function RootLayout() {
   const { session } = Route.useRouteContext();
   const pathname = useLocation({ select: (l) => l.pathname });
@@ -92,52 +87,7 @@ function SignedInLayout({ session: initial }: { session: AuthSession }) {
           >
             Zer<span className="text-primary">ô</span>metro
           </Link>
-          {/* Sem espaço para o texto, o logo já leva ao início (com o Grupo, só cabe a partir de 2xl). */}
-          <Link
-            to="/"
-            className={`${navLinkClass} hidden 2xl:inline`}
-            activeProps={{ className: "text-foreground" }}
-            activeOptions={{ exact: true }}
-          >
-            Início
-          </Link>
-          <Link
-            to="/biblioteca"
-            className={navLinkClass}
-            activeProps={{ className: "text-foreground" }}
-            aria-label="Biblioteca"
-          >
-            {/* Em janelas estreitas, só o ícone: o texto não cabe ao lado dos botões. */}
-            <ListIcon className="lg:hidden" />
-            <span className="max-lg:hidden">Biblioteca</span>
-          </Link>
-          <Link
-            to="/estatisticas"
-            className={navLinkClass}
-            activeProps={{ className: "text-foreground" }}
-            aria-label="Estatísticas"
-          >
-            <ChartIcon className="lg:hidden" />
-            <span className="max-lg:hidden">Estatísticas</span>
-          </Link>
-          <Link
-            to="/perfil"
-            className={navLinkClass}
-            activeProps={{ className: "text-foreground" }}
-            aria-label="Perfil de gamer"
-          >
-            <UserIcon className="lg:hidden" />
-            <span className="max-lg:hidden">Perfil</span>
-          </Link>
-          <Link
-            to="/grupo"
-            className={navLinkClass}
-            activeProps={{ className: "text-foreground" }}
-            aria-label="Grupo"
-          >
-            <UsersIcon className="lg:hidden" />
-            <span className="max-lg:hidden">Grupo</span>
-          </Link>
+          <HeaderNav />
           <div className="ml-auto flex items-center">
             <PendingIndicator
               userId={userId}
