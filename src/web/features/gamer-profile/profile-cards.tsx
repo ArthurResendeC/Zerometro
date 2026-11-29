@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { gameModeLabel, perspectiveLabel, themeLabel } from "@shared/game-labels";
+import { gameModeLabel } from "@shared/game-labels";
 import { genreLabel } from "@shared/genres";
 import {
   MIN_RATED_GAMES,
@@ -36,7 +36,7 @@ export interface RankingInfo {
   /** Explica o que entra (uma linha). */
   hint?: string;
   label?: (name: string) => string;
-  /** Capas: uma (a do jogo mais jogado) ou várias (séries). */
+  /** Capas: uma (a do jogo mais jogado) ou várias (franquias). */
   covers: "one" | "many" | "none";
   color?: string;
 }
@@ -44,22 +44,8 @@ export interface RankingInfo {
 export const rankings: RankingInfo[] = [
   { section: "developers", title: "Desenvolvedoras favoritas", covers: "one" },
   {
-    section: "publishers",
-    title: "Publishers favoritas",
-    hint: "As que o IGDB credita, inclusive as regionais.",
-    covers: "one",
-    color: "var(--chart-3)",
-  },
-  {
-    section: "series",
-    title: "Séries mais jogadas",
-    covers: "many",
-    color: "var(--primary)",
-  },
-  {
     section: "franchises",
     title: "Franquias",
-    hint: "Mais amplas que as séries (ex.: Mario inteiro).",
     covers: "many",
     color: "var(--primary)",
   },
@@ -69,14 +55,6 @@ export const rankings: RankingInfo[] = [
     hint: "Um jogo com vários gêneros conta em todos eles.",
     label: genreLabel,
     covers: "none",
-  },
-  { section: "themes", title: "Temas", label: themeLabel, covers: "none" },
-  {
-    section: "perspectives",
-    title: "Perspectiva",
-    label: perspectiveLabel,
-    covers: "none",
-    color: "var(--chart-3)",
   },
   {
     section: "gameModes",

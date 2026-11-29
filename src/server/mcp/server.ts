@@ -24,7 +24,7 @@ import {
 } from "../../shared/domain";
 import { feedKeys, feedTitles } from "../../shared/feeds";
 import { genreLabel } from "../../shared/genres";
-import { gameModeLabel, perspectiveLabel, themeLabel } from "../../shared/game-labels";
+import { gameModeLabel } from "../../shared/game-labels";
 import {
   type LibraryItem,
   type Purchase,
@@ -626,7 +626,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Perfil de gamer",
       description:
-        'O "meu gosto" calculado pela biblioteca inteira (sem recorte de período): desenvolvedoras e publishers favoritas (rankings separados; publishers são as creditadas no IGDB, inclusive regionais), séries (collections do IGDB), franquias, gêneros, temas, perspectivas, modos de jogo e plataformas em que joguei. Cada linha traz horas, jogos, zerados, nota média e os jogos mais jogados. criteriaAverages traz a média de cada critério da avaliação guiada (imersão, narrativa, desafio…) com o jogo de maior e menor nota ("o que eu mais valorizo?"). Ex.: "qual minha publisher favorita?", "que série eu mais joguei?", "de que dev eu gosto mais?" (sort: "rating"). Só entram jogos com tempo jogado ou conclusão.',
+        'O "meu gosto" calculado pela biblioteca inteira (sem recorte de período): desenvolvedoras favoritas (só quem desenvolveu; publishers não entram), franquias, gêneros, modos de jogo e plataformas em que joguei. Cada linha traz horas, jogos, zerados, nota média e os jogos mais jogados. criteriaAverages traz a média de cada critério da avaliação guiada (imersão, narrativa, desafio…) com o jogo de maior e menor nota ("o que eu mais valorizo?"). Ex.: "que franquia eu mais joguei?", "de que dev eu gosto mais?" (sort: "rating"). Só entram jogos com tempo jogado ou conclusão.',
       inputSchema: z.object({
         sort: profileSortSchema
           .default("minutes")
@@ -657,12 +657,8 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
           gamesCounted: profile.gamesCounted,
           totalHours: Math.round((profile.totalMinutes / 60) * 10) / 10,
           developers: top("developers"),
-          publishers: top("publishers"),
-          series: top("series"),
           franchises: top("franchises"),
           genres: top("genres", genreLabel),
-          themes: top("themes", themeLabel),
-          perspectives: top("perspectives", perspectiveLabel),
           gameModes: top("gameModes", gameModeLabel),
           platforms: top("platforms"),
           /** Média 1–7 de cada critério da avaliação guiada (o que o usuário mais valoriza). */
@@ -1814,7 +1810,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Perfil de um amigo",
       description:
-        'O perfil público de alguém do grupo, pelo @apelido (veja get_group_leaderboard): o que está jogando, as últimas conclusões, a nota de cada jogo, os totais (horas, zerados, 100%, conquistas, ofensiva) e os gêneros, séries e desenvolvedoras favoritos. Cada um escolhe o que compartilha: o que vier null a pessoa não mostra ao grupo (sharedSections lista o que ela mostra). Ex.: "o que a @ana anda jogando?", "o que o joao zerou por último?".',
+        'O perfil público de alguém do grupo, pelo @apelido (veja get_group_leaderboard): o que está jogando, as últimas conclusões, a nota de cada jogo, os totais (horas, zerados, 100%, conquistas, ofensiva) e os gêneros, franquias e desenvolvedoras favoritos. Cada um escolhe o que compartilha: o que vier null a pessoa não mostra ao grupo (sharedSections lista o que ela mostra). Ex.: "o que a @ana anda jogando?", "o que o joao zerou por último?".',
       inputSchema: z.object({
         handle: z.string().trim().min(1).describe("@apelido do amigo (com ou sem @)"),
       }),
@@ -1844,7 +1840,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
             })) ?? null,
           ratings: profile.ratings?.map((g) => ({ name: g.name, rating: g.rating })) ?? null,
           genres: friendRows(gamer.genres, genreLabel),
-          series: friendRows(gamer.series),
+          franchises: friendRows(gamer.franchises),
           developers: friendRows(gamer.developers),
         };
       }),

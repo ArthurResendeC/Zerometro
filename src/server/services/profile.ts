@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { type LibraryItem, platformLabel } from "../../shared/library";
 import {
   type GamerProfile,
@@ -11,9 +11,8 @@ import type { UserScope } from "./context";
 import { listLibrary } from "./library";
 import { getCriteriaAverages } from "./ratings";
 
-// Perfil de gamer: rankings de devs, publishers, séries, gêneros… a partir da biblioteca. Usa o
-// total de cada jogo da biblioteca (sessões + tempo de antes, ou a Steam), sem recorte de período.
-// As publishers são as que o IGDB credita (inclusive as regionais).
+// Perfil de gamer: rankings de devs, franquias, gêneros… a partir da biblioteca. Usa o total de
+// cada jogo da biblioteca (sessões + tempo de antes, ou a Steam), sem recorte de período.
 
 interface Tag {
   key: string;
@@ -24,23 +23,15 @@ interface Tag {
 export function getProfile(scope: UserScope): GamerProfile {
   const items = listLibrary(scope).filter(counts);
   const gameIds = items.map((i) => i.gameId);
-  const credits = companyCredits(scope, gameIds);
-  const memberships = seriesMemberships(scope, gameIds);
+  const developers = developerCredits(scope, gameIds);
+  const franchises = franchiseMemberships(scope, gameIds);
 
   return {
     gamesCounted: items.length,
     totalMinutes: items.reduce((sum, i) => sum + i.minutesPlayed, 0),
-    developers: rank(items, (i) => credits.get(i.gameId)?.developers ?? []),
-    publishers: rank(items, (i) => credits.get(i.gameId)?.publishers ?? []),
-    series: rank(items, (i) => memberships.get(i.gameId)?.collection ?? [], {
-      mergeSameGames: "shortest",
-    }),
-    franchises: rank(items, (i) => memberships.get(i.gameId)?.franchise ?? [], {
-      mergeSameGames: "join",
-    }),
+    developers: rank(items, (i) => developers.get(i.gameId) ?? []),
+    franchises: rank(items, (i) => franchises.get(i.gameId) ?? [], { mergeSameGames: true }),
     genres: rank(items, (i) => tags(i.genres)),
-    themes: rank(items, (i) => tags(i.themes)),
-    perspectives: rank(items, (i) => tags(i.perspectives)),
     gameModes: rank(items, (i) => tags(i.gameModes)),
     // "Switch (emulado no PC)" fica separado do Switch de verdade.
     platforms: rank(items, (i) => {
@@ -52,7 +43,7 @@ export function getProfile(scope: UserScope): GamerProfile {
   };
 }
 
-/** Tags que já são nomes (gêneros, temas…): a chave é o próprio nome. */
+/** Tags que já são nomes (gêneros, modos…): a chave é o próprio nome. */
 function tags(values: string[]): Tag[] {
   return values.map((v) => ({ key: v, name: v }));
 }
@@ -67,17 +58,14 @@ function isFinished(item: LibraryItem): boolean {
 }
 
 /**
- * Uma linha por tag. Com `mergeSameGames`, linhas com exatamente os mesmos jogos viram uma só
- * (o IGDB põe o jogo na série e numa sub-série, ou em franquias aninhadas):
- * - `shortest` fica com o nome mais curto, que nas séries costuma ser o da mais ampla ("The Legend
- *   of Zelda" e não "…: Breath of the Wild"; "Persona" e não "Persona 5");
- * - `join` junta os nomes, do mais curto ao mais longo: nas franquias o nome não diz qual é a mais
- *   ampla ("Persona · Megami Tensei · Shin Megami Tensei").
+ * Uma linha por tag. Com `mergeSameGames`, linhas com exatamente os mesmos jogos viram uma só (o
+ * IGDB aninha franquias) e os nomes se juntam, do mais curto ao mais longo: o nome não diz qual é
+ * a mais ampla ("Persona · Megami Tensei · Shin Megami Tensei").
  */
 function rank(
   items: LibraryItem[],
   tagsOf: (item: LibraryItem) => Tag[],
-  { mergeSameGames }: { mergeSameGames?: "shortest" | "join" } = {},
+  { mergeSameGames = false } = {},
 ): ProfileRow[] {
   const groups = new Map<string, { name: string; items: LibraryItem[] }>();
   for (const item of items) {
@@ -94,8 +82,7 @@ function rank(
     entries = [...bySet.values()].map((same) => {
       const sorted = same.toSorted((a, b) => a.name.length - b.name.length);
       const first = sorted[0]!;
-      const name = mergeSameGames === "join" ? sorted.map((e) => e.name).join(" · ") : first.name;
-      return { key: first.key, name, items: first.items };
+      return { key: first.key, name: sorted.map((e) => e.name).join(" · "), items: first.items };
     });
   }
   const rows = entries.map(({ key, name, items: members }) => toRow(key, name, members));
@@ -125,49 +112,38 @@ function toRow(key: string, name: string, members: LibraryItem[]): ProfileRow {
   };
 }
 
-function companyCredits({ db }: UserScope, gameIds: number[]) {
-  const byGame = new Map<number, { developers: Tag[]; publishers: Tag[] }>();
+/** As desenvolvedoras de cada jogo (as publishers não entram no perfil). */
+function developerCredits({ db }: UserScope, gameIds: number[]) {
+  const byGame = new Map<number, Tag[]>();
   if (gameIds.length === 0) return byGame;
   const rows = db
-    .select({
-      gameId: gameCompanies.gameId,
-      igdbId: companies.igdbId,
-      name: companies.name,
-      developer: gameCompanies.developer,
-      publisher: gameCompanies.publisher,
-    })
+    .select({ gameId: gameCompanies.gameId, igdbId: companies.igdbId, name: companies.name })
     .from(gameCompanies)
     .innerJoin(companies, eq(companies.id, gameCompanies.companyId))
-    .where(inArray(gameCompanies.gameId, gameIds))
+    .where(and(inArray(gameCompanies.gameId, gameIds), eq(gameCompanies.developer, true)))
     .all();
   for (const row of rows) {
-    const credits = byGame.get(row.gameId) ?? { developers: [], publishers: [] };
-    const tag = { key: String(row.igdbId), name: row.name };
-    if (row.developer) credits.developers.push(tag);
-    if (row.publisher) credits.publishers.push(tag);
-    byGame.set(row.gameId, credits);
+    const credited = byGame.get(row.gameId) ?? [];
+    credited.push({ key: String(row.igdbId), name: row.name });
+    byGame.set(row.gameId, credited);
   }
   return byGame;
 }
 
-function seriesMemberships({ db }: UserScope, gameIds: number[]) {
-  const byGame = new Map<number, { collection: Tag[]; franchise: Tag[] }>();
+/** As franquias de cada jogo (as séries, `collections`, não entram no perfil). */
+function franchiseMemberships({ db }: UserScope, gameIds: number[]) {
+  const byGame = new Map<number, Tag[]>();
   if (gameIds.length === 0) return byGame;
   const rows = db
-    .select({
-      gameId: gameSeries.gameId,
-      igdbId: series.igdbId,
-      kind: series.kind,
-      name: series.name,
-    })
+    .select({ gameId: gameSeries.gameId, igdbId: series.igdbId, name: series.name })
     .from(gameSeries)
     .innerJoin(series, eq(series.id, gameSeries.seriesId))
-    .where(inArray(gameSeries.gameId, gameIds))
+    .where(and(inArray(gameSeries.gameId, gameIds), eq(series.kind, "franchise")))
     .all();
   for (const row of rows) {
-    const groups = byGame.get(row.gameId) ?? { collection: [], franchise: [] };
-    groups[row.kind].push({ key: String(row.igdbId), name: row.name });
-    byGame.set(row.gameId, groups);
+    const credited = byGame.get(row.gameId) ?? [];
+    credited.push({ key: String(row.igdbId), name: row.name });
+    byGame.set(row.gameId, credited);
   }
   return byGame;
 }

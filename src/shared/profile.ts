@@ -1,8 +1,7 @@
 import type { CriterionAverage } from "./ratings";
 import { z } from "zod";
 
-// Perfil de gamer: o "meu gosto" calculado a partir da biblioteca (devs, publishers, séries,
-// gêneros…). Tipos e ordenação usados pela API, pela página /perfil e pelo MCP.
+// Perfil de gamer: o "meu gosto" calculado a partir da biblioteca (devs, franquias, gêneros…). Tipos e ordenação usados pela API, pela página /perfil e pelo MCP.
 
 export const profileSorts = ["minutes", "finished", "rating"] as const;
 export const profileSortSchema = z.enum(profileSorts);
@@ -28,7 +27,7 @@ export interface ProfileGameRef {
 }
 
 export interface ProfileRow {
-  /** Identidade estável da linha (id do IGDB da empresa/série, ou o próprio nome). */
+  /** Identidade estável da linha (id do IGDB da empresa/franquia, ou o próprio nome). */
   key: string;
   name: string;
   /** Total jogado nos jogos da linha (o mesmo total da biblioteca, com o tempo de antes). */
@@ -47,16 +46,15 @@ export interface GamerProfile {
   /** Jogos que entram no perfil: com tempo jogado ou alguma conclusão. */
   gamesCounted: number;
   totalMinutes: number;
+  /**
+   * Só quem desenvolveu: as publishers ficam de fora (um jogo tem várias, inclusive regionais, e
+   * aparecia repetido no ranking).
+   */
   developers: ProfileRow[];
-  publishers: ProfileRow[];
-  /** `collections` do IGDB: a série de verdade (Zelda, Persona…). */
-  series: ProfileRow[];
-  /** `franchises` do IGDB: mais amplas que as séries. */
+  /** `franchises` do IGDB (as `collections`, séries, ficam de fora: repetiam as franquias). */
   franchises: ProfileRow[];
-  /** Nomes do IGDB em inglês (a tela traduz os gêneros com `genreLabel`). */
+  /** Nomes do IGDB em inglês (a tela traduz com `genreLabel`). Temas e perspectiva ficam de fora. */
   genres: ProfileRow[];
-  themes: ProfileRow[];
-  perspectives: ProfileRow[];
   gameModes: ProfileRow[];
   /** Pela plataforma em que joguei (`platformPlayed`). */
   platforms: ProfileRow[];
@@ -66,12 +64,8 @@ export interface GamerProfile {
 
 export const profileSections = [
   "developers",
-  "publishers",
-  "series",
   "franchises",
   "genres",
-  "themes",
-  "perspectives",
   "gameModes",
   "platforms",
 ] as const satisfies readonly (keyof GamerProfile)[];

@@ -19,19 +19,26 @@ export const groupSections = [
   // Perfil de gamer
   "criteria",
   "developers",
-  "publishers",
-  "series",
   "franchises",
   "genres",
-  "themes",
-  "perspectives",
   "gameModes",
   "platforms",
 ] as const;
 export type GroupSection = (typeof groupSections)[number];
 
-/** Só o que mudou do padrão fica guardado: seção nova entra com o padrão dela. */
-export const groupSectionsSchema = z.partialRecord(z.enum(groupSections), z.boolean());
+const knownSections: ReadonlySet<string> = new Set(groupSections);
+
+/**
+ * Só o que mudou do padrão fica guardado: seção nova entra com o padrão dela. Seção que deixou de
+ * existir (publishers, séries, temas, perspectiva) é descartada em vez de invalidar o resto.
+ */
+export const groupSectionsSchema = z.preprocess(
+  (value) =>
+    value && typeof value === "object" && !Array.isArray(value)
+      ? Object.fromEntries(Object.entries(value).filter(([key]) => knownSections.has(key)))
+      : value,
+  z.partialRecord(z.enum(groupSections), z.boolean()),
+);
 export type GroupSectionsSetting = z.infer<typeof groupSectionsSchema>;
 
 /** Tudo ligado, menos o que mostra dinheiro. */
@@ -88,12 +95,8 @@ export const groupSectionsByTab: Record<GroupTab, GroupSectionInfo[]> = {
       hint: "A média dos critérios da avaliação",
     },
     { section: "developers", label: "Desenvolvedoras" },
-    { section: "publishers", label: "Publishers" },
-    { section: "series", label: "Séries" },
     { section: "franchises", label: "Franquias" },
     { section: "genres", label: "Gêneros" },
-    { section: "themes", label: "Temas" },
-    { section: "perspectives", label: "Perspectiva" },
     { section: "gameModes", label: "Modos de jogo" },
     { section: "platforms", label: "Plataformas" },
   ],

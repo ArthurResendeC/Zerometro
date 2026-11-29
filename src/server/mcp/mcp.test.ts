@@ -251,13 +251,14 @@ describe("tools", () => {
     expect(persona).not.toHaveProperty("coverImageId");
 
     // Perfil: entram o Persona (45 min) e o Pokémon Red (zerado, sem tempo); o próximo, não. O
-    // fake credita a todos a mesma dev (Atlus) e a mesma série (Persona).
+    // fake credita a todos a mesma dev (Atlus) e a mesma franquia (Megami Tensei).
     const profile = await callJson(client, "get_profile", {});
     expect(profile.data).toMatchObject({ sort: "minutes", gamesCounted: 2, totalHours: 0.8 });
     expect(profile.data.developers).toEqual([
       expect.objectContaining({ name: "Atlus", games: 2, finished: 1 }),
     ]);
-    expect(profile.data.series[0].topGames).toEqual(["Persona 5 Royal", "Pokémon Red"]);
+    expect(profile.data.franchises[0].topGames).toEqual(["Persona 5 Royal", "Pokémon Red"]);
+    expect(profile.data).not.toHaveProperty("publishers");
 
     // O que jogar: só o Persona está em andamento; o próximo vem depois, o zerado não entra.
     const suggested = await callJson(client, "suggest_next", { available: "short" });

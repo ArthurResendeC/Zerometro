@@ -27,7 +27,7 @@ const igdb = createFakeIgdb([
     genres: ["Role-playing (RPG)", "Indie"],
     themes: ["Action"],
     companies: [supergiant],
-    // Série + sub-série com os mesmos jogos da biblioteca: vira uma linha só, a de nome curto.
+    // As séries (collections) não entram no perfil.
     collections: [
       { igdbId: 50, name: "Hades" },
       { igdbId: 51, name: "Hades: Edições" },
@@ -74,43 +74,41 @@ beforeEach(async () => {
 });
 
 describe("getProfile", () => {
-  test("dev e publisher em rankings separados; desejo intocado fica de fora", () => {
+  test("só as desenvolvedoras (publishers ficam de fora); desejo intocado também", () => {
     const profile = getProfile(ctx);
 
     expect(profile.gamesCounted).toBe(3);
     expect(profile.totalMinutes).toBe(1100);
+    // Kepler só publicou: não aparece, e o desejo intocado não soma.
     expect(profile.developers.map((r) => [r.name, r.minutes, r.games])).toEqual([
       ["Sandfall Interactive", 600, 1],
       ["Supergiant Games", 500, 2],
     ]);
-    // Kepler só publicou: não aparece como dev, e o desejo intocado não soma.
-    expect(profile.publishers.map((r) => [r.name, r.minutes, r.games])).toEqual([
-      ["Kepler Interactive", 600, 1],
-      ["Supergiant Games", 500, 2],
-    ]);
+    expect(profile).not.toHaveProperty("publishers");
   });
 
-  test("séries, gêneros e plataformas com zerados, nota média e capas", () => {
+  test("franquias (sem as séries), gêneros e plataformas com zerados, nota média e capas", () => {
     const profile = getProfile(ctx);
 
-    expect(profile.series).toEqual([
+    // Franquias aninhadas com os mesmos jogos viram uma linha, com os nomes juntos.
+    expect(profile.franchises).toEqual([
       expect.objectContaining({
-        name: "Hades",
-        minutes: 500,
-        games: 2,
+        name: "Supergiant · Mitologia grega",
+        minutes: 300,
+        games: 1,
         finished: 1,
-        avgRating: 8.5,
-        ratedGames: 2,
+        avgRating: 8,
+        ratedGames: 1,
       }),
     ]);
-    expect(profile.series[0]!.topGames.map((g) => g.name)).toEqual(["Hades", "Hades II"]);
-    expect(profile.franchises.map((r) => [r.name, r.games])).toEqual([
-      ["Supergiant · Mitologia grega", 1],
-    ]);
+    expect(profile.franchises[0]!.topGames.map((g) => g.name)).toEqual(["Hades"]);
+    expect(profile).not.toHaveProperty("series");
     expect(profile.genres.map((r) => [r.name, r.minutes])).toEqual([
       ["Role-playing (RPG)", 900],
       ["Indie", 500],
     ]);
+    expect(profile).not.toHaveProperty("themes");
+    expect(profile).not.toHaveProperty("perspectives");
     expect(profile.platforms.map((r) => r.name)).toEqual(["PC"]);
   });
 });

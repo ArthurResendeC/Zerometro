@@ -52,7 +52,7 @@ describe("/api/group", () => {
       await joao.request("/api/group/members/owner/profile")
     ).json()) as GroupMemberGamerProfile;
     expect(gamer.genres).toBeNull();
-    expect(gamer.series).not.toBeNull();
+    expect(gamer.franchises).not.toBeNull();
 
     const game = (await (await joao.request("/api/group/games/114283")).json()) as GroupGameEntry[];
     expect(game.map((e) => e.member.handle)).toEqual(["owner"]);
