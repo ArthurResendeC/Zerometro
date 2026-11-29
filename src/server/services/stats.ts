@@ -90,6 +90,11 @@ function aliveStreak(rows: StreakRow[], today: string): StreakRow | undefined {
   return latest && latest.end >= addDays(today, -1) ? latest : undefined;
 }
 
+/** O recorde de ofensiva (em dias) com o mínimo diário dos ajustes do usuário. */
+export function bestStreakDays(scope: UserScope): number {
+  return Math.max(0, ...streaks(scope, getSettings(scope).streakMinMinutes).map((r) => r.days));
+}
+
 /** Ofensiva atual com o mínimo diário dos ajustes do usuário. */
 export function currentStreak(scope: UserScope, today: string): number {
   return aliveStreak(streaks(scope, getSettings(scope).streakMinMinutes), today)?.days ?? 0;

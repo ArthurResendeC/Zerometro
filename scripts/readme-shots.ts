@@ -160,16 +160,13 @@ const shots: Shot[] = [
   },
   {
     name: "ajustes",
+    // A categoria Social: o menu das categorias e o que os amigos veem.
     capture: async (page) =>
       single(
-        await page.shoot(
-          "/ajustes",
-          { width: 720, height: 800 },
-          {
-            // Até o "Aparecer no grupo": sua conta, as pessoas (admin) e o grupo.
-            cropBelow: `[...document.querySelectorAll("label")].find(l => l.textContent.includes("Aparecer no grupo"))?.closest("[data-slot=card]")`,
-          },
-        ),
+        await page.shoot("/ajustes?secao=social", DESKTOP, {
+          cropBelow: `[...document.querySelectorAll("label")].find(l => l.textContent.includes("Aparecer no grupo"))?.closest("[data-slot=card]")`,
+          cropPadding: 28,
+        }),
       ),
   },
 ];

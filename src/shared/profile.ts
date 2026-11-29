@@ -1,3 +1,4 @@
+import type { GamerPersonality } from "./personality";
 import type { CriterionAverage } from "./ratings";
 import { z } from "zod";
 
@@ -60,6 +61,8 @@ export interface GamerProfile {
   platforms: ProfileRow[];
   /** Média de cada critério da avaliação guiada ("o que você mais valoriza"), maior primeiro. */
   criteria: CriterionAverage[];
+  /** A personalidade de gamer (o arquétipo que mais combina e os traços). */
+  personality: GamerPersonality;
 }
 
 export const profileSections = [

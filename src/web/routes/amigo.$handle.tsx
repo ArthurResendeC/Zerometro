@@ -18,14 +18,10 @@ import { SegmentedToggle } from "@/components/segmented-toggle";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
-import {
-  CriteriaCard,
-  ProfileSortToggle,
-  RankingCard,
-  rankings,
-  sortParamOf,
-  sortParams,
-} from "@/features/gamer-profile/profile-cards";
+import { FavoritesSection } from "@/features/gamer-profile/favorites-section";
+import { PersonalitySection } from "@/features/gamer-profile/personality-section";
+import { sortParamFor, sortParams } from "@/features/gamer-profile/profile-sort";
+import { ValuesCard } from "@/features/gamer-profile/values-card";
 import {
   memberGamerProfileQuery,
   memberProfileQuery,
@@ -338,45 +334,35 @@ function GamerProfileTab({ handle, person }: { handle: string; person: string })
   const asked: ProfileSort = sortParams[por ?? "horas"];
   // Sem as notas compartilhadas, não há como ordenar por nota.
   const sort = asked === "rating" && !profile.ratingsShared ? "minutes" : asked;
-  const shown = rankings.flatMap((info) => {
-    const rows = profile[info.section];
-    return rows ? [{ info, rows }] : [];
-  });
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       <p className="text-muted-foreground">
         {profile.gamesCounted === 0
-          ? `O gosto de ${person} aparece aqui quando jogar ou zerar alguns jogos.`
-          : `O gosto de ${person} pelos ${profile.gamesCounted} ${profile.gamesCounted === 1 ? "jogo" : "jogos"} que jogou ou zerou (${formatMinutes(profile.totalMinutes)} no total).`}
+          ? `O jeito de jogar de ${person} aparece aqui quando jogar ou zerar alguns jogos.`
+          : `O jeito de jogar de ${person}, a partir dos ${profile.gamesCounted} ${profile.gamesCounted === 1 ? "jogo" : "jogos"} que jogou ou zerou (${formatMinutes(profile.totalMinutes)} no total).`}
       </p>
 
-      {profile.criteria && profile.criteria.length > 0 && (
-        <CriteriaCard criteria={profile.criteria} person={person} />
+      {profile.personality && (
+        <PersonalitySection personality={profile.personality} person={person} />
       )}
 
-      {shown.length > 0 && (
-        <>
-          <ProfileSortToggle
-            value={sort}
-            withRating={profile.ratingsShared}
-            onChange={(value) =>
-              navigate({
-                search: (prev) => ({
-                  ...prev,
-                  por: value === "minutes" ? undefined : sortParamOf[value],
-                }),
-                replace: true,
-              })
-            }
-          />
-          <div className="grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
-            {shown.map(({ info, rows }) => (
-              <RankingCard key={info.section} info={info} rows={rows} sort={sort} person={person} />
-            ))}
-          </div>
-        </>
+      {profile.criteria && profile.criteria.length > 0 && (
+        <ValuesCard criteria={profile.criteria} person={person} />
       )}
+
+      <FavoritesSection
+        rows={profile}
+        sort={sort}
+        withRating={profile.ratingsShared}
+        person={person}
+        onSortChange={(value) =>
+          navigate({
+            search: (prev) => ({ ...prev, por: sortParamFor(value) }),
+            replace: true,
+          })
+        }
+      />
     </div>
   );
 }

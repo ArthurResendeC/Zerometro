@@ -9,6 +9,7 @@ import {
 import { companies, gameCompanies, gameSeries, series } from "../db/schema";
 import type { UserScope } from "./context";
 import { listLibrary } from "./library";
+import { getPersonality, type PersonalityOptions } from "./personality";
 import { getCriteriaAverages } from "./ratings";
 
 // Perfil de gamer: rankings de devs, franquias, gêneros… a partir da biblioteca. Usa o total de
@@ -19,9 +20,13 @@ interface Tag {
   name: string;
 }
 
-/** O perfil completo, cada ranking já ordenado por horas. */
-export function getProfile(scope: UserScope): GamerProfile {
-  const items = listLibrary(scope).filter(counts);
+/**
+ * O perfil completo, cada ranking já ordenado por horas. `today` e o fuso servem ao ritmo da
+ * personalidade; `hidden` tira dela o que um amigo não compartilha.
+ */
+export function getProfile(scope: UserScope, options: PersonalityOptions): GamerProfile {
+  const library = listLibrary(scope);
+  const items = library.filter(counts);
   const gameIds = items.map((i) => i.gameId);
   const developers = developerCredits(scope, gameIds);
   const franchises = franchiseMemberships(scope, gameIds);
@@ -40,6 +45,7 @@ export function getProfile(scope: UserScope): GamerProfile {
     }),
     // Todas as avaliações com critérios (mesmo de jogos ainda sem tempo registrado).
     criteria: getCriteriaAverages(scope),
+    personality: getPersonality(scope, library, options),
   };
 }
 

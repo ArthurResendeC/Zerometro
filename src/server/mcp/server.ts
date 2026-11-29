@@ -77,6 +77,7 @@ import {
   suggestGames,
 } from "../../shared/suggest";
 import { recapSlideIds, recapSlides } from "../../shared/recap-slides";
+import type { GamerPersonality, PersonalityTrait } from "../../shared/personality";
 import { profileTitle } from "../../shared/recap-text";
 import { sessionLengthBuckets } from "../../shared/stats";
 import { timelinePauses } from "../../shared/timeline";
@@ -626,7 +627,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Perfil de gamer",
       description:
-        'O "meu gosto" calculado pela biblioteca inteira (sem recorte de período): desenvolvedoras favoritas (só quem desenvolveu; publishers não entram), franquias, gêneros, modos de jogo e plataformas em que joguei. Cada linha traz horas, jogos, zerados, nota média e os jogos mais jogados. criteriaAverages traz a média de cada critério da avaliação guiada (imersão, narrativa, desafio…) com o jogo de maior e menor nota ("o que eu mais valorizo?"). Ex.: "que franquia eu mais joguei?", "de que dev eu gosto mais?" (sort: "rating"). Só entram jogos com tempo jogado ou conclusão.',
+        'O "meu gosto" calculado pela biblioteca inteira (sem recorte de período): desenvolvedoras favoritas (só quem desenvolveu; publishers não entram), franquias, gêneros, modos de jogo e plataformas em que joguei. Cada linha traz horas, jogos, zerados, nota média e os jogos mais jogados. personality traz a personalidade de gamer (o arquétipo que mais combina, como "Completista", "Autêntico" ou "Coruja", e até 3 traços, cada um com o fato que o explica). criteriaAverages traz a média de cada critério da avaliação guiada (imersão, narrativa, desafio…) com o jogo de maior e menor nota ("o que eu mais valorizo?"). Ex.: "que franquia eu mais joguei?", "de que dev eu gosto mais?", "que tipo de jogador eu sou?" (sort: "rating"). Só entram jogos com tempo jogado ou conclusão.',
       inputSchema: z.object({
         sort: profileSortSchema
           .default("minutes")
@@ -639,7 +640,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     },
     ({ sort, limit }) =>
       run(() => {
-        const profile = getProfile(ctx());
+        const profile = getProfile(ctx(), ctx());
         const top = (section: ProfileSection, label: (name: string) => string = (n) => n) =>
           sortProfileRows(profile[section], sort)
             .slice(0, limit)
@@ -663,6 +664,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
           platforms: top("platforms"),
           /** Média 1–7 de cada critério da avaliação guiada (o que o usuário mais valoriza). */
           criteriaAverages: profile.criteria.map(criterionAverageSummary),
+          personality: personalitySummary(profile.personality),
         };
       }),
   );
@@ -1810,7 +1812,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Perfil de um amigo",
       description:
-        'O perfil público de alguém do grupo, pelo @apelido (veja get_group_leaderboard): o que está jogando, as últimas conclusões, a nota de cada jogo, os totais (horas, zerados, 100%, conquistas, ofensiva) e os gêneros, franquias e desenvolvedoras favoritos. Cada um escolhe o que compartilha: o que vier null a pessoa não mostra ao grupo (sharedSections lista o que ela mostra). Ex.: "o que a @ana anda jogando?", "o que o joao zerou por último?".',
+        'O perfil público de alguém do grupo, pelo @apelido (veja get_group_leaderboard): o que está jogando, as últimas conclusões, a nota de cada jogo, os totais (horas, zerados, 100%, conquistas, ofensiva) os gêneros, franquias e desenvolvedoras favoritos e a personalidade de gamer. Cada um escolhe o que compartilha: o que vier null a pessoa não mostra ao grupo (sharedSections lista o que ela mostra). Ex.: "o que a @ana anda jogando?", "o que o joao zerou por último?".',
       inputSchema: z.object({
         handle: z.string().trim().min(1).describe("@apelido do amigo (com ou sem @)"),
       }),
@@ -1841,6 +1843,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
           ratings: profile.ratings?.map((g) => ({ name: g.name, rating: g.rating })) ?? null,
           genres: friendRows(gamer.genres, genreLabel),
           franchises: friendRows(gamer.franchises),
+          personality: gamer.personality && personalitySummary(gamer.personality),
           developers: friendRows(gamer.developers),
         };
       }),
@@ -2045,6 +2048,15 @@ function criterionAverageSummary(a: CriterionAverage) {
     best: a.best && `${a.best.name}: ${a.best.score}`,
     worst: a.worst && `${a.worst.name}: ${a.worst.score}`,
   };
+}
+
+/** A personalidade para a IA: o arquétipo principal e os traços, sem a força interna. */
+function personalitySummary({ main, traits }: GamerPersonality) {
+  return { main: main && traitSummary(main), traits: traits.map(traitSummary) };
+}
+
+function traitSummary({ title, description, fact }: PersonalityTrait) {
+  return { title, description, fact };
 }
 
 /** Quanto a sync_steam (todos) espera a rodada em segundo plano antes de responder. */

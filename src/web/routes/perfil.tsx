@@ -1,15 +1,10 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import type { ProfileSort } from "@shared/profile";
-import {
-  CriteriaCard,
-  ProfileSortToggle,
-  RankingCard,
-  rankings,
-  sortParamOf,
-  sortParams,
-} from "@/features/gamer-profile/profile-cards";
+import { FavoritesSection } from "@/features/gamer-profile/favorites-section";
+import { PersonalitySection } from "@/features/gamer-profile/personality-section";
+import { sortParamFor, sortParams } from "@/features/gamer-profile/profile-sort";
+import { useGamerProfile } from "@/features/gamer-profile/use-gamer-profile";
+import { ValuesCard } from "@/features/gamer-profile/values-card";
 import { formatMinutes } from "@/lib/format";
 import { profileQuery } from "@/lib/queries";
 
@@ -26,37 +21,29 @@ export const Route = createFileRoute("/perfil")({
 function ProfilePage() {
   const { por } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { data: profile } = useSuspenseQuery(profileQuery());
-  const sort: ProfileSort = sortParams[por ?? "horas"];
+  const profile = useGamerProfile();
 
   return (
-    <div className="space-y-6">
+    // gap, não space-y: a margem da moldura do Card anularia a do space-y.
+    <div className="flex flex-col gap-6">
       <div>
         <h1 className="display-lg">Perfil de gamer</h1>
         <p className="mt-2 text-muted-foreground">
           {profile.gamesCounted === 0
-            ? "Seu gosto aparece aqui quando você jogar ou zerar alguns jogos."
-            : `Seu gosto pelos ${profile.gamesCounted} ${profile.gamesCounted === 1 ? "jogo" : "jogos"} que você jogou ou zerou (${formatMinutes(profile.totalMinutes)} no total).`}
+            ? "Seu jeito de jogar aparece aqui quando você jogar ou zerar alguns jogos."
+            : `Seu jeito de jogar, a partir dos ${profile.gamesCounted} ${profile.gamesCounted === 1 ? "jogo" : "jogos"} que você jogou ou zerou (${formatMinutes(profile.totalMinutes)} no total).`}
         </p>
       </div>
 
-      {profile.criteria.length > 0 && <CriteriaCard criteria={profile.criteria} />}
+      <PersonalitySection personality={profile.personality} />
 
-      <ProfileSortToggle
-        value={sort}
-        onChange={(value) =>
-          navigate({
-            search: { por: value === "minutes" ? undefined : sortParamOf[value] },
-            replace: true,
-          })
-        }
+      {profile.criteria.length > 0 && <ValuesCard criteria={profile.criteria} />}
+
+      <FavoritesSection
+        rows={profile}
+        sort={sortParams[por ?? "horas"]}
+        onSortChange={(sort) => navigate({ search: { por: sortParamFor(sort) }, replace: true })}
       />
-
-      <div className="grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
-        {rankings.map((info) => (
-          <RankingCard key={info.section} info={info} rows={profile[info.section]} sort={sort} />
-        ))}
-      </div>
     </div>
   );
 }

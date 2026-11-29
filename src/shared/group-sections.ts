@@ -17,6 +17,7 @@ export const groupSections = [
   "records",
   "purchases",
   // Perfil de gamer
+  "personality",
   "criteria",
   "developers",
   "franchises",
@@ -89,6 +90,11 @@ export const groupSectionsByTab: Record<GroupTab, GroupSectionInfo[]> = {
     },
   ],
   profile: [
+    {
+      section: "personality",
+      label: "Personalidade",
+      hint: "O arquétipo e os traços, com os números que os explicam (ritmo, horas, notas…)",
+    },
     {
       section: "criteria",
       label: "O que mais valoriza",

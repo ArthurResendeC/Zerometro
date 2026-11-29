@@ -75,7 +75,7 @@ beforeEach(async () => {
 
 describe("getProfile", () => {
   test("só as desenvolvedoras (publishers ficam de fora); desejo intocado também", () => {
-    const profile = getProfile(ctx);
+    const profile = getProfile(ctx, ctx);
 
     expect(profile.gamesCounted).toBe(3);
     expect(profile.totalMinutes).toBe(1100);
@@ -88,7 +88,7 @@ describe("getProfile", () => {
   });
 
   test("franquias (sem as séries), gêneros e plataformas com zerados, nota média e capas", () => {
-    const profile = getProfile(ctx);
+    const profile = getProfile(ctx, ctx);
 
     // Franquias aninhadas com os mesmos jogos viram uma linha, com os nomes juntos.
     expect(profile.franchises).toEqual([
@@ -113,9 +113,29 @@ describe("getProfile", () => {
   });
 });
 
+describe("personalidade", () => {
+  test("sai da biblioteca: jogos longos, o jogo do coração e as horas em indies", () => {
+    const { personality } = getProfile(ctx, ctx);
+    const facts = Object.fromEntries(
+      [personality.main!, ...personality.traits].map((t) => [t.id, t.fact]),
+    );
+
+    // Os jogos do fake duram 40h+ (história + extras): a maior força é a das longas jornadas.
+    expect(personality.main?.id).toBe("epic");
+    // Expedition 33 tem 600 dos 1100 minutos; Hades e Hades II (indies), 500.
+    expect(facts.loyal).toBe("55% de todas as horas em Clair Obscur: Expedition 33.");
+    expect(facts.authentic).toBe("45% das horas em jogos independentes.");
+  });
+
+  test("biblioteca sem nada jogado: sem personalidade", () => {
+    const empty = createTestContext();
+    expect(getProfile(empty, empty).personality).toEqual({ main: null, traits: [] });
+  });
+});
+
 describe("sortProfileRows", () => {
   test("por nota exige 2 jogos com nota; por zerados, só quem zerou", () => {
-    const { developers } = getProfile(ctx);
+    const { developers } = getProfile(ctx, ctx);
 
     // Sandfall tem nota 10, mas num jogo só: não entra na ordem por nota.
     expect(sortProfileRows(developers, "rating").map((r) => r.name)).toEqual(["Supergiant Games"]);

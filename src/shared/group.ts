@@ -5,6 +5,7 @@ import type { CompletionType, GameStatus } from "./domain";
 import type { GroupSection } from "./group-sections";
 import type { GamerProfile, ProfileRow, ProfileSection } from "./profile";
 import type { PurchaseStats } from "./purchases";
+import type { GamerPersonality } from "./personality";
 import type { CriterionAverage } from "./ratings";
 import type { Heatmap, PeriodBreakdown, Records, Rhythm } from "./stats";
 import type { ThemeSummary } from "./themes";
@@ -148,6 +149,7 @@ export type GroupMemberGamerProfile = Pick<GamerProfile, "gamesCounted" | "total
   [S in ProfileSection]: ProfileRow[] | null;
 } & {
   criteria: CriterionAverage[] | null;
+  personality: GamerPersonality | null;
   /** Com as notas escondidas, os rankings vêm sem a média e não dá para ordenar por nota. */
   ratingsShared: boolean;
 };

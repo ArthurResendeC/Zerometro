@@ -53,6 +53,8 @@ describe("/api/group", () => {
     ).json()) as GroupMemberGamerProfile;
     expect(gamer.genres).toBeNull();
     expect(gamer.franchises).not.toBeNull();
+    // A personalidade é uma seção como as outras (ligada por padrão).
+    expect(gamer.personality).not.toBeNull();
 
     const game = (await (await joao.request("/api/group/games/114283")).json()) as GroupGameEntry[];
     expect(game.map((e) => e.member.handle)).toEqual(["owner"]);

@@ -372,8 +372,13 @@ export function getMemberGamerProfile(
   handle: string,
 ): GroupMemberGamerProfile {
   const { scope, shared } = findMember(ctx, handle);
-  const profile = getProfile(scope);
   const ratingsShared = shared.has("ratings");
+  const hidden = new Set([
+    ...(ratingsShared ? [] : (["ratings"] as const)),
+    ...(shared.has("purchases") ? [] : (["purchases"] as const)),
+    ...(shared.has("rhythm") ? [] : (["rhythm"] as const)),
+  ]);
+  const profile = getProfile(scope, { today: ctx.today, timeZone: ctx.timeZone, hidden });
   // Sem as notas, a média por linha também revelaria o gosto: sai junto.
   const rows = (list: ProfileRow[]) =>
     ratingsShared ? list : list.map((row) => ({ ...row, avgRating: null, ratedGames: 0 }));
@@ -388,6 +393,7 @@ export function getMemberGamerProfile(
     totalMinutes: profile.totalMinutes,
     ...rankings,
     criteria: when(shared.has("criteria"), () => profile.criteria),
+    personality: when(shared.has("personality"), () => profile.personality),
     ratingsShared,
   };
 }
