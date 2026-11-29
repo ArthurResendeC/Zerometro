@@ -67,7 +67,7 @@ function HowWeRatePage() {
           <li>
             A nota final, por padrão, mistura as duas: {blendPercent}% calculada e{" "}
             {100 - blendPercent}% coração. Dá para usar só uma delas em{" "}
-            <Link to="/ajustes" className="text-info underline">
+            <Link to="/ajustes" search={{ secao: "jogo" }} className="text-info underline">
               Ajustes
             </Link>
             .

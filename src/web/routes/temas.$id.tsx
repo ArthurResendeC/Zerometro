@@ -43,6 +43,7 @@ function EditThemePage() {
       <div>
         <Link
           to={admin && !theme.mine ? "/ajustes" : "/loja"}
+          search={admin && !theme.mine ? { secao: "admin" } : undefined}
           className="inline-flex items-center gap-1 text-sm text-muted-foreground"
         >
           <ArrowLeftIcon /> {admin && !theme.mine ? "Ajustes" : "Loja"}

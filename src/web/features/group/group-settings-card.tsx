@@ -52,7 +52,7 @@ export function GroupSettingsCard({ settings }: { settings: Settings }) {
       </div>
 
       {settings.shareWithGroup && (
-        <details>
+        <details open>
           <summary className="cursor-pointer text-sm font-medium">
             O que aparece no seu perfil do grupo
           </summary>

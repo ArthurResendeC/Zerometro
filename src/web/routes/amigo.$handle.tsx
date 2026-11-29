@@ -130,7 +130,7 @@ function FriendPage() {
       {member.isMe && (
         <p className="text-sm text-muted-foreground">
           É assim que os amigos veem o seu perfil. Escolha o que aparece em{" "}
-          <Link to="/ajustes" className="text-info underline">
+          <Link to="/ajustes" search={{ secao: "social" }} className="text-info underline">
             Ajustes
           </Link>
           .

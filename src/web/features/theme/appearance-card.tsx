@@ -38,7 +38,7 @@ export function AppearanceCard({ settings }: { settings: Settings }) {
           .
         </p>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3">
         {ownedThemes.map((theme) => (
           <li key={theme.id}>
             <ThemeOption

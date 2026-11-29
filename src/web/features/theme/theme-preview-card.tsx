@@ -21,7 +21,7 @@ export function ThemePreviewCard() {
           Só aparece fora de produção. Mostra o tema sem salvar na conta, até você voltar.
         </p>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3">
         {catalog.map((theme) => (
           <li key={theme.id}>
             <ThemeOption

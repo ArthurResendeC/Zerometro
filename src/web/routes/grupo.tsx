@@ -93,7 +93,7 @@ function GroupPage() {
       {board.meHidden && (
         <Card className="text-sm">
           Você está fora do ranking.{" "}
-          <Link to="/ajustes" className="text-info underline">
+          <Link to="/ajustes" search={{ secao: "social" }} className="text-info underline">
             Ligue "Aparecer no grupo" nos ajustes
           </Link>{" "}
           para entrar.
