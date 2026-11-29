@@ -93,13 +93,47 @@ describe("start/stop", () => {
     expect(listSessions(ctx())).toEqual([]);
   });
 
-  test("virada da meia-noite: conta no dia em que começou", () => {
+  test("virada da meia-noite: a parte depois dela conta no dia seguinte", () => {
     clock.set(at("2026-11-18T23:30"));
     startTimer(ctx(), { gameId: undertale });
     clock.set(at("2026-11-19T00:45"));
 
     const stopped = stopTimer(ctx(), {});
-    expect(stopped).toMatchObject({ session: { playedOn: "2026-11-18", minutes: 75 } });
+    // Uma sessão só, no dia em que começou; 45 dos 75 min são do dia 19.
+    expect(stopped).toMatchObject({
+      session: { playedOn: "2026-11-18", minutes: 75, nextDayMinutes: 45 },
+      dayTotalMinutes: 45, // o total do dia em que ela terminou
+      streak: { before: 0, current: 2 }, // 30 min no dia 18 e 45 no 19: os dois contam
+    });
+    expect(getStats(ctx(), { today: "2026-11-19", streakMinMinutes: 30 })).toMatchObject({
+      todayMinutes: 45,
+      streak: { current: 2, currentStartedOn: "2026-11-18", todayCounts: true },
+    });
+    // No dia 18 foram só 30 min: com mínimo de 31, ele não conta e a ofensiva é só de hoje.
+    expect(getStats(ctx(), { today: "2026-11-19", streakMinMinutes: 31 }).streak).toMatchObject({
+      current: 1,
+      currentStartedOn: "2026-11-19",
+    });
+  });
+
+  test("virada curta: 23:50–00:20 dá 10 min num dia e 20 no outro", () => {
+    clock.set(at("2026-11-18T23:50"));
+    startTimer(ctx(), { gameId: undertale });
+    clock.set(at("2026-11-19T00:20"));
+
+    expect(stopTimer(ctx(), {})).toMatchObject({ session: { minutes: 30, nextDayMinutes: 20 } });
+    // Divisão literal: nenhum dos dois dias chega aos 30 min da ofensiva.
+    expect(getStats(ctx(), { today: "2026-11-19", streakMinMinutes: 30 }).streak.current).toBe(0);
+  });
+
+  test("começar à meia-noite em ponto não reparte nada", () => {
+    clock.set(at("2026-11-19T00:00"));
+    startTimer(ctx(), { gameId: undertale });
+    clock.set(at("2026-11-19T01:00"));
+
+    expect(stopTimer(ctx(), {})).toMatchObject({
+      session: { playedOn: "2026-11-19", minutes: 60, nextDayMinutes: 0 },
+    });
   });
 
   test("esqueceu ligado: informa o horário em que parou (pode ser no dia seguinte)", () => {
@@ -122,6 +156,15 @@ describe("start/stop", () => {
 
     expect(() => stopTimer(ctx(), {})).toThrow("ajuste o horário de fim");
     expect(getActiveSession(ctx())).not.toBeNull();
+  });
+
+  test("o limite de 24h vale para a parte da sessão em cada dia", () => {
+    logSession(ctx(), { gameId: persona, minutes: 1400, playedOn: "2026-11-19" });
+    clock.set(at("2026-11-18T23:00"));
+    startTimer(ctx(), { gameId: undertale });
+    clock.set(at("2026-11-19T01:00")); // 60 min no dia 19, que já tinha 1400
+
+    expect(() => stopTimer(ctx(), {})).toThrow("em 2026-11-19, mais que 24h no dia");
   });
 
   test("o dia continua limitado a 24h somando registros manuais", () => {
@@ -182,8 +225,14 @@ describe("editar sessão de timer", () => {
     expect(updateSession(ctx(), id, { startTime: "19:30", endTime: "00:15" })).toMatchObject({
       playedOn: "2026-11-18",
       minutes: 285,
+      nextDayMinutes: 15,
       startedAt: "2026-11-18T22:30:00.000Z",
       endedAt: "2026-11-19T03:15:00.000Z",
+    });
+    // Voltar para antes da meia-noite tira a parte do dia seguinte.
+    expect(updateSession(ctx(), id, { endTime: "23:00" })).toMatchObject({
+      minutes: 210,
+      nextDayMinutes: 0,
     });
   });
 

@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNotNull, lte, ne, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, lte, ne, type SQL, sql } from "drizzle-orm";
 import { nextOccurrence, zonedParts, zonedToInstant } from "../../shared/dates";
 import type { GameStatus, SessionSource } from "../../shared/domain";
 import {
@@ -6,11 +6,13 @@ import {
   type LogSessionInput,
   type LogSessionResult,
   MAX_MINUTES_PER_DAY,
+  nextDayMinutes,
   type PlaySessionItem,
+  sessionDays,
   type UpdateSessionInput,
 } from "../../shared/sessions";
 import type { DbOrTx } from "../db/client";
-import { games, libraryEntries, playSessions } from "../db/schema";
+import { games, libraryEntries, playSessionDays, playSessions } from "../db/schema";
 import { NotFoundError, ValidationError } from "../errors";
 import { logActivity } from "./activity";
 import type { ServiceContext, UserScope } from "./context";
@@ -31,7 +33,13 @@ export function listSessions(
 ): PlaySessionItem[] {
   const filters: SQL[] = [eq(playSessions.userId, userId), isClosed];
   if (query.gameId) filters.push(eq(playSessions.gameId, query.gameId));
-  if (query.from) filters.push(gte(playSessions.playedOn, query.from));
+  // Entra a sessão que tocou o período: a que começou na véspera e passou da meia-noite também.
+  if (query.from) {
+    filters.push(
+      sql`(${playSessions.playedOn} >= ${query.from} or (${playSessions.nextDayMinutes} > 0
+        and ${playSessions.playedOn} = date(${query.from}, '-1 day')))`,
+    );
+  }
   if (query.to) filters.push(lte(playSessions.playedOn, query.to));
 
   return selectSessions(db)
@@ -59,6 +67,7 @@ function selectSessions(db: DbOrTx) {
       playedOn: playSessions.playedOn,
       // Só sessões encerradas passam pelos filtros, então os minutos nunca são nulos aqui.
       minutes: sql<number>`${playSessions.minutes}`,
+      nextDayMinutes: playSessions.nextDayMinutes,
       startedAt: playSessions.startedAt,
       endedAt: playSessions.endedAt,
       note: playSessions.note,
@@ -70,21 +79,29 @@ function selectSessions(db: DbOrTx) {
     .innerJoin(games, eq(games.id, playSessions.gameId));
 }
 
-/** Minutos jogados num dia (todos os jogos), opcionalmente ignorando uma sessão. */
+/**
+ * Minutos jogados num dia (todos os jogos), opcionalmente ignorando uma sessão. Conta a parte de
+ * cada sessão que caiu no dia (a que atravessou a meia-noite entra nos dois).
+ */
 export function minutesOnDay(
   { db, userId }: UserScope,
-  playedOn: string,
+  day: string,
   excludeSessionId?: number,
 ): number {
-  const filters = [eq(playSessions.userId, userId), eq(playSessions.playedOn, playedOn)];
-  if (excludeSessionId) filters.push(ne(playSessions.id, excludeSessionId));
+  const filters = [eq(playSessionDays.userId, userId), eq(playSessionDays.day, day)];
+  if (excludeSessionId) filters.push(ne(playSessionDays.sessionId, excludeSessionId));
   return (
     db
-      .select({ total: sql<number>`coalesce(sum(${playSessions.minutes}), 0)` })
-      .from(playSessions)
+      .select({ total: sql<number>`coalesce(sum(${playSessionDays.minutes}), 0)` })
+      .from(playSessionDays)
       .where(and(...filters))
       .get()?.total ?? 0
   );
+}
+
+/** Dia em que a sessão terminou: o "total do dia" depois de registrar ou parar fala dele. */
+export function lastDayOf(session: PlaySessionItem): string {
+  return sessionDays(session).at(-1)?.day ?? session.playedOn;
 }
 
 export function minutesOnGame({ db, userId }: UserScope, gameId: number): number {
@@ -142,7 +159,7 @@ export function logSession(
 
   return ctx.db.transaction((tx) => {
     const scope = { db: tx, userId: ctx.userId };
-    assertDayCapacity(scope, playedOn, input.minutes);
+    assertDayCapacity(scope, [{ day: playedOn, minutes: input.minutes }]);
 
     const { id } = tx
       .insert(playSessions)
@@ -194,7 +211,7 @@ export function savedSessionResult(ctx: ServiceContext, id: number): LogSessionR
   const streak = currentStreak(ctx, ctx.today);
   return {
     session,
-    dayTotalMinutes: minutesOnDay(ctx, session.playedOn),
+    dayTotalMinutes: minutesOnDay(ctx, lastDayOf(session)),
     gameTotalMinutes: minutesOnGame(ctx, session.gameId),
     statusChangedTo: null,
     streak: { before: streak, current: streak },
@@ -213,11 +230,12 @@ export function updateSession(
     : manualSessionChanges(current, patch);
   const playedOn = changes.playedOn ?? current.playedOn;
   const minutes = changes.minutes ?? current.minutes;
+  const spill = changes.nextDayMinutes ?? current.nextDayMinutes;
   assertNotFuture(playedOn, ctx.today);
 
   return ctx.db.transaction((tx) => {
     const scope = { db: tx, userId: ctx.userId };
-    assertDayCapacity(scope, playedOn, minutes, id);
+    assertDayCapacity(scope, sessionDays({ playedOn, minutes, nextDayMinutes: spill }), id);
     const set = {
       ...changes,
       ...(patch.note !== undefined && { note: patch.note || null }),
@@ -258,6 +276,7 @@ export function noteLastSession(
 interface SessionTimeChanges {
   playedOn?: string;
   minutes?: number;
+  nextDayMinutes?: number;
   startedAt?: string;
   endedAt?: string;
 }
@@ -297,11 +316,13 @@ function timerSessionChanges(
   else end = new Date(start.getTime() + current.minutes * 60_000);
 
   assertNotAfterNow(end, ctx.now);
+  const minutes = sessionMinutes(start, end);
   return {
     playedOn: day,
     startedAt: start.toISOString(),
     endedAt: end.toISOString(),
-    minutes: sessionMinutes(start, end),
+    minutes,
+    nextDayMinutes: nextDayMinutes(start, minutes, ctx.timeZone),
   };
 }
 
@@ -365,17 +386,21 @@ function assertNotFuture(playedOn: string, today: string) {
   if (playedOn > today) throw new ValidationError("A data da sessão não pode ser no futuro");
 }
 
-/** Um dia tem 24h: evita erros como registrar horas no lugar de minutos. */
+/**
+ * Um dia tem 24h: evita erros como registrar horas no lugar de minutos. Recebe a parte da sessão
+ * em cada dia que ela toca.
+ */
 export function assertDayCapacity(
   scope: UserScope,
-  playedOn: string,
-  minutes: number,
+  days: { day: string; minutes: number }[],
   excludeId?: number,
 ) {
-  const total = minutesOnDay(scope, playedOn, excludeId) + minutes;
-  if (total > MAX_MINUTES_PER_DAY) {
-    throw new ValidationError(
-      `Isso daria ${Math.round(total / 6) / 10}h jogadas em ${playedOn}, mais que 24h no dia`,
-    );
+  for (const { day, minutes } of days) {
+    const total = minutesOnDay(scope, day, excludeId) + minutes;
+    if (total > MAX_MINUTES_PER_DAY) {
+      throw new ValidationError(
+        `Isso daria ${Math.round(total / 6) / 10}h jogadas em ${day}, mais que 24h no dia`,
+      );
+    }
   }
 }

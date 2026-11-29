@@ -17,7 +17,7 @@ import type {
   WeekStats,
 } from "../../shared/stats";
 import type { UserScope } from "./context";
-import { completions, games, libraryEntries, playSessions } from "../db/schema";
+import { completions, games, libraryEntries, playSessionDays, playSessions } from "../db/schema";
 import { listLibrary } from "./library";
 import { getSettings } from "./settings";
 
@@ -70,11 +70,11 @@ interface StreakRow {
 function streaks({ db, userId }: UserScope, minMinutes: number): StreakRow[] {
   return db.all<StreakRow>(sql`
     with days as (
-      select ${playSessions.playedOn} as d
-      from ${playSessions}
-      where ${playSessions.userId} = ${userId} and ${playSessions.minutes} is not null
-      group by ${playSessions.playedOn}
-      having sum(${playSessions.minutes}) >= ${minMinutes}
+      select ${playSessionDays.day} as d
+      from ${playSessionDays}
+      where ${playSessionDays.userId} = ${userId}
+      group by ${playSessionDays.day}
+      having sum(${playSessionDays.minutes}) >= ${minMinutes}
     ),
     islands as (
       select d, julianday(d) - row_number() over (order by d) as grp from days
@@ -132,17 +132,16 @@ export function minutesByDay(
   to: string,
 ): Map<string, number> {
   const rows = db
-    .select({ day: playSessions.playedOn, minutes: sql<number>`sum(${playSessions.minutes})` })
-    .from(playSessions)
+    .select({ day: playSessionDays.day, minutes: sql<number>`sum(${playSessionDays.minutes})` })
+    .from(playSessionDays)
     .where(
       and(
-        eq(playSessions.userId, userId),
-        gte(playSessions.playedOn, from),
-        lte(playSessions.playedOn, to),
-        isNotNull(playSessions.minutes),
+        eq(playSessionDays.userId, userId),
+        gte(playSessionDays.day, from),
+        lte(playSessionDays.day, to),
       ),
     )
-    .groupBy(playSessions.playedOn)
+    .groupBy(playSessionDays.day)
     .all();
   return new Map(rows.map((r) => [r.day, r.minutes]));
 }
@@ -211,7 +210,7 @@ function topGames(
   to: string,
   limit = TOP_GAMES,
 ): TopGame[] {
-  const minutes = sql<number>`sum(${playSessions.minutes})`;
+  const minutes = sql<number>`sum(${playSessionDays.minutes})`;
   return db
     .select({
       gameId: games.id,
@@ -220,14 +219,13 @@ function topGames(
       coverImageId: games.coverImageId,
       minutes,
     })
-    .from(playSessions)
-    .innerJoin(games, eq(games.id, playSessions.gameId))
+    .from(playSessionDays)
+    .innerJoin(games, eq(games.id, playSessionDays.gameId))
     .where(
       and(
-        eq(playSessions.userId, userId),
-        gte(playSessions.playedOn, from),
-        lte(playSessions.playedOn, to),
-        isNotNull(playSessions.minutes),
+        eq(playSessionDays.userId, userId),
+        gte(playSessionDays.day, from),
+        lte(playSessionDays.day, to),
       ),
     )
     .groupBy(games.id)
@@ -296,14 +294,13 @@ export function getPeriodBreakdown(
 export function genreStats({ db, userId }: UserScope, from: string, to: string): GenreStat[] {
   return db.all<GenreStat>(sql`
     select genre.value as genre,
-      sum(${playSessions.minutes}) as minutes,
-      count(distinct ${playSessions.gameId}) as games
-    from ${playSessions}
-    join ${games} on ${games.id} = ${playSessions.gameId}
+      sum(${playSessionDays.minutes}) as minutes,
+      count(distinct ${playSessionDays.gameId}) as games
+    from ${playSessionDays}
+    join ${games} on ${games.id} = ${playSessionDays.gameId}
     join json_each(${games.genres}) as genre
-    where ${playSessions.userId} = ${userId}
-      and ${playSessions.playedOn} between ${from} and ${to}
-      and ${playSessions.minutes} is not null
+    where ${playSessionDays.userId} = ${userId}
+      and ${playSessionDays.day} between ${from} and ${to}
     group by genre.value
     order by minutes desc, genre.value
   `);
@@ -316,8 +313,8 @@ export function genreStats({ db, userId }: UserScope, from: string, to: string):
  */
 export function activeYears({ db, userId }: UserScope, currentYear: number): number[] {
   const rows = db.all<{ year: string }>(sql`
-    select substr(${playSessions.playedOn}, 1, 4) as year from ${playSessions}
-    where ${playSessions.userId} = ${userId} and ${playSessions.minutes} is not null
+    select substr(${playSessionDays.day}, 1, 4) as year from ${playSessionDays}
+    where ${playSessionDays.userId} = ${userId}
     union
     select substr(${completions.completedOn}, 1, 4) from ${completions}
     where ${completions.userId} = ${userId}
@@ -343,9 +340,12 @@ export function getRhythm(
   const { from, to } = statsPeriodRange(today, year);
   const rows = closedSessions(scope, from, to);
 
-  // Médias por dia da semana: dias do período desde o primeiro jogado até hoje (ou o fim).
+  // Médias por dia da semana: dias do período desde o primeiro jogado até hoje (ou o fim). Por
+  // dia, não por sessão: a que atravessou a meia-noite reparte entre os dois dias da semana.
   const weekdayMinutes = Array.from({ length: 7 }, () => 0);
-  for (const row of rows) weekdayMinutes[weekdayOf(row.playedOn)]! += row.minutes;
+  for (const [day, minutes] of minutesByDay(scope, from, to)) {
+    weekdayMinutes[weekdayOf(day)]! += minutes;
+  }
   const firstDay = firstPlayedOn(scope);
   const start = firstDay && firstDay > from ? firstDay : from;
   const end = to > today ? today : to;
@@ -577,14 +577,13 @@ export function finishedInPeriod(scope: UserScope, from: string, to: string) {
 function minutesUntil({ db, userId }: UserScope, gameId: number, date: string): number {
   return (
     db
-      .select({ minutes: sql<number>`coalesce(sum(${playSessions.minutes}), 0)` })
-      .from(playSessions)
+      .select({ minutes: sql<number>`coalesce(sum(${playSessionDays.minutes}), 0)` })
+      .from(playSessionDays)
       .where(
         and(
-          eq(playSessions.userId, userId),
-          eq(playSessions.gameId, gameId),
-          lte(playSessions.playedOn, date),
-          isNotNull(playSessions.minutes),
+          eq(playSessionDays.userId, userId),
+          eq(playSessionDays.gameId, gameId),
+          lte(playSessionDays.day, date),
         ),
       )
       .get()?.minutes ?? 0

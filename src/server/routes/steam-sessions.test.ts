@@ -245,8 +245,8 @@ describe("horas da Steam viram sessões", () => {
       ]);
     });
 
-    test("passando da meia-noite fica no dia em que começou", async () => {
-      const { clock, owned, sync, sessions } = await setup();
+    test("passando da meia-noite: uma sessão, e a parte depois dela conta no dia seguinte", async () => {
+      const { clock, owned, sync, sessions, request } = await setup();
       // TEST_NOW = 15h em SP; 23h30 = +510 min.
       clock.set(at(500));
       await sync(); // a base avança
@@ -257,6 +257,10 @@ describe("horas da Steam viram sessões", () => {
       owned[P5R] = 3070;
       await sync();
       expect(summary(await sessions())).toEqual([["2026-11-19", 70, "steam"]]);
+      // De 23:20 a 00:30: 30 min no dia 20.
+      expect((await sessions())[0]?.nextDayMinutes).toBe(30);
+      const stats = (await (await request("/api/stats")).json()) as Stats;
+      expect(stats).toMatchObject({ today: "2026-11-20", todayMinutes: 30 });
     });
 
     test("a sessão da Steam com horário pode ser editada como as do timer", async () => {

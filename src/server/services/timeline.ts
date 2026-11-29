@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, isNotNull, lte, sql } from "drizzle-orm";
+import { and, asc, eq, gte, lte, sql } from "drizzle-orm";
 import type { StatsPeriod } from "../../shared/stats";
 import {
   type PlayedDay,
@@ -9,7 +9,7 @@ import {
   timelineSpans,
   timelineStart,
 } from "../../shared/timeline";
-import { completions, playSessions } from "../db/schema";
+import { completions, playSessionDays } from "../db/schema";
 import type { UserScope } from "./context";
 import { listLibrary } from "./library";
 import { statsPeriodRange } from "./stats";
@@ -31,14 +31,14 @@ export function getTimeline(
   const daysByGame = new Map<number, PlayedDay[]>();
   const dayRows = scope.db
     .select({
-      gameId: playSessions.gameId,
-      date: playSessions.playedOn,
-      minutes: sql<number>`sum(${playSessions.minutes})`,
+      gameId: playSessionDays.gameId,
+      date: playSessionDays.day,
+      minutes: sql<number>`sum(${playSessionDays.minutes})`,
     })
-    .from(playSessions)
-    .where(and(eq(playSessions.userId, scope.userId), isNotNull(playSessions.minutes)))
-    .groupBy(playSessions.gameId, playSessions.playedOn)
-    .orderBy(asc(playSessions.gameId), asc(playSessions.playedOn))
+    .from(playSessionDays)
+    .where(eq(playSessionDays.userId, scope.userId))
+    .groupBy(playSessionDays.gameId, playSessionDays.day)
+    .orderBy(asc(playSessionDays.gameId), asc(playSessionDays.day))
     .all();
   for (const { gameId, date, minutes } of dayRows) {
     const days = daysByGame.get(gameId) ?? [];

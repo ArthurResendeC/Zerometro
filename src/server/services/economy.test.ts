@@ -88,6 +88,29 @@ describe("horas jogadas", () => {
     expect(reconcileWallet(ctx)).toBe(60);
   });
 
+  test("sessão que passou da meia-noite rende em cada dia a parte que caiu nele", () => {
+    const { ctx, gameId } = setup();
+    // 21:00 do dia 15 às 05:20 do 16: 180 min no 15 e 320 no 16, longe do teto de cada um.
+    ctx.db
+      .insert(playSessions)
+      .values({
+        userId: ctx.userId,
+        gameId,
+        playedOn: "2026-11-15",
+        minutes: 500,
+        nextDayMinutes: 320,
+        startedAt: "2026-11-16T00:00:00.000Z",
+        endedAt: "2026-11-16T08:20:00.000Z",
+        source: "timer",
+      })
+      .run();
+    expect(reconcileWallet(ctx)).toBe(30 + 53);
+    expect(ledger(ctx).map((e) => e.details)).toEqual([
+      { day: "2026-11-15", minutes: 180 },
+      { day: "2026-11-16", minutes: 320 },
+    ]);
+  });
+
   test("recalcular sem mudança não lança nada", () => {
     const { ctx, gameId } = setup();
     session(ctx, gameId, "2026-11-15", 60);

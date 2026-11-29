@@ -27,7 +27,9 @@ import {
   completions,
   games,
   libraryEntries,
+  playSessionDays,
   playSessions,
+  sessionLastDay,
   user,
   userAchievementSets,
 } from "../db/schema";
@@ -173,7 +175,7 @@ function achievementStats({ db, userId }: UserScope, from: string, to: string) {
 }
 
 function topGameIn({ db, userId }: UserScope, from: string, to: string) {
-  const minutes = sql<number>`sum(${playSessions.minutes})`;
+  const minutes = sql<number>`sum(${playSessionDays.minutes})`;
   const row = db
     .select({
       igdbId: games.igdbId,
@@ -181,14 +183,13 @@ function topGameIn({ db, userId }: UserScope, from: string, to: string) {
       coverImageId: games.coverImageId,
       minutes,
     })
-    .from(playSessions)
-    .innerJoin(games, eq(games.id, playSessions.gameId))
+    .from(playSessionDays)
+    .innerJoin(games, eq(games.id, playSessionDays.gameId))
     .where(
       and(
-        eq(playSessions.userId, userId),
-        gte(playSessions.playedOn, from),
-        lte(playSessions.playedOn, to),
-        isNotNull(playSessions.minutes),
+        eq(playSessionDays.userId, userId),
+        gte(playSessionDays.day, from),
+        lte(playSessionDays.day, to),
       ),
     )
     .groupBy(games.id)
@@ -289,7 +290,7 @@ export function getMemberProfile(ctx: ServiceContext, handle: string): GroupMemb
         ctx.db
           .select({
             gameId: playSessions.gameId,
-            last: sql<string>`max(${playSessions.playedOn})`,
+            last: sql<string>`max(${sessionLastDay})`,
           })
           .from(playSessions)
           .where(eq(playSessions.userId, member.userId))

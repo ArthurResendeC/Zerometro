@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { todayIn } from "../../shared/dates";
 import { DEFAULT_WEIGHTS } from "../../shared/rating-criteria";
+import { nextDayMinutes } from "../../shared/sessions";
 import { groupSteamChunks } from "../services/steam-session-chunks";
 import type { Db, Tx } from "./client";
 import { kv, libraryEntries, playSessions, ratings } from "./schema";
@@ -112,7 +113,40 @@ const migrations: DataMigration[] = [
       }
     },
   },
+  {
+    // Sessões com horário que atravessaram a meia-noite contavam inteiras no dia do início.
+    // Reparte: a parte depois da meia-noite passa a contar no dia seguinte (ofensiva, moedas…).
+    name: "split-sessions-at-midnight",
+    run(tx, { timeZone }) {
+      splitSessionsAtMidnight(tx, timeZone);
+    },
+  },
 ];
+
+/**
+ * Recalcula `next_day_minutes` de todas as sessões encerradas com horário. Também usada pelos
+ * seeds, que gravam sessões direto no banco.
+ */
+export function splitSessionsAtMidnight(tx: Tx | Db, timeZone: string): number {
+  const rows = tx
+    .select({
+      id: playSessions.id,
+      minutes: playSessions.minutes,
+      startedAt: playSessions.startedAt,
+      nextDayMinutes: playSessions.nextDayMinutes,
+    })
+    .from(playSessions)
+    .where(and(isNotNull(playSessions.startedAt), isNotNull(playSessions.minutes)))
+    .all();
+  let changed = 0;
+  for (const row of rows) {
+    const spill = nextDayMinutes(new Date(row.startedAt as string), row.minutes ?? 0, timeZone);
+    if (spill === row.nextDayMinutes) continue;
+    tx.update(playSessions).set({ nextDayMinutes: spill }).where(eq(playSessions.id, row.id)).run();
+    changed++;
+  }
+  return changed;
+}
 
 export function runDataMigrations(db: Db, timeZone: string): void {
   for (const migration of migrations) {

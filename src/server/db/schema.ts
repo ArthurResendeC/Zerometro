@@ -7,6 +7,7 @@ import {
   primaryKey,
   real,
   sqliteTable,
+  sqliteView,
   text,
 } from "drizzle-orm/sqlite-core";
 import {
@@ -243,6 +244,12 @@ export const playSessions = sqliteTable(
     playedOn: text("played_on").notNull(),
     /** Nulo só enquanto o timer está rodando. */
     minutes: integer("minutes"),
+    /**
+     * Quantos dos `minutes` caíram depois da meia-noite (no fuso), no dia seguinte ao `playedOn`.
+     * Uma sessão vai até 24h, então toca no máximo dois dias. Sempre 0 em registros manuais.
+     * Calculado ao gravar o horário (`nextDayMinutes`); quem soma por dia lê `playSessionDays`.
+     */
+    nextDayMinutes: integer("next_day_minutes").notNull().default(0),
     /** Início/fim (ISO UTC) das sessões de timer; nulos em registros manuais. */
     startedAt: text("started_at"),
     endedAt: text("ended_at"),
@@ -263,6 +270,10 @@ export const playSessions = sqliteTable(
       .where(sql`${t.clientId} is not null`),
     index("play_sessions_user_game_played_on_idx").on(t.userId, t.gameId, t.playedOn),
     check("play_sessions_minutes_positive", sql`${t.minutes} is null or ${t.minutes} > 0`),
+    check(
+      "play_sessions_next_day_minutes_range",
+      sql`${t.nextDayMinutes} >= 0 and ${t.nextDayMinutes} <= coalesce(${t.minutes}, 0)`,
+    ),
     // Sessão ativa (timer rodando) = início sem fim, e só ela tem minutos nulos.
     check(
       "play_sessions_active_shape",
@@ -274,6 +285,31 @@ export const playSessions = sqliteTable(
       .where(sql`${t.startedAt} is not null and ${t.endedAt} is null`),
   ],
 );
+
+/** Último dia que a sessão tocou: o seguinte ao `playedOn` se ela atravessou a meia-noite. */
+export const sessionLastDay = sql<string>`(case when ${playSessions.nextDayMinutes} > 0
+  then date(${playSessions.playedOn}, '+1 day') else ${playSessions.playedOn} end)`;
+
+/**
+ * Minutos jogados por dia: cada sessão encerrada vira uma linha por dia que ela tocou (a que
+ * atravessa a meia-noite vira duas). Tudo que soma "por dia" (ofensiva, heatmap, moedas, ranking,
+ * limite de 24h) lê daqui; o que é "por sessão" (duração, nota, recorde de sessão) lê a tabela.
+ */
+export const playSessionDays = sqliteView("play_session_days", {
+  sessionId: integer("session_id").notNull(),
+  userId: text("user_id").notNull(),
+  gameId: integer("game_id").notNull(),
+  day: text("day").notNull(),
+  minutes: integer("minutes").notNull(),
+}).as(sql`
+  select id as session_id, user_id, game_id, played_on as day, minutes - next_day_minutes as minutes
+  from play_sessions
+  where minutes is not null and minutes > next_day_minutes
+  union all
+  select id, user_id, game_id, date(played_on, '+1 day'), next_day_minutes
+  from play_sessions
+  where minutes is not null and next_day_minutes > 0
+`);
 
 /**
  * Conclusões de um jogo (história, + extras, 100%), com data. Um jogo pode ter várias (replays).

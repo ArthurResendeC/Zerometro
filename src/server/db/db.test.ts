@@ -450,6 +450,58 @@ describe("migration de dados: reagrupar as sessões da Steam", () => {
   });
 });
 
+describe("migration 0021 + dados: sessões que passam da meia-noite", () => {
+  test("a parte depois da meia-noite vai para o dia seguinte; manuais e as do dia ficam", async () => {
+    const old = await migratedUntil(20);
+    const sql = (statement: string) => old.$client.run(statement);
+    sql(`INSERT INTO games (id, igdb_id, name) VALUES (10, 10, 'Ocarina of Time')`);
+    // O caso real: 23:50 de 28/11 às 02:00 de 29/11 em São Paulo, gravado inteiro no dia 28.
+    sql(`INSERT INTO play_sessions
+      (id, user_id, game_id, played_on, minutes, started_at, ended_at, source) VALUES
+      (401, 'owner', 10, '2026-11-28', 130, '2026-11-29T02:50:00.000Z', '2026-11-29T05:00:00.000Z', 'timer'),
+      (399, 'owner', 10, '2026-11-28', 128, '2026-11-28T22:07:33.894Z', '2026-11-29T00:15:33.894Z', 'steam')`);
+    sql(`INSERT INTO play_sessions (id, user_id, game_id, played_on, minutes, source)
+      VALUES (40, 'owner', 10, '2026-11-28', 1440, 'manual')`);
+
+    runMigrations(old);
+
+    expect(
+      old.$client.query("SELECT id, next_day_minutes FROM play_sessions ORDER BY id").all(),
+    ).toEqual([
+      { id: 40, next_day_minutes: 0 },
+      { id: 399, next_day_minutes: 0 }, // 19:07–21:15 local: passa da meia-noite só em UTC
+      { id: 401, next_day_minutes: 120 },
+    ]);
+    expect(
+      old.$client
+        .query("SELECT session_id, day, minutes FROM play_session_days ORDER BY session_id, day")
+        .all(),
+    ).toEqual([
+      { session_id: 40, day: "2026-11-28", minutes: 1440 },
+      { session_id: 399, day: "2026-11-28", minutes: 128 },
+      { session_id: 401, day: "2026-11-28", minutes: 10 },
+      { session_id: 401, day: "2026-11-29", minutes: 120 },
+    ]);
+  });
+
+  test("a parte do dia seguinte não passa do total da sessão", () => {
+    const game = insertGame();
+    const base = { userId: U, gameId: game.id, playedOn: "2026-11-18", source: "manual" as const };
+    expect(() =>
+      db
+        .insert(playSessions)
+        .values({ ...base, minutes: 30, nextDayMinutes: 31 })
+        .run(),
+    ).toThrow();
+    expect(() =>
+      db
+        .insert(playSessions)
+        .values({ ...base, minutes: 30, nextDayMinutes: -1 })
+        .run(),
+    ).toThrow();
+  });
+});
+
 describe("migration 0015 + dados: notas antigas viram avaliações", () => {
   test("a nota 1–10 vira uma avaliação só de coração; sem nota, nada", async () => {
     const old = await migratedUntil(14);

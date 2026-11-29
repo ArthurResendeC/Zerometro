@@ -1,7 +1,7 @@
 // Perfis da instância: login por @apelido e senha, convites de uso único e o que a sessão mostra.
 // O `owner` (admin) também entra com o ZEROMETRO_TOKEN, para o primeiro acesso e emergências.
 import { createHash, randomBytes } from "node:crypto";
-import { and, asc, desc, eq, isNull, max } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import {
   type AcceptResetInput,
   type AcceptSignupInput,
@@ -19,7 +19,7 @@ import {
   OWNER_ID,
 } from "../../shared/auth";
 import type { Db, DbOrTx } from "../db/client";
-import { invites, playSessions, user, type User } from "../db/schema";
+import { invites, playSessions, sessionLastDay, user, type User } from "../db/schema";
 import { AppError, ConflictError, NotFoundError } from "../errors";
 import { logActivity } from "./activity";
 import type { ServiceContext } from "./context";
@@ -262,7 +262,10 @@ export function signOutEverywhere(ctx: ServiceContext): AuthUser {
 /** Todos os perfis (para o admin), do mais antigo ao mais novo. */
 export function listUsers({ db }: Pick<ServiceContext, "db">): UserSummary[] {
   const lastPlayed = db
-    .select({ userId: playSessions.userId, last: max(playSessions.playedOn).as("last") })
+    .select({
+      userId: playSessions.userId,
+      last: sql<string | null>`max(${sessionLastDay})`.as("last"),
+    })
     .from(playSessions)
     .groupBy(playSessions.userId)
     .as("last_played");

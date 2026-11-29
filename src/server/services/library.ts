@@ -27,6 +27,7 @@ import {
   objectives,
   ratings,
   playSessions,
+  sessionLastDay,
   userAchievementSets,
 } from "../db/schema";
 import { AmbiguousGameError, ConflictError, NotFoundError, ValidationError } from "../errors";
@@ -133,7 +134,7 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
       gameId: playSessions.gameId,
       minutes: sql<number>`sum(${playSessions.minutes})`.as("minutes"),
       sessions: sql<number>`count(*)`.as("sessions"),
-      lastPlayedOn: sql<string>`max(${playSessions.playedOn})`.as("last_played_on"),
+      lastPlayedOn: sql<string>`max(${sessionLastDay})`.as("last_played_on"),
       firstPlayedOn: sql<string>`min(${playSessions.playedOn})`.as("first_played_on"),
     })
     .from(playSessions)

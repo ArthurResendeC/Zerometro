@@ -1,6 +1,6 @@
 import { and, desc, eq, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { addDays, todayIn } from "../../shared/dates";
-import { MAX_MINUTES_PER_DAY } from "../../shared/sessions";
+import { MAX_MINUTES_PER_DAY, nextDayMinutes, sessionDays } from "../../shared/sessions";
 import type { DbOrTx } from "../db/client";
 import { games, libraryEntries, playSessions } from "../db/schema";
 import type { ServiceContext } from "./context";
@@ -150,7 +150,6 @@ function placeTimed(
   const previous = tx
     .select({
       id: playSessions.id,
-      playedOn: playSessions.playedOn,
       minutes: playSessions.minutes,
       endedAt: playSessions.endedAt,
     })
@@ -171,17 +170,28 @@ function placeTimed(
       ? { minutes: previous.minutes ?? 0, endedAt: new Date(previous.endedAt as string) }
       : null,
   );
-  const day =
-    placement.extend && previous ? previous.playedOn : todayIn(ctx.timeZone, placement.startedAt);
-  if (minutes > MAX_MINUTES_PER_DAY - minutesOnDay(scope, day)) return null;
+  // O dia é sempre o do início (estender recalcula o início como fim − minutos).
+  const day = todayIn(ctx.timeZone, placement.startedAt);
+  // A sessão inteira (já com o pedaço novo), dividida na meia-noite se passou dela.
+  const spill = nextDayMinutes(placement.startedAt, placement.minutes, ctx.timeZone);
+  const days = sessionDays({ playedOn: day, minutes: placement.minutes, nextDayMinutes: spill });
+  const exclude = placement.extend && previous ? previous.id : undefined;
+  const overflows = days.some(
+    (d) => d.minutes + minutesOnDay(scope, d.day, exclude) > MAX_MINUTES_PER_DAY,
+  );
+  if (overflows) return null;
 
   const times = {
     minutes: placement.minutes,
+    nextDayMinutes: spill,
     startedAt: placement.startedAt.toISOString(),
     endedAt: placement.endedAt.toISOString(),
   };
   if (placement.extend && previous) {
-    tx.update(playSessions).set(times).where(eq(playSessions.id, previous.id)).run();
+    tx.update(playSessions)
+      .set({ ...times, playedOn: day })
+      .where(eq(playSessions.id, previous.id))
+      .run();
   } else {
     tx.insert(playSessions)
       .values({
@@ -194,7 +204,7 @@ function placeTimed(
       .run();
     applySessionToEntry(scope, entry, day);
   }
-  return { minutes, days: [day] };
+  return { minutes, days: days.map((d) => d.day) };
 }
 
 function timerRunningOn(db: DbOrTx, userId: string, gameId: number): boolean {

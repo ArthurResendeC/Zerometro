@@ -132,22 +132,21 @@ function periodGames({ db, userId }: UserScope, from: string, to: string): Perio
   return db.all<PeriodGameRow>(sql`
     select g.id as gameId, g.igdb_id as igdbId, g.name as name, g.cover_image_id as coverImageId,
       sum(s.minutes) as minutes,
-      count(*) as sessions,
-      min(s.played_on) as firstOn,
+      count(distinct s.session_id) as sessions,
+      min(s.day) as firstOn,
       (
-        select max(p.played_on) from play_sessions p
-        where p.user_id = s.user_id and p.game_id = g.id and p.played_on < ${from}
-          and p.minutes is not null
+        select max(p.day) from play_session_days p
+        where p.user_id = s.user_id and p.game_id = g.id and p.day < ${from}
       ) as lastBefore,
       e.prior_minutes as priorMinutes,
       coalesce(e.steam_counted_minutes, 0) - coalesce((
         select sum(p.minutes) from play_sessions p
         where p.user_id = s.user_id and p.game_id = g.id and p.minutes is not null
       ), 0) as steamBefore
-    from play_sessions s
+    from play_session_days s
     join games g on g.id = s.game_id
     left join library_entries e on e.user_id = s.user_id and e.game_id = g.id
-    where s.user_id = ${userId} and s.played_on between ${from} and ${to} and s.minutes is not null
+    where s.user_id = ${userId} and s.day between ${from} and ${to}
     group by g.id
     order by minutes desc, g.name
   `);

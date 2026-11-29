@@ -1,10 +1,35 @@
 import { z } from "zod";
-import { isoDateSchema, localTimeSchema } from "./dates";
+import { addDays, isoDateSchema, localTimeSchema, zonedParts, zonedToInstant } from "./dates";
 import type { GameStatus, SessionSource } from "./domain";
 
 // Contrato das sessões de jogo, compartilhado por API, frontend e MCP.
 
 export const MAX_MINUTES_PER_DAY = 24 * 60;
+
+/**
+ * Quantos dos `minutes` de uma sessão que começou em `start` caem depois da meia-noite do dia em
+ * que ela começou (no fuso). Divisão literal: 23:50–00:20 dá 10 min num dia e 20 no outro. Uma
+ * sessão vai até 24h; se tocar um terceiro dia (dia de 23h no horário de verão), o excesso fica
+ * no segundo.
+ */
+export function nextDayMinutes(start: Date, minutes: number, timeZone: string): number {
+  const midnight = zonedToInstant(addDays(zonedParts(start, timeZone).date, 1), "00:00", timeZone);
+  const before = Math.round((midnight.getTime() - start.getTime()) / 60_000);
+  return Math.min(minutes, Math.max(0, minutes - before));
+}
+
+/** Os dias que uma sessão toca, com os minutos de cada um (o primeiro é o `playedOn`). */
+export function sessionDays(session: {
+  playedOn: string;
+  minutes: number;
+  nextDayMinutes: number;
+}): { day: string; minutes: number }[] {
+  const days = [{ day: session.playedOn, minutes: session.minutes - session.nextDayMinutes }];
+  if (session.nextDayMinutes > 0) {
+    days.push({ day: addDays(session.playedOn, 1), minutes: session.nextDayMinutes });
+  }
+  return days.filter((d) => d.minutes > 0);
+}
 
 export interface PlaySessionItem {
   id: number;
@@ -14,6 +39,8 @@ export interface PlaySessionItem {
   /** YYYY-MM-DD no fuso do usuário. */
   playedOn: string;
   minutes: number;
+  /** Dos `minutes`, quantos caíram no dia seguinte (sessão que atravessou a meia-noite). */
+  nextDayMinutes: number;
   /** Início/fim (ISO UTC) quando a sessão veio do timer; nulos em registros manuais. */
   startedAt: string | null;
   endedAt: string | null;

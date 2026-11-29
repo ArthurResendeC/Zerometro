@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { todayIn } from "../../shared/dates";
 import {
   achievementCoins,
@@ -16,7 +16,7 @@ import {
   achievements,
   coinLedger,
   games,
-  playSessions,
+  playSessionDays,
   user,
   userAchievementSets,
 } from "../db/schema";
@@ -51,21 +51,16 @@ function expectedEarnings(ctx: ServiceContext): Expected[] {
   const since = earningsSince(ctx, ctx.timeZone);
   const expected: Expected[] = [];
 
-  // Horas: por dia jogado desde o cadastro (o timer rodando ainda não conta).
+  // Horas: por dia jogado desde o cadastro (o timer rodando ainda não conta; a sessão que
+  // atravessou a meia-noite conta em cada dia a parte que caiu nele).
   const days = ctx.db
     .select({
-      day: playSessions.playedOn,
-      minutes: sql<number>`sum(${playSessions.minutes})`.mapWith(Number),
+      day: playSessionDays.day,
+      minutes: sql<number>`sum(${playSessionDays.minutes})`.mapWith(Number),
     })
-    .from(playSessions)
-    .where(
-      and(
-        eq(playSessions.userId, ctx.userId),
-        isNotNull(playSessions.minutes),
-        gte(playSessions.playedOn, since.day),
-      ),
-    )
-    .groupBy(playSessions.playedOn)
+    .from(playSessionDays)
+    .where(and(eq(playSessionDays.userId, ctx.userId), gte(playSessionDays.day, since.day)))
+    .groupBy(playSessionDays.day)
     .all();
   for (const { day, minutes } of days) {
     expected.push({

@@ -1,5 +1,6 @@
 import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import { nextOccurrence, zonedParts } from "../../shared/dates";
+import { nextDayMinutes, sessionDays } from "../../shared/sessions";
 import type {
   ActiveSession,
   StartTimerInput,
@@ -20,6 +21,7 @@ import {
   findLibraryEntry,
   findSessionIdByClientId,
   getSession,
+  lastDayOf,
   minutesOnDay,
   minutesOnGame,
   savedSessionResult,
@@ -147,7 +149,8 @@ function adoptClientId({ db, userId }: UserScope, id: number, clientId: string) 
 }
 
 /**
- * "Parei". Fecha a sessão no dia em que começou; menos de 1 minuto é descartado
+ * "Parei". A sessão fica no dia em que começou, e a parte depois da meia-noite conta para o dia
+ * seguinte (`nextDayMinutes`); menos de 1 minuto é descartado
  * (clique sem querer). `endTime` corrige o fim quando o timer ficou ligado sem querer.
  */
 export function stopTimer(ctx: ServiceContext, input: StopTimerInput): StopTimerResult {
@@ -175,14 +178,17 @@ export function stopTimer(ctx: ServiceContext, input: StopTimerInput): StopTimer
   }
 
   const minutes = sessionMinutes(start, end);
+  const spill = nextDayMinutes(start, minutes, ctx.timeZone);
   const streakBefore = currentStreak(ctx, ctx.today);
   return ctx.db.transaction((tx) => {
     const scope = { db: tx, userId: ctx.userId };
-    assertDayCapacity(scope, active.playedOn, minutes, active.id);
+    const days = sessionDays({ playedOn: active.playedOn, minutes, nextDayMinutes: spill });
+    assertDayCapacity(scope, days, active.id);
     tx.update(playSessions)
       .set({
         endedAt: end.toISOString(),
         minutes,
+        nextDayMinutes: spill,
         ...(input.note !== undefined && { note: input.note || null }),
       })
       .where(eq(playSessions.id, active.id))
@@ -193,11 +199,13 @@ export function stopTimer(ctx: ServiceContext, input: StopTimerInput): StopTimer
       name: active.gameName,
       playedOn: active.playedOn,
       minutes,
+      ...(spill > 0 && { nextDayMinutes: spill }),
     });
+    const session = getSession(scope, active.id);
     return {
       discarded: false,
-      session: getSession(scope, active.id),
-      dayTotalMinutes: minutesOnDay(scope, active.playedOn),
+      session,
+      dayTotalMinutes: minutesOnDay(scope, lastDayOf(session)),
       gameTotalMinutes: minutesOnGame(scope, active.gameId),
       statusChangedTo: null,
       streak: { before: streakBefore, current: currentStreak(scope, ctx.today) },

@@ -457,7 +457,14 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
             setSummary,
           ),
           recentSessions: listSessions(scope, { gameId: item.gameId, limit: 10 }).map(
-            ({ id, playedOn, minutes, source, note }) => ({ id, playedOn, minutes, source, note }),
+            ({ id, playedOn, minutes, nextDayMinutes, source, note }) => ({
+              id,
+              playedOn,
+              minutes,
+              nextDayMinutes,
+              source,
+              note,
+            }),
           ),
         };
       }),
@@ -903,7 +910,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Listar sessões",
       description:
-        "Sessões de jogo encerradas, das mais recentes para as mais antigas. Filtre por jogo (id ou nome) e por período (datas YYYY-MM-DD no fuso do usuário).",
+        "Sessões de jogo encerradas, das mais recentes para as mais antigas. Filtre por jogo (id ou nome) e por período (datas YYYY-MM-DD no fuso do usuário). playedOn é o dia em que a sessão começou; nextDayMinutes > 0 quer dizer que ela passou da meia-noite e esses minutos contam no dia seguinte (o período inclui a sessão da véspera que entrou nele).",
       inputSchema: z.object({
         game: gameRefSchema.optional(),
         from: isoDateSchema.optional().describe("Data inicial (YYYY-MM-DD), inclusive"),
@@ -978,7 +985,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Parei de jogar",
       description:
-        'Desliga o timer rodando e registra a sessão no dia em que começou ("parei"). Se o usuário esqueceu o timer ligado, passe endTime com o horário local em que parou (HH:MM; se for antes do início, é no dia seguinte). Menos de 1 minuto sem endTime é descartado. Erro se nenhum timer estiver rodando. Se o usuário disser onde parou ("parei, tô no Palácio 3"), passe em note: vira o "onde parei" do jogo.',
+        'Desliga o timer rodando e registra a sessão no dia em que começou ("parei"); se passou da meia-noite, a parte depois dela (nextDayMinutes) conta para o dia seguinte na ofensiva e nas estatísticas. Se o usuário esqueceu o timer ligado, passe endTime com o horário local em que parou (HH:MM; se for antes do início, é no dia seguinte). Menos de 1 minuto sem endTime é descartado. Erro se nenhum timer estiver rodando. Se o usuário disser onde parou ("parei, tô no Palácio 3"), passe em note: vira o "onde parei" do jogo.',
       inputSchema: z.object({
         endTime: localTimeSchema.optional().describe("Horário local em que parou (HH:MM)"),
         note: noteSchema.optional().describe("Anotação curta sobre a sessão"),

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { addDays } from "../../shared/dates";
-import { activityLog } from "../db/schema";
+import { activityLog, playSessions } from "../db/schema";
 import { NotFoundError, ValidationError } from "../errors";
 import { createFakeIgdb, createTestContext, fakeIgdbGame, TEST_TODAY } from "../testing";
 import type { ServiceContext } from "./context";
@@ -190,6 +190,32 @@ describe("listSessions", () => {
       listSessions(ctx, { from: "2026-11-15", to: "2026-11-16" }).map((s) => s.minutes),
     ).toEqual([30, 20]);
     expect(listSessions(ctx, { limit: 1 })).toHaveLength(1);
+  });
+
+  test("a sessão da véspera que passou da meia-noite entra no período", () => {
+    const crossing = ctx.db
+      .insert(playSessions)
+      .values({
+        userId: ctx.userId,
+        gameId: persona,
+        playedOn: "2026-11-14",
+        minutes: 130,
+        nextDayMinutes: 120,
+        startedAt: "2026-11-15T02:50:00.000Z",
+        endedAt: "2026-11-15T05:00:00.000Z",
+        source: "timer",
+      })
+      .returning({ id: playSessions.id })
+      .get().id;
+    // O último dia jogado é o em que ela terminou.
+    expect(getLibraryItem(ctx, persona).lastPlayedOn).toBe("2026-11-15");
+    logSession(ctx, { gameId: persona, minutes: 10, playedOn: "2026-11-14" });
+    logSession(ctx, { gameId: persona, minutes: 20, playedOn: "2026-11-15" });
+
+    expect(listSessions(ctx, { from: "2026-11-15" }).map((s) => s.minutes)).toEqual([20, 130]);
+    expect(listSessions(ctx, { from: "2026-11-14", to: "2026-11-14" })).toHaveLength(2);
+    expect(listSessions(ctx, { from: "2026-11-16" })).toEqual([]);
+    expect(listSessions(ctx, { from: "2026-11-15" }).at(-1)?.id).toBe(crossing);
   });
 });
 

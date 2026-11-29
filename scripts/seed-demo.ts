@@ -8,6 +8,7 @@ import { rmSync } from "node:fs";
 import { basename } from "node:path";
 import { OWNER_ID } from "../src/server/auth";
 import { createDb, runMigrations } from "../src/server/db/client";
+import { splitSessionsAtMidnight } from "../src/server/db/data-migrations";
 import { eq } from "drizzle-orm";
 import {
   type NewGame,
@@ -248,14 +249,25 @@ function demoRating(spec: RatingSpec) {
 
 const sessions: (Omit<NewPlaySession, "gameId" | "userId"> & { game: GameKey })[] = [];
 
-/** Sessão encerrada; as de timer ganham início/fim à noite (ou à tarde no fim de semana). */
-function addSession(game: GameKey, playedOn: string, minutes: number, source: SessionSource) {
+/**
+ * Sessão encerrada; as de timer ganham início/fim à noite (ou à tarde no fim de semana), ou no
+ * horário `at`. A divisão na meia-noite (`nextDayMinutes`) é calculada no fim do seed.
+ */
+function addSession(
+  game: GameKey,
+  playedOn: string,
+  minutes: number,
+  source: SessionSource,
+  at?: string,
+) {
   const weekend = [0, 6].includes(new Date(`${playedOn}T12:00:00Z`).getUTCDay());
   if (source !== "timer") {
     sessions.push({ game, playedOn, minutes, source });
     return;
   }
-  const time = `${String(weekend ? between(13, 16) : between(19, 21)).padStart(2, "0")}:${String(between(0, 11) * 5).padStart(2, "0")}`;
+  const time =
+    at ??
+    `${String(weekend ? between(13, 16) : between(19, 21)).padStart(2, "0")}:${String(between(0, 11) * 5).padStart(2, "0")}`;
   const start = zonedToInstant(playedOn, time, TZ);
   const end = new Date(start.getTime() + minutes * 60_000);
   sessions.push({
@@ -329,6 +341,11 @@ for (let ago = WINDOW_DAYS; ago >= 1; ago--) {
     addSession(game, day, minutes, source);
   }
 }
+
+// Viradas da meia-noite dentro da ofensiva: a parte depois dela conta no dia seguinte (uma longa
+// e uma curta, 23:50–00:20, que dá 10 min num dia e 20 no outro).
+addSession("eldenRing", addDays(today, -3), 135, "timer", "23:20");
+addSession("persona5", addDays(today, -6), 30, "timer", "23:50");
 
 // Zerados: um atrás do outro antes da janela, do mais recente (Hades) ao mais antigo.
 const finishedDates = new Map<GameKey, { startedAt: string; finishedAt: string }>();
@@ -546,6 +563,8 @@ for (const { game, set } of demoAchievements as { game: GameKey; set: FetchedAch
 }
 
 const friends = seedDemoFriends(db, { today, now, tz: TZ });
+// As sessões entraram direto no banco: reparte as que atravessaram a meia-noite.
+const crossedMidnight = splitSessionsAtMidnight(db, TZ);
 
 // Valem 24h; depois disso, com credenciais do IGDB, o servidor troca pelas listas de hoje.
 for (const key of feedKeys) {
@@ -559,7 +578,8 @@ db.$client.close();
 const totalHours = Math.round(sessions.reduce((sum, s) => sum + (s.minutes ?? 0), 0) / 60);
 console.log(
   `Banco de demonstração em ${path}: ${Object.keys(GAMES).length} jogos, ` +
-    `${sessions.length} sessões (~${totalHours}h), ofensiva de ${STREAK_DAYS} dias e timer rodando.`,
+    `${sessions.length} sessões (~${totalHours}h, ${crossedMidnight} passando da meia-noite), ` +
+    `ofensiva de ${STREAK_DAYS} dias e timer rodando.`,
 );
 console.log("Entre com o ZEROMETRO_TOKEN do .env para ver os dados.");
 console.log(`Amigos no grupo: ${friends.join(", ")} (senha: ${DEMO_PASSWORD}).`);
