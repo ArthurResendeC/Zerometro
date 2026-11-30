@@ -46,13 +46,86 @@ export function durationToMinutes(iso: string): number {
   return Number(d) * 1440 + Number(h) * 60 + Number(m) + Math.floor(Number(s) / 60);
 }
 
-/** `category` do jogo → plataforma do Zerômetro (`platformPlayed`). */
-export function categoryToPlatform(category: string): string | null {
-  if (category.startsWith("ps5")) return "PS5";
-  if (category.startsWith("ps4")) return "PS4";
-  if (category === "pspc_game") return "PC";
+/**
+ * Apps de vídeo/música (YouTube, Netflix, Spotify…) também vêm na lista, com tempo. Na prática,
+ * metade dos jogos vem com `category: "unknown"` e alguns com "not_found", então só dá para
+ * excluir pelo que é app com certeza.
+ */
+export const isApp = (game: PsnPlayedGame) => /videoservice|nongame/.test(game.category);
+
+/** Plataforma do Zerômetro (`platformPlayed`): pela `category`, ou pelo prefixo do titleId. */
+export function platformOf(game: { category: string; titleId: string }): string | null {
+  if (game.category.startsWith("ps5")) return "PS5";
+  if (game.category.startsWith("ps4")) return "PS4";
+  if (game.category === "pspc_game") return "PC";
+  // CUSA = PS4, PPSA = PS5 (um jogo de PS4 jogado no PS5 continua CUSA).
+  if (game.titleId.startsWith("PPSA")) return "PS5";
+  if (game.titleId.startsWith("CUSA")) return "PS4";
   return null;
 }
+
+/** Um jogo (concept) com todas as versões jogadas: regiões, PS4 e PS5, edições. */
+export interface PsnConceptGame {
+  conceptId: number;
+  /** Nome da versão mais jogada. */
+  name: string;
+  titleIds: string[];
+  /** Soma de todas as versões. */
+  minutes: number;
+  platform: string | null;
+  service: string;
+  firstPlayedDateTime: string;
+  lastPlayedDateTime: string;
+}
+
+/**
+ * Agrupa por concept: a mesma conta tem o mesmo jogo em vários titleIds (versão regional,
+ * PS4/PS5, ex.: Rainbow Six com 920h numa e 62h na outra). Sem isso, o tempo fica partido e o
+ * jogo entra duas vezes na biblioteca.
+ */
+export function groupByConcept(played: PsnPlayedGame[]): PsnConceptGame[] {
+  const groups = new Map<number, PsnPlayedGame[]>();
+  for (const game of played) {
+    if (isApp(game)) continue;
+    groups.set(game.concept.id, [...(groups.get(game.concept.id) ?? []), game]);
+  }
+  return [...groups.entries()].map(([conceptId, versions]) => {
+    const byMinutes = versions.toSorted(
+      (a, b) => durationToMinutes(b.playDuration) - durationToMinutes(a.playDuration),
+    );
+    const main = byMinutes[0]!;
+    const dates = (key: "firstPlayedDateTime" | "lastPlayedDateTime") =>
+      versions.map((v) => v[key]).toSorted();
+    return {
+      conceptId,
+      name: main.name,
+      titleIds: versions.map((v) => v.titleId),
+      minutes: versions.reduce((sum, v) => sum + durationToMinutes(v.playDuration), 0),
+      platform: platformOf(main),
+      // Comprou alguma versão: conta como comprado; senão, PS Plus se alguma veio de lá.
+      service:
+        versions.find((v) => v.service === "none_purchased")?.service ??
+        versions.find((v) => v.service === "ps_plus")?.service ??
+        main.service,
+      firstPlayedDateTime: dates("firstPlayedDateTime")[0]!,
+      lastPlayedDateTime: dates("lastPlayedDateTime").at(-1)!,
+    };
+  });
+}
+
+/**
+ * Para comparar nomes da PSN, dos troféus e do IGDB: "ELDEN RING™", "F1® 2019 Trophies" e
+ * "DIRT5™" batem com "Elden Ring", "F1 2019" e "Dirt 5". Os símbolos saem antes do NFKD (que
+ * transforma ™ em "TM"), e os espaços também saem.
+ */
+export const normalizeName = (name: string) =>
+  name
+    .replaceAll(/[®™©]/g, "")
+    .normalize("NFKD")
+    .replaceAll(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replaceAll(/\((latam|playstation.?\d)\)|\[ps4 & ps5\]|\s+trophies$/g, "")
+    .replaceAll(/[^a-z0-9]+/g, "");
 
 /** `service` → loja e assinatura (assinatura fica fora do custo por hora). */
 export function serviceToPurchase(service: string): {
@@ -97,7 +170,7 @@ export function earnedTrophies(set: PsnCapture["trophySets"][string]) {
 
 /** Mesmo raciocínio do `suggestedImportStatus` da Steam, mais o 100%/platina = zerado. */
 export function suggestedStatus(
-  game: PsnPlayedGame,
+  game: Pick<PsnConceptGame, "lastPlayedDateTime" | "minutes">,
   trophies: TrophyTitle | undefined,
   now: Date,
 ): "playing" | "finished" | "backlog" | "paused" {
@@ -106,7 +179,7 @@ export function suggestedStatus(
   }
   const days = (now.getTime() - Date.parse(game.lastPlayedDateTime)) / 86_400_000;
   if (days <= 30) return "playing";
-  return durationToMinutes(game.playDuration) > 0 ? "paused" : "backlog";
+  return game.minutes > 0 ? "paused" : "backlog";
 }
 
 export const hours = (minutes: number) =>

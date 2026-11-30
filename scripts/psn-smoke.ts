@@ -22,9 +22,10 @@ import {
 } from "psn-api";
 import { createIgdbClient, createMemoryTokenStore } from "../src/server/services/igdb/client";
 import {
-  categoryToPlatform,
   durationToMinutes,
   hours,
+  isApp,
+  platformOf,
   type PsnCapture,
   serviceToPurchase,
 } from "./psn-map";
@@ -118,7 +119,7 @@ for (const g of played.slice(0, 12)) {
   const buy = serviceToPurchase(g.service);
   console.log(
     `  ${hours(durationToMinutes(g.playDuration)).padStart(8)}  ${g.name.slice(0, 38).padEnd(38)} ` +
-      `${(categoryToPlatform(g.category) ?? g.category).padEnd(5)} ${g.titleId}  concept ${g.concept.id}` +
+      `${(platformOf(g) ?? g.category).padEnd(5)} ${g.titleId}  concept ${g.concept.id}` +
       `  ${buy.store ?? "—"}  ·  últ. ${ago(g.lastPlayedDateTime)} · ${g.playCount}x`,
   );
 }
@@ -148,8 +149,9 @@ for (const t of trophyTitles.slice(0, 8)) {
 // 5. Ligar jogo (titleId) ↔ lista de troféus (npCommunicationId) --------------------------------
 step("Jogo ↔ lista de troféus (getUserTrophiesForSpecificTitle, 5 por chamada)");
 const titleLinks: Record<string, string> = {};
-const withTrophies = played.filter((g) => g.category !== "unknown");
-for (let i = 0; i < Math.min(withTrophies.length, 30); i += 5) {
+// Todos menos os apps: metade dos jogos vem com category "unknown".
+const withTrophies = played.filter((g) => !isApp(g));
+for (let i = 0; i < withTrophies.length; i += 5) {
   const ids = withTrophies.slice(i, i + 5).map((g) => g.titleId);
   try {
     // oxlint-disable-next-line no-await-in-loop
@@ -164,7 +166,7 @@ for (let i = 0; i < Math.min(withTrophies.length, 30); i += 5) {
     console.log(`  ${ids.join(",")}: ${String(error)}`);
   }
 }
-console.log(`${Object.keys(titleLinks).length} de ${Math.min(withTrophies.length, 30)} ligados`);
+console.log(`${Object.keys(titleLinks).length} de ${withTrophies.length} ligados`);
 
 // 6. Lista completa de alguns jogos ------------------------------------------------------------
 step(`Lista completa de troféus (${trophyLimit} jogos)`);

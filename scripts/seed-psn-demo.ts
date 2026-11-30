@@ -36,11 +36,13 @@ import { createIgdbClient, createKvTokenStore } from "../src/server/services/igd
 import { insertLibraryEntry } from "../src/server/services/library";
 import fixture from "./demo-psn.json";
 import {
-  categoryToPlatform,
-  durationToMinutes,
   earnedTrophies,
+  groupByConcept,
   hours,
+  isApp,
+  normalizeName,
   type PsnCapture,
+  type PsnConceptGame,
   serviceToPurchase,
   suggestedStatus,
   toFetchedAchievements,
@@ -105,14 +107,20 @@ db.insert(user)
   })
   .run();
 
-/** concept id da PSN → jogo do IGDB (o mesmo papel do `findBySteamAppIds`). */
+/** concept id da PSN → jogo do IGDB (o mesmo papel do `findBySteamAppIds`), em lotes. */
 async function igdbByConcept(concepts: number[]): Promise<Map<number, number>> {
-  const uids = [...new Set(concepts)].map((c) => `"${c}"`).join(",");
-  const rows = await igdbClient.query<{ uid: string; game: number }[]>(
-    "external_games",
-    `fields uid, game; where external_game_source = 36 & uid = (${uids}); limit 500;`,
-  );
-  return new Map(rows.map((r) => [Number(r.uid), r.game]));
+  const found = new Map<number, number>();
+  const unique = [...new Set(concepts)];
+  for (let i = 0; i < unique.length; i += 200) {
+    const uids = unique.slice(i, i + 200).map((c) => `"${c}"`);
+    // oxlint-disable-next-line no-await-in-loop
+    const rows = await igdbClient.query<{ uid: string; game: number }[]>(
+      "external_games",
+      `fields uid, game; where external_game_source = 36 & uid = (${uids.join(",")}); limit 500;`,
+    );
+    for (const r of rows) found.set(Number(r.uid), r.game);
+  }
+  return found;
 }
 
 /** Nome da PSN → termo de busca (sem ®/™ e "DIRECTOR'S CUT"-e-afins, que o IGDB não tem). */
@@ -122,75 +130,146 @@ const searchTerm = (name: string) =>
     .replace(/\s+(director's cut|remastered|ps4 & ps5|ps5)$/i, "")
     .trim();
 
+/**
+ * Busca por nome, só quando o IGDB não conhece o concept. Aceita só nome igual (normalizado):
+ * o primeiro resultado sozinho já casou "YouTube" com "Youtubers Life". O resto ficaria numa
+ * tela de revisão no app.
+ */
+async function igdbByName(name: string): Promise<{ igdbId: number } | { guess: string | null }> {
+  const term = searchTerm(name);
+  const hits = await igdb.searchGames(term, 5);
+  const same = hits.find((h) => normalizeName(h.name) === normalizeName(term));
+  return same ? { igdbId: same.igdbId } : { guess: hits[0]?.name ?? null };
+}
+
+interface Resolved extends PsnConceptGame {
+  igdbId: number;
+  how: "concept" | "nome";
+}
+
+/** Concepts diferentes que caem no mesmo jogo do IGDB (ex.: edições) viram uma entrada só. */
+function mergeByIgdb(resolved: Resolved[]): Resolved[] {
+  const merged = new Map<number, Resolved>();
+  for (const r of resolved.toSorted((a, b) => b.minutes - a.minutes)) {
+    const prev = merged.get(r.igdbId);
+    merged.set(
+      r.igdbId,
+      prev
+        ? {
+            ...prev,
+            titleIds: [...prev.titleIds, ...r.titleIds],
+            minutes: prev.minutes + r.minutes,
+            firstPlayedDateTime: [prev.firstPlayedDateTime, r.firstPlayedDateTime].toSorted()[0]!,
+            lastPlayedDateTime: [prev.lastPlayedDateTime, r.lastPlayedDateTime].toSorted()[1]!,
+          }
+        : r,
+    );
+  }
+  return [...merged.values()];
+}
+
 async function importAccount(userId: string, capture: PsnCapture) {
   const ctx = createContext(db, { now: () => now, timeZone: TZ }, "job", userId);
-  const byConcept = await igdbByConcept(capture.playedGames.map((g) => g.concept.id));
-  const trophiesByComm = new Map(capture.trophyTitles.map((t) => [t.npCommunicationId, t]));
-  console.log(`\n${capture.profile.onlineId} → @${userId === OWNER_ID ? "dono" : "lu"}`);
+  const handle = userId === OWNER_ID ? "dono" : "lu";
+  console.log(`\n${capture.profile.onlineId} → @${handle}`);
 
-  for (const g of capture.playedGames) {
-    let igdbId = byConcept.get(g.concept.id);
-    let how = "concept";
-    if (igdbId === undefined) {
-      // oxlint-disable-next-line no-await-in-loop
-      const [hit] = await igdb.searchGames(searchTerm(g.name), 1);
-      if (!hit) {
-        console.log(`  ✗ ${g.name}: nem pelo concept nem pelo nome (ficaria para revisão)`);
-        continue;
-      }
-      igdbId = hit.igdbId;
-      how = "nome ";
+  // 1. Agrupa as versões de cada jogo e deixa os apps de fora.
+  const apps = capture.playedGames.filter(isApp);
+  const groups = groupByConcept(capture.playedGames);
+  console.log(
+    `  ${capture.playedGames.length} títulos → ${groups.length} jogos ` +
+      `(${capture.playedGames.length - apps.length - groups.length} versões repetidas somadas; ` +
+      `${apps.length} apps fora: ${apps.map((a) => a.name).join(", ") || "nenhum"})`,
+  );
+
+  // 2. Jogo do IGDB: concept id primeiro, nome igual depois.
+  const byConcept = await igdbByConcept(groups.map((g) => g.conceptId));
+  const resolved: Resolved[] = [];
+  const review: string[] = [];
+  for (const g of groups) {
+    const igdbId = byConcept.get(g.conceptId);
+    if (igdbId !== undefined) {
+      resolved.push({ ...g, igdbId, how: "concept" });
+      continue;
     }
     // oxlint-disable-next-line no-await-in-loop
-    const details = await igdb.getGame(igdbId);
-    if (!details) continue;
-    const game = saveGame(db, details);
-    const comm = capture.titleLinks[g.titleId];
-    const trophies = comm ? trophiesByComm.get(comm) : undefined;
+    const hit = await igdbByName(g.name);
+    if ("igdbId" in hit) resolved.push({ ...g, igdbId: hit.igdbId, how: "nome" });
+    else review.push(`${g.name} (${hours(g.minutes)}; palpite do IGDB: ${hit.guess ?? "nenhum"})`);
+  }
+  const library = mergeByIgdb(resolved);
+  const details = new Map(
+    (await igdb.getGames(library.map((g) => g.igdbId))).map((d) => [d.igdbId, d]),
+  );
+
+  // 3. Lista de troféus: pelo link titleId → npCommunicationId, ou pelo nome.
+  const trophiesByComm = new Map(capture.trophyTitles.map((t) => [t.npCommunicationId, t]));
+  const trophiesByName = new Map(
+    capture.trophyTitles.map((t) => [normalizeName(t.trophyTitleName), t]),
+  );
+  const lists = { link: 0, nome: 0 };
+
+  for (const g of library.toSorted((a, b) => b.minutes - a.minutes)) {
+    const detail = details.get(g.igdbId);
+    if (!detail) continue;
+    const game = saveGame(db, detail);
+    let comms = [...new Set(g.titleIds.flatMap((t) => capture.titleLinks[t] ?? []))];
+    if (comms.length > 0) lists.link++;
+    else {
+      const named =
+        trophiesByName.get(normalizeName(g.name)) ?? trophiesByName.get(normalizeName(game.name));
+      if (named) {
+        comms = [named.npCommunicationId];
+        lists.nome++;
+      }
+    }
+    // Mais de uma lista (PS4 e PS5): o status olha a mais adiantada.
+    const trophies = comms
+      .flatMap((c) => trophiesByComm.get(c) ?? [])
+      .toSorted((a, b) => b.progress - a.progress)[0];
     const status = suggestedStatus(g, trophies, now);
-    const minutes = durationToMinutes(g.playDuration);
     const buy = serviceToPurchase(g.service);
+    const finishedOn = trophies && todayIn(TZ, new Date(trophies.lastUpdatedDateTime));
 
     db.transaction((tx) => {
       insertLibraryEntry(
         tx,
         ctx,
         game,
-        { status, platformPlayed: categoryToPlatform(g.category), priorMinutes: minutes },
-        { source: "psn", titleId: g.titleId, conceptId: g.concept.id },
+        { status, platformPlayed: g.platform, priorMinutes: g.minutes },
+        { source: "psn", titleIds: g.titleIds, conceptId: g.conceptId },
       );
       tx.update(libraryEntries)
         .set({
           startedAt: todayIn(TZ, new Date(g.firstPlayedDateTime)),
           store: buy.store,
           viaSubscription: buy.subscription,
-          ...(status === "finished" &&
-            trophies && { finishedAt: todayIn(TZ, new Date(trophies.lastUpdatedDateTime)) }),
+          ...(status === "finished" && finishedOn && { finishedAt: finishedOn }),
         })
         .where(and(eq(libraryEntries.userId, userId), eq(libraryEntries.gameId, game.id)))
         .run();
       // Zerado = 100% dos troféus: a data é a do último troféu, e o tipo é "full".
-      if (status === "finished" && trophies) {
+      if (status === "finished" && finishedOn) {
         tx.update(completions)
-          .set({
-            type: "full",
-            completedOn: todayIn(TZ, new Date(trophies.lastUpdatedDateTime)),
-          })
+          .set({ type: "full", completedOn: finishedOn })
           .where(and(eq(completions.userId, userId), eq(completions.gameId, game.id)))
           .run();
       }
     });
 
-    const set = comm ? capture.trophySets[comm] : undefined;
+    // As listas completas que a captura trouxe (o smoke traz só algumas: --trophies N).
     let unlocked = 0;
-    if (comm && set) {
+    for (const comm of comms) {
+      const set = capture.trophySets[comm];
+      if (!set) continue;
+      const summary = trophiesByComm.get(comm);
       const saved = saveSet(
         db,
         {
           source: PSN,
           externalId: comm,
-          title: trophies?.trophyTitleName ?? g.name,
-          platform: trophies?.trophyTitlePlatform ?? null,
+          title: summary?.trophyTitleName ?? g.name,
+          platform: summary?.trophyTitlePlatform ?? null,
           achievements: toFetchedAchievements(set),
         },
         now,
@@ -215,11 +294,23 @@ async function importAccount(userId: string, capture: PsnCapture) {
     }
 
     const trophyInfo = trophies
-      ? `${trophies.progress}% troféus${set ? ` (${unlocked} desbloqueios com data)` : ""}`
+      ? `${trophies.progress}% troféus${unlocked ? ` (${unlocked} com data)` : ""}`
       : "sem troféus";
+    const versions = g.titleIds.length > 1 ? ` [${g.titleIds.length} versões]` : "";
     console.log(
-      `  ✓ [${how}] ${g.name.padEnd(34)} → ${game.name.padEnd(34)} ${hours(minutes).padStart(8)} · ${status.padEnd(8)} · ${trophyInfo}`,
+      `  ✓ [${g.how.padEnd(7)}] ${hours(g.minutes).padStart(8)} ${(g.platform ?? "—").padEnd(4)} ` +
+        `${game.name}${versions} · ${status} · ${trophyInfo}`,
     );
+  }
+
+  const byHow = (how: Resolved["how"]) => resolved.filter((r) => r.how === how).length;
+  console.log(
+    `  → ${library.length} na biblioteca · IGDB: ${byHow("concept")} pelo concept, ${byHow("nome")} pelo nome · ` +
+      `troféus: ${lists.link} pelo link, ${lists.nome} pelo nome`,
+  );
+  if (review.length > 0) {
+    console.log(`  ✗ ${review.length} para revisão (o app pediria para escolher):`);
+    for (const r of review) console.log(`      ${r}`);
   }
 }
 
