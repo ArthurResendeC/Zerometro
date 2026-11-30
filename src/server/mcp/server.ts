@@ -627,7 +627,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Perfil de gamer",
       description:
-        'O "meu gosto" calculado pela biblioteca inteira (sem recorte de período): desenvolvedoras favoritas (só quem desenvolveu; publishers não entram), franquias, gêneros, modos de jogo e plataformas em que joguei. Cada linha traz horas, jogos, zerados, nota média e os jogos mais jogados. personality traz a personalidade de gamer (o arquétipo que mais combina, como "Completista", "Autêntico" ou "Coruja", e até 3 traços, cada um com o fato que o explica). criteriaAverages traz a média de cada critério da avaliação guiada (imersão, narrativa, desafio…) com o jogo de maior e menor nota ("o que eu mais valorizo?"). Ex.: "que franquia eu mais joguei?", "de que dev eu gosto mais?", "que tipo de jogador eu sou?" (sort: "rating"). Só entram jogos com tempo jogado ou conclusão.',
+        'O "meu gosto" calculado pela biblioteca inteira (sem recorte de período): desenvolvedoras favoritas (só quem desenvolveu; publishers não entram), franquias, gêneros, modos de jogo e plataformas em que joguei. Cada linha traz horas, jogos, zerados, nota média e os jogos mais jogados. personality traz a personalidade de gamer (o arquétipo que mais combina, como "Completista", "Autêntico" ou "Coruja", e até 3 traços, cada um com o fato que o explica). criteriaAverages traz a média de cada critério da avaliação guiada (imersão, narrativa, desafio…) com o número de jogos e o jogo de maior e menor nota: diz onde os jogos jogados foram bem ou mal, não o quanto eu valorizo o critério, e média de poucos jogos (games) não é representativa. Ex.: "que franquia eu mais joguei?", "de que dev eu gosto mais?", "que tipo de jogador eu sou?" (sort: "rating"). Só entram jogos com tempo jogado ou conclusão.',
       inputSchema: z.object({
         sort: profileSortSchema
           .default("minutes")
@@ -662,7 +662,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
           genres: top("genres", genreLabel),
           gameModes: top("gameModes", gameModeLabel),
           platforms: top("platforms"),
-          /** Média 1–7 de cada critério da avaliação guiada (o que o usuário mais valoriza). */
+          /** Média 1–7 de cada critério da avaliação guiada (onde os jogos se destacam). */
           criteriaAverages: profile.criteria.map(criterionAverageSummary),
           personality: personalitySummary(profile.personality),
         };

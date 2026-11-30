@@ -17,6 +17,15 @@ export const profileSortLabels: Record<ProfileSort, string> = {
 /** Na ordem por nota, só entra quem tem pelo menos isto de jogos com nota (1 jogo só não vale). */
 export const MIN_RATED_GAMES = 2;
 
+/**
+ * No "onde seus jogos se destacam", só entra o critério avaliado em pelo menos isto de jogos: um
+ * opcional (como Social/coop) com nota em um jogo só chegava ao topo com a nota daquele jogo.
+ */
+export const MIN_CRITERION_GAMES = 3;
+
+/** Critérios mostrados como destaque. */
+export const CRITERIA_HIGHLIGHTS = 3;
+
 /** Jogos mostrados em cada linha (capas), os mais jogados primeiro. */
 export const PROFILE_ROW_GAMES = 6;
 
@@ -59,7 +68,10 @@ export interface GamerProfile {
   gameModes: ProfileRow[];
   /** Pela plataforma em que joguei (`platformPlayed`). */
   platforms: ProfileRow[];
-  /** Média de cada critério da avaliação guiada ("o que você mais valoriza"), maior primeiro. */
+  /**
+   * Média de cada critério da avaliação guiada, maior primeiro (todos, mesmo com poucos jogos; a
+   * tela filtra com `criteriaHighlights`).
+   */
   criteria: CriterionAverage[];
   /** A personalidade de gamer (o arquétipo que mais combina e os traços). */
   personality: GamerPersonality;
@@ -93,4 +105,21 @@ export function sortProfileRows(rows: readonly ProfileRow[], by: ProfileSort): P
         .filter((r) => r.ratedGames >= MIN_RATED_GAMES && r.avgRating !== null)
         .toSorted((a, b) => b.avgRating! - a.avgRating! || tiebreak(a, b));
   }
+}
+
+/**
+ * Os critérios de maior média e o de menor (o ponto fraco mais comum), só entre os avaliados em
+ * `MIN_CRITERION_GAMES` jogos. A média diz onde os jogos jogados foram bem, não o quanto a pessoa
+ * valoriza o critério. `criteria` já vem ordenado, maior média primeiro.
+ */
+export function criteriaHighlights(criteria: readonly CriterionAverage[]): {
+  top: CriterionAverage[];
+  weakest: CriterionAverage | null;
+} {
+  const enough = criteria.filter((c) => c.count >= MIN_CRITERION_GAMES);
+  return {
+    top: enough.slice(0, CRITERIA_HIGHLIGHTS),
+    // Só aparece se não estiver entre os de cima.
+    weakest: enough.length > CRITERIA_HIGHLIGHTS ? enough.at(-1)! : null,
+  };
 }

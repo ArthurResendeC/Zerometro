@@ -1,15 +1,16 @@
 import { Link } from "@tanstack/react-router";
+import { criteriaHighlights, MIN_CRITERION_GAMES } from "@shared/profile";
 import type { CriterionAverage } from "@shared/ratings";
 import { criteriaById, SCORE_MAX } from "@shared/rating-criteria";
 import { Card } from "@/components/ui/card";
 
-/** Critérios mostrados como "o que mais valoriza". */
-const TOP = 3;
-
 const score = (value: number) =>
   value.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-/** "O que você mais valoriza": os critérios de maior média e o de menor, sem gráfico. */
+/**
+ * "Onde seus jogos se destacam": os critérios de maior média e o de menor, sem gráfico. Some se
+ * nenhum critério tiver jogos o bastante.
+ */
 export function ValuesCard({
   criteria,
   person,
@@ -17,17 +18,18 @@ export function ValuesCard({
   criteria: CriterionAverage[];
   person?: string;
 }) {
-  const top = criteria.slice(0, TOP);
-  // O de menor média só aparece se não estiver entre os de cima.
-  const least = criteria.length > TOP ? criteria.at(-1) : undefined;
+  const { top, weakest } = criteriaHighlights(criteria);
+  if (top.length === 0) return null;
 
   return (
     <Card className="gap-3">
       <div>
-        <h2 className="display-xs text-muted-foreground">O que {person ?? "você"} mais valoriza</h2>
+        <h2 className="display-xs text-muted-foreground">
+          Onde {person ? `os jogos de ${person}` : "seus jogos"} se destacam
+        </h2>
         <p className="mt-1 text-xs text-muted-foreground">
           A média de cada critério nas {person ? `avaliações de ${person}` : "suas avaliações"}, de
-          1 a {SCORE_MAX}.{" "}
+          1 a {SCORE_MAX}. Só entram os avaliados em {MIN_CRITERION_GAMES} jogos ou mais.{" "}
           <Link to="/como-avaliamos" className="text-info underline">
             Como avaliamos
           </Link>
@@ -38,15 +40,17 @@ export function ValuesCard({
           <li key={c.criterion} className="flex items-baseline gap-2 bg-accent px-3 py-2">
             <span className="display-xs text-muted-foreground">{index + 1}º</span>
             <span>{criteriaById[c.criterion].label}</span>
-            <span className="text-sm text-muted-foreground tabular-nums">{score(c.average)}</span>
+            <span className="text-sm text-muted-foreground tabular-nums">
+              {score(c.average)} · {c.count} jogos
+            </span>
           </li>
         ))}
       </ol>
-      {least && (
+      {weakest && (
         <p className="text-sm text-muted-foreground">
-          Liga menos para{" "}
-          <span className="text-foreground">{criteriaById[least.criterion].label}</span> (
-          {score(least.average)}).
+          Ponto fraco mais comum:{" "}
+          <span className="text-foreground">{criteriaById[weakest.criterion].label}</span> (
+          {score(weakest.average)} · {weakest.count} jogos).
         </p>
       )}
     </Card>

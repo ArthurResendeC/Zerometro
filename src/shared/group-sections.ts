@@ -97,7 +97,7 @@ export const groupSectionsByTab: Record<GroupTab, GroupSectionInfo[]> = {
     },
     {
       section: "criteria",
-      label: "O que mais valoriza",
+      label: "Onde os jogos se destacam",
       hint: "A média dos critérios da avaliação",
     },
     { section: "developers", label: "Desenvolvedoras" },
