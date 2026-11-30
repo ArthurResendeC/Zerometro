@@ -1,17 +1,28 @@
 import type { ReactNode } from "react";
 import { Resvg } from "@resvg/resvg-wasm";
-import satori from "satori";
+import satori, { type Font } from "satori";
 import { formatMinutes } from "../../../shared/format";
 import { genreLabel } from "../../../shared/genres";
 import { coverUrl } from "../../../shared/igdb";
 import { type Recap, type RecapImageFormat, recapImageSizes } from "../../../shared/recap";
 import { type RecapSlideId, recapSlides } from "../../../shared/recap-slides";
 import { NotFoundError } from "../../errors";
+import type { UserScope } from "../context";
+import { getSettings } from "../settings";
+import { canUseTheme, getTheme } from "../themes";
 import { periodLabel, plural, profileTitle, recapKicker } from "../../../shared/recap-text";
 import { loadRecapAssets } from "./assets";
+import { createThemeFontLoader } from "./fonts";
+import {
+  fontKey,
+  isBundledFont,
+  type LookTheme,
+  type RecapLook,
+  recapLook,
+  themeFonts,
+} from "./look";
 import {
   BigTime,
-  C,
   Cover,
   type Covers,
   DailyBars,
@@ -19,39 +30,52 @@ import {
   flex,
   Label,
   type LayoutProps,
+  line,
   Logo,
   pixel,
+  radius,
   Root,
   text,
   Trend,
 } from "./parts";
 import { SlideLayout } from "./slides";
 
-// Imagens do recap para compartilhar, no visual do app (paleta escura do cartucho NES): a geral
-// (stories 9:16 ou paisagem 16:9) e a de cada slide (stories). O Satori monta o SVG a partir do
-// JSX e o resvg (wasm) converte em PNG. As capas e o ícone da conquista são baixados aqui e
-// embutidos como data URI: o SVG não busca nada sozinho.
+// Imagens do recap para compartilhar, no tema do usuário (cores, fontes e forma; ver look.ts): a
+// geral (stories 9:16 ou paisagem 16:9) e a de cada slide (stories). O Satori monta o SVG a partir
+// do JSX e o resvg (wasm) converte em PNG. As capas, o ícone da conquista e as fontes do tema são
+// baixados aqui e embutidos: o SVG não busca nada sozinho.
 
 type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
 
+export type { LookTheme as RecapImageTheme } from "./look";
+
 export interface RecapImageRenderer {
-  /** A imagem geral do recap. */
-  render(recap: Recap, format: RecapImageFormat): Promise<Uint8Array<ArrayBuffer>>;
+  /** A imagem geral do recap; sem tema, a do Cartucho. */
+  render(
+    recap: Recap,
+    format: RecapImageFormat,
+    theme?: LookTheme,
+  ): Promise<Uint8Array<ArrayBuffer>>;
   /** Um slide do recap, em stories (9:16). */
-  renderSlide(recap: Recap, slide: RecapSlideId): Promise<Uint8Array<ArrayBuffer>>;
+  renderSlide(
+    recap: Recap,
+    slide: RecapSlideId,
+    theme?: LookTheme,
+  ): Promise<Uint8Array<ArrayBuffer>>;
 }
 
 interface RendererOptions {
   fetch?: FetchFn;
-  /** Por imagem; sem resposta a tempo, entra o quadro com as iniciais. */
+  /** Por imagem e por fonte; sem resposta a tempo, entra o quadro com as iniciais (ou a fonte do Cartucho). */
   timeoutMs?: number;
 }
 
 /** Imagens guardadas em memória (são poucas e não mudam). */
 const MAX_CACHED_IMAGES = 200;
 
-async function toPng(node: ReactNode, width: number, height: number) {
-  const fonts = await loadRecapAssets();
+async function toPng(node: ReactNode, width: number, height: number, extraFonts: Font[]) {
+  // As do tema primeiro; as do Cartucho ficam de reserva para glifos que faltarem nelas.
+  const fonts = [...extraFonts, ...(await loadRecapAssets())];
   const svg = await satori(node, { width, height, fonts });
   // Cópia com um ArrayBuffer próprio (o que o Response/Hono aceita).
   return new Uint8Array(new Resvg(svg, { fitTo: { mode: "original" } }).render().asPng());
@@ -62,6 +86,7 @@ export function createRecapImageRenderer({
   timeoutMs = 5000,
 }: RendererOptions = {}): RecapImageRenderer {
   const cache = new Map<string, string>();
+  const loadFont = createThemeFontLoader({ fetch, timeoutMs });
 
   async function loadImage(url: string): Promise<string | null> {
     const cached = cache.get(url);
@@ -88,16 +113,27 @@ export function createRecapImageRenderer({
     return new Map(loaded);
   }
 
+  /** O visual do tema, com as fontes dele carregadas (a que não vier volta para a do Cartucho). */
+  async function loadLook(theme: LookTheme | undefined): Promise<[RecapLook, Font[]]> {
+    const wanted = theme ? themeFonts(theme.baseId) : [];
+    const fonts = (await Promise.all(wanted.map(loadFont))).filter((f) => f !== null);
+    const loaded = new Set(fonts.map((f) => fontKey({ family: f.name, weight: f.weight ?? 400 })));
+    return [recapLook(theme, (f) => isBundledFont(f) || loaded.has(fontKey(f))), fonts];
+  }
+
   return {
-    async render(recap, format) {
-      const covers = await loadCovers(recap.topGames);
+    async render(recap, format, theme) {
+      const [covers, [look, fonts]] = await Promise.all([
+        loadCovers(recap.topGames),
+        loadLook(theme),
+      ]);
       const { width, height } = recapImageSizes[format];
       const Layout = format === "story" ? StoryLayout : WideLayout;
-      return toPng(<Layout recap={recap} covers={covers} />, width, height);
+      return toPng(<Layout recap={recap} covers={covers} look={look} />, width, height, fonts);
     },
 
-    async renderSlide(recap, slide) {
-      const [covers, icon] = await Promise.all([
+    async renderSlide(recap, slide, theme) {
+      const [covers, icon, [look, fonts]] = await Promise.all([
         loadCovers([
           ...recap.topGames,
           ...recap.newGames,
@@ -107,40 +143,53 @@ export function createRecapImageRenderer({
         recap.achievements.rarest?.iconUrl
           ? loadImage(recap.achievements.rarest.iconUrl)
           : Promise.resolve(null),
+        loadLook(theme),
       ]);
       const { width, height } = recapImageSizes.story;
       return toPng(
-        <SlideLayout id={slide} recap={recap} covers={covers} achievementIcon={icon} />,
+        <SlideLayout id={slide} recap={recap} covers={covers} look={look} achievementIcon={icon} />,
         width,
         height,
+        fonts,
       );
     },
   };
+}
+
+/**
+ * O tema das imagens: o pedido (o que está na tela, que pode ser uma prévia), se o perfil puder
+ * usá-lo; senão, o dos ajustes. Um tema que sumiu do banco cai no Cartucho (sem tema).
+ */
+export function recapImageTheme(scope: UserScope, requested?: string): LookTheme | undefined {
+  const id = requested && canUseTheme(scope, requested) ? requested : getSettings(scope).themeId;
+  return getTheme(scope.db, id);
 }
 
 /** A imagem pedida: a de um slide (que precisa existir nesse recap) ou a geral, no formato. */
 export function renderRecapImage(
   renderer: RecapImageRenderer,
   recap: Recap,
-  { format, slide }: { format: RecapImageFormat; slide?: RecapSlideId },
+  { format, slide, theme }: { format: RecapImageFormat; slide?: RecapSlideId; theme?: LookTheme },
 ): Promise<Uint8Array<ArrayBuffer>> {
-  if (!slide) return renderer.render(recap, format);
+  if (!slide) return renderer.render(recap, format, theme);
   // Um slide sem dados no período não aparece no recap: também não vira imagem.
   if (!recapSlides(recap).includes(slide)) {
     throw new NotFoundError(`O slide "${slide}" não existe no recap desse período`);
   }
-  return renderer.renderSlide(recap, slide);
+  return renderer.renderSlide(recap, slide, theme);
 }
 
 // ---------------------------------------------------------------------------
 // Peças da imagem geral
 
 function Tile({
+  look,
   label,
   value,
   size,
   grow = 1,
 }: {
+  look: RecapLook;
   label: string;
   value: ReactNode;
   size: number;
@@ -153,15 +202,18 @@ function Tile({
         flexGrow: grow,
         flexBasis: 0,
         minWidth: 0,
-        backgroundColor: C.card,
-        border: `4px solid ${C.border}`,
+        backgroundColor: look.c.card,
+        border: `${line(look)}px solid ${look.c.border}`,
+        borderRadius: radius(look),
         padding: size * 0.5,
       })}
     >
-      <Label size={size * 0.34} style={ellipsis}>
+      <Label look={look} size={size * 0.34} style={ellipsis}>
         {label}
       </Label>
-      <div style={{ ...text(size), ...ellipsis, marginTop: size * 0.3 }}>{value}</div>
+      <div style={{ ...text(look, size, look.c.cardFg), ...ellipsis, marginTop: size * 0.3 }}>
+        {value}
+      </div>
     </div>
   );
 }
@@ -179,25 +231,55 @@ function tiles(recap: Recap) {
   ];
 }
 
-function Header({ recap, size }: { recap: Recap; size: number }) {
+function Tiles({
+  look,
+  recap,
+  size,
+  gap,
+}: {
+  look: RecapLook;
+  recap: Recap;
+  size: number;
+  gap: number;
+}) {
+  return (
+    <div style={flex({ gap })}>
+      {tiles(recap).map((tile) => (
+        <Tile
+          key={tile.label}
+          look={look}
+          label={tile.label}
+          value={tile.value}
+          size={size}
+          grow={tile.grow}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Header({ look, recap, size }: { look: RecapLook; recap: Recap; size: number }) {
   return (
     <div style={flex({ flexDirection: "column" })}>
-      <Label size={size * 0.45}>{recapKicker(recap.period, recap.from)}</Label>
-      <div style={{ ...text(size), marginTop: size * 0.2 }}>
+      <Label look={look} size={size * 0.45}>
+        {recapKicker(recap.period, recap.from)}
+      </Label>
+      <div style={{ ...text(look, size), marginTop: size * 0.2 }}>
         {periodLabel(recap.period, recap.from, recap.to)}
       </div>
     </div>
   );
 }
 
-function ProfileBand({ recap, size }: { recap: Recap; size: number }) {
+function ProfileBand({ look, recap, size }: { look: RecapLook; recap: Recap; size: number }) {
   const title = profileTitle(recap.profile);
   if (!title) return null;
   return (
     <div
       style={flex({
-        ...pixel(size, C.bg),
-        backgroundColor: C.yellow,
+        ...pixel(look, size, look.c.bandFg),
+        backgroundColor: look.c.band,
+        borderRadius: radius(look),
         padding: `${size * 0.6}px ${size * 0.8}px`,
         alignSelf: "flex-start",
       })}
@@ -207,13 +289,15 @@ function ProfileBand({ recap, size }: { recap: Recap; size: number }) {
   );
 }
 
-function EmptyMessage({ recap, size }: { recap: Recap; size: number }) {
+function EmptyMessage({ look, recap, size }: { look: RecapLook; recap: Recap; size: number }) {
   return (
     <div style={flex({ flexDirection: "column", flexGrow: 1, justifyContent: "center" })}>
-      <div style={pixel(size)}>
+      <div style={pixel(look, size)}>
         {recap.period === "week" ? "Nenhuma sessão nessa semana." : "Nenhuma sessão nesse mês."}
       </div>
-      <div style={{ ...text(size * 1.6, C.muted), marginTop: size }}>Os controles descansaram.</div>
+      <div style={{ ...text(look, size * 1.6, look.c.muted), marginTop: size }}>
+        Os controles descansaram.
+      </div>
     </div>
   );
 }
@@ -221,38 +305,54 @@ function EmptyMessage({ recap, size }: { recap: Recap; size: number }) {
 // ---------------------------------------------------------------------------
 // Stories (1080×1920)
 
-function StoryLayout({ recap, covers }: LayoutProps) {
+function StoryLayout({ recap, covers, look }: LayoutProps) {
   const [first, ...rest] = recap.topGames;
+  const { c } = look;
   return (
-    <Root style={{ padding: 76 }}>
-      <Logo size={40} />
+    <Root look={look} style={{ padding: 76 }}>
+      <Logo look={look} size={40} />
       <div style={flex({ marginTop: 52 })}>
-        <Header recap={recap} size={60} />
+        <Header look={look} recap={recap} size={60} />
       </div>
 
       {recap.totalMinutes === 0 ? (
-        <EmptyMessage recap={recap} size={36} />
+        <EmptyMessage look={look} recap={recap} size={36} />
       ) : (
         <>
           <div style={flex({ flexDirection: "column", marginTop: 44 })}>
-            <Label size={26}>Tempo jogado</Label>
+            <Label look={look} size={26}>
+              Tempo jogado
+            </Label>
             <div style={flex({ marginTop: 24 })}>
-              <BigTime minutes={recap.totalMinutes} size={120} />
+              <BigTime look={look} minutes={recap.totalMinutes} size={120} />
             </div>
             <div style={flex({ marginTop: 20 })}>
-              <Trend recap={recap} size={50} />
+              <Trend look={look} recap={recap} size={50} />
             </div>
           </div>
 
           <div style={flex({ marginTop: 36 })}>
-            <DailyBars recap={recap} height={120} gap={recap.period === "week" ? 18 : 6} />
+            <DailyBars
+              look={look}
+              recap={recap}
+              height={120}
+              gap={recap.period === "week" ? 18 : 6}
+            />
           </div>
 
           {first && (
             <div style={flex({ flexDirection: "column", marginTop: 48 })}>
-              <Label size={26}>Mais jogados</Label>
+              <Label look={look} size={26}>
+                Mais jogados
+              </Label>
               <div style={flex({ marginTop: 28, alignItems: "center" })}>
-                <Cover covers={covers} imageId={first.coverImageId} name={first.name} width={176} />
+                <Cover
+                  look={look}
+                  covers={covers}
+                  imageId={first.coverImageId}
+                  name={first.name}
+                  width={176}
+                />
                 <div
                   style={flex({
                     flexDirection: "column",
@@ -262,12 +362,14 @@ function StoryLayout({ recap, covers }: LayoutProps) {
                     minWidth: 0,
                   })}
                 >
-                  <div style={pixel(28, C.primary)}>#1</div>
-                  <div style={{ ...text(72), marginTop: 12, lineClamp: 2, display: "block" }}>
+                  <div style={pixel(look, 28, c.primary)}>#1</div>
+                  <div style={{ ...text(look, 72), marginTop: 12, lineClamp: 2, display: "block" }}>
                     {first.name}
                   </div>
-                  <div style={{ ...pixel(34), marginTop: 18 }}>{formatMinutes(first.minutes)}</div>
-                  <div style={{ ...text(44, C.muted), marginTop: 8 }}>
+                  <div style={{ ...pixel(look, 34), marginTop: 18 }}>
+                    {formatMinutes(first.minutes)}
+                  </div>
+                  <div style={{ ...text(look, 44, c.muted), marginTop: 8 }}>
                     {plural(first.sessions, "sessão", "sessões")}
                   </div>
                 </div>
@@ -275,8 +377,9 @@ function StoryLayout({ recap, covers }: LayoutProps) {
               <div style={flex({ flexDirection: "column", marginTop: 12 })}>
                 {rest.map((game, i) => (
                   <div key={game.gameId} style={flex({ alignItems: "center", marginTop: 14 })}>
-                    <div style={{ ...pixel(30, C.muted), width: 64 }}>{i + 2}</div>
+                    <div style={{ ...pixel(look, 30, c.muted), width: 64 }}>{i + 2}</div>
                     <Cover
+                      look={look}
                       covers={covers}
                       imageId={game.coverImageId}
                       name={game.name}
@@ -284,7 +387,7 @@ function StoryLayout({ recap, covers }: LayoutProps) {
                     />
                     <div
                       style={{
-                        ...text(52),
+                        ...text(look, 52),
                         ...ellipsis,
                         marginLeft: 28,
                         flexGrow: 1,
@@ -293,7 +396,7 @@ function StoryLayout({ recap, covers }: LayoutProps) {
                     >
                       {game.name}
                     </div>
-                    <div style={{ ...text(48, C.muted), marginLeft: 24 }}>
+                    <div style={{ ...text(look, 48, c.muted), marginLeft: 24 }}>
                       {formatMinutes(game.minutes)}
                     </div>
                   </div>
@@ -303,17 +406,9 @@ function StoryLayout({ recap, covers }: LayoutProps) {
           )}
 
           <div style={flex({ flexDirection: "column", marginTop: "auto", paddingTop: 28 })}>
-            <ProfileBand recap={recap} size={26} />
-            <div style={flex({ marginTop: 28, gap: 20 })}>
-              {tiles(recap).map((tile) => (
-                <Tile
-                  key={tile.label}
-                  label={tile.label}
-                  value={tile.value}
-                  size={52}
-                  grow={tile.grow}
-                />
-              ))}
+            <ProfileBand look={look} recap={recap} size={26} />
+            <div style={flex({ marginTop: 28 })}>
+              <Tiles look={look} recap={recap} size={52} gap={20} />
             </div>
           </div>
         </>
@@ -325,43 +420,43 @@ function StoryLayout({ recap, covers }: LayoutProps) {
 // ---------------------------------------------------------------------------
 // Paisagem 16:9 (1920×1080)
 
-function WideLayout({ recap, covers }: LayoutProps) {
+function WideLayout({ recap, covers, look }: LayoutProps) {
   const games = recap.topGames;
   const genres = recap.topGenres.slice(0, 3);
   const maxGenre = genres[0]?.minutes ?? 1;
+  const { c } = look;
   return (
-    <Root style={{ padding: 64, flexDirection: "row" }}>
+    <Root look={look} style={{ padding: 64, flexDirection: "row" }}>
       <div style={flex({ flexDirection: "column", width: 720, flexShrink: 0 })}>
-        <Logo size={34} />
+        <Logo look={look} size={34} />
         <div style={flex({ marginTop: 52 })}>
-          <Header recap={recap} size={58} />
+          <Header look={look} recap={recap} size={58} />
         </div>
         {recap.totalMinutes === 0 ? (
-          <EmptyMessage recap={recap} size={30} />
+          <EmptyMessage look={look} recap={recap} size={30} />
         ) : (
           <>
             <div style={flex({ flexDirection: "column", marginTop: 48 })}>
-              <Label size={22}>Tempo jogado</Label>
+              <Label look={look} size={22}>
+                Tempo jogado
+              </Label>
               <div style={flex({ marginTop: 20 })}>
-                <BigTime minutes={recap.totalMinutes} size={104} />
+                <BigTime look={look} minutes={recap.totalMinutes} size={104} />
               </div>
               <div style={flex({ marginTop: 18 })}>
-                <Trend recap={recap} size={44} />
+                <Trend look={look} recap={recap} size={44} />
               </div>
             </div>
             <div style={flex({ marginTop: 40 })}>
-              <DailyBars recap={recap} height={130} gap={recap.period === "week" ? 14 : 4} />
+              <DailyBars
+                look={look}
+                recap={recap}
+                height={130}
+                gap={recap.period === "week" ? 14 : 4}
+              />
             </div>
-            <div style={flex({ marginTop: "auto", gap: 16 })}>
-              {tiles(recap).map((tile) => (
-                <Tile
-                  key={tile.label}
-                  label={tile.label}
-                  value={tile.value}
-                  size={44}
-                  grow={tile.grow}
-                />
-              ))}
+            <div style={flex({ marginTop: "auto" })}>
+              <Tiles look={look} recap={recap} size={44} gap={16} />
             </div>
           </>
         )}
@@ -369,11 +464,19 @@ function WideLayout({ recap, covers }: LayoutProps) {
 
       {games.length > 0 && (
         <div style={flex({ flexDirection: "column", flexGrow: 1, marginLeft: 72, minWidth: 0 })}>
-          <Label size={22}>Mais jogados</Label>
+          <Label look={look} size={22}>
+            Mais jogados
+          </Label>
           <div style={flex({ marginTop: 28, gap: 26 })}>
             {games.map((game, i) => (
               <div key={game.gameId} style={flex({ flexDirection: "column", width: 168 })}>
-                <Cover covers={covers} imageId={game.coverImageId} name={game.name} width={168} />
+                <Cover
+                  look={look}
+                  covers={covers}
+                  imageId={game.coverImageId}
+                  name={game.name}
+                  width={168}
+                />
                 <div
                   style={flex({
                     marginTop: 16,
@@ -381,10 +484,10 @@ function WideLayout({ recap, covers }: LayoutProps) {
                     justifyContent: "space-between",
                   })}
                 >
-                  <span style={pixel(22, i === 0 ? C.primary : C.muted)}>#{i + 1}</span>
-                  <span style={text(32, C.muted)}>{formatMinutes(game.minutes)}</span>
+                  <span style={pixel(look, 22, i === 0 ? c.primary : c.muted)}>#{i + 1}</span>
+                  <span style={text(look, 32, c.muted)}>{formatMinutes(game.minutes)}</span>
                 </div>
-                <div style={{ ...text(36), marginTop: 8, lineClamp: 2, display: "block" }}>
+                <div style={{ ...text(look, 36), marginTop: 8, lineClamp: 2, display: "block" }}>
                   {game.name}
                 </div>
               </div>
@@ -393,20 +496,30 @@ function WideLayout({ recap, covers }: LayoutProps) {
 
           {genres.length > 0 && (
             <div style={flex({ flexDirection: "column", marginTop: 48 })}>
-              <Label size={22}>Gêneros</Label>
+              <Label look={look} size={22}>
+                Gêneros
+              </Label>
               {genres.map((genre) => (
                 <div key={genre.genre} style={flex({ flexDirection: "column", marginTop: 22 })}>
-                  <div style={flex({ justifyContent: "space-between", ...text(40) })}>
+                  <div style={flex({ justifyContent: "space-between", ...text(look, 40) })}>
                     <span style={ellipsis}>{genreLabel(genre.genre)}</span>
-                    <span style={{ color: C.muted, marginLeft: 20 }}>
+                    <span style={{ color: c.muted, marginLeft: 20 }}>
                       {formatMinutes(genre.minutes)}
                     </span>
                   </div>
-                  <div style={flex({ height: 14, marginTop: 8, backgroundColor: C.track })}>
+                  <div
+                    style={flex({
+                      height: 14,
+                      marginTop: 8,
+                      backgroundColor: c.track,
+                      borderRadius: radius(look, 7),
+                    })}
+                  >
                     <div
                       style={{
                         width: `${(genre.minutes / maxGenre) * 100}%`,
-                        backgroundColor: C.primary,
+                        backgroundColor: c.primary,
+                        borderRadius: radius(look, 7),
                       }}
                     />
                   </div>
@@ -416,7 +529,7 @@ function WideLayout({ recap, covers }: LayoutProps) {
           )}
 
           <div style={flex({ marginTop: "auto" })}>
-            <ProfileBand recap={recap} size={22} />
+            <ProfileBand look={look} recap={recap} size={22} />
           </div>
         </div>
       )}

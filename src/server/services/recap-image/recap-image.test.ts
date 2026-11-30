@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { officialColors } from "../../../shared/theme-colors";
 import type { Recap } from "../../../shared/recap";
 import { recapSlideIds, recapSlides } from "../../../shared/recap-slides";
 import { NotFoundError } from "../../errors";
@@ -168,5 +171,39 @@ describe("imagem do recap", () => {
     expect(() =>
       renderRecapImage(renderer, recap(), { format: "story", slide: "discoveries" }),
     ).toThrow(NotFoundError);
+  });
+
+  test("no tema do usuário: as fontes vêm do Google Fonts uma vez só; sem elas, a imagem sai", async () => {
+    // Um TTF qualquer serve de fonte baixada.
+    const ttf = readFileSync(join(import.meta.dir, "../../../web/themes/fonts/thin-sans.ttf"));
+    const fetched: string[] = [];
+    const renderer = createRecapImageRenderer({
+      fetch: async (url) => {
+        fetched.push(url);
+        if (url.startsWith("https://fonts.googleapis.com/")) {
+          return new Response(`src: url(https://fonts.gstatic.com/s/x/${fetched.length}.ttf)`);
+        }
+        if (url.startsWith("https://fonts.gstatic.com/")) return new Response(ttf);
+        return new Response(null, { status: 404 });
+      },
+    });
+    const minimal = { baseId: "minimal", mode: "dark", colors: officialColors.minimal };
+    expect(pngSize(await renderer.render(recap(), "story", minimal))).toEqual({
+      width: 1080,
+      height: 1920,
+    });
+    await renderer.renderSlide(recap(), "intro", minimal);
+    const css = fetched.filter((u) => u.startsWith("https://fonts.googleapis.com/"));
+    expect(css.toSorted()).toEqual([
+      "https://fonts.googleapis.com/css2?family=Inter",
+      "https://fonts.googleapis.com/css2?family=Inter:wght@700",
+    ]);
+
+    // Google fora do ar: as fontes do Cartucho, com as cores do tema.
+    const offline = createRecapImageRenderer({
+      fetch: async () => new Response(null, { status: 503 }),
+    });
+    const png = await offline.renderSlide(recap(), "games", minimal);
+    expect(pngSize(png)).toEqual({ width: 1080, height: 1920 });
   });
 });

@@ -150,7 +150,7 @@ import { getLeaderboard, getMemberGamerProfile, getMemberProfile } from "../serv
 import { type GroupMemberGame, groupMetrics, groupPeriods } from "../../shared/group";
 import { createRating, getLatestRating, getRatingTemplate, listRatings } from "../services/ratings";
 import { getRecap } from "../services/recap";
-import { renderRecapImage } from "../services/recap-image";
+import { recapImageTheme, renderRecapImage } from "../services/recap-image";
 import { getHeatmap, getPeriodBreakdown, getRecords, getRhythm, getStats } from "../services/stats";
 import { getTimeline } from "../services/timeline";
 import { getPurchaseStats } from "../services/purchases";
@@ -851,7 +851,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Recap da semana ou do mês",
       description:
-        "Resumo estilo retrospectiva de uma semana (segunda a domingo) ou de um mês: total jogado comparado ao período anterior (previousMinutes), minutos por dia, top 5 jogos e gêneros, estreias (primeira vez jogando) e retornos (voltou depois de 30+ dias), melhor dia, maior sessão, zerados, conquistas (com a mais rara) e o perfil de horário. Sem data, o último período fechado (semana passada ou mês passado). Com image: true, também devolve a imagem PNG para compartilhar: a geral (stories 9:16 ou paisagem 16:9) ou, com slide, a de um slide do recap (stories).",
+        "Resumo estilo retrospectiva de uma semana (segunda a domingo) ou de um mês: total jogado comparado ao período anterior (previousMinutes), minutos por dia, top 5 jogos e gêneros, estreias (primeira vez jogando) e retornos (voltou depois de 30+ dias), melhor dia, maior sessão, zerados, conquistas (com a mais rara) e o perfil de horário. Sem data, o último período fechado (semana passada ou mês passado). Com image: true, também devolve a imagem PNG para compartilhar: a geral (stories 9:16 ou paisagem 16:9) ou, com slide, a de um slide do recap (stories), no tema que o usuário escolheu no app.",
       inputSchema: z.object({
         period: z.enum(recapPeriods).describe("week (segunda a domingo) ou month"),
         date: isoDateSchema
@@ -895,6 +895,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
       const png = await renderRecapImage(deps.recapImages, recap, {
         format: format ?? "story",
         slide,
+        theme: recapImageTheme(scope),
       });
       return {
         content: [

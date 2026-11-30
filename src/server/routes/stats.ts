@@ -7,7 +7,7 @@ import { validate } from "../lib/validate";
 import { getRecap } from "../services/recap";
 import { getTimeline } from "../services/timeline";
 import { getPurchaseStats } from "../services/purchases";
-import { renderRecapImage } from "../services/recap-image";
+import { recapImageTheme, renderRecapImage } from "../services/recap-image";
 import { getHeatmap, getPeriodBreakdown, getRecords, getRhythm, getStats } from "../services/stats";
 
 export function createStatsRoutes(deps: AppDeps) {
@@ -57,9 +57,13 @@ export function createStatsRoutes(deps: AppDeps) {
     })
     .get("/recap/image", validate("query", recapImageQuerySchema), async (c) => {
       const ctx = webContext(deps, c);
-      const { period, date, format, slide } = c.req.valid("query");
+      const { period, date, format, slide, theme } = c.req.valid("query");
       const recap = getRecap(ctx, { today: ctx.today, timeZone: ctx.timeZone, period, date });
-      const png = await renderRecapImage(deps.recapImages, recap, { format, slide });
+      const png = await renderRecapImage(deps.recapImages, recap, {
+        format,
+        slide,
+        theme: recapImageTheme(ctx, theme),
+      });
       const name = recapImageFileName(recap, slide ?? format);
       return c.body(png, 200, {
         "Content-Type": "image/png",

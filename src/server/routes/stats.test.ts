@@ -112,6 +112,10 @@ describe("/api/admin/settings e /api/stats", () => {
     expect(new DataView(await wide.arrayBuffer()).getUint32(16)).toBe(1920);
 
     expect((await request("/api/stats/recap/image?period=week&format=gif")).status).toBe(400);
+
+    // Um tema que o perfil não tem cai no dos ajustes; um id malformado é 400.
+    expect((await request("/api/stats/recap/image?period=week&theme=minimal")).status).toBe(200);
+    expect((await request("/api/stats/recap/image?period=week&theme=Nope!")).status).toBe(400);
   });
 
   test("imagem de um slide: stories; slide sem dados no período é 404", async () => {

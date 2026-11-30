@@ -13,14 +13,15 @@ import {
   profileTitle,
   recapKicker,
 } from "../../../shared/recap-text";
-import { PIXEL_FONT, TEXT_FONT } from "./assets";
-import { C, Cover, type Covers, ellipsis, flex, Root } from "./parts";
+import type { RecapLook } from "./look";
+import { Cover, type Covers, ellipsis, flex, IMAGE_SCALE, radius, Root } from "./parts";
 
 // A imagem de cada slide do recap (stories 1080×1920), espelhando os slides da web
-// (src/web/features/recap/recap-slides.tsx) com as cores do tema escuro. Os tamanhos são os da
-// web (moldura de 450px de largura) vezes K, então dá para comparar um com o outro.
+// (src/web/features/recap/recap-slides.tsx) no tema do usuário: as cores de cada slide são as de
+// `slideThemes` na web (look.ts) e a tipografia, a do tema. Os tamanhos são os da web no Cartucho
+// (moldura de 450px de largura) vezes K, então dá para comparar um com o outro.
 
-const K = 1080 / 450;
+const K = IMAGE_SCALE;
 const u = (n: number) => Math.round(n * K);
 
 interface Theme {
@@ -28,43 +29,43 @@ interface Theme {
   fg: string;
 }
 
-/** Mesmas cores de `slideThemes` na web, no tema escuro. */
-const themes: Record<RecapSlideId, Theme> = {
-  intro: { bg: "#ff7a1a", fg: "#1a0d00" },
-  games: { bg: "#3ec7e0", fg: "#001a20" },
-  genres: { bg: "#c49bff", fg: "#1a0d26" },
-  discoveries: { bg: "#6bd66b", fg: "#0b1a0b" },
-  moments: { bg: C.card, fg: C.fg },
-  profile: { bg: C.fg, fg: C.bg },
-  trophies: { bg: "#ffd23f", fg: "#1a1400" },
-  summary: { bg: C.card, fg: C.fg },
-  empty: { bg: C.card, fg: C.fg },
-};
-
 /** "#rrggbb" + opacidade → rgba (o `bg-current/20` da web). */
 function alpha(hex: string, a: number): string {
   const n = Number.parseInt(hex.slice(1), 16);
   return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 }
 
-// Tipografia da web (styles.css), em px da web.
-const font = (family: string, size: number, line: number): CSSProperties => ({
-  fontFamily: family,
-  fontSize: u(size),
-  lineHeight: `${u(line)}px`,
-});
-const displayXs: CSSProperties = {
-  ...font(PIXEL_FONT, 10, 12),
-  textTransform: "uppercase",
-  letterSpacing: u(0.4),
-};
-const displaySm = font(PIXEL_FONT, 12, 16);
-const displayMd = font(PIXEL_FONT, 16, 24);
-const displayLg = font(PIXEL_FONT, 24, 32);
-const textSm = font(TEXT_FONT, 20, 24);
-const textLg = font(TEXT_FONT, 26, 28);
-const textXl = font(TEXT_FONT, 28, 32);
-const text2xl = font(TEXT_FONT, 32, 36);
+/** A tipografia da web (styles.css) no tema: tamanhos em px da web, no Cartucho. */
+function slideStyles(look: RecapLook) {
+  const scaled = (font: RecapLook["display"], scale: number) => (size: number, line: number) =>
+    ({
+      fontFamily: font.family,
+      fontWeight: font.weight,
+      fontSize: u(size * scale),
+      lineHeight: `${u(line * scale)}px`,
+    }) satisfies CSSProperties;
+  const display = scaled(look.display, look.displayScale);
+  const body = scaled(look.body, look.textScale);
+  return {
+    look,
+    display,
+    body,
+    displayXs: {
+      ...display(10, 12),
+      textTransform: "uppercase",
+      letterSpacing: u(0.4),
+    } satisfies CSSProperties,
+    displaySm: display(12, 16),
+    displayMd: display(16, 24),
+    displayLg: display(24, 32),
+    textSm: body(20, 24),
+    textLg: body(26, 28),
+    textXl: body(28, 32),
+    text2xl: body(32, 36),
+  };
+}
+type SlideStyles = ReturnType<typeof slideStyles>;
+
 const dim: CSSProperties = { opacity: 0.8 };
 const clamp = (lines: number): CSSProperties => ({ display: "block", lineClamp: lines });
 const col = (style: CSSProperties = {}) => flex({ flexDirection: "column", ...style });
@@ -73,6 +74,7 @@ interface SlideProps {
   recap: Recap;
   covers: Covers;
   theme: Theme;
+  t: SlideStyles;
   /** Ícone da conquista mais rara, já em data URI. */
   achievementIcon: string | null;
 }
@@ -81,17 +83,21 @@ export function SlideLayout({
   id,
   recap,
   covers,
+  look,
   achievementIcon,
 }: {
   id: RecapSlideId;
   recap: Recap;
   covers: Covers;
+  look: RecapLook;
   achievementIcon: string | null;
 }) {
-  const theme = themes[id];
-  const props: SlideProps = { recap, covers, theme, achievementIcon };
+  const theme = look.c.slides[id];
+  const t = slideStyles(look);
+  const props: SlideProps = { recap, covers, theme, t, achievementIcon };
   return (
     <Root
+      look={look}
       style={{
         backgroundColor: theme.bg,
         color: theme.fg,
@@ -99,7 +105,7 @@ export function SlideLayout({
       }}
     >
       <div style={col({ flexGrow: 1, minHeight: 0 })}>{slideBody(id, props)}</div>
-      <Footer recap={recap} theme={theme} />
+      <Footer recap={recap} theme={theme} t={t} />
     </Root>
   );
 }
@@ -131,7 +137,7 @@ function slideBody(id: RecapSlideId, props: SlideProps): ReactNode {
 // Peças
 
 /** Marca e período no rodapé: o slide sozinho ainda diz de onde veio. */
-function Footer({ recap, theme }: { recap: Recap; theme: Theme }) {
+function Footer({ recap, theme, t }: { recap: Recap; theme: Theme; t: SlideStyles }) {
   return (
     <div
       style={flex({
@@ -142,15 +148,15 @@ function Footer({ recap, theme }: { recap: Recap; theme: Theme }) {
         borderTop: `${u(2)}px solid ${alpha(theme.fg, 0.3)}`,
       })}
     >
-      <div style={flex(displaySm)}>Zerômetro</div>
-      <div style={{ ...textSm, ...dim }}>{footerPeriod(recap)}</div>
+      <div style={flex(t.displaySm)}>Zerômetro</div>
+      <div style={{ ...t.textSm, ...dim }}>{footerPeriod(recap)}</div>
     </div>
   );
 }
 
 /** O rótulo pequeno em caixa alta (o `display-xs` da web). */
-function Caps({ children, style }: { children: string; style?: CSSProperties }) {
-  return <div style={{ ...displayXs, ...dim, ...style }}>{children}</div>;
+function Caps({ t, children, style }: { t: SlideStyles; children: string; style?: CSSProperties }) {
+  return <div style={{ ...t.displayXs, ...dim, ...style }}>{children}</div>;
 }
 
 /** "Semana de 9 a 15 de nov." / "Outubro de 2026". */
@@ -159,12 +165,12 @@ function footerPeriod(recap: Recap): string {
   return recap.period === "week" ? `Semana de ${label}` : label[0]!.toUpperCase() + label.slice(1);
 }
 
-function Kicker({ children }: { children: string }) {
-  return <Caps>{children}</Caps>;
+function Kicker({ t, children }: { t: SlideStyles; children: string }) {
+  return <Caps t={t}>{children}</Caps>;
 }
 
-function Title({ children }: { children: ReactNode }) {
-  return <div style={{ ...displayMd, marginTop: u(8) }}>{children}</div>;
+function Title({ t, children }: { t: SlideStyles; children: ReactNode }) {
+  return <div style={{ ...t.displayMd, marginTop: u(8) }}>{children}</div>;
 }
 
 /** Triângulo/seta desenhado (a fonte pixel não tem ▲ ▼ ▶). */
@@ -194,43 +200,82 @@ function Arrow({
 }
 
 /** "12h 40min" com as horas grandes e os minutos menores. */
-function BigTime({ minutes, style }: { minutes: number; style?: CSSProperties }) {
+function BigTime({
+  t,
+  minutes,
+  style,
+}: {
+  t: SlideStyles;
+  minutes: number;
+  style?: CSSProperties;
+}) {
   const h = Math.floor(minutes / 60);
   const m = Math.round(minutes % 60);
+  const { display } = t.look;
+  const size = (n: number) => u(n * t.look.displayScale);
   return (
-    <div style={flex({ alignItems: "baseline", fontFamily: PIXEL_FONT, lineHeight: 1, ...style })}>
-      {h > 0 && <span style={{ fontSize: u(40) }}>{h}h</span>}
+    <div
+      style={flex({
+        alignItems: "baseline",
+        fontFamily: display.family,
+        fontWeight: display.weight,
+        lineHeight: 1,
+        ...style,
+      })}
+    >
+      {h > 0 && <span style={{ fontSize: size(40) }}>{h}h</span>}
       {(m > 0 || h === 0) && (
-        <span style={{ fontSize: u(h > 0 ? 20 : 40), marginLeft: h > 0 ? u(8) : 0 }}>{m}min</span>
+        <span style={{ fontSize: size(h > 0 ? 20 : 40), marginLeft: h > 0 ? u(8) : 0 }}>
+          {m}min
+        </span>
       )}
     </div>
   );
 }
 
-function Bar({ ratio, theme }: { ratio: number; theme: Theme }) {
+function Bar({ ratio, theme, t }: { ratio: number; theme: Theme; t: SlideStyles }) {
+  const r = radius(t.look, u(4));
   return (
-    <div style={flex({ height: u(8), backgroundColor: alpha(theme.fg, 0.2) })}>
-      <div style={{ width: `${Math.max(ratio, 0.02) * 100}%`, backgroundColor: theme.fg }} />
+    <div style={flex({ height: u(8), backgroundColor: alpha(theme.fg, 0.2), borderRadius: r })}>
+      <div
+        style={{
+          width: `${Math.max(ratio, 0.02) * 100}%`,
+          backgroundColor: theme.fg,
+          borderRadius: r,
+        }}
+      />
     </div>
   );
 }
 
-function Fact({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
+function Fact({
+  t,
+  label,
+  value,
+  hint,
+}: {
+  t: SlideStyles;
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+}) {
   return (
     <div style={col()}>
-      <Caps>{label}</Caps>
-      <div style={{ ...displayMd, marginTop: u(6) }}>{value}</div>
-      {hint && <div style={{ ...textSm, ...dim, marginTop: u(4) }}>{hint}</div>}
+      <Caps t={t}>{label}</Caps>
+      <div style={{ ...t.displayMd, marginTop: u(6) }}>{value}</div>
+      {hint && <div style={{ ...t.textSm, ...dim, marginTop: u(4) }}>{hint}</div>}
     </div>
   );
 }
 
 /** Capas em três colunas (estreias e zerados). */
 function CoverGrid<T extends { gameId: number; name: string; coverImageId: string | null }>({
+  t,
   covers,
   games,
   caption,
 }: {
+  t: SlideStyles;
   covers: Covers;
   games: T[];
   caption: (game: T) => string;
@@ -241,9 +286,15 @@ function CoverGrid<T extends { gameId: number; name: string; coverImageId: strin
     <div style={flex({ marginTop: u(12), gap: u(12) })}>
       {games.map((game) => (
         <div key={game.gameId} style={col({ width })}>
-          <Cover covers={covers} imageId={game.coverImageId} name={game.name} width={width} />
-          <div style={{ ...textSm, ...clamp(2), marginTop: u(8) }}>{game.name}</div>
-          <div style={{ ...textSm, ...dim }}>{caption(game)}</div>
+          <Cover
+            look={t.look}
+            covers={covers}
+            imageId={game.coverImageId}
+            name={game.name}
+            width={width}
+          />
+          <div style={{ ...t.textSm, ...clamp(2), marginTop: u(8) }}>{game.name}</div>
+          <div style={{ ...t.textSm, ...dim }}>{caption(game)}</div>
         </div>
       ))}
     </div>
@@ -262,7 +313,7 @@ const partialNote = (recap: Recap) =>
 
 const weekdayLetters = ["S", "T", "Q", "Q", "S", "S", "D"];
 
-function IntroSlide({ recap, theme }: SlideProps) {
+function IntroSlide({ recap, theme, t }: SlideProps) {
   const { trend, text } = comparison(recap.period, recap.totalMinutes, recap.previousMinutes);
   const max = Math.max(...recap.daily.map((d) => d.minutes), 1);
   const isWeek = recap.period === "week";
@@ -271,15 +322,15 @@ function IntroSlide({ recap, theme }: SlideProps) {
 
   return (
     <>
-      <Kicker>{recapKicker(recap.period, recap.from)}</Kicker>
-      <div style={{ ...textLg, ...dim, marginTop: u(4) }}>
+      <Kicker t={t}>{recapKicker(recap.period, recap.from)}</Kicker>
+      <div style={{ ...t.textLg, ...dim, marginTop: u(4) }}>
         {periodLabel(recap.period, recap.from, recap.to)}
       </div>
 
       <div style={col({ marginTop: "auto" })}>
-        <Caps>Tempo jogado</Caps>
-        <BigTime minutes={recap.totalMinutes} style={{ marginTop: u(12) }} />
-        <div style={flex({ ...textLg, alignItems: "center", marginTop: u(12) })}>
+        <Caps t={t}>Tempo jogado</Caps>
+        <BigTime t={t} minutes={recap.totalMinutes} style={{ marginTop: u(12) }} />
+        <div style={flex({ ...t.textLg, alignItems: "center", marginTop: u(12) })}>
           <Arrow dir={trend} size={12} />
           {text}
         </div>
@@ -306,7 +357,7 @@ function IntroSlide({ recap, theme }: SlideProps) {
         </div>
         <div
           style={flex({
-            ...font(PIXEL_FONT, 8, 12),
+            ...t.display(8, 12),
             ...dim,
             marginTop: u(6),
             gap: isWeek ? gap : 0,
@@ -334,41 +385,47 @@ function IntroSlide({ recap, theme }: SlideProps) {
           borderTop: `${u(2)}px solid ${alpha(theme.fg, 0.3)}`,
         })}
       >
-        <MiniStat label="Dias" value={`${recap.playedDays}/${recap.daily.length}`} />
-        <MiniStat label="Sessões" value={recap.sessions} />
-        <MiniStat label="Jogos" value={recap.gamesPlayed} />
+        <MiniStat t={t} label="Dias" value={`${recap.playedDays}/${recap.daily.length}`} />
+        <MiniStat t={t} label="Sessões" value={recap.sessions} />
+        <MiniStat t={t} label="Jogos" value={recap.gamesPlayed} />
       </div>
       {recap.inProgress && (
-        <div style={{ ...textSm, ...dim, marginTop: u(12) }}>{partialNote(recap)}</div>
+        <div style={{ ...t.textSm, ...dim, marginTop: u(12) }}>{partialNote(recap)}</div>
       )}
     </>
   );
 }
 
-function MiniStat({ label, value }: { label: string; value: ReactNode }) {
+function MiniStat({ t, label, value }: { t: SlideStyles; label: string; value: ReactNode }) {
   return (
     <div style={col({ flexGrow: 1, flexBasis: 0 })}>
-      <Caps>{label}</Caps>
-      <div style={{ ...displaySm, marginTop: u(6) }}>{value}</div>
+      <Caps t={t}>{label}</Caps>
+      <div style={{ ...t.displaySm, marginTop: u(6) }}>{value}</div>
     </div>
   );
 }
 
-function GamesSlide({ recap, covers }: SlideProps) {
+function GamesSlide({ recap, covers, t }: SlideProps) {
   const [first, ...rest] = recap.topGames;
   if (!first) return null;
   return (
     <>
-      <Kicker>Mais jogados</Kicker>
-      <Title>Seu jogo {ofPeriod(recap)}</Title>
+      <Kicker t={t}>Mais jogados</Kicker>
+      <Title t={t}>Seu jogo {ofPeriod(recap)}</Title>
 
       <div style={flex({ marginTop: u(20), gap: u(16) })}>
-        <Cover covers={covers} imageId={first.coverImageId} name={first.name} width={u(112)} />
+        <Cover
+          look={t.look}
+          covers={covers}
+          imageId={first.coverImageId}
+          name={first.name}
+          width={u(112)}
+        />
         <div style={col({ flexGrow: 1, flexBasis: 0, minWidth: 0 })}>
-          <Caps>#1</Caps>
-          <div style={{ ...text2xl, ...clamp(3), marginTop: u(4) }}>{first.name}</div>
-          <div style={{ ...displaySm, marginTop: u(8) }}>{formatMinutes(first.minutes)}</div>
-          <div style={{ ...textSm, ...dim }}>{plural(first.sessions, "sessão", "sessões")}</div>
+          <Caps t={t}>#1</Caps>
+          <div style={{ ...t.text2xl, ...clamp(3), marginTop: u(4) }}>{first.name}</div>
+          <div style={{ ...t.displaySm, marginTop: u(8) }}>{formatMinutes(first.minutes)}</div>
+          <div style={{ ...t.textSm, ...dim }}>{plural(first.sessions, "sessão", "sessões")}</div>
         </div>
       </div>
 
@@ -376,74 +433,85 @@ function GamesSlide({ recap, covers }: SlideProps) {
         <div style={col({ marginTop: u(24), gap: u(12) })}>
           {rest.map((game, i) => (
             <div key={game.gameId} style={flex({ alignItems: "center", gap: u(12) })}>
-              <div style={{ ...displaySm, width: u(20), flexShrink: 0 }}>{i + 2}</div>
-              <Cover covers={covers} imageId={game.coverImageId} name={game.name} width={u(36)} />
+              <div style={{ ...t.displaySm, width: u(20), flexShrink: 0 }}>{i + 2}</div>
+              <Cover
+                look={t.look}
+                covers={covers}
+                imageId={game.coverImageId}
+                name={game.name}
+                width={u(36)}
+              />
               <div style={col({ flexGrow: 1, flexBasis: 0, minWidth: 0 })}>
-                <div style={{ ...textLg, ...ellipsis }}>{game.name}</div>
-                <div style={{ ...textSm, ...dim }}>{formatMinutes(game.minutes)}</div>
+                <div style={{ ...t.textLg, ...ellipsis }}>{game.name}</div>
+                <div style={{ ...t.textSm, ...dim }}>{formatMinutes(game.minutes)}</div>
               </div>
             </div>
           ))}
         </div>
       )}
 
-      <div style={{ ...textSm, ...dim, marginTop: "auto", paddingTop: u(16) }}>
+      <div style={{ ...t.textSm, ...dim, marginTop: "auto", paddingTop: u(16) }}>
         {plural(recap.gamesPlayed, "jogo diferente", "jogos diferentes")} {inPeriod(recap)}
       </div>
     </>
   );
 }
 
-function GenresSlide({ recap, theme }: SlideProps) {
+function GenresSlide({ recap, theme, t }: SlideProps) {
   const [first] = recap.topGenres;
   if (!first) return null;
   return (
     <>
-      <Kicker>Gêneros</Kicker>
-      <Title>Você jogou muito</Title>
-      <div style={{ ...font(PIXEL_FONT, 22, 28), marginTop: u(12) }}>{genreLabel(first.genre)}</div>
+      <Kicker t={t}>Gêneros</Kicker>
+      <Title t={t}>Você jogou muito</Title>
+      <div style={{ ...t.display(22, 28), marginTop: u(12) }}>{genreLabel(first.genre)}</div>
 
       <div style={col({ marginTop: u(32), gap: u(16) })}>
         {recap.topGenres.map((genre, i) => (
           <div key={genre.genre} style={col({ gap: u(6) })}>
             <div
-              style={flex({ ...textLg, alignItems: "baseline", justifyContent: "space-between" })}
+              style={flex({ ...t.textLg, alignItems: "baseline", justifyContent: "space-between" })}
             >
               <div style={flex({ alignItems: "baseline", minWidth: 0, ...ellipsis })}>
-                <span style={{ ...font(PIXEL_FONT, 10, 12), marginRight: u(8) }}>{i + 1}</span>
+                <span style={{ ...t.display(10, 12), marginRight: u(8) }}>{i + 1}</span>
                 {genreLabel(genre.genre)}
               </div>
               <span style={{ ...dim, flexShrink: 0, marginLeft: u(8) }}>
                 {formatMinutes(genre.minutes)}
               </span>
             </div>
-            <Bar ratio={genre.minutes / first.minutes} theme={theme} />
+            <Bar ratio={genre.minutes / first.minutes} theme={theme} t={t} />
           </div>
         ))}
       </div>
 
-      <div style={{ ...textSm, ...dim, marginTop: "auto", paddingTop: u(16) }}>
+      <div style={{ ...t.textSm, ...dim, marginTop: "auto", paddingTop: u(16) }}>
         Um jogo com vários gêneros conta em todos eles.
       </div>
     </>
   );
 }
 
-function DiscoveriesSlide({ recap, covers }: SlideProps) {
+function DiscoveriesSlide({ recap, covers, t }: SlideProps) {
   const fresh = recap.newGames.slice(0, 3);
   const back = recap.returningGames.slice(0, 3);
   return (
     <>
-      <Kicker>Estreias e retornos</Kicker>
-      <Title>{fresh.length > 0 ? "Novidades no controle" : "Bem-vindos de volta"}</Title>
+      <Kicker t={t}>Estreias e retornos</Kicker>
+      <Title t={t}>{fresh.length > 0 ? "Novidades no controle" : "Bem-vindos de volta"}</Title>
 
       <div style={col({ marginTop: "auto", marginBottom: "auto", gap: u(24) })}>
         {fresh.length > 0 && (
           <div style={col()}>
-            <Caps>Primeira vez</Caps>
-            <CoverGrid covers={covers} games={fresh} caption={(g) => formatMinutes(g.minutes)} />
+            <Caps t={t}>Primeira vez</Caps>
+            <CoverGrid
+              t={t}
+              covers={covers}
+              games={fresh}
+              caption={(g) => formatMinutes(g.minutes)}
+            />
             {recap.newGames.length > fresh.length && (
-              <div style={{ ...textSm, ...dim, marginTop: u(8) }}>
+              <div style={{ ...t.textSm, ...dim, marginTop: u(8) }}>
                 E mais {recap.newGames.length - fresh.length}.
               </div>
             )}
@@ -452,19 +520,20 @@ function DiscoveriesSlide({ recap, covers }: SlideProps) {
 
         {back.length > 0 && (
           <div style={col()}>
-            <Caps>De volta</Caps>
+            <Caps t={t}>De volta</Caps>
             <div style={col({ marginTop: u(12), gap: u(12) })}>
               {back.map((game) => (
                 <div key={game.gameId} style={flex({ alignItems: "center", gap: u(12) })}>
                   <Cover
+                    look={t.look}
                     covers={covers}
                     imageId={game.coverImageId}
                     name={game.name}
                     width={u(36)}
                   />
                   <div style={col({ flexGrow: 1, flexBasis: 0, minWidth: 0 })}>
-                    <div style={{ ...textLg, ...ellipsis }}>{game.name}</div>
-                    <div style={{ ...textSm, ...dim }}>depois de {game.daysAway} dias parado</div>
+                    <div style={{ ...t.textLg, ...ellipsis }}>{game.name}</div>
+                    <div style={{ ...t.textSm, ...dim }}>depois de {game.daysAway} dias parado</div>
                   </div>
                 </div>
               ))}
@@ -476,15 +545,16 @@ function DiscoveriesSlide({ recap, covers }: SlideProps) {
   );
 }
 
-function MomentsSlide({ recap }: SlideProps) {
+function MomentsSlide({ recap, t }: SlideProps) {
   const { bestDay, longestSession, longestRun } = recap;
   return (
     <>
-      <Kicker>Momentos</Kicker>
-      <Title>Os destaques</Title>
+      <Kicker t={t}>Momentos</Kicker>
+      <Title t={t}>Os destaques</Title>
       <div style={col({ marginTop: "auto", marginBottom: "auto", gap: u(28) })}>
         {bestDay && (
           <Fact
+            t={t}
             label="Dia mais jogado"
             value={formatMinutes(bestDay.minutes)}
             hint={dayLabel(bestDay.date)}
@@ -492,6 +562,7 @@ function MomentsSlide({ recap }: SlideProps) {
         )}
         {longestSession && (
           <Fact
+            t={t}
             label="Maior sessão"
             value={formatMinutes(longestSession.minutes)}
             hint={longestSession.name}
@@ -499,6 +570,7 @@ function MomentsSlide({ recap }: SlideProps) {
         )}
         {longestRun >= 2 && (
           <Fact
+            t={t}
             label="Sequência"
             value={plural(longestRun, "dia", "dias")}
             hint="seguidos jogando"
@@ -509,12 +581,12 @@ function MomentsSlide({ recap }: SlideProps) {
   );
 }
 
-function ProfileSlide({ recap }: SlideProps) {
+function ProfileSlide({ recap, t }: SlideProps) {
   return (
     <>
-      <Kicker>Seu perfil</Kicker>
-      <div style={{ ...displayLg, marginTop: "auto" }}>{profileTitle(recap.profile)}</div>
-      <div style={col({ ...textXl, marginTop: u(24), gap: u(8) })}>
+      <Kicker t={t}>Seu perfil</Kicker>
+      <div style={{ ...t.displayLg, marginTop: "auto" }}>{profileTitle(recap.profile)}</div>
+      <div style={col({ ...t.textXl, marginTop: u(24), gap: u(8) })}>
         {profileFacts(recap.profile).map((fact) => (
           <div key={fact} style={flex({ alignItems: "flex-start" })}>
             <Arrow dir="right" size={10} style={{ marginTop: u(9) }} />
@@ -522,7 +594,7 @@ function ProfileSlide({ recap }: SlideProps) {
           </div>
         ))}
       </div>
-      <div style={{ ...textSm, ...dim, marginTop: "auto", paddingTop: u(16) }}>
+      <div style={{ ...t.textSm, ...dim, marginTop: "auto", paddingTop: u(16) }}>
         O horário vem das sessões de timer e da Steam.
       </div>
     </>
@@ -538,20 +610,21 @@ function rarityText(rarity: number): string {
   return rarity < RARE_PERCENT ? `só ${value}` : `${value} têm`;
 }
 
-function TrophiesSlide({ recap, covers, theme, achievementIcon }: SlideProps) {
+function TrophiesSlide({ recap, covers, theme, achievementIcon, t }: SlideProps) {
   const { finished, achievements } = recap;
   const shown = finished.slice(0, 3);
   const rarest = achievements.rarest;
   return (
     <>
-      <Kicker>Troféus</Kicker>
-      <Title>{finished.length > 0 ? "Missão cumprida" : "Conquistas"}</Title>
+      <Kicker t={t}>Troféus</Kicker>
+      <Title t={t}>{finished.length > 0 ? "Missão cumprida" : "Conquistas"}</Title>
 
       <div style={col({ marginTop: "auto", marginBottom: "auto", gap: u(24) })}>
         {shown.length > 0 && (
           <div style={col()}>
-            <Caps>{plural(finished.length, "jogo zerado", "jogos zerados")}</Caps>
+            <Caps t={t}>{plural(finished.length, "jogo zerado", "jogos zerados")}</Caps>
             <CoverGrid
+              t={t}
               covers={covers}
               games={shown}
               caption={(g) => completionTypeLabels[g.type]}
@@ -561,7 +634,7 @@ function TrophiesSlide({ recap, covers, theme, achievementIcon }: SlideProps) {
 
         {achievements.unlocked > 0 && (
           <div style={col()}>
-            <Caps>
+            <Caps t={t}>
               {`${plural(achievements.unlocked, "conquista", "conquistas")} em ${plural(achievements.games, "jogo", "jogos")}`}
             </Caps>
             {rarest && (
@@ -572,6 +645,7 @@ function TrophiesSlide({ recap, covers, theme, achievementIcon }: SlideProps) {
                   marginTop: u(12),
                   padding: u(12),
                   backgroundColor: alpha(theme.fg, 0.1),
+                  borderRadius: radius(t.look),
                 })}
               >
                 {achievementIcon && (
@@ -580,13 +654,17 @@ function TrophiesSlide({ recap, covers, theme, achievementIcon }: SlideProps) {
                     src={achievementIcon}
                     width={u(56)}
                     height={u(56)}
-                    style={{ flexShrink: 0, border: `${u(2)}px solid ${theme.fg}` }}
+                    style={{
+                      flexShrink: 0,
+                      border: `${u(2)}px solid ${theme.fg}`,
+                      borderRadius: radius(t.look, u(8)),
+                    }}
                   />
                 )}
                 <div style={col({ flexGrow: 1, flexBasis: 0, minWidth: 0 })}>
-                  <Caps>A mais rara</Caps>
-                  <div style={{ ...textLg, ...clamp(2), marginTop: u(4) }}>{rarest.title}</div>
-                  <div style={{ ...textSm, ...dim }}>
+                  <Caps t={t}>A mais rara</Caps>
+                  <div style={{ ...t.textLg, ...clamp(2), marginTop: u(4) }}>{rarest.title}</div>
+                  <div style={{ ...t.textSm, ...dim }}>
                     {rarest.gameName} · {rarityText(rarest.rarity)}
                   </div>
                 </div>
@@ -599,7 +677,7 @@ function TrophiesSlide({ recap, covers, theme, achievementIcon }: SlideProps) {
   );
 }
 
-function SummarySlide({ recap, covers }: SlideProps) {
+function SummarySlide({ recap, covers, t }: SlideProps) {
   const [topGame] = recap.topGames;
   const [topGenre] = recap.topGenres;
   const stats: [string, ReactNode][] = [
@@ -612,17 +690,23 @@ function SummarySlide({ recap, covers }: SlideProps) {
   ];
   return (
     <>
-      <Kicker>{recapKicker(recap.period, recap.from)}</Kicker>
-      <div style={{ ...textLg, ...dim, marginTop: u(4) }}>
+      <Kicker t={t}>{recapKicker(recap.period, recap.from)}</Kicker>
+      <div style={{ ...t.textLg, ...dim, marginTop: u(4) }}>
         {periodLabel(recap.period, recap.from, recap.to)}
       </div>
 
       {topGame && (
         <div style={flex({ alignItems: "center", gap: u(16), marginTop: u(20) })}>
-          <Cover covers={covers} imageId={topGame.coverImageId} name={topGame.name} width={u(80)} />
+          <Cover
+            look={t.look}
+            covers={covers}
+            imageId={topGame.coverImageId}
+            name={topGame.name}
+            width={u(80)}
+          />
           <div style={col({ flexGrow: 1, flexBasis: 0, minWidth: 0 })}>
-            <Caps>Jogo nº 1</Caps>
-            <div style={{ ...textXl, ...clamp(2), marginTop: u(4) }}>{topGame.name}</div>
+            <Caps t={t}>Jogo nº 1</Caps>
+            <div style={{ ...t.textXl, ...clamp(2), marginTop: u(4) }}>{topGame.name}</div>
           </div>
         </div>
       )}
@@ -630,8 +714,10 @@ function SummarySlide({ recap, covers }: SlideProps) {
       <div style={flex({ flexWrap: "wrap", marginTop: u(24), rowGap: u(20), columnGap: u(16) })}>
         {stats.map(([label, value]) => (
           <div key={label} style={col({ width: u((400 - 16) / 2), minWidth: 0 })}>
-            <Caps style={{ opacity: 1, color: C.muted }}>{label}</Caps>
-            <div style={{ ...textXl, ...ellipsis, marginTop: u(4) }}>{value}</div>
+            <Caps t={t} style={{ opacity: 1, color: t.look.c.muted }}>
+              {label}
+            </Caps>
+            <div style={{ ...t.textXl, ...ellipsis, marginTop: u(4) }}>{value}</div>
           </div>
         ))}
       </div>
@@ -639,18 +725,18 @@ function SummarySlide({ recap, covers }: SlideProps) {
   );
 }
 
-function EmptySlide({ recap }: SlideProps) {
+function EmptySlide({ recap, t }: SlideProps) {
   const isWeek = recap.period === "week";
   return (
     <>
-      <Kicker>{recapKicker(recap.period, recap.from)}</Kicker>
-      <div style={{ ...textLg, ...dim, marginTop: u(4) }}>
+      <Kicker t={t}>{recapKicker(recap.period, recap.from)}</Kicker>
+      <div style={{ ...t.textLg, ...dim, marginTop: u(4) }}>
         {periodLabel(recap.period, recap.from, recap.to)}
       </div>
-      <div style={{ ...displayMd, marginTop: "auto" }}>
+      <div style={{ ...t.displayMd, marginTop: "auto" }}>
         {isWeek ? "Nenhuma sessão nessa semana." : "Nenhuma sessão nesse mês."}
       </div>
-      <div style={{ ...textXl, ...dim, marginTop: u(16), marginBottom: "auto" }}>
+      <div style={{ ...t.textXl, ...dim, marginTop: u(16), marginBottom: "auto" }}>
         {recap.inProgress
           ? `Ainda dá tempo: ${isWeek ? "a semana" : "o mês"} não acabou.`
           : "Os controles descansaram."}

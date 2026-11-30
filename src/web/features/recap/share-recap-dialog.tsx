@@ -13,11 +13,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
+import { type ThemeRef, useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { slideTitles } from "./recap-slides";
 
 // Imagem do recap para compartilhar: o servidor gera o PNG (o recap geral em stories ou paisagem,
-// ou um slide só, em stories), a prévia mostra exatamente o arquivo que vai sair, e o botão usa a
+// ou um slide só, em stories) no tema que está na tela, a prévia mostra exatamente o arquivo que
+// vai sair, e o botão usa a
 // folha de compartilhar do celular (Web Share com arquivo) ou baixa o arquivo quando ela não
 // existe (desktop).
 
@@ -30,12 +32,23 @@ const formats: { value: RecapImageFormat; label: string; hint: string }[] = [
  * O PNG do recap. Fora da chave "stats" de propósito: tudo sob ela vai para o cache offline
  * (IndexedDB), e um File não é JSON. A URL de objeto vive enquanto a página estiver aberta.
  */
-function recapImageQuery(recap: Recap, format: RecapImageFormat, slide?: RecapSlideId) {
+function recapImageQuery(
+  recap: Recap,
+  theme: ThemeRef,
+  format: RecapImageFormat,
+  slide?: RecapSlideId,
+) {
   return queryOptions({
-    queryKey: ["recap-image", recap.period, recap.from, slide ?? format],
+    // Com a versão do tema: cores editadas geram outra imagem.
+    queryKey: ["recap-image", recap.period, recap.from, slide ?? format, theme.id, theme.version],
     queryFn: async ({ signal }) => {
       const href = api.stats.recap.image.$path({
-        query: { period: recap.period, date: recap.from, ...(slide ? { slide } : { format }) },
+        query: {
+          period: recap.period,
+          date: recap.from,
+          theme: theme.id,
+          ...(slide ? { slide } : { format }),
+        },
       });
       const res = await fetch(href, { signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -78,7 +91,10 @@ export function ShareRecapDialog({
 }) {
   const [chosenFormat, setFormat] = useState<RecapImageFormat>("story");
   const format = slide ? "story" : chosenFormat;
-  const image = useQuery({ ...recapImageQuery(recap, format, slide), enabled: open });
+  // O tema na tela (uma prévia da loja também vale, se o perfil tiver o tema; senão o servidor usa
+  // o dos ajustes).
+  const theme = useTheme((s) => s.preview ?? s.visit ?? s.account);
+  const image = useQuery({ ...recapImageQuery(recap, theme, format, slide), enabled: open });
   const shareable = image.data !== undefined && canShareFile(image.data.file);
 
   return (

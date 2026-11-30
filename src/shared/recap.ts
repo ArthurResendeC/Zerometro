@@ -2,6 +2,7 @@ import { z } from "zod";
 import { addDays, isoDateSchema, startOfWeek } from "./dates";
 import { type RecapSlideId, recapSlideIds } from "./recap-slides";
 import type { FinishedGame, GenreStat, Records, TopGame } from "./stats";
+import { themeIdSchema } from "./themes";
 
 // Recap da semana (segunda a domingo) ou do mês, no estilo "retrospectiva": a página de slides e,
 // depois, a imagem para compartilhar.
@@ -29,6 +30,11 @@ export const recapImageQuerySchema = recapQuerySchema.extend({
   format: z.enum(recapImageFormats).default("story"),
   /** Só um slide (sempre em stories); sem ele, a imagem geral. */
   slide: z.enum(recapSlideIds).optional(),
+  /**
+   * O tema na tela (pode ser uma prévia); vale se o perfil puder usar o tema, senão entra o dos
+   * ajustes. Também separa no cache do navegador a imagem de cada tema.
+   */
+  theme: themeIdSchema.optional(),
 });
 
 /** "zerometro-recap-semana-2026-11-09-story.png"; `variant` é o formato ou o slide. */
