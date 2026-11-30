@@ -75,6 +75,11 @@ export interface LibraryItem {
   onSteam: boolean | null;
   sessionsCount: number;
   lastPlayedOn: string | null;
+  /**
+   * Quando acabou a última sessão do `lastPlayedOn` (ISO UTC): o fim do timer ou, sem horário
+   * (manual, Steam), quando foi registrada. Desempata jogos jogados no mesmo dia.
+   */
+  lastSessionAt: string | null;
   /** "Onde parei": a nota da última sessão encerrada que tem nota (null se nenhuma tem). */
   lastNote: LastSessionNote | null;
   /** Data da primeira sessão registrada (o "comecei a jogar" usa quando `startedAt` está vazio). */
@@ -147,7 +152,7 @@ const byName = new Intl.Collator("pt-BR", { sensitivity: "base", numeric: true }
 
 /**
  * Ordena pelo critério (desc: mais recente/maior nota primeiro). Quem não tem o valor fica sempre
- * no fim, nas duas direções; empate vai pelo nome.
+ * no fim, nas duas direções; empate vai pelo nome (na última sessão, antes pelo horário dela).
  */
 export function sortLibraryItems<T extends LibraryItem>(
   items: readonly T[],
@@ -162,6 +167,12 @@ export function sortLibraryItems<T extends LibraryItem>(
         if (a.value === null) return 1;
         if (b.value === null) return -1;
         return (a.value < b.value ? -1 : 1) * sign;
+      }
+      if (sort === "last_session") {
+        // `?? ""`: itens salvos offline antes do campo existir.
+        const at = a.item.lastSessionAt ?? "";
+        const bt = b.item.lastSessionAt ?? "";
+        if (at !== bt) return (at < bt ? -1 : 1) * sign;
       }
       return byName.compare(a.item.name, b.item.name);
     })

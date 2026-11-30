@@ -135,6 +135,12 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
       minutes: sql<number>`sum(${playSessions.minutes})`.as("minutes"),
       sessions: sql<number>`count(*)`.as("sessions"),
       lastPlayedOn: sql<string>`max(${sessionLastDay})`.as("last_played_on"),
+      // Dia + horário no mesmo texto: o max pega o último dia e, nele, a sessão mais recente.
+      // Sem horário (manual, Steam), vale quando foi registrada. substr tira o "YYYY-MM-DD ".
+      lastSessionAt:
+        sql<string>`substr(max(${sessionLastDay} || ' ' || coalesce(${playSessions.endedAt}, ${playSessions.createdAt})), 12)`.as(
+          "last_session_at",
+        ),
       firstPlayedOn: sql<string>`min(${playSessions.playedOn})`.as("first_played_on"),
     })
     .from(playSessions)
@@ -240,6 +246,7 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
       minutes: sql<number>`coalesce(${totals.minutes}, 0)`,
       sessions: sql<number>`coalesce(${totals.sessions}, 0)`,
       lastPlayedOn: totals.lastPlayedOn,
+      lastSessionAt: totals.lastSessionAt,
       firstPlayedOn: totals.firstPlayedOn,
       noteSessionId: rankedNotes.sessionId,
       lastNote: rankedNotes.note,
@@ -267,6 +274,7 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
     // Jogados recentemente primeiro; depois os mexidos por último.
     .orderBy(
       sql`${totals.lastPlayedOn} desc nulls last`,
+      sql`${totals.lastSessionAt} desc nulls last`,
       desc(libraryEntries.updatedAt),
       desc(libraryEntries.id),
     )
@@ -368,6 +376,7 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
       onSteam,
       sessionsCount: sessions,
       lastPlayedOn: lastPlayedOn ?? null,
+      lastSessionAt: row.lastSessionAt ?? null,
       lastNote:
         row.noteSessionId !== null && row.lastNote !== null && row.notePlayedOn !== null
           ? { sessionId: row.noteSessionId, note: row.lastNote, playedOn: row.notePlayedOn }

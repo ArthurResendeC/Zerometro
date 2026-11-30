@@ -6,6 +6,7 @@ const item = (name: string, fields: Partial<LibraryItem> = {}) =>
   ({
     name,
     lastPlayedOn: null,
+    lastSessionAt: null,
     firstPlayedOn: null,
     startedAt: null,
     rating: null,
@@ -45,6 +46,27 @@ describe("sortLibraryItems", () => {
       "Undertale",
       "Animal Well",
       "Hades",
+    ]);
+  });
+
+  test("mesmo dia: a sessão mais recente primeiro, antes do nome", () => {
+    const sameDay = [
+      item("Bloons", { lastPlayedOn: "2026-11-28", lastSessionAt: "2026-11-28T12:00:00.000Z" }),
+      item("Phantom Blade", {
+        lastPlayedOn: "2026-11-28",
+        lastSessionAt: "2026-11-28T23:30:00.000Z",
+      }),
+      item("Celeste", { lastPlayedOn: "2026-11-28" }), // salvo offline sem o horário
+    ];
+    expect(names(sortLibraryItems(sameDay, "last_session"))).toEqual([
+      "Phantom Blade",
+      "Bloons",
+      "Celeste",
+    ]);
+    expect(names(sortLibraryItems(sameDay, "last_session", "asc"))).toEqual([
+      "Celeste",
+      "Bloons",
+      "Phantom Blade",
     ]);
   });
 
