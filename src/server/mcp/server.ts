@@ -82,7 +82,7 @@ import { profileTitle } from "../../shared/recap-text";
 import { sessionLengthBuckets } from "../../shared/stats";
 import { timelinePauses } from "../../shared/timeline";
 import { formatBrl, MAX_PRICE_CENTS, reaisToCents } from "../../shared/money";
-import { type LogSessionResult, noteSchema } from "../../shared/sessions";
+import { type LogSessionResult, noteSchema, updateSessionSchema } from "../../shared/sessions";
 import type { ThemeEditor } from "../../shared/theme-data";
 import {
   colorTokensSchema,
@@ -135,6 +135,7 @@ import {
   listSessions,
   logSession,
   noteLastSession,
+  updateSession,
 } from "../services/sessions";
 import { getStreakMinMinutes } from "../services/instance-settings";
 import { getWallet } from "../services/economy";
@@ -933,11 +934,36 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
   );
 
   server.registerTool(
+    "update_session",
+    {
+      title: "Corrigir sessão",
+      description:
+        'Corrige uma sessão encerrada (id em list_sessions): dia (playedOn), duração em minutos, nota (vazia apaga) e, só em sessões de timer (as que têm startedAt), horário de início e fim no fuso do usuário (HH:MM; fim antes do início = passou da meia-noite). Sessão registrada manualmente não tem horário: mande só playedOn/minutes. Nada pode ficar no futuro e o dia não passa de 24h somando todos os jogos. Para a nota da última sessão de um jogo ("onde parei"), set_session_note é mais simples.',
+      inputSchema: z
+        .object({
+          session_id: z.number().int().positive(),
+          playedOn: updateSessionSchema.shape.playedOn.describe(
+            "Dia em que a sessão começou (YYYY-MM-DD)",
+          ),
+          minutes: updateSessionSchema.shape.minutes.describe("Duração em minutos"),
+          note: updateSessionSchema.shape.note.describe("Anotação; vazia ou null apaga"),
+          startTime: updateSessionSchema.shape.startTime.describe(
+            "Só sessão de timer: início (HH:MM)",
+          ),
+          endTime: updateSessionSchema.shape.endTime.describe("Só sessão de timer: fim (HH:MM)"),
+        })
+        .refine((v) => Object.keys(v).some((key) => key !== "session_id"), "Nada para atualizar"),
+      annotations: { ...write, idempotentHint: true },
+    },
+    ({ session_id, ...patch }) => run(() => ({ session: updateSession(ctx(), session_id, patch) })),
+  );
+
+  server.registerTool(
     "delete_session",
     {
       title: "Apagar sessão",
       description:
-        "Apaga uma sessão encerrada (id em list_sessions), por exemplo uma registrada em duplicidade ou no jogo errado. Para corrigir duração, dia ou nota, prefira editar em vez de apagar. As moedas do dia são ajustadas na carteira. Sem confirm: true, só mostra o que seria apagado: confirme com o usuário antes.",
+        "Apaga uma sessão encerrada (id em list_sessions), por exemplo uma registrada em duplicidade ou no jogo errado; devolve o que foi apagado (jogo, dia, minutos). Para corrigir duração, dia, horário ou nota, use update_session em vez de apagar. As moedas do dia são ajustadas na carteira. Sem confirm: true, só mostra o que seria apagado: confirme com o usuário antes. Uma sessão por chamada: não apague várias em sequência (ex.: desfazer um backfill) sem o usuário pedir isso explicitamente e confirmar a lista.",
       inputSchema: z.object({
         session_id: z.number().int().positive(),
         confirm: confirmSchema,

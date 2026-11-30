@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { activityLog, coinLedger } from "../db/schema";
+import { eq } from "drizzle-orm";
+import { activityLog, coinLedger, user } from "../db/schema";
 import { grantItemIn } from "../services/items";
 import {
   createFakeIgdb,
@@ -374,24 +375,6 @@ describe("tools", () => {
     });
     expect(
       (await callJson(client, "log_session", { game: "persona", minutes: 2000 })).isError,
-    ).toBe(true);
-
-    // Apagar sessão: sem confirm só mostra; com confirm some da lista.
-    const sessionId = logged.data.session.id;
-    const preview = await callJson(client, "delete_session", { session_id: sessionId });
-    expect(preview.data).toMatchObject({
-      confirmationNeeded: true,
-      wouldDelete: { id: sessionId, minutes: 90 },
-    });
-    const deleted = await callJson(client, "delete_session", {
-      session_id: sessionId,
-      confirm: true,
-    });
-    expect(deleted.data.deleted).toMatchObject({ id: sessionId, gameName: "Persona 5 Royal" });
-    const remaining = await callJson(client, "list_sessions", { game: "persona" });
-    expect(remaining.data.sessions).toEqual([]);
-    expect(
-      (await callJson(client, "delete_session", { session_id: sessionId, confirm: true })).isError,
     ).toBe(true);
 
     const finished = await callJson(client, "set_status", {
@@ -773,6 +756,132 @@ describe("tools", () => {
     ]);
 
     await client.close();
+  });
+
+  test("sessões: corrige e apaga pelo id, com a carteira acompanhando", async () => {
+    await t.request("/api/library", json({ igdbId: 114283, status: "playing" }));
+    await t.request("/api/sessions", json({ gameId: 1, minutes: 120 }));
+    // Moedas só rendem desde o cadastro: o dono "entrou" antes do dia da sessão.
+    t.db
+      .update(user)
+      .set({ createdAt: new Date("2026-11-01T12:00:00.000Z") })
+      .where(eq(user.id, t.userId))
+      .run();
+    const client = await connect(t, await authorize(t));
+    const balance = async () => (await callJson(client, "get_wallet")).data.balance;
+    expect(await balance()).toBe(20);
+
+    const [listed] = (await callJson(client, "list_sessions")).data.sessions;
+    const sessionId: number = listed.id;
+    expect(typeof sessionId).toBe("number");
+    expect(listed).toMatchObject({ minutes: 120, startedAt: null });
+
+    // Sessão manual: dia, duração e nota; horário não, e as regras do site valem.
+    const fixed = await callJson(client, "update_session", {
+      session_id: sessionId,
+      minutes: 60,
+      note: "Estimado (Steam)",
+    });
+    expect(fixed.data.session).toMatchObject({
+      id: sessionId,
+      minutes: 60,
+      note: "Estimado (Steam)",
+    });
+    expect(await balance()).toBe(10);
+    const withTime = await callJson(client, "update_session", {
+      session_id: sessionId,
+      startTime: "14:00",
+    });
+    expect(withTime.isError).toBe(true);
+    expect(withTime.text).toContain("registrada manualmente");
+    expect(
+      (await callJson(client, "update_session", { session_id: sessionId, playedOn: "2026-12-01" }))
+        .isError,
+    ).toBe(true);
+    // Ontem já tem 23h20 jogadas: levar a sessão de 1h para lá passaria de 24h.
+    await t.request("/api/sessions", json({ gameId: 1, minutes: 1400, playedOn: "2026-11-18" }));
+    const overDay = await callJson(client, "update_session", {
+      session_id: sessionId,
+      playedOn: "2026-11-18",
+    });
+    expect(overDay.text).toContain("mais que 24h no dia");
+    expect((await callJson(client, "update_session", { session_id: sessionId })).isError).toBe(
+      true,
+    );
+
+    // Apagar: sem confirm só mostra; com confirm some da lista e a carteira devolve as moedas.
+    expect(await balance()).toBe(70); // 10 de hoje + 60 de ontem (o teto de 6h no dia)
+    const preview = await callJson(client, "delete_session", { session_id: sessionId });
+    expect(preview.data).toMatchObject({
+      confirmationNeeded: true,
+      wouldDelete: { id: sessionId, minutes: 60 },
+    });
+    expect(await balance()).toBe(70);
+    const deleted = await callJson(client, "delete_session", {
+      session_id: sessionId,
+      confirm: true,
+    });
+    expect(deleted.data.deleted).toMatchObject({
+      id: sessionId,
+      gameName: "Persona 5 Royal",
+      playedOn: TEST_TODAY,
+      minutes: 60,
+    });
+    expect((await callJson(client, "list_sessions")).data.sessions).toHaveLength(1);
+    expect(await balance()).toBe(60);
+    expect(
+      (await callJson(client, "delete_session", { session_id: sessionId, confirm: true })).isError,
+    ).toBe(true);
+    await client.close();
+  });
+
+  test("sessões de timer: corrige o horário, e o fim antes do início passa da meia-noite", async () => {
+    await t.request("/api/library", json({ igdbId: 114283, status: "playing" }));
+    const client = await connect(t, await authorize(t));
+    t.clock.set(new Date("2026-11-18T23:00:00.000Z")); // 20h de ontem em São Paulo
+    await callJson(client, "start_session", { game: "persona" });
+    t.clock.set(new Date("2026-11-19T00:00:00.000Z"));
+    const { session } = (await callJson(client, "stop_session")).data;
+    t.clock.set(new Date("2026-11-19T18:00:00.000Z"));
+
+    const fixed = await callJson(client, "update_session", {
+      session_id: session.id,
+      startTime: "22:30",
+      endTime: "01:00",
+    });
+    expect(fixed.data.session).toMatchObject({
+      playedOn: "2026-11-18",
+      minutes: 150,
+      nextDayMinutes: 60,
+    });
+    expect(
+      (await callJson(client, "update_session", { session_id: session.id, endTime: "23:59" }))
+        .isError,
+    ).toBe(false);
+    await client.close();
+  });
+
+  test("o conector de um amigo não corrige nem apaga sessão de outra pessoa", async () => {
+    await t.request("/api/library", json({ igdbId: 114283, status: "playing" }));
+    const logged = await t.request("/api/sessions", json({ gameId: 1, minutes: 90 }));
+    const { session } = (await logged.json()) as { session: { id: number } };
+    const joao = await t.createMember("joao");
+
+    const client = await connect(t, await authorize(t, joao));
+    const attempts = await Promise.all([
+      callJson(client, "delete_session", { session_id: session.id }),
+      callJson(client, "delete_session", { session_id: session.id, confirm: true }),
+      callJson(client, "update_session", { session_id: session.id, minutes: 10 }),
+    ]);
+    for (const result of attempts) {
+      expect(result.isError).toBe(true);
+      expect(result.text).toContain(`Sessão ${session.id} não encontrada`);
+    }
+    await client.close();
+
+    const res = await t.request("/api/sessions");
+    const { sessions } = (await res.json()) as { sessions: { id: number; minutes: number }[] };
+    expect(sessions).toEqual([expect.objectContaining({ id: session.id, minutes: 90 })]);
   });
 
   test("o conector de um amigo vê e mexe só na biblioteca dele", async () => {
