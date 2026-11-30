@@ -136,14 +136,8 @@ function StreakCard({ streak }: { streak: StreakStats }) {
         {status}
       </p>
       <p className="text-xs text-muted-foreground">
-        Recorde: {streak.best} {streak.best === 1 ? "dia" : "dias"} ·{" "}
-        <Link
-          to="/ajustes"
-          search={{ secao: "jogo" }}
-          className="underline decoration-dotted underline-offset-4 hover:text-foreground"
-        >
-          mín. {formatMinutes(streak.minMinutes)}/dia
-        </Link>
+        Recorde: {streak.best} {streak.best === 1 ? "dia" : "dias"} · mín.{" "}
+        {formatMinutes(streak.minMinutes)}/dia
       </p>
     </Card>
   );
