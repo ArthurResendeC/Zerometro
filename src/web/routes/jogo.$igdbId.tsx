@@ -1,5 +1,5 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { z } from "zod";
 import type { IgdbGamePage } from "@shared/game-page";
 import { igdbIdSchema } from "@shared/igdb";
@@ -91,17 +91,7 @@ function GamePage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-x-2">
-        <Button asChild variant="ghost" size="sm" className="-ml-2">
-          {item ? (
-            <Link to="/biblioteca">
-              <ArrowLeftIcon /> Biblioteca
-            </Link>
-          ) : (
-            <Link to="/">
-              <ArrowLeftIcon /> Início
-            </Link>
-          )}
-        </Button>
+        <BackButton fallback={item ? "/biblioteca" : "/"} />
         {item ? (
           <TabToggle tab={tab} onChange={setTab} />
         ) : (
@@ -135,6 +125,29 @@ function GamePage() {
         <AboutTab igdbId={igdbId} item={item} />
       )}
     </div>
+  );
+}
+
+/**
+ * Volta para a tela de onde veio (biblioteca, início, perfil…). Aberta direto pelo link, sem
+ * histórico no app, vai para a biblioteca (ou o início, se o jogo não está nela).
+ */
+function BackButton({ fallback }: { fallback: "/biblioteca" | "/" }) {
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+  if (canGoBack) {
+    return (
+      <Button variant="ghost" size="sm" className="-ml-2" onClick={() => router.history.back()}>
+        <ArrowLeftIcon /> Voltar
+      </Button>
+    );
+  }
+  return (
+    <Button asChild variant="ghost" size="sm" className="-ml-2">
+      <Link to={fallback}>
+        <ArrowLeftIcon /> {fallback === "/" ? "Início" : "Biblioteca"}
+      </Link>
+    </Button>
   );
 }
 
