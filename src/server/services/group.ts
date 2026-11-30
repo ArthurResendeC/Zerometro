@@ -38,6 +38,7 @@ import type { ServiceContext, UserScope } from "./context";
 import { getLibraryItem, listLibrary } from "./library";
 import { getProfile } from "./profile";
 import { getSettings } from "./settings";
+import { getStreakMinMinutes } from "./instance-settings";
 import { getPurchaseStats } from "./purchases";
 import {
   activeYears,
@@ -343,13 +344,13 @@ export function getMemberStats(
   handle: string,
   { year }: StatsPeriod,
 ): GroupMemberStatsView {
-  const { scope, settings, shared } = findMember(ctx, handle);
+  const { scope, shared } = findMember(ctx, handle);
   const period = { today: ctx.today, year };
   return {
     year: year ?? null,
     years: activeYears(scope, Number(ctx.today.slice(0, 4))),
     heatmap: when(shared.has("heatmap"), () =>
-      getHeatmap(scope, { ...period, streakMinMinutes: settings.streakMinMinutes }),
+      getHeatmap(scope, { ...period, streakMinMinutes: getStreakMinMinutes(ctx.db) }),
     ),
     breakdown: when(shared.has("breakdown"), () => getPeriodBreakdown(scope, period)),
     timeline: when(shared.has("timeline"), () => getTimeline(scope, period)),

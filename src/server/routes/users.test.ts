@@ -79,6 +79,26 @@ describe("/api/admin", () => {
     expect((await joao.request("/api/admin/invites", send("POST", {}))).status).toBe(403);
   });
 
+  test("ajustes da instância: só o admin muda, e a ofensiva de todos usa o mínimo novo", async () => {
+    const { request, createMember } = await createTestApp();
+    const joao = await createMember("joao");
+    const patch = send("PATCH", { streakMinMinutes: 45 });
+    expect((await joao.request("/api/admin/settings", patch)).status).toBe(403);
+    expect(
+      (await request("/api/admin/settings", send("PATCH", { streakMinMinutes: 5 }))).status,
+    ).toBe(400);
+
+    const res = await request("/api/admin/settings", patch);
+    expect(await res.json()).toEqual({ settings: { streakMinMinutes: 45 } });
+    expect(await (await request("/api/admin/settings")).json()).toEqual({
+      settings: { streakMinMinutes: 45 },
+    });
+    const stats = (await (await joao.request("/api/stats")).json()) as {
+      streak: { minMinutes: number };
+    };
+    expect(stats.streak.minMinutes).toBe(45);
+  });
+
   test("convidar: o link abre o convite; a lista mostra o status e quem usou", async () => {
     const { app, request } = await createTestApp();
     const res = await request("/api/admin/invites", send("POST", { note: "pro João" }));

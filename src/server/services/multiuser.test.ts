@@ -65,8 +65,8 @@ describe("isolamento entre usuários", () => {
   });
 
   test("ajustes são por usuário", () => {
-    updateSettings(amigo, { streakMinMinutes: 120 });
-    expect(getSettings(amigo).streakMinMinutes).toBe(120);
-    expect(getSettings(dono).streakMinMinutes).toBe(30);
+    updateSettings(amigo, { longSessionMinutes: 120 });
+    expect(getSettings(amigo).longSessionMinutes).toBe(120);
+    expect(getSettings(dono).longSessionMinutes).toBe(360);
   });
 });

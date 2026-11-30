@@ -13,7 +13,9 @@ import { SESSION_COOKIE } from "../auth";
 import { createRouter, type AppEnv, webContext } from "../lib/hono";
 import { validate } from "../lib/validate";
 import { grantItemSchema } from "../../shared/items";
+import { updateInstanceSettingsSchema } from "../../shared/instance-settings";
 import { logActivity } from "../services/activity";
+import { getInstanceSettings, updateInstanceSettings } from "../services/instance-settings";
 import { grantItem, listItems } from "../services/items";
 import {
   type AuthUser,
@@ -57,10 +59,14 @@ export function createMeRoutes(deps: Deps) {
 const inviteUrl = (deps: Deps, code: string) => `${deps.auth.publicUrl}/convite/${code}`;
 const idParam = z.object({ id: z.coerce.number().int().positive() });
 
-/** Só o admin: perfis da instância, convites e itens concedidos. */
+/** Só o admin: ajustes da instância, perfis, convites e itens concedidos. */
 export function createAdminRoutes(deps: Deps) {
   return createRouter()
     .use(requireAdmin)
+    .get("/settings", (c) => c.json({ settings: getInstanceSettings(deps.db) }))
+    .patch("/settings", validate("json", updateInstanceSettingsSchema), (c) =>
+      c.json({ settings: updateInstanceSettings(webContext(deps, c), c.req.valid("json")) }),
+    )
     .get("/users", (c) => c.json(listUsers(webContext(deps, c))))
     .post("/users/:id/disable", (c) => {
       setUserDisabled(webContext(deps, c), c.req.param("id"), true);

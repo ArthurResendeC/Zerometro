@@ -4,20 +4,13 @@ import { soundPackIds } from "./items";
 import { BLEND_WEIGHT, ratingModeSchema, ratingWeightsSchema } from "./ratings";
 import { DEFAULT_THEME, type ThemeId, themeIdSchema } from "./themes";
 
-// Preferências do usuário (guardadas no `kv`), compartilhadas por API, frontend e MCP.
-
-/** Mínimo jogado no dia para contar na ofensiva: de 10min a 12h. */
-export const STREAK_MIN_MINUTES = { min: 10, max: 12 * 60, default: 30 } as const;
+// Preferências do usuário (guardadas no `kv`), compartilhadas por API, frontend e MCP. O que vale
+// para todos (o mínimo da ofensiva) fica nos ajustes da instância (`instance-settings.ts`).
 
 /** A partir de quanto tempo o timer pergunta "jogou tudo isso mesmo?": de 1h a 24h. */
 export const LONG_SESSION_MINUTES = { min: 60, max: 24 * 60, default: 6 * 60 } as const;
 
 export const settingsSchema = z.object({
-  streakMinMinutes: z
-    .number()
-    .int()
-    .min(STREAK_MIN_MINUTES.min, "O mínimo da ofensiva é de pelo menos 10min")
-    .max(STREAK_MIN_MINUTES.max, "O mínimo da ofensiva vai até 12h"),
   longSessionMinutes: z
     .number()
     .int()
@@ -46,7 +39,6 @@ export const settingsSchema = z.object({
 export type Settings = z.infer<typeof settingsSchema>;
 
 export const DEFAULT_SETTINGS: Settings = {
-  streakMinMinutes: STREAK_MIN_MINUTES.default,
   longSessionMinutes: LONG_SESSION_MINUTES.default,
   ratingMode: "blend",
   ratingBlendWeight: BLEND_WEIGHT.default,

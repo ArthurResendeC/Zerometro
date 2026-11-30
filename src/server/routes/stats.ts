@@ -1,6 +1,6 @@
 import { createRouter, webContext } from "../lib/hono";
 import type { AppDeps } from "../app";
-import { getSettings } from "../services/settings";
+import { getStreakMinMinutes } from "../services/instance-settings";
 import { recapImageFileName, recapImageQuerySchema, recapQuerySchema } from "../../shared/recap";
 import { statsPeriodSchema } from "../../shared/stats";
 import { validate } from "../lib/validate";
@@ -14,14 +14,16 @@ export function createStatsRoutes(deps: AppDeps) {
   return createRouter()
     .get("/", (c) => {
       const ctx = webContext(deps, c);
-      const { streakMinMinutes } = getSettings(ctx);
-      return c.json(getStats(ctx, { today: ctx.today, streakMinMinutes }));
+      return c.json(
+        getStats(ctx, { today: ctx.today, streakMinMinutes: getStreakMinMinutes(ctx.db) }),
+      );
     })
     .get("/heatmap", validate("query", statsPeriodSchema), (c) => {
       const ctx = webContext(deps, c);
-      const { streakMinMinutes } = getSettings(ctx);
       const { year } = c.req.valid("query");
-      return c.json(getHeatmap(ctx, { today: ctx.today, streakMinMinutes, year }));
+      return c.json(
+        getHeatmap(ctx, { today: ctx.today, streakMinMinutes: getStreakMinMinutes(ctx.db), year }),
+      );
     })
     .get("/breakdown", validate("query", statsPeriodSchema), (c) => {
       const ctx = webContext(deps, c);

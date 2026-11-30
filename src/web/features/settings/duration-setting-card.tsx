@@ -1,4 +1,3 @@
-import type { Settings } from "@shared/settings";
 import { DurationInput } from "@/components/duration-input";
 import { FieldErrors } from "@/components/field-errors";
 import { Button } from "@/components/ui/button";
@@ -8,8 +7,9 @@ import { formatMinutes } from "@/lib/format";
 import { type DurationBounds, useDurationSettingForm } from "./use-duration-setting-form";
 
 interface DurationSettingCardProps {
-  field: keyof Settings;
   value: number;
+  /** Salva o total em minutos. */
+  onSave: (minutes: number) => Promise<unknown>;
   bounds: DurationBounds;
   presets: number[];
   title: string;
@@ -18,14 +18,14 @@ interface DurationSettingCardProps {
 
 /** Um ajuste em minutos: horas e minutos à mão ou um dos atalhos. */
 export function DurationSettingCard({
-  field,
   value,
+  onSave,
   bounds,
   presets,
   title,
   description,
 }: DurationSettingCardProps) {
-  const { form, setTotal } = useDurationSettingForm(field, value, bounds);
+  const { form, setTotal } = useDurationSettingForm(value, bounds, onSave);
 
   return (
     <Card>

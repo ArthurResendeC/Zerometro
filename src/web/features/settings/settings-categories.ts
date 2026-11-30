@@ -46,7 +46,7 @@ export const settingsCategoryInfo: Record<SettingsCategory, SettingsCategoryInfo
   },
   jogo: {
     label: "Jogo",
-    description: "Ofensiva, aviso de sessão longa e como sai a nota das avaliações.",
+    description: "Aviso de sessão longa e como sai a nota das avaliações.",
     Icon: GamepadIcon,
   },
   sincronizacao: {
@@ -56,7 +56,7 @@ export const settingsCategoryInfo: Record<SettingsCategory, SettingsCategoryInfo
   },
   admin: {
     label: "Administração",
-    description: "Convites, perfis da instância e os temas oficiais.",
+    description: "Convites, perfis, o mínimo da ofensiva e os temas oficiais.",
     Icon: SettingsIcon,
     adminOnly: true,
   },

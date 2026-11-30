@@ -1,19 +1,14 @@
 import { RatingSettingsCard } from "@/features/rating/rating-settings-card";
-import { LongSessionCard, StreakMinimumCard } from "./session-limit-cards";
+import { LongSessionCard } from "./session-limit-cards";
 import { useSettings } from "./use-settings";
 
-/** Jogo: os limites de tempo lado a lado no PC; a nota das avaliações embaixo. */
+/** Jogo: o aviso de sessão longa e, embaixo, a nota das avaliações. */
 export function GameplaySection() {
   const settings = useSettings();
   return (
-    <>
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
-        <StreakMinimumCard settings={settings} />
-        <LongSessionCard settings={settings} />
-      </div>
-      <div className="max-w-2xl">
-        <RatingSettingsCard settings={settings} />
-      </div>
-    </>
+    <div className="grid max-w-2xl gap-6">
+      <LongSessionCard settings={settings} />
+      <RatingSettingsCard settings={settings} />
+    </div>
   );
 }

@@ -1,11 +1,15 @@
 import { PeopleCard } from "@/features/profile/people-card";
 import { AdminThemesCard } from "@/features/theme-editor/admin-themes-card";
+import { StreakMinimumCard } from "./session-limit-cards";
 
-/** Administração (só o admin): perfis e convites ao lado dos temas oficiais no PC. */
+/** Administração (só o admin): perfis, convites e o mínimo da ofensiva ao lado dos temas oficiais no PC. */
 export function AdminSection() {
   return (
     <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
-      <PeopleCard />
+      <div className="grid gap-6">
+        <PeopleCard />
+        <StreakMinimumCard />
+      </div>
       <AdminThemesCard />
     </div>
   );

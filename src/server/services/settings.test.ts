@@ -8,9 +8,8 @@ import { setKv } from "./kv";
 import { getSettings, updateSettings } from "./settings";
 
 describe("settings", () => {
-  test("padrão: ofensiva a partir de 30min", () => {
+  test("padrão", () => {
     expect(getSettings(createTestContext())).toEqual({
-      streakMinMinutes: 30,
       longSessionMinutes: 360,
       ratingMode: "blend",
       ratingBlendWeight: 0.7,
@@ -25,19 +24,19 @@ describe("settings", () => {
 
   test("atualiza, persiste e registra no activity_log", () => {
     const ctx = createTestContext();
-    expect(updateSettings(ctx, { streakMinMinutes: 45 })).toMatchObject({
-      streakMinMinutes: 45,
-      longSessionMinutes: 360,
+    expect(updateSettings(ctx, { longSessionMinutes: 120 })).toMatchObject({
+      longSessionMinutes: 120,
+      ratingMode: "blend",
     });
-    expect(getSettings(ctx).streakMinMinutes).toBe(45);
+    expect(getSettings(ctx).longSessionMinutes).toBe(120);
     expect(ctx.db.select().from(activityLog).all()).toMatchObject([
-      { action: "settings.update", payload: { streakMinMinutes: 45 } },
+      { action: "settings.update", payload: { longSessionMinutes: 120 } },
     ]);
   });
 
   test("valor salvo inválido ou JSON quebrado cai no padrão", () => {
     const ctx = createTestContext();
-    setKv(ctx.db, `settings:${ctx.userId}`, JSON.stringify({ streakMinMinutes: 5 }));
+    setKv(ctx.db, `settings:${ctx.userId}`, JSON.stringify({ longSessionMinutes: 5 }));
     expect(getSettings(ctx)).toEqual(DEFAULT_SETTINGS);
     setKv(ctx.db, `settings:${ctx.userId}`, "{oops");
     expect(getSettings(ctx)).toEqual(DEFAULT_SETTINGS);

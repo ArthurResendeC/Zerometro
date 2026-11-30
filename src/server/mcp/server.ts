@@ -136,7 +136,7 @@ import {
   logSession,
   noteLastSession,
 } from "../services/sessions";
-import { getSettings } from "../services/settings";
+import { getStreakMinMinutes } from "../services/instance-settings";
 import { getWallet } from "../services/economy";
 import { importSteamGames, previewSteamImport } from "../services/steam-import";
 import {
@@ -491,7 +491,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
         const scope = ctx();
         const { weeks: _weeks, ...stats } = getStats(scope, {
           today: scope.today,
-          streakMinMinutes: getSettings(scope).streakMinMinutes,
+          streakMinMinutes: getStreakMinMinutes(scope.db),
         });
         return stats;
       }),
@@ -532,7 +532,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
         const { today, timeZone } = scope;
         const heatmap = getHeatmap(scope, {
           today,
-          streakMinMinutes: getSettings(scope).streakMinMinutes,
+          streakMinMinutes: getStreakMinMinutes(scope.db),
           year,
         });
         const breakdown = getPeriodBreakdown(scope, { today, year });

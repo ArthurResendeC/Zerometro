@@ -21,6 +21,7 @@ import {
   getMemberStats,
   groupPeriodRange,
 } from "./group";
+import { updateInstanceSettings } from "./instance-settings";
 import { addToLibrary } from "./library";
 import { logSession } from "./sessions";
 import { updateSettings } from "./settings";
@@ -129,11 +130,11 @@ describe("ranking", () => {
     });
   });
 
-  test("ofensiva com o mínimo de cada um e o jogo do timer rodando", () => {
+  test("ofensiva com o mínimo da instância e o jogo do timer rodando", () => {
     logSession(bia, { gameId, minutes: 20, playedOn: "2026-11-18" });
     logSession(bia, { gameId, minutes: 20, playedOn: TEST_TODAY });
     expect(byHandle(ana, "week").bia!.streak).toBe(0); // mínimo padrão de 30min
-    updateSettings(bia, { streakMinMinutes: 15 });
+    updateInstanceSettings(ana, { streakMinMinutes: 15 });
     expect(byHandle(ana, "week").bia!.streak).toBe(2);
 
     startTimer(ana, { gameId });

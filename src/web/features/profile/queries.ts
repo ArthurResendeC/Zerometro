@@ -7,8 +7,9 @@ import type {
   CreateInviteInput,
   UpdateMeInput,
 } from "@shared/auth";
+import type { UpdateInstanceSettingsInput } from "@shared/instance-settings";
 import { api, unwrap } from "@/lib/api";
-import { authKeys, sessionQuery } from "@/lib/queries";
+import { authKeys, sessionQuery, statsKeys } from "@/lib/queries";
 
 // A própria conta (/api/me) e a administração dos perfis (/api/admin, só o admin).
 
@@ -58,7 +59,29 @@ export const adminKeys = {
   all: ["admin"] as const,
   users: ["admin", "users"] as const,
   invites: ["admin", "invites"] as const,
+  settings: ["admin", "settings"] as const,
 };
+
+/** Os ajustes da instância (valem para todos os perfis). */
+export const adminSettingsQuery = () =>
+  queryOptions({
+    queryKey: adminKeys.settings,
+    queryFn: async () => (await unwrap(api.admin.settings.$get())).settings,
+  });
+
+export function useUpdateAdminSettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (patch: UpdateInstanceSettingsInput) =>
+      (await unwrap(api.admin.settings.$patch({ json: patch }))).settings,
+    onSuccess: (settings) => {
+      queryClient.setQueryData(adminKeys.settings, settings);
+      toast.success("Ajustes da instância salvos");
+      return queryClient.invalidateQueries({ queryKey: statsKeys.all });
+    },
+    onError,
+  });
+}
 
 export const adminUsersQuery = () =>
   queryOptions({

@@ -19,7 +19,7 @@ import type {
 import type { UserScope } from "./context";
 import { completions, games, libraryEntries, playSessionDays, playSessions } from "../db/schema";
 import { listLibrary } from "./library";
-import { getSettings } from "./settings";
+import { getStreakMinMinutes } from "./instance-settings";
 
 const WEEKS_SHOWN = 8;
 const TOP_GAMES = 5;
@@ -90,14 +90,14 @@ function aliveStreak(rows: StreakRow[], today: string): StreakRow | undefined {
   return latest && latest.end >= addDays(today, -1) ? latest : undefined;
 }
 
-/** O recorde de ofensiva (em dias) com o mínimo diário dos ajustes do usuário. */
+/** O recorde de ofensiva (em dias) com o mínimo diário da instância. */
 export function bestStreakDays(scope: UserScope): number {
-  return Math.max(0, ...streaks(scope, getSettings(scope).streakMinMinutes).map((r) => r.days));
+  return Math.max(0, ...streaks(scope, getStreakMinMinutes(scope.db)).map((r) => r.days));
 }
 
-/** Ofensiva atual com o mínimo diário dos ajustes do usuário. */
+/** Ofensiva atual com o mínimo diário da instância. */
 export function currentStreak(scope: UserScope, today: string): number {
-  return aliveStreak(streaks(scope, getSettings(scope).streakMinMinutes), today)?.days ?? 0;
+  return aliveStreak(streaks(scope, getStreakMinMinutes(scope.db)), today)?.days ?? 0;
 }
 
 function streakStats(
