@@ -33,7 +33,8 @@ const args = process.argv.slice(2);
 const save = args.includes("--save");
 const trophiesIdx = args.indexOf("--trophies");
 const trophyLimit = trophiesIdx === -1 ? 5 : Number(args[trophiesIdx + 1] ?? 5);
-const target = args.find((a, i) => !a.startsWith("--") && i !== trophiesIdx + 1) ?? "me";
+const target =
+  args.find((a, i) => !a.startsWith("--") && (trophiesIdx === -1 || i !== trophiesIdx + 1)) ?? "me";
 const lang = { headerOverrides: { "Accept-Language": "pt-BR" } };
 
 const npsso = process.env.PSN_NPSSO?.trim();
@@ -53,7 +54,12 @@ const ago = (iso: string) => `${Math.round((Date.now() - Date.parse(iso)) / 86_4
 
 // 1. Autenticação ------------------------------------------------------------------------------
 step("Autenticação: NPSSO → access code → tokens");
-const code = await exchangeNpssoForAccessCode(npsso);
+const code = await exchangeNpssoForAccessCode(npsso).catch(() => {
+  console.error(
+    "A Sony recusou o NPSSO (inválido ou vencido). Entre de novo no playstation.com e copie um novo.",
+  );
+  process.exit(1);
+});
 const tokens = await exchangeAccessCodeForAuthTokens(code);
 const auth = { accessToken: tokens.accessToken };
 console.log(`access token: vale ${Math.round(tokens.expiresIn / 60)} min`);
