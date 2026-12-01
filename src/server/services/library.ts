@@ -462,16 +462,12 @@ export interface NewLibraryEntry {
   playtimeSource?: PlaytimeSource;
   /** Total já conhecido numa conta (a importação traz): vira o "antes" dela. */
   account?: { source: AccountSource; minutes: number } | null;
-  /**
-   * Quando zerou, se entra como zerado. Padrão: hoje; null = não lembra (a importação: zerou em
-   * algum momento, não no dia em que importou).
-   */
-  finishedOn?: string | null;
 }
 
 /**
  * Grava a entrada de um jogo que ainda não está na biblioteca (quem chama confere antes; o índice
- * único barra a repetição), com as datas do status, a conclusão se já vem zerado e o histórico.
+ * único barra a repetição), com as datas do status, a conclusão (sem data) se já vem zerado e o
+ * histórico.
  */
 export function insertLibraryEntry(
   tx: DbOrTx,
@@ -480,11 +476,11 @@ export function insertLibraryEntry(
   entry: NewLibraryEntry,
   log: Record<string, unknown> = {},
 ): void {
-  // A conclusão de quem já entra zerado fica no dia de hoje, ou sem data (`finishedOn: null`).
-  const finishedOn = entry.finishedOn === undefined ? ctx.today : entry.finishedOn;
+  // Quem já entra zerado zerou em algum momento, não hoje: a conclusão fica sem data (para
+  // registrar o dia, "Marcar como zerado" depois).
   const dates = applyStatusRules(
     null,
-    { status: entry.status, ...(entry.status === "finished" && { finishedAt: finishedOn }) },
+    { status: entry.status, ...(entry.status === "finished" && { finishedAt: null }) },
     ctx.today,
   );
   tx.insert(libraryEntries)
@@ -503,7 +499,7 @@ export function insertLibraryEntry(
   if (entry.account) {
     seedAccountTotal(tx, ctx, entry.account.source, game.id, entry.account.minutes);
   }
-  if (entry.status === "finished") ensureCompletion(tx, ctx.userId, game.id, finishedOn);
+  if (entry.status === "finished") ensureCompletion(tx, ctx.userId, game.id, null);
   logActivity(tx, ctx, "library.add", {
     gameId: game.id,
     name: game.name,

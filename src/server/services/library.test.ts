@@ -55,12 +55,13 @@ describe("addToLibrary", () => {
     ]);
   });
 
-  test("jogando começa hoje; zerado termina hoje", async () => {
+  test("jogando começa hoje; zerado entra sem data de término", async () => {
     const playing = await addToLibrary(ctx, igdb, { igdbId: 114283, status: "playing" });
     const finished = await addToLibrary(ctx, igdb, { igdbId: 12517, status: "finished" });
 
     expect(playing.startedAt).toBe(TEST_TODAY);
-    expect(finished.finishedAt).toBe(TEST_TODAY);
+    // Zerou em algum momento, não no dia em que adicionou.
+    expect(finished.finishedAt).toBeNull();
   });
 
   test("não duplica: ConflictError com o status atual", async () => {

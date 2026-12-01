@@ -176,9 +176,10 @@ describe("status zerado e conclusões", () => {
     expect(completionRows()).toEqual([{ type: "main", completedOn: null }]);
   });
 
-  test("adicionar já como zerado cria a conclusão de hoje", async () => {
-    await add("finished");
-    expect(completionRows()).toEqual([{ type: "main", completedOn: TEST_TODAY }]);
+  test("adicionar já como zerado cria a conclusão sem data", async () => {
+    const gameId = await add("finished");
+    expect(completionRows()).toEqual([{ type: "main", completedOn: null }]);
+    expect(getLibraryItem(ctx, gameId).finishedAt).toBeNull();
   });
 });
 

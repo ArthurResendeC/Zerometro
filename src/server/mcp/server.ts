@@ -1128,7 +1128,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Adicionar jogo",
       description:
-        "Adiciona um jogo do IGDB à biblioteca. Use search_igdb antes para achar o igdbId (confirme com o usuário se houver várias edições). Status: backlog (próximos), wishlist (desejos), playing (jogando), endless (sem fim: multiplayer, live service, jogos que não se zeram), finished (zerado), paused, dropped, archived (arquivado: parado há anos). Erro se o jogo já estiver na biblioteca.",
+        "Adiciona um jogo do IGDB à biblioteca. Use search_igdb antes para achar o igdbId (confirme com o usuário se houver várias edições). Status: backlog (próximos), wishlist (desejos), playing (jogando), endless (sem fim: multiplayer, live service, jogos que não se zeram), finished (zerado), paused, dropped, archived (arquivado: parado há anos). Com finished, a conclusão da história entra sem data (zerou em algum momento); se o usuário zerou hoje ou lembra o dia, adicione com outro status e use mark_completed com move_to_finished. Erro se o jogo já estiver na biblioteca.",
       inputSchema: z.object({
         igdbId: z.number().int().positive().describe("Id do jogo no IGDB (de search_igdb)"),
         status: gameStatusSchema.default("backlog"),

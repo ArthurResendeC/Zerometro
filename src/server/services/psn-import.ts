@@ -176,8 +176,6 @@ export async function importPsnGames(
           status,
           platformPlayed: concept.platform,
           playtimeSource: "accounts",
-          // Zerado na importação: zerou em algum momento, não hoje (a conclusão fica sem data).
-          finishedOn: null,
           // Sem data de sincronização (`seedAccountTotal`): a rodada seguinte marca a base.
           account: { source: "psn", minutes: concept.minutes },
         },
