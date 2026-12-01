@@ -16,7 +16,15 @@ export function createAdminPsnRoutes(deps: Deps) {
   const { credential } = deps.psn;
   return createRouter()
     .use(requireAdmin)
-    .get("/", (c) => c.json<PsnCredentialStatus>(credential.status()))
+    .get("/", async (c) => {
+      const status = credential.status();
+      // Ligada antes de dar para descobrir o PSN ID: tenta de novo agora.
+      if (status.configured && !status.onlineId && !status.problem) {
+        await deps.psn.identify();
+        return c.json<PsnCredentialStatus>(credential.status());
+      }
+      return c.json<PsnCredentialStatus>(status);
+    })
     .put("/", validate("json", setPsnCredentialSchema), async (c) => {
       await deps.psn.configure(c.req.valid("json").npsso);
       const status = credential.status();

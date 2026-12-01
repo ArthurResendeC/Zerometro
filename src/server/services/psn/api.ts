@@ -41,6 +41,8 @@ export interface PsnApi extends PsnTrophySource {
   readonly credential: PsnCredential;
   /** Configura a credencial e descobre o onlineId da conta do servidor. */
   configure(npsso: string): Promise<void>;
+  /** Descobre o PSN ID da conta do servidor (sem erro se não der). */
+  identify(): Promise<void>;
   /** Perfil pelo PSN ID. NotFoundError se não existir. */
   findProfile(onlineId: string): Promise<PsnProfile>;
   /** Jogos com tempo jogado (todas as páginas). PsnProfilePrivateError se esconder. */
@@ -204,12 +206,19 @@ export function createPsnApi(options: PsnApiOptions): PsnApi {
 
     async configure(npsso) {
       await credential.configure(npsso);
-      // O onlineId da própria conta: os usuários adicionam como amigo para "Somente amigos".
+      await api.identify();
+    },
+
+    async identify() {
+      // O onlineId da própria conta: os usuários adicionam como amigo para "Somente amigos". O
+      // perfil não aceita "me" (400), os troféus aceitam: "me" → accountId → perfil.
       try {
-        const me = await userGet<{ profiles?: { onlineId?: string }[] }>(
-          "userProfile/v1/internal/users/me/profiles",
+        const me = await userGet<{ accountId?: string }>("trophy/v1/users/me/trophySummary");
+        if (!me.accountId) return;
+        const profile = await userGet<{ onlineId?: string }>(
+          `userProfile/v1/internal/users/${me.accountId}/profiles`,
         );
-        credential.setOnlineId(me.profiles?.[0]?.onlineId ?? null);
+        credential.setOnlineId(profile.onlineId ?? null);
       } catch (error) {
         if (!(error instanceof AppError)) throw error;
       }

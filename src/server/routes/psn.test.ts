@@ -4,14 +4,19 @@ import { createServerPsn } from "../services/psn";
 import { fakeSony, NPSSO } from "../services/psn/testing";
 import { createTestApp } from "../testing";
 
+/** O perfil da conta do servidor responde? (o PSN ID pode faltar na hora de ligar) */
+const profileUp = { ok: true };
+
 async function setup() {
+  profileUp.ok = true;
   const db = createTestDb();
   const sony = fakeSony();
   const fetch = async (input: string | URL, init?: RequestInit) => {
     const url = new URL(input.toString());
     if (url.hostname === "ca.account.sony.com") return sony.fetch(input, init);
-    if (url.pathname.endsWith("/users/me/profiles")) {
-      return Response.json({ profiles: [{ onlineId: "Zerometro_BR" }] });
+    if (url.pathname.endsWith("/users/me/trophySummary")) return Response.json({ accountId: "9" });
+    if (url.pathname.endsWith("/users/9/profiles") && profileUp.ok) {
+      return Response.json({ onlineId: "Zerometro_BR" });
     }
     return new Response(null, { status: 404 });
   };
@@ -46,6 +51,17 @@ describe("/api/admin/psn", () => {
 
     expect((await request("/api/admin/psn", { method: "DELETE" })).status).toBe(204);
     expect(achievements.enabled.psn).toBe(false);
+  });
+
+  test("sem o PSN ID na hora de ligar: o status tenta de novo", async () => {
+    const { request } = await setup();
+    profileUp.ok = false;
+    const res = await request("/api/admin/psn", put({ npsso: NPSSO }));
+    expect(await res.json()).toMatchObject({ configured: true, onlineId: null });
+    profileUp.ok = true;
+    expect(await (await request("/api/admin/psn")).json()).toMatchObject({
+      onlineId: "Zerometro_BR",
+    });
   });
 
   test("NPSSO mal colado ou recusado pela Sony", async () => {

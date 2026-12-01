@@ -37,9 +37,11 @@ beforeEach(async () => {
   });
   api = createPsnApi({ credential, fetch, minIntervalMs: 0, sleep: async () => {} });
   handler = (url) =>
-    url.pathname.endsWith("/users/me/profiles")
-      ? Response.json({ profiles: [{ onlineId: "Zerometro_BR" }] })
-      : undefined;
+    url.pathname.endsWith("/users/me/trophySummary")
+      ? Response.json({ accountId: "999" })
+      : url.pathname.endsWith("/users/999/profiles")
+        ? Response.json({ onlineId: "Zerometro_BR" })
+        : undefined;
   await api.configure(NPSSO);
   seen = [];
 });
