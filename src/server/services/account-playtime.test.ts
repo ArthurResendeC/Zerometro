@@ -126,6 +126,22 @@ describe("duas contas no mesmo jogo", () => {
     expect(item().minutesPlayed).toBe(660);
   });
 
+  test("o jogo sai da conta: as horas já contadas ficam; voltando, só o que cresceu vira sessão", () => {
+    sync(0, "steam", 600);
+    useAccounts();
+    expect(sync(30, "steam", 660).minutes).toBe(60);
+
+    // A Steam parou de informar o jogo (reembolso, biblioteca compartilhada que acabou...).
+    ctx.db.transaction((tx) => recordAccountTotal(tx, at(60), "steam", gameId, null));
+    expect(item().accounts[0]).toMatchObject({ minutes: null, beforeMinutes: 600 });
+    // As horas foram jogadas: não somem (antes da integração com a PSN, caía para 0).
+    expect(item().minutesPlayed).toBe(660);
+
+    // Voltou para a conta com mais 40: só eles viram sessão.
+    expect(sync(90, "steam", 700).minutes).toBe(40);
+    expect(item().minutesPlayed).toBe(700);
+  });
+
   test("conta ainda sem base: o jogo continua pelas sessões", () => {
     updateLibraryEntry(ctx, gameId, { priorMinutes: 45 });
     ctx.db.transaction((tx) => recordAccountTotal(tx, ctx, "psn", gameId, 500));
