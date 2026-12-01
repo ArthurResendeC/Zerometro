@@ -1,6 +1,6 @@
 // Demo da integração com a PlayStation (issue #12): o formato do que a PSN devolve e como cada
 // campo viraria dado do Zerômetro. Usado pelo `psn:smoke` (captura real) e pela seed `psn:demo`.
-// Não é código do app ainda: quando for implementar, isto vira `src/server/services/psn/`.
+// O que é só da demo (captura e seed) fica aqui; o resto vem do app (`src/server/services/psn/`).
 import type {
   TitleThinTrophy,
   TrophyTitle,
@@ -8,6 +8,16 @@ import type {
   UserThinTrophy,
 } from "psn-api";
 import type { FetchedAchievement } from "../src/server/services/achievement-sources";
+import {
+  durationToMinutes,
+  isApp,
+  normalizeName,
+  platformOf,
+  serviceToPurchase,
+  TROPHY_POINTS,
+} from "../src/server/services/psn/map";
+
+export { durationToMinutes, isApp, normalizeName, platformOf, serviceToPurchase, TROPHY_POINTS };
 
 export type PsnPlayedGame = UserPlayedGamesResponse["titles"][number];
 
@@ -36,32 +46,6 @@ export interface PsnCapture {
       earned: UserThinTrophy[];
     }
   >;
-}
-
-/** "PT228H56M33S" → 13736 minutos (a PSN manda ISO 8601, com precisão de segundos). */
-export function durationToMinutes(iso: string): number {
-  const match = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?$/.exec(iso);
-  if (!match) return 0;
-  const [, d = "0", h = "0", m = "0", s = "0"] = match;
-  return Number(d) * 1440 + Number(h) * 60 + Number(m) + Math.floor(Number(s) / 60);
-}
-
-/**
- * Apps de vídeo/música (YouTube, Netflix, Spotify…) também vêm na lista, com tempo. Na prática,
- * metade dos jogos vem com `category: "unknown"` e alguns com "not_found", então só dá para
- * excluir pelo que é app com certeza.
- */
-export const isApp = (game: PsnPlayedGame) => /videoservice|nongame/.test(game.category);
-
-/** Plataforma do Zerômetro (`platformPlayed`): pela `category`, ou pelo prefixo do titleId. */
-export function platformOf(game: { category: string; titleId: string }): string | null {
-  if (game.category.startsWith("ps5")) return "PS5";
-  if (game.category.startsWith("ps4")) return "PS4";
-  if (game.category === "pspc_game") return "PC";
-  // CUSA = PS4, PPSA = PS5 (um jogo de PS4 jogado no PS5 continua CUSA).
-  if (game.titleId.startsWith("PPSA")) return "PS5";
-  if (game.titleId.startsWith("CUSA")) return "PS4";
-  return null;
 }
 
 /** Um jogo (concept) com todas as versões jogadas: regiões, PS4 e PS5, edições. */
@@ -112,34 +96,6 @@ export function groupByConcept(played: PsnPlayedGame[]): PsnConceptGame[] {
     };
   });
 }
-
-/**
- * Para comparar nomes da PSN, dos troféus e do IGDB: "ELDEN RING™", "F1® 2019 Trophies" e
- * "DIRT5™" batem com "Elden Ring", "F1 2019" e "Dirt 5". Os símbolos saem antes do NFKD (que
- * transforma ™ em "TM"), e os espaços também saem.
- */
-export const normalizeName = (name: string) =>
-  name
-    .replaceAll(/[®™©]/g, "")
-    .normalize("NFKD")
-    .replaceAll(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replaceAll(/\((latam|playstation.?\d)\)|\[ps4 & ps5\]|\s+trophies$/g, "")
-    .replaceAll(/[^a-z0-9]+/g, "");
-
-/** `service` → loja e assinatura (assinatura fica fora do custo por hora). */
-export function serviceToPurchase(service: string): {
-  store: string | null;
-  subscription: boolean;
-} {
-  if (service === "ps_plus") return { store: "PS Plus", subscription: true };
-  if (service === "none_purchased") return { store: "PlayStation Store", subscription: false };
-  // "none": de graça, disco ou a PSN não sabe.
-  return { store: null, subscription: false };
-}
-
-/** Pontos de cada grau (os da própria PSN para o nível do perfil). */
-export const TROPHY_POINTS = { bronze: 15, silver: 30, gold: 90, platinum: 300 } as const;
 
 /** Definição + desbloqueio → conquistas no formato comum das fontes (`achievement-sources.ts`). */
 export function toFetchedAchievements(set: PsnCapture["trophySets"][string]): FetchedAchievement[] {
