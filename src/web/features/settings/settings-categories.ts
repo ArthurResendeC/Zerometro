@@ -51,7 +51,8 @@ export const settingsCategoryInfo: Record<SettingsCategory, SettingsCategoryInfo
   },
   sincronizacao: {
     label: "Sincronização",
-    description: "A conta da Steam: horas, conquistas e importação de jogos.",
+    description:
+      "As contas da Steam e da PlayStation: horas, conquistas, troféus e importação de jogos.",
     Icon: RefreshIcon,
   },
   admin: {
