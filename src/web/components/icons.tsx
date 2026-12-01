@@ -233,6 +233,13 @@ export const InfinityIcon = pixelIcon(
   "InfinityIcon",
 );
 
+/** Uma caixa com tampa: o que foi guardado. */
+export const ArchiveIcon = pixelIcon(
+  r(0, 1, 8, 2) + r(1, 3, 6, 4) + r(3, 4, 2, 1),
+  "ArchiveIcon",
+  "evenodd",
+);
+
 const statusIcons: Record<GameStatus, ReturnType<typeof pixelIcon>> = {
   playing: PlayIcon,
   endless: InfinityIcon,
@@ -241,6 +248,7 @@ const statusIcons: Record<GameStatus, ReturnType<typeof pixelIcon>> = {
   wishlist: StarIcon,
   paused: PauseIcon,
   dropped: CloseIcon,
+  archived: ArchiveIcon,
 };
 
 /** Ícone de cada status da biblioteca (status nunca é só cor). */

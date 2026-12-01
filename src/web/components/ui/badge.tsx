@@ -25,6 +25,10 @@ const badgeVariants = cva(
           "bg-status-paused text-status-paused-foreground [--px-frame-color:var(--status-paused)]",
         dropped:
           "bg-status-dropped text-status-dropped-foreground [--px-frame-color:var(--status-dropped)]",
+        /** Arquivado: apagado de propósito (guardado, sem cor de status própria nos temas). */
+        archived: "bg-muted text-muted-foreground [--px-frame-color:var(--border)]",
+        /** Conquista de uma conta (Steam, PlayStation) ou a plataforma, no card da biblioteca. */
+        account: "bg-card text-card-foreground [--px-frame-color:var(--border)]",
         /** Conclusão 100% (dourado). */
         full: "bg-score-mixed text-score-mixed-foreground [--px-frame-color:var(--score-mixed)]",
       },

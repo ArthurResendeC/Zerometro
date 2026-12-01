@@ -19,7 +19,12 @@ import type { ServiceContext, UserScope } from "./context";
 import { currentStreak } from "./stats";
 
 /** Registrar uma sessão desses status indica que voltei a jogar. */
-const RESUMES_PLAYING: ReadonlySet<GameStatus> = new Set(["backlog", "wishlist", "paused"]);
+const RESUMES_PLAYING: ReadonlySet<GameStatus> = new Set([
+  "backlog",
+  "wishlist",
+  "paused",
+  "archived",
+]);
 
 /** Sessões encerradas (o timer rodando tem `minutes` nulo e fica de fora das listas e totais). */
 const isClosed = isNotNull(playSessions.minutes);

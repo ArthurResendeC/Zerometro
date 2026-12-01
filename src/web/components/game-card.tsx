@@ -8,6 +8,7 @@ import { LastNoteLine } from "@/components/last-note";
 import {
   CompletionBadge,
   completionAddsInfo,
+  PlatformBadges,
   SortBadge,
   StatusBadge,
 } from "@/components/status-badge";
@@ -20,10 +21,17 @@ interface GameCardProps {
   showStatus?: boolean;
   /** Mostra no canto da capa o valor do critério que ordena a lista (data, nota). */
   sortBadge?: LibrarySort;
+  /** Selos da conta (Steam, PSN) ou da plataforma, embaixo à direita (ajuste do perfil). */
+  platformBadges?: boolean;
 }
 
 /** Card de jogo em forma de cartucho: ranhuras no topo, capa como rótulo, progresso como barra de XP. */
-export function GameCard({ item, showStatus = false, sortBadge }: GameCardProps) {
+export function GameCard({
+  item,
+  showStatus = false,
+  sortBadge,
+  platformBadges = false,
+}: GameCardProps) {
   const played = item.minutesPlayed > 0;
   // Conquistas desbloqueadas contam mesmo sem tempo registrado.
   const barShown =
@@ -50,6 +58,9 @@ export function GameCard({ item, showStatus = false, sortBadge }: GameCardProps)
             {statusShown && <StatusBadge status={item.displayState} />}
             {sortBadge && <SortBadge item={item} sort={sortBadge} />}
           </div>
+          {platformBadges && (
+            <PlatformBadges item={item} className="absolute right-1 bottom-1 items-end" />
+          )}
           {completionShown && (
             <CompletionBadge completion={completion} className="absolute bottom-1 left-1" />
           )}

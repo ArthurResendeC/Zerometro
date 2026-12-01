@@ -245,8 +245,8 @@ describe("importar", () => {
     expect(
       preview.candidates.map((c) => [c.name, c.minutes, c.platform, c.suggestedStatus]),
     ).toEqual([
-      ["Persona 5 Royal", 6000, "PS4", "paused"],
-      ["FIFA 14", 120, "PS4", "paused"],
+      ["Persona 5 Royal", 6000, "PS4", "archived"],
+      ["FIFA 14", 120, "PS4", "archived"],
     ]);
   });
 
@@ -257,7 +257,7 @@ describe("importar", () => {
       ignore: [2],
     });
     expect(result).toMatchObject({
-      added: [{ name: "Persona 5 Royal", status: "paused" }],
+      added: [{ name: "Persona 5 Royal", status: "archived" }],
       ignored: 1,
     });
     const p5r = listLibrary(ctx).find((g) => g.name === "Persona 5 Royal")!;

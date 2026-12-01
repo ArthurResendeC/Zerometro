@@ -11,6 +11,11 @@ export const gameStatuses = [
   "wishlist",
   "paused",
   "dropped",
+  /**
+   * Parado há tanto tempo que nem é pausa nem desistência (ex.: o que veio de uma conta antiga).
+   * Fica fora de "Todos" na biblioteca, se a pessoa quiser.
+   */
+  "archived",
 ] as const;
 export const gameStatusSchema = z.enum(gameStatuses);
 export type GameStatus = z.infer<typeof gameStatusSchema>;
@@ -23,6 +28,7 @@ export const gameStatusLabels: Record<GameStatus, string> = {
   wishlist: "Desejos",
   paused: "Pausado",
   dropped: "Abandonado",
+  archived: "Arquivado",
 };
 
 /** De onde veio a sessão: registrada (manual, timer, MCP) ou a diferença de uma conta ligada. */
@@ -40,6 +46,12 @@ export type AccountSource = (typeof accountSources)[number];
 export const accountSourceLabels: Record<AccountSource, string> = {
   steam: "Steam",
   psn: "PlayStation",
+};
+
+/** Curtos, para o selo na capa (cabem no card estreito do celular). */
+export const accountSourceShortLabels: Record<AccountSource, string> = {
+  steam: "Steam",
+  psn: "PSN",
 };
 
 /**

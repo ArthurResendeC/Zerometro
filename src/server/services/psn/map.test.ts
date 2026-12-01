@@ -147,10 +147,13 @@ test("suggestedStatus: platina/100% = zerado; senão pela última vez que jogou"
   const now = new Date("2026-11-30T12:00:00Z");
   const counts = { bronze: 0, silver: 0, gold: 0, platinum: 0 };
   const recent = { lastPlayedAt: "2026-11-20T00:00:00Z", minutes: 60 };
-  const old = { lastPlayedAt: "2025-01-01T00:00:00Z", minutes: 60 };
+  const old = { lastPlayedAt: "2026-03-01T00:00:00Z", minutes: 60 };
+  const years = { lastPlayedAt: "2021-01-01T00:00:00Z", minutes: 60 };
   expect(suggestedStatus(recent, undefined, now)).toBe("playing");
   expect(suggestedStatus(old, undefined, now)).toBe("paused");
   expect(suggestedStatus({ ...old, minutes: 0 }, undefined, now)).toBe("backlog");
+  // Parado há mais de um ano: arquivado (zerado continua zerado).
+  expect(suggestedStatus(years, undefined, now)).toBe("archived");
   expect(
     suggestedStatus(old, { progress: 80, earnedTrophies: { ...counts, platinum: 1 } }, now),
   ).toBe("finished");

@@ -35,6 +35,10 @@ export const settingsSchema = z.object({
   soundPackId: z.enum(soundPackIds).nullable(),
   /** Ver o /amigo de cada um no tema que a pessoa usa (padrão: sim). */
   showFriendThemes: z.boolean(),
+  /** Na biblioteca, "Todos" deixa de fora os arquivados (eles seguem na aba deles). */
+  libraryHideArchived: z.boolean(),
+  /** Selo da conta (Steam, PSN) ou da plataforma em cada jogo da biblioteca. */
+  libraryPlatformBadges: z.boolean(),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 
@@ -48,6 +52,8 @@ export const DEFAULT_SETTINGS: Settings = {
   themeId: DEFAULT_THEME as ThemeId,
   soundPackId: null,
   showFriendThemes: true,
+  libraryHideArchived: true,
+  libraryPlatformBadges: false,
 };
 
 export const updateSettingsSchema = settingsSchema

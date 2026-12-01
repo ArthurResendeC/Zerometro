@@ -227,16 +227,23 @@ export function earnedOf(earned: PsnEarnedTrophy[]): { externalId: string; at: s
   );
 }
 
-/** Mesmo raciocínio do `suggestedImportStatus` da Steam, mais o 100%/platina = zerado. */
+/** Sem jogar há mais que isso, a importação sugere "Arquivado" em vez de "Pausado". */
+export const PSN_ARCHIVE_AFTER_DAYS = 365;
+
+/**
+ * Mesmo raciocínio do `suggestedImportStatus` da Steam, mais o 100%/platina = zerado e o
+ * "Arquivado" para o que ficou parado há mais de um ano (contas antigas).
+ */
 export function suggestedStatus(
   game: Pick<PsnConceptGame, "lastPlayedAt" | "minutes">,
   trophies: Pick<PsnTrophyTitle, "progress" | "earnedTrophies"> | undefined,
   now: Date,
-): "playing" | "finished" | "backlog" | "paused" {
+): "playing" | "finished" | "backlog" | "paused" | "archived" {
   if (trophies && (trophies.progress === 100 || trophies.earnedTrophies.platinum > 0)) {
     return "finished";
   }
   const days = (now.getTime() - Date.parse(game.lastPlayedAt)) / 86_400_000;
   if (days <= 30) return "playing";
+  if (days > PSN_ARCHIVE_AFTER_DAYS) return "archived";
   return game.minutes > 0 ? "paused" : "backlog";
 }

@@ -4,7 +4,14 @@ import {
   type DisplayState,
   displayStateLabels,
 } from "@shared/completions";
-import { completionTypeLabels, type GameStatus, gameStatusLabels } from "@shared/domain";
+import {
+  accountSourceLabels,
+  accountSourceShortLabels,
+  completionTypeLabels,
+  type GameStatus,
+  gameStatusLabels,
+} from "@shared/domain";
+import { cn } from "@/lib/utils";
 import { type LibraryItem, type LibrarySort, sortValueOf } from "@shared/library";
 import { CalendarIcon, CheckIcon, PlayIcon, StarIcon, StatusIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +33,38 @@ export function StatusBadge({ status, className }: { status: DisplayState; class
       <StatusIcon status={status} />
       {gameStatusLabels[status]}
     </Badge>
+  );
+}
+
+/**
+ * De onde vem o jogo: as contas ligadas (Steam, PSN) e, sem nenhuma, a plataforma em que joga.
+ * Nada se o jogo não tem nem uma nem outra.
+ */
+export function PlatformBadges({
+  item,
+  className,
+}: {
+  item: Pick<LibraryItem, "accounts" | "platformPlayed">;
+  className?: string;
+}) {
+  const badges = item.accounts.length
+    ? item.accounts.map((a) => ({
+        key: a.source,
+        label: accountSourceShortLabels[a.source],
+        title: accountSourceLabels[a.source],
+      }))
+    : item.platformPlayed
+      ? [{ key: "platform", label: item.platformPlayed, title: "Plataforma" }]
+      : [];
+  if (badges.length === 0) return null;
+  return (
+    <div className={cn("flex flex-col", className)}>
+      {badges.map((b) => (
+        <Badge key={b.key} variant="account" title={b.title}>
+          {b.label}
+        </Badge>
+      ))}
+    </div>
   );
 }
 

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { gameStatuses, gameStatusLabels, gameStatusSchema } from "@shared/domain";
+import { DEFAULT_SETTINGS } from "@shared/settings";
 import {
   type LibrarySort,
   librarySortLabels,
@@ -17,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { libraryListQuery } from "@/lib/queries";
+import { libraryListQuery, settingsQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 /** Critério de ordenação na URL, em português (como o resto dos filtros). */
@@ -63,15 +64,24 @@ function LibraryPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data, isFetching } = useQuery(libraryListQuery(toListQuery(search)));
+  const settings = useQuery(settingsQuery()).data ?? DEFAULT_SETTINGS;
   const postgameOnly = search.status === "playing" && search.estado === "posjogo";
   const sort = search.ordem ? sortParams[search.ordem] : DEFAULT_SORT;
   const direction = search.dir ?? "desc";
-  const items = useMemo(
-    () => (data ? sortLibraryItems(data.items, sort, direction) : []),
-    [data, sort, direction],
-  );
+  // "Todos" sem os arquivados (se a pessoa quiser); procurando pelo nome, eles aparecem.
+  const archivedOut = settings.libraryHideArchived && !search.status;
+  const hideArchived = archivedOut && !search.q;
+  const items = useMemo(() => {
+    if (!data) return [];
+    const list = hideArchived ? data.items.filter((i) => i.status !== "archived") : data.items;
+    return sortLibraryItems(list, sort, direction);
+  }, [data, sort, direction, hideArchived]);
 
-  const total = data ? Object.values(data.counts).reduce((a, b) => a + b, 0) : 0;
+  const archivedCount = data?.counts.archived ?? 0;
+  const total = data
+    ? Object.values(data.counts).reduce((a, b) => a + b, 0) -
+      (settings.libraryHideArchived ? archivedCount : 0)
+    : 0;
   const tabs = [
     { status: undefined, label: "Todos", count: total },
     ...gameStatuses.map((status) => ({
@@ -190,6 +200,26 @@ function LibraryPage() {
         </div>
       )}
 
+      {hideArchived && archivedCount > 0 && (
+        <p className="text-xs text-muted-foreground">
+          {archivedCount === 1
+            ? "1 jogo arquivado fica"
+            : `${archivedCount} jogos arquivados ficam`}{" "}
+          fora de "Todos":{" "}
+          <Link
+            to="/biblioteca"
+            search={(prev) => ({ ...prev, status: "archived", estado: undefined })}
+            className="underline underline-offset-2"
+          >
+            ver
+          </Link>{" "}
+          ·{" "}
+          <Link to="/ajustes" search={{ secao: "jogo" }} className="underline underline-offset-2">
+            mudar nos Ajustes
+          </Link>
+        </p>
+      )}
+
       {!data ? (
         <GridSkeleton />
       ) : items.length === 0 ? (
@@ -203,6 +233,7 @@ function LibraryPage() {
                 item={item}
                 showStatus={!search.status}
                 sortBadge={sort}
+                platformBadges={settings.libraryPlatformBadges}
               />
             ))}
           </GameGrid>

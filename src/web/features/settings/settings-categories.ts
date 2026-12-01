@@ -46,7 +46,8 @@ export const settingsCategoryInfo: Record<SettingsCategory, SettingsCategoryInfo
   },
   jogo: {
     label: "Jogo",
-    description: "Aviso de sessão longa e como sai a nota das avaliações.",
+    description:
+      "Aviso de sessão longa, como a biblioteca aparece e como sai a nota das avaliações.",
     Icon: GamepadIcon,
   },
   sincronizacao: {
