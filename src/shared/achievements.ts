@@ -1,37 +1,49 @@
 import { z } from "zod";
 import { isoDateSchema } from "./dates";
 
-// Contrato das conquistas (Steam e RetroAchievements), compartilhado por API, frontend e MCP.
+// Contrato das conquistas (Steam, RetroAchievements e troféus da PlayStation), compartilhado por
+// API, frontend e MCP.
 
-export const achievementSources = ["steam", "retroachievements"] as const;
+export const achievementSources = ["steam", "retroachievements", "psn"] as const;
 export const achievementSourceSchema = z.enum(achievementSources);
 export type AchievementSource = z.infer<typeof achievementSourceSchema>;
 
 export const achievementSourceLabels: Record<AchievementSource, string> = {
   steam: "Steam",
   retroachievements: "RetroAchievements",
+  psn: "PlayStation",
 };
 
 /**
  * O id do jogo na fonte a partir do que o usuário colar: o número ou a URL
- * (`store.steampowered.com/app/504230/...`, `retroachievements.org/game/1446`).
+ * (`store.steampowered.com/app/504230/...`, `retroachievements.org/game/1446`); na PlayStation, o
+ * id da lista de troféus (`NPWR12345_00`).
  */
-export function parseSourceGameId(source: AchievementSource, input: string): number | null {
+export function parseSourceGameId(source: AchievementSource, input: string): string | null {
   const trimmed = input.trim();
+  if (source === "psn") return /\bNPWR\d{5}_\d{2}\b/i.exec(trimmed)?.[0].toUpperCase() ?? null;
   const pattern =
     source === "steam"
       ? /(?:steampowered|steamcommunity)\.com\/(?:app|stats)\/(\d+)/i
       : /retroachievements\.org\/game\/(\d+)/i;
   const digits = /^\d+$/.test(trimmed) ? trimmed : pattern.exec(trimmed)?.[1];
   const id = Number(digits);
-  return digits && Number.isSafeInteger(id) && id > 0 ? id : null;
+  return digits && Number.isSafeInteger(id) && id > 0 ? String(id) : null;
 }
 
-/** Página do jogo na fonte (crédito "Conquistas: Steam" / "Conquistas: RetroAchievements"). */
-export function achievementSourceUrl(source: AchievementSource, externalId: string): string {
-  return source === "steam"
-    ? `https://store.steampowered.com/app/${externalId}/`
-    : `https://retroachievements.org/game/${externalId}`;
+/**
+ * Página do jogo na fonte (crédito "Conquistas: Steam" / "Conquistas: RetroAchievements"); null
+ * na PlayStation, que não tem uma página pública por lista de troféus.
+ */
+export function achievementSourceUrl(source: AchievementSource, externalId: string): string | null {
+  switch (source) {
+    case "steam":
+      return `https://store.steampowered.com/app/${externalId}/`;
+    case "retroachievements":
+      return `https://retroachievements.org/game/${externalId}`;
+    case "psn":
+      return null;
+  }
 }
 
 /** Desbloqueio marcado à mão (fase 1) ou vindo do perfil na fonte (fase 2). */
@@ -74,8 +86,8 @@ export interface AchievementSetItem extends AchievementsSummary {
   title: string | null;
   /** Console no RA. */
   platform: string | null;
-  /** Página do jogo na fonte (crédito). */
-  url: string;
+  /** Página do jogo na fonte (crédito); null se a fonte não tem uma (PlayStation). */
+  url: string | null;
   /** Quando a lista foi buscada na fonte (ISO UTC). */
   fetchedAt: string;
   achievements: AchievementItem[];
@@ -86,7 +98,7 @@ export interface GameAchievements {
   /** Fontes ligadas nesta instância (sem chave, a fonte some da interface). */
   sources: Record<AchievementSource, boolean>;
   sets: AchievementSetItem[];
-  /** Somando todas as listas; null se o jogo não segue nenhuma. */
+  /** O da lista mais adiantada (`leadingSet`); null se o jogo não segue nenhuma. */
   summary: AchievementsSummary | null;
 }
 
@@ -168,3 +180,35 @@ export type SetManyAchievementsInput = z.infer<typeof setManyAchievementsSchema>
 
 export const achievementsDone = (s: AchievementsSummary | null) =>
   s !== null && s.total > 0 && s.unlocked === s.total;
+
+/**
+ * O resumo de um jogo com mais de uma lista (troféus da PSN + conquistas da Steam, Steam + RA): o
+ * da lista mais adiantada, nunca a soma (fechar uma lista é fechar o jogo). Empate: a maior.
+ */
+export function leadingSet<T extends AchievementsSummary>(sets: readonly T[]): T | null {
+  let best: T | null = null;
+  for (const set of sets) {
+    if (set.total === 0) continue;
+    if (
+      !best ||
+      set.unlocked * best.total > best.unlocked * set.total ||
+      (set.unlocked * best.total === best.unlocked * set.total && set.total > best.total)
+    ) {
+      best = set;
+    }
+  }
+  return best;
+}
+
+/** `leadingSet` só com os números (sem os campos da lista). */
+export function summarizeSets(sets: readonly AchievementsSummary[]): AchievementsSummary | null {
+  const best = leadingSet(sets);
+  return best
+    ? {
+        total: best.total,
+        unlocked: best.unlocked,
+        points: best.points,
+        pointsUnlocked: best.pointsUnlocked,
+      }
+    : null;
+}

@@ -20,6 +20,7 @@ import {
   completionTypeSchema,
   gameStatusLabels,
   gameStatusSchema,
+  platformNameSchema,
   playtimeSourceSchema,
 } from "../../shared/domain";
 import { feedKeys, feedTitles } from "../../shared/feeds";
@@ -156,7 +157,11 @@ import { getHeatmap, getPeriodBreakdown, getRecords, getRhythm, getStats } from 
 import { getTimeline } from "../services/timeline";
 import { getPurchaseStats } from "../services/purchases";
 import type { PurchaseStats } from "../../shared/purchases";
+import { psnOnlineIdSchema, type PsnSyncRun } from "../../shared/psn";
 import type { SteamLibrarySyncRun } from "../../shared/steam";
+import { getPsnProfile, getPsnSyncState, linkPsnProfile } from "../services/psn-account";
+import { importPsnGames, previewPsnImport } from "../services/psn-import";
+import { getPsnSyncRun, startPsnSync, waitForPsnSync } from "../services/psn-sync";
 import { getActiveSession, startTimer, stopTimer } from "../services/timer";
 
 // Servidor MCP do Zerômetro: tools finas por cima dos `services/` (as mesmas regras da API
@@ -164,7 +169,7 @@ import { getActiveSession, startTimer, stopTimer } from "../services/timer";
 
 export type McpDeps = Pick<
   AppDeps,
-  "db" | "igdb" | "feeds" | "achievements" | "steamUser" | "recapImages" | "clock"
+  "db" | "igdb" | "feeds" | "achievements" | "steamUser" | "psn" | "recapImages" | "clock"
 >;
 
 const gameRefSchema = z
@@ -176,6 +181,12 @@ const readOnly = { readOnlyHint: true, destructiveHint: false, openWorldHint: fa
 const write = { readOnlyHint: false, destructiveHint: false, openWorldHint: false } as const;
 /** Apaga algo: só executa com `confirm: true`; sem isso, devolve o que seria apagado. */
 const destructive = { readOnlyHint: false, destructiveHint: true, openWorldHint: false } as const;
+
+const platformArg = platformNameSchema
+  .optional()
+  .describe(
+    "Onde está jogando (PC, PS5, Switch…), se o usuário disser; padrão: a da última sessão do jogo ou a do jogo. Decide qual conta ligada (Steam, PlayStation) desconta a sessão",
+  );
 
 const confirmSchema = z
   .boolean()
@@ -231,13 +242,14 @@ function gameSummary(item: LibraryItem) {
     /** Onde roda a emulação (null = nativo). */
     emulatedOn: item.emulatedOn,
     releaseYear: item.releaseYear,
-    /** Total que vale para o progresso (pelas sessões + tempo anterior, ou pela Steam). */
+    /** Total que vale para o progresso (pelas sessões + tempo anterior, ou pelas contas). */
     minutesPlayed: item.minutesPlayed,
     sessionMinutes: item.sessionMinutes,
     priorMinutes: item.priorMinutes,
-    /** sessions = controle manual; steam = o total vem da Steam (sync_steam). */
+    /** sessions = controle manual; accounts = o total vem das contas ligadas (Steam, PlayStation). */
     playtimeSource: item.playtimeSource,
-    steamPlaytime: item.steamPlaytime,
+    /** O jogo em cada conta: total na última sincronização e quanto dele é "antes do Zerômetro". */
+    accounts: item.accounts,
     /** false: não está na Steam (sync_steam e o tempo da Steam não valem); null: não conferido. */
     onSteam: item.onSteam,
     displayState: item.displayState,
@@ -347,6 +359,19 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     igdb: deps.igdb,
     steamUser: deps.steamUser,
   });
+  const psnDeps = () => ({ catalog: deps.achievements, igdb: deps.igdb, psn: deps.psn });
+  /** O PSN ID ligado, a conta do servidor (para "Somente amigos") e a última sincronização. */
+  const psnStatus = (scope: ServiceContext) => {
+    const profile = getPsnProfile(scope);
+    const state = getPsnSyncState(scope);
+    return {
+      enabled: deps.psn.enabled,
+      serverOnlineId: deps.psn.enabled ? deps.psn.credential.status().onlineId : null,
+      onlineId: profile?.onlineId ?? null,
+      lastSyncAt: state?.lastRunAt ?? null,
+      lastError: state?.lastError?.message ?? null,
+    };
+  };
   const server = new McpServer({ name: "zerometro", title: "Zerômetro", version: "1.0.0" });
 
   server.registerTool(
@@ -409,7 +434,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Listar biblioteca",
       description:
-        'Lista os jogos da biblioteca do usuário, com status, conclusões (zerado, 100%), tempo jogado e progresso estimado. Filtre por status (playing = jogando, endless = sem fim (multiplayer, live service: não se zera), finished = zerado e parado, backlog = próximos, wishlist = desejos, paused, dropped), por display_state "postgame" (jogando um jogo já zerado) e/ou parte do nome. Ordene com sort: last_session (última sessão), started_at (quando começou a jogar; sem data de início, a primeira sessão) ou rating (nota do usuário); quem não tem o valor fica no fim.',
+        'Lista os jogos da biblioteca do usuário, com status, conclusões (zerado, 100%), tempo jogado e progresso estimado. Filtre por status (playing = jogando, endless = sem fim (multiplayer, live service: não se zera), finished = zerado e parado, backlog = próximos, wishlist = desejos, paused, dropped, archived = arquivado: parado há anos, nem pausa nem desistência), por display_state "postgame" (jogando um jogo já zerado) e/ou parte do nome. Ordene com sort: last_session (última sessão), started_at (quando começou a jogar; sem data de início, a primeira sessão) ou rating (nota do usuário); quem não tem o valor fica no fim.',
       inputSchema: z.object({
         status: gameStatusSchema.optional(),
         display_state: z
@@ -938,7 +963,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Corrigir sessão",
       description:
-        'Corrige uma sessão encerrada (id em list_sessions): dia (playedOn), duração em minutos, nota (vazia apaga) e, só em sessões de timer (as que têm startedAt), horário de início e fim no fuso do usuário (HH:MM; fim antes do início = passou da meia-noite). Sessão registrada manualmente não tem horário: mande só playedOn/minutes. Nada pode ficar no futuro e o dia não passa de 24h somando todos os jogos. Para a nota da última sessão de um jogo ("onde parei"), set_session_note é mais simples.',
+        'Corrige uma sessão encerrada (id em list_sessions): dia (playedOn), duração em minutos, nota (vazia apaga), plataforma e, só em sessões de timer (as que têm startedAt), horário de início e fim no fuso do usuário (HH:MM; fim antes do início = passou da meia-noite). Sessão registrada manualmente não tem horário: mande só playedOn/minutes. Nada pode ficar no futuro e o dia não passa de 24h somando todos os jogos. Para a nota da última sessão de um jogo ("onde parei"), set_session_note é mais simples.',
       inputSchema: z
         .object({
           session_id: z.number().int().positive(),
@@ -951,6 +976,9 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
             "Só sessão de timer: início (HH:MM)",
           ),
           endTime: updateSessionSchema.shape.endTime.describe("Só sessão de timer: fim (HH:MM)"),
+          platform: updateSessionSchema.shape.platform.describe(
+            "Onde jogou (PC, PS5, Switch…); null apaga",
+          ),
         })
         .refine((v) => Object.keys(v).some((key) => key !== "session_id"), "Nada para atualizar"),
       annotations: { ...write, idempotentHint: true },
@@ -1014,14 +1042,15 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
           .boolean()
           .optional()
           .describe("Encerra o timer de outro jogo que esteja rodando e começa este"),
+        platform: platformArg,
       }),
       annotations: { ...write, idempotentHint: true },
     },
-    ({ game, replaceActive }) =>
+    ({ game, replaceActive, platform }) =>
       run(() => {
         const scope = ctx();
         const { gameId } = resolveLibraryGame(scope, game);
-        const result = startTimer(scope, { gameId, replaceActive });
+        const result = startTimer(scope, { gameId, replaceActive, platform });
         return {
           active: result.active,
           alreadyRunning: result.alreadyRunning,
@@ -1082,14 +1111,15 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
         minutes: z.number().int().min(1).max(1440).describe("Duração em minutos"),
         playedOn: isoDateSchema.optional().describe("Dia em que jogou (YYYY-MM-DD); padrão hoje"),
         note: noteSchema.optional().describe("Anotação curta sobre a sessão"),
+        platform: platformArg,
       }),
       annotations: { ...write, idempotentHint: false },
     },
-    ({ game, minutes, playedOn, note }) =>
+    ({ game, minutes, playedOn, note, platform }) =>
       run(() => {
         const scope = ctx();
         const { gameId } = resolveLibraryGame(scope, game);
-        return sessionLogged(logSession(scope, { gameId, minutes, playedOn, note }));
+        return sessionLogged(logSession(scope, { gameId, minutes, playedOn, note, platform }));
       }),
   );
 
@@ -1098,7 +1128,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Adicionar jogo",
       description:
-        "Adiciona um jogo do IGDB à biblioteca. Use search_igdb antes para achar o igdbId (confirme com o usuário se houver várias edições). Status: backlog (próximos), wishlist (desejos), playing (jogando), endless (sem fim: multiplayer, live service, jogos que não se zeram), finished (zerado), paused, dropped. Erro se o jogo já estiver na biblioteca.",
+        "Adiciona um jogo do IGDB à biblioteca. Use search_igdb antes para achar o igdbId (confirme com o usuário se houver várias edições). Status: backlog (próximos), wishlist (desejos), playing (jogando), endless (sem fim: multiplayer, live service, jogos que não se zeram), finished (zerado), paused, dropped, archived (arquivado: parado há anos). Erro se o jogo já estiver na biblioteca.",
       inputSchema: z.object({
         igdbId: z.number().int().positive().describe("Id do jogo no IGDB (de search_igdb)"),
         status: gameStatusSchema.default("backlog"),
@@ -1175,7 +1205,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Tempo jogado antes do Zerômetro",
       description:
-        'Define quanto o usuário jogou de um jogo antes de começar a registrar no Zerômetro ("já tenho 39h de Witcher 3"). Substitui o valor anterior (não soma). Esse tempo não tem data: entra no total e no progresso do jogo, mas não nas estatísticas (ofensiva, médias, semanas, mais jogados). Para tempo jogado num dia específico, use log_session. Se o jogo usa o tempo da Steam (playtimeSource steam), este valor fica guardado mas só conta quando voltar para as sessões (set_playtime_source).',
+        'Define quanto o usuário jogou de um jogo antes de começar a registrar no Zerômetro ("já tenho 39h de Witcher 3"). Substitui o valor anterior (não soma). Esse tempo não tem data: entra no total e no progresso do jogo, mas não nas estatísticas (ofensiva, médias, semanas, mais jogados). Para tempo jogado num dia específico, use log_session. Se o jogo usa o tempo das contas ligadas (playtimeSource accounts), este valor fica guardado mas só conta quando voltar para as sessões (set_playtime_source).',
       inputSchema: z.object({
         game: gameRefSchema,
         minutes: priorMinutesSchema.describe("Total de minutos jogados antes (0 para limpar)"),
@@ -1619,7 +1649,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Sincronizar com a Steam",
       description:
-        "Traz da conta Steam do usuário (o perfil conectado nos Ajustes do site) as conquistas desbloqueadas, com a data real, e o tempo total de cada jogo. Com game: só esse jogo, na hora. Sem game: todos os da biblioteca que estão na conta, em segundo plano no servidor (um jogo de cada vez, no ritmo da Steam): a tool espera até 20s e, se ainda não acabou, devolve status running com o andamento (done/total); chame de novo com progress: true para ver o andamento ou o resultado, sem começar outra rodada. Se a Steam pedir uma pausa por excesso de consultas, a rodada para e a mensagem diz a partir de que horas tentar de novo. Só adiciona desbloqueios, nunca desmarca. Um jogo na conta sem lista de conquistas ganha a da Steam. O tempo da Steam fica guardado à parte (steamPlaytime): só vira o tempo jogado se o jogo usar a Steam como fonte (set_playtime_source), e aí o que foi jogado na Steam desde a última sincronização vira sessão (source steam, sessionMinutes; sincronizações seguidas com o jogo aberto estendem a mesma sessão, com startedAt/endedAt aproximados), que entra na ofensiva e nas estatísticas, descontado o que o timer ou log_session já registraram. O total da primeira sincronização (ou da importação) não tem data e fica como tempo antes do Zerômetro. O servidor também sincroniza sozinho de meia em meia hora. Se o perfil não estiver conectado ou esconder os jogos, a mensagem de erro diz o que o usuário precisa fazer.",
+        "Traz da conta Steam do usuário (o perfil conectado nos Ajustes do site) as conquistas desbloqueadas, com a data real, e o tempo total de cada jogo. Com game: só esse jogo, na hora. Sem game: todos os da biblioteca que estão na conta, em segundo plano no servidor (um jogo de cada vez, no ritmo da Steam): a tool espera até 20s e, se ainda não acabou, devolve status running com o andamento (done/total); chame de novo com progress: true para ver o andamento ou o resultado, sem começar outra rodada. Se a Steam pedir uma pausa por excesso de consultas, a rodada para e a mensagem diz a partir de que horas tentar de novo. Só adiciona desbloqueios, nunca desmarca. Um jogo na conta sem lista de conquistas ganha a da Steam. O tempo da Steam fica guardado à parte (accounts): só vira o tempo jogado se o jogo usar as contas como fonte (set_playtime_source accounts), e aí o que foi jogado na Steam desde a última sincronização vira sessão (source steam, sessionMinutes; sincronizações seguidas com o jogo aberto estendem a mesma sessão, com startedAt/endedAt aproximados), que entra na ofensiva e nas estatísticas, descontado o que o timer ou log_session já registraram. O total da primeira sincronização (ou da importação) não tem data e fica como tempo antes do Zerômetro. O servidor também sincroniza sozinho de meia em meia hora. Se o perfil não estiver conectado ou esconder os jogos, a mensagem de erro diz o que o usuário precisa fazer.",
       inputSchema: z.object({
         game: gameRefSchema.optional().describe("Um jogo só; omita para sincronizar todos"),
         progress: z
@@ -1696,7 +1726,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Importar jogos da Steam",
       description:
-        "Põe na biblioteca jogos da conta Steam do usuário (os appIds vêm de list_steam_import). Eles entram com o tempo da Steam como tempo jogado (playtimeSource steam) e com as conquistas já sincronizadas (pode levar alguns segundos por jogo). Sem status, vale o sugerido. ignore guarda appIds que o usuário não quer (somem de list_steam_import). Os que já estão na biblioteca, saíram da conta ou o IGDB não conhece voltam em skipped, com o motivo.",
+        "Põe na biblioteca jogos da conta Steam do usuário (os appIds vêm de list_steam_import). Eles entram com o tempo da Steam como tempo jogado (playtimeSource accounts) e com as conquistas já sincronizadas (pode levar alguns segundos por jogo). Sem status, vale o sugerido. ignore guarda appIds que o usuário não quer (somem de list_steam_import). Os que já estão na biblioteca, saíram da conta ou o IGDB não conhece voltam em skipped, com o motivo.",
       inputSchema: z.object({
         games: z
           .array(
@@ -1762,14 +1792,149 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
   );
 
   server.registerTool(
+    "link_psn",
+    {
+      title: "Ligar o PSN ID",
+      description:
+        'Liga o PSN ID (o nome público na PlayStation Network) do usuário ao Zerômetro, para trazer as horas dos jogos de PS4/PS5 e os troféus. Sem senha: o servidor lê o perfil com a conta da PSN dele. Sem online_id, só mostra o que está ligado (enabled false = o admin ainda não ligou a PlayStation no servidor). O perfil precisa mostrar "Jogos" e "Troféus" para "Qualquer um" ou, com "Somente amigos", ser amigo da conta do servidor (serverOnlineId). Trocar de conta zera as bases de horas da PSN. Desconectar é só pelo site (Ajustes → Sincronização). Depois de ligar, use list_psn_import e sync_psn.',
+      inputSchema: z.object({
+        online_id: psnOnlineIdSchema.optional().describe("O PSN ID; omita para só ver o status"),
+      }),
+      annotations: { ...write, openWorldHint: true },
+    },
+    ({ online_id: onlineId }) =>
+      run(async () => {
+        const scope = ctx();
+        if (onlineId) await linkPsnProfile(scope, deps.psn, { onlineId });
+        return psnStatus(scope);
+      }),
+  );
+
+  server.registerTool(
+    "sync_psn",
+    {
+      title: "Sincronizar com a PlayStation",
+      description:
+        "Traz da conta PSN do usuário (o PSN ID ligado com link_psn) os troféus ganhos, com a data real, e as horas de cada jogo de PS4/PS5 da biblioteca (PS3 e Vita só têm troféus). Roda em segundo plano no servidor, a conta inteira de uma vez: a tool espera até 20s e, se ainda não acabou, devolve status running com o andamento (done/total listas de troféus; a primeira vez pode levar minutos); chame de novo com progress: true para ver o andamento ou o resultado, sem começar outra rodada. Só busca de novo as listas que mudaram. Só adiciona troféus, nunca desmarca; um jogo sem lista ganha a da PlayStation. As horas da PSN ficam à parte (accounts), como as da Steam: só viram o tempo jogado com set_playtime_source accounts, e aí o que cresceu desde a última vez vira sessão no PS4/PS5. O servidor também sincroniza sozinho de meia em meia hora. Perfil privado ou credencial do servidor vencida: a mensagem de erro diz o que fazer.",
+      inputSchema: z.object({
+        progress: z
+          .boolean()
+          .default(false)
+          .describe("Só ver o andamento ou o resultado da última rodada, sem começar outra"),
+      }),
+      annotations: { ...write, openWorldHint: true },
+    },
+    ({ progress }) =>
+      run(async () => {
+        const scope = ctx();
+        if (progress) {
+          const last = getPsnSyncRun(scope);
+          return last
+            ? psnSyncRunSummary(last)
+            : { status: null, message: "Nenhuma sincronização com a PlayStation desde o boot." };
+        }
+        startPsnSync(scope, psnDeps());
+        return psnSyncRunSummary((await waitForPsnSync(scope, SYNC_WAIT_MS))!);
+      }),
+  );
+
+  server.registerTool(
+    "list_psn_import",
+    {
+      title: "Jogos da PlayStation fora da biblioteca",
+      description:
+        "Lista os jogos da conta PSN do usuário que ainda não estão na biblioteca (mais jogados primeiro, sem apps como YouTube e Netflix), com o conceptId, as horas na PSN, a plataforma (PS4/PS5), o último dia jogado, o progresso dos troféus e o status sugerido (platina ou 100% → finished; jogou nos últimos 30 dias → playing; parado há mais de um ano → archived; senão paused, ou backlog se nunca jogou). Os ignorados numa importação anterior ficam de fora, a menos que include_ignored. Também diz quantos já estão na biblioteca e os que o IGDB não conhece (esses não dá para importar; se forem jogos, use search_igdb + add_game). Para importar, use import_psn_games com os conceptIds.",
+      inputSchema: z.object({
+        query: z.string().trim().max(100).optional().describe("Filtra pelo nome"),
+        include_ignored: z.boolean().default(false).describe("Incluir os ignorados"),
+      }),
+      annotations: { ...readOnly, openWorldHint: true },
+    },
+    ({ query, include_ignored: includeIgnored }) =>
+      run(async () => {
+        const preview = await previewPsnImport(ctx(), psnDeps());
+        const term = query?.toLowerCase();
+        const matches = (name: string | null) => !term || (name ?? "").toLowerCase().includes(term);
+        return {
+          inLibrary: preview.inLibrary,
+          ignored: preview.candidates.filter((c) => c.ignored).length,
+          games: preview.candidates
+            .filter(
+              (c) => (includeIgnored || !c.ignored) && (matches(c.name) || matches(c.psnName)),
+            )
+            .map((c) =>
+              Object.assign(
+                {
+                  conceptId: c.conceptId,
+                  name: c.name,
+                  hours: minutesToHours(c.minutes),
+                  platform: c.platform,
+                  lastPlayedOn: c.lastPlayedAt.slice(0, 10),
+                  suggestedStatus: c.suggestedStatus,
+                },
+                c.psnName && { psnName: c.psnName },
+                c.trophyProgress !== null && { trophyProgress: c.trophyProgress },
+                c.ignored && { ignored: true },
+              ),
+            ),
+          notInIgdb: preview.unmatched.filter((u) => matches(u.name)).map((u) => u.name),
+        };
+      }),
+  );
+
+  server.registerTool(
+    "import_psn_games",
+    {
+      title: "Importar jogos da PlayStation",
+      description:
+        "Põe na biblioteca jogos da conta PSN do usuário (os conceptIds vêm de list_psn_import). Eles entram com as horas da PSN como tempo jogado (playtimeSource accounts) e na plataforma em que foram jogados; os troféus chegam numa sincronização que começa logo depois (a tool espera até 20s; se não acabar, acompanhe com sync_psn progress: true). Sem status, vale o sugerido. ignore guarda conceptIds que o usuário não quer (somem de list_psn_import). Os que já estão na biblioteca, saíram da conta ou o IGDB não conhece voltam em skipped, com o motivo.",
+      inputSchema: z.object({
+        games: z
+          .array(
+            z.object({
+              concept_id: z.number().int().positive(),
+              status: gameStatusSchema.optional().describe("Omita para usar o sugerido"),
+            }),
+          )
+          .max(500)
+          .describe("Os jogos que entram"),
+        ignore: z.array(z.number().int().positive()).max(5000).optional(),
+      }),
+      annotations: { ...write, openWorldHint: true },
+    },
+    ({ games, ignore }) =>
+      run(async () => {
+        const scope = ctx();
+        const result = await importPsnGames(scope, psnDeps(), {
+          games: games.map((g) => ({
+            conceptId: g.concept_id,
+            ...(g.status && { status: g.status }),
+          })),
+          ignore: ignore ?? [],
+        });
+        let trophies: PsnSyncRun | null = null;
+        if (result.added.length > 0) {
+          startPsnSync(scope, psnDeps());
+          trophies = await waitForPsnSync(scope, SYNC_WAIT_MS);
+        }
+        return {
+          added: result.added.map(({ gameId, name, status }) => ({ gameId, name, status })),
+          skipped: result.skipped,
+          ignored: result.ignored,
+          ...(trophies && { trophies: psnSyncRunSummary(trophies) }),
+        };
+      }),
+  );
+
+  server.registerTool(
     "set_playtime_source",
     {
       title: "Fonte do tempo jogado",
       description:
-        'Escolhe de onde vem o tempo jogado de um jogo: "sessions" (controle manual: sessões registradas + tempo antes do Zerômetro) ou "steam" (o total da Steam, da última sync_steam; o jogado na Steam daí em diante vira sessão e entra na ofensiva e nas estatísticas). As sessões continuam contando na ofensiva e nas estatísticas nos dois casos. Para usar "steam", sincronize o jogo antes.',
+        'Escolhe de onde vem o tempo jogado de um jogo: "sessions" (controle manual: sessões registradas + tempo antes do Zerômetro) ou "accounts" (as contas ligadas, Steam e PlayStation: o total de cada conta, da última sincronização, + o jogado fora delas, como Switch; o jogado na conta daí em diante vira sessão e entra na ofensiva e nas estatísticas, descontado o que o timer ou log_session registraram na plataforma da conta). As sessões continuam contando na ofensiva e nas estatísticas nos dois casos. Para usar "accounts", sincronize o jogo antes ("steam" ainda é aceito e vale "accounts").',
       inputSchema: z.object({
         game: gameRefSchema,
-        source: playtimeSourceSchema.describe("sessions ou steam"),
+        source: playtimeSourceSchema.describe("sessions ou accounts"),
       }),
       annotations: { ...write, idempotentHint: true },
     },
@@ -2123,6 +2288,37 @@ function librarySyncRunSummary(syncRun: SteamLibrarySyncRun) {
           error && { error },
         ),
       ),
+  };
+}
+
+/** A rodada da PlayStation para a IA: o andamento, o erro ou só os jogos em que algo mudou. */
+function psnSyncRunSummary(syncRun: PsnSyncRun) {
+  if (syncRun.status === "running") {
+    return {
+      status: syncRun.status,
+      done: syncRun.done,
+      total: syncRun.total,
+      message:
+        "Continua em segundo plano. Chame sync_psn com progress: true para ver o andamento e o resultado.",
+    };
+  }
+  if (syncRun.status === "failed" || !syncRun.result) {
+    return { status: syncRun.status, error: syncRun.error };
+  }
+  const result = syncRun.result;
+  return {
+    status: syncRun.status,
+    syncedAt: result.syncedAt,
+    newUnlocks: result.newUnlocks,
+    games: result.games.map(
+      ({ gameId, name, minutes, newUnlocks, sessionMinutes, linkedSet, error }) =>
+        Object.assign(
+          { gameId, name, psnMinutes: minutes, newUnlocks },
+          sessionMinutes > 0 && { sessionMinutes },
+          linkedSet && { linkedSet },
+          error && { error },
+        ),
+    ),
   };
 }
 

@@ -3,7 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { z } from "zod";
 import { DEFAULT_TIME_ZONE, addDays, localTimeSchema, todayIn, zonedParts } from "@shared/dates";
-import { gameStatuses, gameStatusLabels } from "@shared/domain";
+import {
+  accountSourceLabels,
+  gameStatuses,
+  gameStatusLabels,
+  isAccountSession,
+} from "@shared/domain";
 import type { LibraryItem } from "@shared/library";
 import { MAX_MINUTES_PER_DAY, type PlaySessionItem } from "@shared/sessions";
 import { Button } from "@/components/ui/button";
@@ -53,6 +58,8 @@ const formSchema = z
     minutes: z.number().int().min(0).max(59),
     playedOn: dateField(),
     note: z.string().max(500),
+    /** "" = padrão (nova) ou não informada (edição). */
+    platform: z.string(),
     // Só usados no modo timer.
     startTime: z.string(),
     endTime: z.string(),
@@ -73,6 +80,7 @@ const timerFormSchema = z.object({
   minutes: z.number(),
   playedOn: dateField(),
   note: z.string().max(500),
+  platform: z.string(),
   startTime: localTimeSchema,
   endTime: localTimeSchema,
 });
@@ -113,6 +121,7 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
       minutes: editing ? editing.minutes % 60 : 0,
       playedOn: editing?.playedOn ?? today,
       note: editing?.note ?? "",
+      platform: editing?.platform ?? "",
       startTime: localTime(editing?.startedAt),
       endTime: localTime(editing?.endedAt),
     } satisfies FormValues as FormValues,
@@ -120,6 +129,11 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
     onSubmit: async ({ value }) => {
       const minutes = value.hours * 60 + value.minutes;
       const note = value.note.trim();
+      // Edição: só manda se mudou ("" apaga). Nova: "" deixa o servidor escolher.
+      const platform =
+        editing && value.platform !== (editing.platform ?? "")
+          ? { platform: value.platform || null }
+          : {};
       if (editing && timerMode) {
         await updateSession.mutateAsync({
           id: editing.id,
@@ -128,12 +142,13 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
             startTime: value.startTime,
             endTime: value.endTime,
             note: note || null,
+            ...platform,
           },
         });
       } else if (editing) {
         await updateSession.mutateAsync({
           id: editing.id,
-          patch: { minutes, playedOn: value.playedOn, note: note || null },
+          patch: { minutes, playedOn: value.playedOn, note: note || null, ...platform },
         });
       } else {
         await logSession.mutateAsync({
@@ -141,6 +156,7 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
           minutes,
           playedOn: value.playedOn,
           ...(note && { note }),
+          ...(value.platform && { platform: value.platform }),
         });
       }
       onDone();
@@ -213,8 +229,9 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
             </form.Field>
           </div>
           <p className="text-xs text-muted-foreground">
-            {editing?.source === "steam" &&
-              "Horário estimado pelas sincronizações com a Steam; ajuste se lembrar do real. "}
+            {editing &&
+              isAccountSession(editing.source) &&
+              `Horário estimado pelas sincronizações com a ${accountSourceLabels[editing.source]}; ajuste se lembrar do real. `}
             Fim antes do início conta como o dia seguinte (passou da meia-noite).
           </p>
         </div>
@@ -298,6 +315,36 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
         )}
       </form.Field>
 
+      <form.Subscribe selector={(s) => s.values.gameId}>
+        {(gameId) => {
+          const item = items.find((i) => String(i.gameId) === gameId);
+          const options = platformOptions(item, editing);
+          // Uma plataforma só: não há o que escolher (o servidor usa a do jogo).
+          if (options.length < 2) return null;
+          return (
+            <form.Field name="platform">
+              {(field) => (
+                <div className="space-y-2">
+                  <Label htmlFor={field.name}>Plataforma</Label>
+                  <NativeSelect
+                    id={field.name}
+                    value={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                  >
+                    <option value="">{editing ? "Não informada" : "A última usada"}</option>
+                    {options.map((p) => (
+                      <option key={p} value={p}>
+                        {p}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </div>
+              )}
+            </form.Field>
+          );
+        }}
+      </form.Subscribe>
+
       <form.Field name="note">
         {(field) => (
           <div className="space-y-2">
@@ -331,6 +378,17 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
       </DialogFooter>
     </form>
   );
+}
+
+/** Onde dá para ter jogado: as plataformas do jogo, a escolhida para ele e a da sessão editada. */
+function platformOptions(item: LibraryItem | undefined, editing: PlaySessionItem | null) {
+  return [
+    ...new Set([
+      ...(item?.platforms ?? []),
+      ...(item?.platformPlayed ? [item.platformPlayed] : []),
+      ...(editing?.platform ? [editing.platform] : []),
+    ]),
+  ];
 }
 
 /** Opções agrupadas por status, na ordem dos status (Jogando primeiro). */

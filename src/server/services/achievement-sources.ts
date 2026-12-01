@@ -1,6 +1,6 @@
 import type { AchievementSource } from "../../shared/achievements";
 
-// Formato comum do que os clientes da Steam e do RetroAchievements devolvem: a lista de
+// Formato comum do que os clientes da Steam, do RetroAchievements e da PlayStation devolvem: a lista de
 // conquistas de um jogo na fonte, pronta para gravar em `achievement_sets`/`achievements`.
 
 export interface FetchedAchievement {
@@ -22,7 +22,7 @@ export interface FetchedAchievement {
 
 export interface FetchedAchievementSet {
   source: AchievementSource;
-  /** appid na Steam; id do jogo no RA. */
+  /** appid na Steam; id do jogo no RA; id da lista de troféus na PSN (NPWR12345_00). */
   externalId: string;
   /** Nome do jogo na fonte (null quando a fonte não dá um nome confiável). */
   title: string | null;
@@ -37,3 +37,18 @@ export interface AchievementSourceApi {
   /** A lista de conquistas do jogo na fonte; null se o jogo não existir ou não tiver conquistas. */
   getAchievementSet(externalId: number): Promise<FetchedAchievementSet | null>;
 }
+
+/**
+ * Troféus da PlayStation: o id da lista é texto (`NPWR12345_00`), e a fonte liga e desliga com a
+ * credencial do servidor (no banco, não no ambiente), então `enabled` pode mudar com o app no ar.
+ */
+export interface PsnTrophySource {
+  readonly enabled: boolean;
+  getAchievementSet(npCommunicationId: string): Promise<FetchedAchievementSet | null>;
+}
+
+/** Sem a credencial da PSN (enquanto a integração não existe ou o admin não ligou). */
+export const disabledPsnTrophies: PsnTrophySource = {
+  enabled: false,
+  getAchievementSet: () => Promise.resolve(null),
+};

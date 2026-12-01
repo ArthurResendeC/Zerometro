@@ -3,8 +3,8 @@ import type { LibraryItem } from "../../shared/library";
 import type { PlaySessionItem } from "../../shared/sessions";
 import type { Stats } from "../../shared/stats";
 import type { SteamGameSync } from "../../shared/steam";
-import { libraryEntries } from "../db/schema";
-import { resetSteamBaselines } from "../services/steam-playtime";
+import { accountPlaytimes } from "../db/schema";
+import { resetAccountBaselines } from "../services/account-playtimes";
 import { runSteamSyncJob } from "../services/steam-sync-job";
 import { createFakeSteamUser, createTestApp, createTestClock, TEST_NOW } from "../testing";
 
@@ -21,7 +21,7 @@ const hours = (n: number) => new Date(TEST_NOW.getTime() + n * 3_600_000);
 
 type Owned = Record<number, number | { minutes: number; lastPlayedAt: Date | null }>;
 
-async function setup(options: { source?: "steam" | "sessions"; owned?: Owned } = {}) {
+async function setup(options: { source?: "accounts" | "sessions"; owned?: Owned } = {}) {
   const owned: Owned = options.owned ?? { [P5R]: 3000 };
   const clock = createTestClock();
   const fake = createFakeSteamUser({ owned });
@@ -42,7 +42,7 @@ async function setup(options: { source?: "steam" | "sessions"; owned?: Owned } =
     ).sync;
   // Primeira sincronização: marca a base (as 50h viram "antes").
   await sync();
-  await request(entry, json({ playtimeSource: options.source ?? "steam" }, "PATCH"));
+  await request(entry, json({ playtimeSource: options.source ?? "accounts" }, "PATCH"));
   const sessions = async () =>
     (
       (await (await request(`/api/sessions?gameId=${item.gameId}`)).json()) as {
@@ -142,7 +142,7 @@ describe("horas da Steam viram sessões", () => {
     expect((await sync()).sessionMinutes).toBe(0);
 
     // Trocou para a Steam: só o que vier daqui em diante.
-    await request(entry, json({ playtimeSource: "steam" }, "PATCH"));
+    await request(entry, json({ playtimeSource: "accounts" }, "PATCH"));
     clock.set(hours(2));
     owned[P5R] = 3075;
     expect((await sync()).sessionMinutes).toBe(15);
@@ -181,14 +181,15 @@ describe("horas da Steam viram sessões", () => {
 
   test("perfil de outra conta: a próxima sincronização só marca a base", async () => {
     const { clock, owned, sync, sessions, db, item, userId } = await setup();
-    resetSteamBaselines(db, userId);
+    resetAccountBaselines(db, userId, "steam");
     clock.set(hours(1));
     owned[P5R] = 9000;
     expect((await sync()).sessionMinutes).toBe(0);
     expect(await sessions()).toEqual([]);
-    expect(db.select().from(libraryEntries).get()).toMatchObject({
+    expect(db.select().from(accountPlaytimes).get()).toMatchObject({
       gameId: item.gameId,
-      steamCountedMinutes: 9000,
+      source: "steam",
+      countedMinutes: 9000,
     });
   });
 

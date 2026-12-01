@@ -119,7 +119,7 @@ const IGDB_MAX_LIMIT = 500;
 /** Jogos por lote em `getGames`: com os jogos base, o tempo para zerar cabe numa query. */
 const GAMES_BATCH = 250;
 /** Apps por lote: um app pode apontar para mais de um jogo, e a resposta tem de caber no limite. */
-const STEAM_LOOKUP_BATCH = 200;
+const EXTERNAL_LOOKUP_BATCH = 200;
 
 interface RawExternalGame {
   uid?: string;
@@ -128,6 +128,8 @@ interface RawExternalGame {
 
 /** `external_game_sources` do IGDB: 1 = Steam. */
 const EXTERNAL_SOURCE_STEAM = 1;
+/** 36 = PlayStation Store; o uid é o concept da PSN (o mesmo jogo em todas as regiões e no PS4/PS5). */
+const EXTERNAL_SOURCE_PSN = 36;
 const EXTERNAL_FIELDS = "external_games.uid, external_games.external_game_source";
 /** O que `getGames` pede além do resumo: base do perfil de gamer e da sugestão do que jogar. */
 const DETAIL_FIELDS = [
@@ -350,6 +352,8 @@ export interface IgdbApi {
    * fora. Se o app aponta para mais de um jogo, fica o principal (ver `mainGameRank`).
    */
   findBySteamAppIds(appIds: number[]): Promise<Map<number, IgdbGameSummary>>;
+  /** O mesmo pelo concept da PSN (`concept.id` dos jogos jogados). */
+  findByPsnConceptIds(conceptIds: number[]): Promise<Map<number, IgdbGameSummary>>;
   /** Tudo o que a página do jogo mostra (2 requests). null se o jogo não existir. */
   getGamePage(igdbId: number): Promise<IgdbGamePage | null>;
   /** Uma das listas da tela inicial, já ordenada. */
@@ -357,6 +361,38 @@ export interface IgdbApi {
 }
 
 export function createIgdbApi(client: IgdbClient): IgdbApi {
+  /** O jogo do IGDB de cada id numa loja (`external_games`), em lotes; o principal, se houver vários. */
+  async function findByExternal(source: number, ids: number[]) {
+    const found = new Map<number, IgdbGameSummary>();
+    for (const batch of chunk(unique(ids.map(toInt)), EXTERNAL_LOOKUP_BATCH)) {
+      // Um de cada vez: o cliente já segura o limite de requisições do IGDB.
+      // oxlint-disable-next-line no-await-in-loop
+      const links = await client.query<RawExternalGame[]>(
+        "external_games",
+        `fields uid, game; where external_game_source = ${source} ` +
+          `& uid = (${batch.map((id) => `"${id}"`).join(",")}); limit ${IGDB_MAX_LIMIT};`,
+      );
+      const gameIds = unique(links.flatMap((l) => (l.game ? [l.game] : [])));
+      if (gameIds.length === 0) continue;
+      // oxlint-disable-next-line no-await-in-loop
+      const raws = await client.query<RawGame[]>(
+        "games",
+        `fields ${GAME_FIELDS}; where id = (${gameIds.join(",")}); limit ${IGDB_MAX_LIMIT};`,
+      );
+      const byId = new Map(raws.map((r) => [r.id, r]));
+      const best = new Map<number, RawGame>();
+      for (const link of links) {
+        const id = Number(link.uid);
+        const raw = link.game ? byId.get(link.game) : undefined;
+        if (!raw || !Number.isSafeInteger(id)) continue;
+        const current = best.get(id);
+        if (!current || mainGameRank(raw) < mainGameRank(current)) best.set(id, raw);
+      }
+      for (const [id, raw] of best) found.set(id, toSummary(raw));
+    }
+    return found;
+  }
+
   return {
     async searchGames(term, limit = 10) {
       // A busca do IGDB não ordena por popularidade (fan games e ports aparecem antes do
@@ -381,36 +417,9 @@ export function createIgdbApi(client: IgdbClient): IgdbApi {
 
     getGames,
 
-    async findBySteamAppIds(appIds) {
-      const found = new Map<number, IgdbGameSummary>();
-      for (const batch of chunk(unique(appIds.map(toInt)), STEAM_LOOKUP_BATCH)) {
-        // Um de cada vez: o cliente já segura o limite de requisições do IGDB.
-        // oxlint-disable-next-line no-await-in-loop
-        const links = await client.query<RawExternalGame[]>(
-          "external_games",
-          `fields uid, game; where external_game_source = ${EXTERNAL_SOURCE_STEAM} ` +
-            `& uid = (${batch.map((id) => `"${id}"`).join(",")}); limit ${IGDB_MAX_LIMIT};`,
-        );
-        const gameIds = unique(links.flatMap((l) => (l.game ? [l.game] : [])));
-        if (gameIds.length === 0) continue;
-        // oxlint-disable-next-line no-await-in-loop
-        const raws = await client.query<RawGame[]>(
-          "games",
-          `fields ${GAME_FIELDS}; where id = (${gameIds.join(",")}); limit ${IGDB_MAX_LIMIT};`,
-        );
-        const byId = new Map(raws.map((r) => [r.id, r]));
-        const best = new Map<number, RawGame>();
-        for (const link of links) {
-          const appId = Number(link.uid);
-          const raw = link.game ? byId.get(link.game) : undefined;
-          if (!raw || !Number.isSafeInteger(appId)) continue;
-          const current = best.get(appId);
-          if (!current || mainGameRank(raw) < mainGameRank(current)) best.set(appId, raw);
-        }
-        for (const [appId, raw] of best) found.set(appId, toSummary(raw));
-      }
-      return found;
-    },
+    findBySteamAppIds: (appIds) => findByExternal(EXTERNAL_SOURCE_STEAM, appIds),
+
+    findByPsnConceptIds: (conceptIds) => findByExternal(EXTERNAL_SOURCE_PSN, conceptIds),
 
     async getGamePage(igdbId) {
       const [raw] = await client.query<RawGamePage[]>(

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { type CSSProperties, useMemo, useState } from "react";
 import { addDays, DEFAULT_TIME_ZONE, todayIn, zonedParts } from "@shared/dates";
+import { isAccountSession } from "@shared/domain";
 import { type PlaySessionItem, sessionDays } from "@shared/sessions";
 import { ChartIcon, CloseIcon, ListIcon, PencilIcon, TrashIcon } from "@/components/icons";
 import { type SegmentedOption, SegmentedToggle } from "@/components/segmented-toggle";
@@ -48,7 +49,16 @@ const SOURCE_LABELS: Record<PlaySessionItem["source"], string> = {
   timer: "Timer",
   mcp: "IA",
   steam: "Steam",
+  psn: "PlayStation",
 };
+
+/** "Timer · PS5": a origem e, quando não é óbvia pela conta, onde jogou. */
+function sourceLabel(session: PlaySessionItem) {
+  const source = SOURCE_LABELS[session.source];
+  return session.platform && !isAccountSession(session.source)
+    ? `${source} · ${session.platform}`
+    : source;
+}
 
 const weekdayShort = new Intl.DateTimeFormat("pt-BR", { weekday: "short", timeZone: "UTC" });
 const weekdayLong = new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" });
@@ -64,10 +74,10 @@ function dayLabel(day: string, today: string, long = false) {
 
 const localTime = (iso: string) => zonedParts(new Date(iso), TZ).time;
 
-/** "23:50 → 02:00" (horário aproximado na Steam: "≈"). */
+/** "23:50 → 02:00" (horário aproximado nas contas ligadas: "≈"). */
 function timeRange(session: PlaySessionItem) {
   if (!session.startedAt || !session.endedAt) return null;
-  const approx = session.source === "steam" ? "≈ " : "";
+  const approx = isAccountSession(session.source) ? "≈ " : "";
   return `${approx}${localTime(session.startedAt)} → ${localTime(session.endedAt)}`;
 }
 
@@ -80,7 +90,7 @@ function splitText(session: PlaySessionItem) {
 }
 
 const segmentColor = (session: PlaySessionItem) =>
-  session.source === "steam" ? "bg-chart-4" : "bg-chart-2";
+  isAccountSession(session.source) ? "bg-chart-4" : "bg-chart-2";
 
 const VIEW_OPTIONS = [
   { value: "ruler", label: "Régua do dia", short: "Régua", Icon: ChartIcon },
@@ -378,7 +388,7 @@ function SessionDetail({
           </p>
           <p className="flex flex-wrap items-center gap-2 text-sm">
             <span className="display-xs tabular-nums">{formatMinutes(session.minutes)}</span>
-            <Badge variant="outline">{SOURCE_LABELS[session.source]}</Badge>
+            <Badge variant="outline">{sourceLabel(session)}</Badge>
             {split && <span className="text-xs text-muted-foreground">{split}</span>}
           </p>
         </div>
@@ -492,7 +502,7 @@ function SessionEntry({ session, longest }: { session: PlaySessionItem; longest:
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
             <span className="tabular-nums">{range ?? "Sem horário"}</span>
             {session.nextDayMinutes > 0 && <Badge variant="outline">+1 dia</Badge>}
-            <Badge variant="outline">{SOURCE_LABELS[session.source]}</Badge>
+            <Badge variant="outline">{sourceLabel(session)}</Badge>
           </p>
           <div className="flex items-center gap-2">
             <span

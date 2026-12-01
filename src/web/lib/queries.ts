@@ -8,6 +8,7 @@ import type {
   GameAchievements,
   LinkAchievementSetInput,
 } from "@shared/achievements";
+import { summarizeSets } from "@shared/achievements";
 import type { MarkCompletedInput } from "@shared/completions";
 import type { RecapPeriod } from "@shared/recap";
 import type { RatingInput, UpdateRatingInput } from "@shared/ratings";
@@ -1252,8 +1253,7 @@ function applyAchievementChange(
     });
     return { ...set, ...summarizeAchievements(achievements), achievements };
   });
-  const all = sets.flatMap((s) => s.achievements);
-  return { ...data, sets, summary: sets.length > 0 ? summarizeAchievements(all) : null };
+  return { ...data, sets, summary: summarizeSets(sets) };
 }
 
 /**

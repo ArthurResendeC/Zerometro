@@ -182,6 +182,7 @@ describe("listLibrary", () => {
       wishlist: 0,
       paused: 0,
       dropped: 0,
+      archived: 0,
     });
   });
 });

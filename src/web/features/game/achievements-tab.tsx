@@ -8,6 +8,7 @@ import {
   type AchievementsSummary,
   achievementSourceLabels,
   achievementSources,
+  leadingSet,
 } from "@shared/achievements";
 import { DEFAULT_TIME_ZONE, zonedParts } from "@shared/dates";
 import type { CompletionType } from "@shared/domain";
@@ -156,7 +157,7 @@ export function AchievementsTab({ item }: { item: LibraryItem }) {
         </div>
 
         {data.summary ? (
-          <Overview summary={data.summary} />
+          <Overview summary={data.summary} source={leadingSet(data.sets)?.source ?? null} />
         ) : (
           <Card className="gap-4">
             <p className="text-sm text-muted-foreground">
@@ -257,7 +258,20 @@ function NotConfigured() {
   );
 }
 
-function Overview({ summary }: { summary: AchievementsSummary }) {
+/** De onde vêm os pontos do resumo (a Steam não tem). */
+const pointsLabels: Partial<Record<AchievementSource, string>> = {
+  retroachievements: "pontos no RetroAchievements",
+  psn: "pontos de troféus na PlayStation",
+};
+
+/** O resumo é o da lista mais adiantada (`leadingSet`), e os pontos são os da fonte dela. */
+function Overview({
+  summary,
+  source,
+}: {
+  summary: AchievementsSummary;
+  source: AchievementSource | null;
+}) {
   const { total, unlocked, points, pointsUnlocked } = summary;
   const ratio = total > 0 ? unlocked / total : 0;
   return (
@@ -273,9 +287,9 @@ function Overview({ summary }: { summary: AchievementsSummary }) {
           {unlocked}/{total} · {formatPercent(ratio)}
         </span>
       </div>
-      {points > 0 && (
+      {points > 0 && source && pointsLabels[source] && (
         <p className="text-xs text-muted-foreground tabular-nums">
-          {pointsUnlocked} de {points} pontos no RetroAchievements
+          {pointsUnlocked} de {points} {pointsLabels[source]}
         </p>
       )}
     </Card>
@@ -787,11 +801,7 @@ function PasteId({
           aria-label="Id ou URL do jogo na fonte"
           value={id}
           onChange={(e) => setId(e.target.value)}
-          placeholder={
-            source === "steam"
-              ? "store.steampowered.com/app/504230"
-              : "retroachievements.org/game/1446"
-          }
+          placeholder={SOURCE_PLACEHOLDERS[source]}
           className="min-w-0 flex-1 basis-56"
         />
         <Button type="submit" variant="outline" disabled={pending || !id.trim()}>
@@ -802,19 +812,29 @@ function PasteId({
   );
 }
 
+const SOURCE_PLACEHOLDERS: Record<AchievementSource, string> = {
+  steam: "store.steampowered.com/app/504230",
+  retroachievements: "retroachievements.org/game/1446",
+  psn: "NPWR12345_00",
+};
+
 /** Crédito das fontes (exigência dos termos) e aviso de que não há afiliação. */
 function Credits({ sets }: { sets: AchievementSetItem[] }) {
   return (
     <p className="text-xs text-muted-foreground">
       {sets.map((set) => (
         <span key={set.id} className="mr-3 inline-block">
-          <ExternalLink href={set.url} className="underline underline-offset-2">
-            Conquistas: {achievementSourceLabels[set.source]}
-          </ExternalLink>
+          {set.url ? (
+            <ExternalLink href={set.url} className="underline underline-offset-2">
+              Conquistas: {achievementSourceLabels[set.source]}
+            </ExternalLink>
+          ) : (
+            <>Troféus: {achievementSourceLabels[set.source]}</>
+          )}
         </span>
       ))}
-      Nomes, descrições, ícones e raridade vêm da Steam e do RetroAchievements. O Zerômetro não é
-      afiliado à Valve nem ao RetroAchievements.
+      Nomes, descrições, ícones e raridade vêm das fontes (Steam, RetroAchievements, PlayStation). O
+      Zerômetro não é afiliado à Valve, ao RetroAchievements nem à Sony.
     </p>
   );
 }

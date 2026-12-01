@@ -19,7 +19,12 @@ import type { ServiceContext, UserScope } from "./context";
 import { currentStreak } from "./stats";
 
 /** Registrar uma sessão desses status indica que voltei a jogar. */
-const RESUMES_PLAYING: ReadonlySet<GameStatus> = new Set(["backlog", "wishlist", "paused"]);
+const RESUMES_PLAYING: ReadonlySet<GameStatus> = new Set([
+  "backlog",
+  "wishlist",
+  "paused",
+  "archived",
+]);
 
 /** Sessões encerradas (o timer rodando tem `minutes` nulo e fica de fora das listas e totais). */
 const isClosed = isNotNull(playSessions.minutes);
@@ -72,6 +77,7 @@ function selectSessions(db: DbOrTx) {
       endedAt: playSessions.endedAt,
       note: playSessions.note,
       source: playSessions.source,
+      platform: playSessions.platform,
       createdAt: playSessions.createdAt,
       updatedAt: playSessions.updatedAt,
     })
@@ -139,6 +145,39 @@ export function findLibraryEntry({ db, userId }: UserScope, gameId: number): Lib
   return entry;
 }
 
+/**
+ * Onde a próxima sessão do jogo foi jogada, quando não informada: a da última sessão que tem
+ * plataforma (quem joga no PC e no PS5 tende a continuar onde estava) ou a plataforma do jogo.
+ */
+export function defaultSessionPlatform({ db, userId }: UserScope, gameId: number): string | null {
+  const last = db
+    .select({ platform: playSessions.platform })
+    .from(playSessions)
+    .where(
+      and(
+        eq(playSessions.userId, userId),
+        eq(playSessions.gameId, gameId),
+        isNotNull(playSessions.platform),
+      ),
+    )
+    .orderBy(
+      desc(playSessions.playedOn),
+      desc(
+        sql`coalesce(${playSessions.endedAt}, ${playSessions.startedAt}, ${playSessions.createdAt})`,
+      ),
+      desc(playSessions.id),
+    )
+    .get();
+  if (last?.platform) return last.platform;
+  return (
+    db
+      .select({ platform: libraryEntries.platformPlayed })
+      .from(libraryEntries)
+      .where(and(eq(libraryEntries.userId, userId), eq(libraryEntries.gameId, gameId)))
+      .get()?.platform ?? null
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Escrita
 
@@ -170,6 +209,7 @@ export function logSession(
         minutes: input.minutes,
         note: input.note || null,
         source,
+        platform: input.platform ?? defaultSessionPlatform(scope, input.gameId),
         clientId: input.clientId ?? null,
       })
       .returning({ id: playSessions.id })
@@ -239,6 +279,7 @@ export function updateSession(
     const set = {
       ...changes,
       ...(patch.note !== undefined && { note: patch.note || null }),
+      ...(patch.platform !== undefined && { platform: patch.platform }),
     };
     tx.update(playSessions)
       .set(set)

@@ -19,6 +19,8 @@ describe("settings", () => {
       themeId: "cartucho",
       soundPackId: null,
       showFriendThemes: true,
+      libraryHideArchived: true,
+      libraryPlatformBadges: false,
     });
   });
 

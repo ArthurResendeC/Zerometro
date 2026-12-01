@@ -117,12 +117,9 @@ export class SourceRateLimitedError extends AppError {
 
 /** A fonte de conquistas não tem chave configurada nesta instância. */
 export class AchievementSourceNotConfiguredError extends AppError {
-  constructor(sourceLabel: string, envVar: string) {
-    super(
-      503,
-      "achievements_source_not_configured",
-      `${sourceLabel} não configurado: defina ${envVar}`,
-    );
+  /** `fix`: o que fazer, ex. "defina STEAM_WEB_API_KEY". */
+  constructor(sourceLabel: string, fix: string) {
+    super(503, "achievements_source_not_configured", `${sourceLabel} não configurado: ${fix}`);
   }
 }
 
@@ -141,5 +138,37 @@ export class SteamProfilePrivateError extends AppError {
 export class SteamNotLinkedError extends AppError {
   constructor() {
     super(409, "steam_not_linked", "Conecte seu perfil da Steam nos Ajustes para sincronizar");
+  }
+}
+
+/** O perfil da PSN não mostra os jogos ou os troféus (privacidade): a mensagem diz o que mudar. */
+export class PsnProfilePrivateError extends AppError {
+  constructor(serverOnlineId: string | null) {
+    const friend = serverOnlineId
+      ? `, ou "Somente amigos" se você for amigo de ${serverOnlineId} (a conta do Zerômetro na PSN)`
+      : "";
+    super(
+      409,
+      "psn_profile_private",
+      `O perfil da PlayStation não mostra os jogos ou os troféus. Em Configurações → Usuários e contas → Privacidade, deixe "Jogos" e "Troféus" como "Qualquer um"${friend}`,
+    );
+  }
+}
+
+/** Sincronizar sem PSN ID ligado. */
+export class PsnNotLinkedError extends AppError {
+  constructor() {
+    super(409, "psn_not_linked", "Conecte seu PSN ID nos Ajustes para sincronizar");
+  }
+}
+
+/**
+ * A credencial da PSN do servidor (o NPSSO que o admin colou) venceu ou foi recusada: só o admin
+ * resolve, colando um novo.
+ */
+export class PsnCredentialError extends AppError {
+  /** 503 quando a credencial guardada parou de valer; 422 quando o admin colou um NPSSO recusado. */
+  constructor(message: string, status: 422 | 503 = 503) {
+    super(status, "psn_credential", message);
   }
 }

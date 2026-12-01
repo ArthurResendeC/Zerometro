@@ -13,7 +13,12 @@ import type { Clock, ServiceContext } from "./services/context";
 import { createFeedsService } from "./services/feeds";
 import { createGamePagesService } from "./services/game-pages";
 import type { IgdbApi } from "./services/igdb";
-import type { AchievementSourceApi, FetchedAchievementSet } from "./services/achievement-sources";
+import type {
+  AchievementSourceApi,
+  FetchedAchievementSet,
+  PsnTrophySource,
+} from "./services/achievement-sources";
+import { createServerPsn, type PsnApi } from "./services/psn";
 import { createAchievementCatalog } from "./services/achievement-catalog";
 import type { RaGameListEntry, RetroAchievementsApi } from "./services/retroachievements";
 import type { SteamOwnedGame, SteamUnlock, SteamUserApi } from "./services/steam/user";
@@ -96,11 +101,14 @@ export function fakeGamePage(
 export function createFakeIgdb(
   catalog: IgdbGameDetails[] = [fakeIgdbGame()],
   feeds: Partial<Record<FeedKey, FeedGame[]>> = {},
+  /** concept da PSN → igdbId (o `external_games` 36 do IGDB). */
+  psnConcepts: Record<number, number> = {},
 ): IgdbApi & {
   calls: {
     getGame: number[];
     getGames: number[][];
     findBySteamAppIds: number[][];
+    findByPsnConceptIds: number[][];
     getGamePage: number[];
     getFeed: FeedKey[];
   };
@@ -109,6 +117,7 @@ export function createFakeIgdb(
     getGame: [] as number[],
     getGames: [] as number[][],
     findBySteamAppIds: [] as number[][],
+    findByPsnConceptIds: [] as number[][],
     getGamePage: [] as number[],
     getFeed: [] as FeedKey[],
   };
@@ -137,6 +146,17 @@ export function createFakeIgdb(
             ? [[steamAppId, summary] as const]
             : [],
         ),
+      );
+    },
+    async findByPsnConceptIds(conceptIds) {
+      calls.findByPsnConceptIds.push(conceptIds);
+      return new Map(
+        conceptIds.flatMap((conceptId) => {
+          const game = catalog.find((g) => g.igdbId === psnConcepts[conceptId]);
+          if (!game) return [];
+          const { timeToBeat: _ttb, steamAppId: _app, ...summary } = game;
+          return [[conceptId, summary] as const];
+        }),
       );
     },
     async getGamePage(igdbId) {
@@ -335,11 +355,22 @@ export function createFakeSteamUser(
 export function createTestCatalog(
   db: Db,
   clock: Pick<Clock, "now"> = createTestClock(),
-  sources: { steam?: AchievementSourceApi; retroachievements?: RetroAchievementsApi } = {},
+  sources: {
+    steam?: AchievementSourceApi;
+    retroachievements?: RetroAchievementsApi;
+    psn?: PsnTrophySource;
+  } = {},
 ) {
   const steam = sources.steam ?? createFakeSource([fakeSteamSet()]);
   const retroachievements = sources.retroachievements ?? createFakeRa();
-  return createAchievementCatalog({ db, clock, steam, retroachievements, onError: () => {} });
+  return createAchievementCatalog({
+    db,
+    clock,
+    steam,
+    retroachievements,
+    psn: sources.psn,
+    onError: () => {},
+  });
 }
 
 /** "Hoje" fixo nos testes (uma quinta-feira). */
@@ -393,6 +424,9 @@ export function rateGut(ctx: ServiceContext, gameId: number, enjoyment: number) 
   return createRating(ctx, gameId, { scores: {}, enjoyment, preset: "default", mode: "gut" });
 }
 
+/** Sem rede nos testes: toda chamada externa não encontrada. */
+const offline = async () => new Response(null, { status: 404 });
+
 /** Token da instância nos testes. */
 export const TEST_TOKEN = "token-de-teste-com-mais-de-32-caracteres";
 /** Senha dos perfis criados nos testes. */
@@ -410,6 +444,8 @@ export async function createTestApp(
     steam?: AchievementSourceApi;
     retroachievements?: RetroAchievementsApi;
     steamUser?: SteamUserApi;
+    /** Padrão: a PSN de verdade sem rede (sem credencial até um teste configurar). */
+    psn?: PsnApi;
     recapImages?: RecapImageRenderer;
   } = {},
 ) {
@@ -425,13 +461,25 @@ export async function createTestApp(
   });
   const feeds = createFeedsService({ db, igdb, clock });
   const gamePages = createGamePagesService({ db, igdb, clock });
-  const achievements = createTestCatalog(db, clock, overrides);
+  const psn = overrides.psn ?? createServerPsn(db, TEST_TOKEN, { fetch: offline });
+  const achievements = createTestCatalog(db, clock, { ...overrides, psn });
   const steamUser = overrides.steamUser ?? createFakeSteamUser();
   // Sem rede nos testes: as capas não carregam e entram as iniciais.
   const recapImages =
     overrides.recapImages ??
     createRecapImageRenderer({ fetch: async () => new Response(null, { status: 404 }) });
-  const deps = { db, auth, igdb, feeds, gamePages, achievements, steamUser, recapImages, clock };
+  const deps = {
+    db,
+    auth,
+    igdb,
+    feeds,
+    gamePages,
+    achievements,
+    steamUser,
+    psn,
+    recapImages,
+    clock,
+  };
   const app = createApp({ ...deps, logRequests: false });
   const root = createRootRoutes(deps);
   /** Mesmo roteamento do Bun.serve (index.ts), sem a SPA. */
@@ -491,6 +539,7 @@ export async function createTestApp(
     gamePages,
     achievements,
     steamUser,
+    psn,
     clock,
     auth,
     cookie,

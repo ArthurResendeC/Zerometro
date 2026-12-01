@@ -21,6 +21,7 @@ import { createSettingsRoutes } from "./routes/settings";
 import { createShopRoutes } from "./routes/shop";
 import { createThemeRoutes } from "./routes/themes";
 import { createAdminThemeRoutes } from "./routes/admin-themes";
+import { createAdminPsnRoutes, createPsnRoutes } from "./routes/psn";
 import { createWalletRoutes } from "./routes/wallet";
 import { createStatsRoutes } from "./routes/stats";
 import { createProfileRoutes } from "./routes/profile";
@@ -33,6 +34,7 @@ import type { Clock } from "./services/context";
 import type { FeedsService } from "./services/feeds";
 import type { GamePagesService } from "./services/game-pages";
 import type { IgdbApi } from "./services/igdb";
+import type { PsnApi } from "./services/psn";
 import type { SteamUserApi } from "./services/steam/user";
 
 export interface AppDeps {
@@ -48,6 +50,8 @@ export interface AppDeps {
   achievements: AchievementCatalog;
   /** Conta Steam de quem usa o app (perfil, desbloqueios e horas) para sincronizar. */
   steamUser: SteamUserApi;
+  /** A PSN pela conta do Zerômetro (credencial que o admin cola), para troféus e horas. */
+  psn: PsnApi;
   /** Imagem do recap para compartilhar (busca as capas no IGDB). */
   recapImages: RecapImageRenderer;
   /** Relógio e fuso do usuário; injetável para testes. */
@@ -98,10 +102,12 @@ export function createApp(deps: AppDeps) {
       .route("/shop", createShopRoutes(deps))
       .route("/themes", createThemeRoutes(deps))
       .route("/steam", createSteamRoutes(deps))
+      .route("/psn", createPsnRoutes(deps))
       .route("/timer", createTimerRoutes(deps))
       .route("/group", createGroupRoutes(deps))
       .route("/me", createMeRoutes(deps))
       .route("/admin/themes", createAdminThemeRoutes(deps))
+      .route("/admin/psn", createAdminPsnRoutes(deps))
       .route("/admin", createAdminRoutes(deps))
   );
 }

@@ -18,6 +18,7 @@ import {
   applySessionToEntry,
   assertDayCapacity,
   assertNotAfterNow,
+  defaultSessionPlatform,
   findLibraryEntry,
   findSessionIdByClientId,
   getSession,
@@ -119,6 +120,7 @@ export function startTimer(ctx: ServiceContext, input: StartTimerInput): StartTi
         playedOn,
         startedAt: startedAt.toISOString(),
         source: "timer",
+        platform: input.platform ?? defaultSessionPlatform(scope, input.gameId),
         clientId: input.clientId ?? null,
       })
       .returning({ id: playSessions.id })

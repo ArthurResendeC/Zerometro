@@ -185,10 +185,10 @@ export async function importSteamGames(
         {
           status,
           platformPlayed: detail.platforms.includes("PC") ? "PC" : null,
-          playtimeSource: "steam",
-          // Sem `steamSyncedAt` de propósito: o jogo conta como "nunca sincronizado", então se
-          // a busca das conquistas parar no meio, a sincronização automática termina.
-          steamMinutes: account?.minutes ?? null,
+          playtimeSource: "accounts",
+          // Sem data de sincronização de propósito (`seedAccountTotal`): se a busca das
+          // conquistas parar no meio, a sincronização automática termina.
+          account: account ? { source: "steam", minutes: account.minutes } : null,
         },
         { source: "steam", appId },
       );

@@ -248,6 +248,16 @@ describe("findBySteamAppIds", () => {
   });
 });
 
+test("findByPsnConceptIds: o mesmo, pela PlayStation Store (fonte 36)", async () => {
+  const { client, queries } = fakeClient({
+    external_games: [{ uid: "10000176", game: 119133 }],
+    games: [{ id: 119133, name: "Elden Ring", game_type: 0 }],
+  });
+  const found = await createIgdbApi(client).findByPsnConceptIds([10000176]);
+  expect(queries[0]!.body).toContain('where external_game_source = 36 & uid = ("10000176")');
+  expect(found.get(10000176)?.name).toBe("Elden Ring");
+});
+
 describe("getFeed", () => {
   const now = new Date("2026-11-19T18:00:00.000Z");
   const nowSec = Math.floor(now.getTime() / 1000);

@@ -1,0 +1,957 @@
+{
+  "_nota": "Exemplo inventado no formato exato do `psn:smoke -- --save` (jogos e concept ids reais; contas, tempos e troféus de mentira). Para usar a sua conta: mise run psn:smoke -- --save",
+  "owner": {
+    "capturedAt": "2026-11-30T12:00:00Z",
+    "profile": {
+      "onlineId": "dono_demo",
+      "accountId": "1000000000000000001",
+      "avatarUrl": null,
+      "plus": true,
+      "trophyLevel": 312
+    },
+    "playedGames": [
+      {
+        "titleId": "PPSA01325_00",
+        "name": "ASTRO BOT",
+        "localizedName": "ASTRO BOT",
+        "imageUrl": "",
+        "localizedImageUrl": "",
+        "category": "ps5_native_game",
+        "service": "none_purchased",
+        "playCount": 38,
+        "concept": {
+          "id": 10002684,
+          "titleIds": ["PPSA01325_00"],
+          "name": "ASTRO BOT",
+          "media": {
+            "audios": [],
+            "videos": [],
+            "images": []
+          }
+        },
+        "media": {},
+        "firstPlayedDateTime": "2026-09-21T20:00:00Z",
+        "lastPlayedDateTime": "2026-11-28T23:00:00Z",
+        "playDuration": "PT21H40M17S"
+      },
+      {
+        "titleId": "PPSA01411_00",
+        "name": "God of War Ragnarök",
+        "localizedName": "God of War Ragnarök",
+        "imageUrl": "",
+        "localizedImageUrl": "",
+        "category": "ps5_native_game",
+        "service": "none_purchased",
+        "playCount": 61,
+        "concept": {
+          "id": 10001850,
+          "titleIds": ["PPSA01411_00"],
+          "name": "God of War Ragnarök",
+          "media": {
+            "audios": [],
+            "videos": [],
+            "images": []
+          }
+        },
+        "media": {},
+        "firstPlayedDateTime": "2026-06-23T20:00:00Z",
+        "lastPlayedDateTime": "2026-11-21T23:00:00Z",
+        "playDuration": "PT48H12M17S"
+      },
+      {
+        "titleId": "PPSA04609_00",
+        "name": "ELDEN RING",
+        "localizedName": "ELDEN RING",
+        "imageUrl": "",
+        "localizedImageUrl": "",
+        "category": "ps5_native_game",
+        "service": "none_purchased",
+        "playCount": 140,
+        "concept": {
+          "id": 10000333,
+          "titleIds": ["PPSA04609_00"],
+          "name": "ELDEN RING",
+          "media": {
+            "audios": [],
+            "videos": [],
+            "images": []
+          }
+        },
+        "media": {},
+        "firstPlayedDateTime": "2025-10-26T20:00:00Z",
+        "lastPlayedDateTime": "2026-10-16T23:00:00Z",
+        "playDuration": "PT126H5M17S"
+      },
+      {
+        "titleId": "PPSA14719_00",
+        "name": "HELLDIVERS™ 2",
+        "localizedName": "HELLDIVERS™ 2",
+        "imageUrl": "",
+        "localizedImageUrl": "",
+        "category": "ps5_native_game",
+        "service": "none_purchased",
+        "playCount": 88,
+        "concept": {
+          "id": 10000657,
+          "titleIds": ["PPSA14719_00"],
+          "name": "HELLDIVERS™ 2",
+          "media": {
+            "audios": [],
+            "videos": [],
+            "images": []
+          }
+        },
+        "media": {},
+        "firstPlayedDateTime": "2026-02-13T20:00:00Z",
+        "lastPlayedDateTime": "2026-11-18T23:00:00Z",
+        "playDuration": "PT41H30M17S"
+      },
+      {
+        "titleId": "PPSA02561_00",
+        "name": "Stray",
+        "localizedName": "Stray",
+        "imageUrl": "",
+        "localizedImageUrl": "",
+        "category": "ps5_native_game",
+        "service": "ps_plus",
+        "playCount": 6,
+        "concept": {
+          "id": 10001114,
+          "titleIds": ["PPSA02561_00"],
+          "name": "Stray",
+          "media": {
+            "audios": [],
+            "videos": [],
+            "images": []
+          }
+        },
+        "media": {},
+        "firstPlayedDateTime": "2025-07-18T20:00:00Z",
+        "lastPlayedDateTime": "2025-08-07T23:00:00Z",
+        "playDuration": "PT7H2M17S"
+      },
+      {
+        "titleId": "PPSA01284_00",
+        "name": "Returnal™",
+        "localizedName": "Returnal™",
+        "imageUrl": "",
+        "localizedImageUrl": "",
+        "category": "ps5_native_game",
+        "service": "ps_plus",
+        "playCount": 19,
+        "concept": {
+          "id": 10000176,
+          "titleIds": ["PPSA01284_00"],
+          "name": "Returnal™",
+          "media": {
+            "audios": [],
+            "videos": [],
+            "images": []
+          }
+        },
+        "media": {},
+        "firstPlayedDateTime": "2025-04-09T20:00:00Z",
+        "lastPlayedDateTime": "2025-05-19T23:00:00Z",
+        "playDuration": "PT14H51M17S"
+      },
+      {
+        "titleId": "CUSA00900_00",
+        "name": "Bloodborne™",
+        "localizedName": "Bloodborne™",
+        "imageUrl": "",
+        "localizedImageUrl": "",
+        "category": "ps4_game",
+        "service": "none_purchased",
+        "playCount": 72,
+        "concept": {
+          "id": 200520,
+          "titleIds": ["CUSA00900_00"],
+          "name": "Bloodborne™",
+          "media": {
+            "audios": [],
+            "videos": [],
+            "images": []
+          }
+        },
+        "media": {},
+        "firstPlayedDateTime": "2022-10-22T20:00:00Z",
+        "lastPlayedDateTime": "2024-06-13T23:00:00Z",
+        "playDuration": "PT60H33M17S"
+      },
+      {
+        "titleId": "PPSA22222_00",
+        "name": "Neva",
+        "localizedName": "Neva",
+        "imageUrl": "",
+        "localizedImageUrl": "",
+        "category": "ps5_native_game",
+        "service": "none_purchased",
+        "playCount": 4,
+        "concept": {
+          "id": 99000001,
+          "titleIds": ["PPSA22222_00"],
+          "name": "Neva",
+          "media": {
+            "audios": [],
+            "videos": [],
+            "images": []
+          }
+        },
+        "media": {},
+        "firstPlayedDateTime": "2026-11-10T20:00:00Z",
+        "lastPlayedDateTime": "2026-11-12T23:00:00Z",
+        "playDuration": "PT6H10M17S"
+      }
+    ],
+    "trophyTitles": [
+      {
+        "npServiceName": "trophy2",
+        "npCommunicationId": "NPWR40000_00",
+        "trophySetVersion": "01.00",
+        "trophyTitleName": "ASTRO BOT",
+        "trophyTitleIconUrl": "",
+        "trophyTitlePlatform": "PS5",
+        "hasTrophyGroups": false,
+        "definedTrophies": {
+          "bronze": 30,
+          "silver": 10,
+          "gold": 4,
+          "platinum": 1
+        },
+        "progress": 100,
+        "earnedTrophies": {
+          "bronze": 30,
+          "silver": 10,
+          "gold": 4,
+          "platinum": 1
+        },
+        "hiddenFlag": false,
+        "lastUpdatedDateTime": "2026-11-28T21:00:00Z"
+      },
+      {
+        "npServiceName": "trophy2",
+        "npCommunicationId": "NPWR40001_00",
+        "trophySetVersion": "01.00",
+        "trophyTitleName": "God of War Ragnarök",
+        "trophyTitleIconUrl": "",
+        "trophyTitlePlatform": "PS5",
+        "hasTrophyGroups": false,
+        "definedTrophies": {
+          "bronze": 26,
+          "silver": 7,
+          "gold": 2,
+          "platinum": 1
+        },
+        "progress": 74,
+        "earnedTrophies": {
+          "bronze": 20,
+          "silver": 5,
+          "gold": 1,
+          "platinum": 0
+        },
+        "hiddenFlag": false,
+        "lastUpdatedDateTime": "2026-11-21T21:00:00Z"
+      },
+      {
+        "npServiceName": "trophy2",
+        "npCommunicationId": "NPWR40002_00",
+        "trophySetVersion": "01.00",
+        "trophyTitleName": "ELDEN RING",
+        "trophyTitleIconUrl": "",
+        "trophyTitlePlatform": "PS4,PS5",
+        "hasTrophyGroups": false,
+        "definedTrophies": {
+          "bronze": 12,
+          "silver": 24,
+          "gold": 5,
+          "platinum": 1
+        },
+        "progress": 61,
+        "earnedTrophies": {
+          "bronze": 10,
+          "silver": 12,
+          "gold": 3,
+          "platinum": 0
+        },
+        "hiddenFlag": false,
+        "lastUpdatedDateTime": "2026-10-16T21:00:00Z"
+      },
+      {
+        "npServiceName": "trophy2",
+        "npCommunicationId": "NPWR40003_00",
+        "trophySetVersion": "01.00",
+        "trophyTitleName": "HELLDIVERS™ 2",
+        "trophyTitleIconUrl": "",
+        "trophyTitlePlatform": "PS5",
+        "hasTrophyGroups": false,
+        "definedTrophies": {
+          "bronze": 26,
+          "silver": 9,
+          "gold": 3,
+          "platinum": 1
+        },
+        "progress": 48,
+        "earnedTrophies": {
+          "bronze": 14,
+          "silver": 4,
+          "gold": 1,
+          "platinum": 0
+        },
+        "hiddenFlag": false,
+        "lastUpdatedDateTime": "2026-11-18T21:00:00Z"
+      },
+      {
+        "npServiceName": "trophy2",
+        "npCommunicationId": "NPWR40004_00",
+        "trophySetVersion": "01.00",
+        "trophyTitleName": "Stray",
+        "trophyTitleIconUrl": "",
+        "trophyTitlePlatform": "PS4,PS5",
+        "hasTrophyGroups": false,
+        "definedTrophies": {
+          "bronze": 16,
+          "silver": 8,
+          "gold": 4,
+          "platinum": 1
+        },
+        "progress": 100,
+        "earnedTrophies": {
+          "bronze": 16,
+          "silver": 8,
+          "gold": 4,
+          "platinum": 1
+        },
+        "hiddenFlag": false,
+        "lastUpdatedDateTime": "2025-08-07T21:00:00Z"
+      },
+      {
+        "npServiceName": "trophy2",
+        "npCommunicationId": "NPWR40005_00",
+        "trophySetVersion": "01.00",
+        "trophyTitleName": "Returnal™",
+        "trophyTitleIconUrl": "",
+        "trophyTitlePlatform": "PS5",
+        "hasTrophyGroups": false,
+        "definedTrophies": {
+          "bronze": 26,
+          "silver": 9,
+          "gold": 3,
+          "platinum": 1
+        },
+        "progress": 22,
+        "earnedTrophies": {
+          "bronze": 7,
+          "silver": 1,
+          "gold": 0,
+          "platinum": 0
+        },
+        "hiddenFlag": false,
+        "lastUpdatedDateTime": "2025-05-19T21:00:00Z"
+      },
+      {
+        "npServiceName": "trophy",
+        "npCommunicationId": "NPWR40006_00",
+        "trophySetVersion": "01.00",
+        "trophyTitleName": "Bloodborne™",
+        "trophyTitleIconUrl": "",
+        "trophyTitlePlatform": "PS4",
+        "hasTrophyGroups": false,
+        "definedTrophies": {
+          "bronze": 21,
+          "silver": 9,
+          "gold": 3,
+          "platinum": 1
+        },
+        "progress": 37,
+        "earnedTrophies": {
+          "bronze": 8,
+          "silver": 3,
+          "gold": 1,
+          "platinum": 0
+        },
+        "hiddenFlag": false,
+        "lastUpdatedDateTime": "2024-06-13T21:00:00Z"
+      }
+    ],
+    "titleLinks": {
+      "PPSA01325_00": "NPWR40000_00",
+      "PPSA01411_00": "NPWR40001_00",
+      "PPSA04609_00": "NPWR40002_00",
+      "PPSA14719_00": "NPWR40003_00",
+      "PPSA02561_00": "NPWR40004_00",
+      "PPSA01284_00": "NPWR40005_00",
+      "CUSA00900_00": "NPWR40006_00"
+    },
+    "trophySets": {
+      "NPWR40000_00": {
+        "npServiceName": "trophy2",
+        "definitions": [
+          {
+            "trophyId": 0,
+            "trophyHidden": false,
+            "trophyType": "platinum",
+            "trophyName": "Mestre dos Bots",
+            "trophyDetail": "Ganhe todos os troféus",
+            "trophyGroupId": "default"
+          },
+          {
+            "trophyId": 1,
+            "trophyHidden": false,
+            "trophyType": "bronze",
+            "trophyName": "Primeiros passos",
+            "trophyDetail": "Termine a primeira fase",
+            "trophyGroupId": "default"
+          },
+          {
+            "trophyId": 2,
+            "trophyHidden": false,
+            "trophyType": "silver",
+            "trophyName": "Resgate em massa",
+            "trophyDetail": "Resgate 150 bots",
+            "trophyGroupId": "default"
+          },
+          {
+            "trophyId": 3,
+            "trophyHidden": false,
+            "trophyType": "gold",
+            "trophyName": "Galáxia completa",
+            "trophyDetail": "Termine todas as galáxias",
+            "trophyGroupId": "default"
+          },
+          {
+            "trophyId": 4,
+            "trophyHidden": true,
+            "trophyType": "gold",
+            "trophyName": "Desafio final",
+            "trophyDetail": "Termine todas as fases de desafio",
+            "trophyGroupId": "default"
+          },
+          {
+            "trophyId": 5,
+            "trophyHidden": false,
+            "trophyType": "silver",
+            "trophyName": "Colecionador",
+            "trophyDetail": "Encontre todas as peças do quebra-cabeça",
+            "trophyGroupId": "default"
+          }
+        ],
+        "earned": [
+          {
+            "trophyId": 0,
+            "trophyHidden": false,
+            "trophyType": "platinum",
+            "earned": true,
+            "earnedDateTime": "2026-11-28T22:00:00Z",
+            "trophyEarnedRate": "21.4",
+            "trophyRare": 2
+          },
+          {
+            "trophyId": 1,
+            "trophyHidden": false,
+            "trophyType": "bronze",
+            "earned": true,
+            "earnedDateTime": "2026-09-21T22:00:00Z",
+            "trophyEarnedRate": "96.1",
+            "trophyRare": 3
+          },
+          {
+            "trophyId": 2,
+            "trophyHidden": false,
+            "trophyType": "silver",
+            "earned": true,
+            "earnedDateTime": "2026-10-21T22:00:00Z",
+            "trophyEarnedRate": "58.3",
+            "trophyRare": 3
+          },
+          {
+            "trophyId": 3,
+            "trophyHidden": false,
+            "trophyType": "gold",
+            "earned": true,
+            "earnedDateTime": "2026-11-21T22:00:00Z",
+            "trophyEarnedRate": "35.0",
+            "trophyRare": 2
+          },
+          {
+            "trophyId": 4,
+            "trophyHidden": true,
+            "trophyType": "gold",
+            "earned": true,
+            "earnedDateTime": "2026-11-27T22:00:00Z",
+            "trophyEarnedRate": "22.8",
+            "trophyRare": 2
+          },
+          {
+            "trophyId": 5,
+            "trophyHidden": false,
+            "trophyType": "silver",
+            "earned": true,
+            "earnedDateTime": "2026-11-25T22:00:00Z",
+            "trophyEarnedRate": "30.2",
+            "trophyRare": 2
+          }
+        ]
+      },
+      "NPWR40001_00": {
+        "npServiceName": "trophy2",
+        "definitions": [
+          {
+            "trophyId": 0,
+            "trophyHidden": false,
+            "trophyType": "platinum",
+            "trophyName": "Lenda",
+            "trophyDetail": "Ganhe todos os troféus",
+            "trophyGroupId": "default"
+          },
+          {
+            "trophyId": 1,
+            "trophyHidden": false,
+            "trophyType": "bronze",
+            "trophyName": "Recomeço",
+            "trophyDetail": "Comece a jornada",
+            "trophyGroupId": "default"
+          },
+          {
+            "trophyId": 2,
+            "trophyHidden": false,
+            "trophyType": "bronze",
+            "trophyName": "Pai e filho",
+            "trophyDetail": "Termine o primeiro reino",
+            "trophyGroupId": "default"
+          },
+          {
+            "trophyId": 3,
+            "trophyHidden": true,
+            "trophyType": "gold",
+            "trophyName": "Fimbulwinter",
+            "trophyDetail": "Termine a história",
+            "trophyGroupId": "default"
+          },
+          {
+            "trophyId": 4,
+            "trophyHidden": false,
+            "trophyType": "silver",
+            "trophyName": "Todas as Valquírias",
+            "trophyDetail": "Derrote todas as Valquírias",
+            "trophyGroupId": "default"
+          },
+          {
+            "trophyId": 5,
+            "trophyHidden": false,
+            "trophyType": "silver",
+            "trophyName": "Corvos de Odin",
+            "trophyDetail": "Destrua todos os corvos",
+            "trophyGroupId": "default"
+          }
+        ],
+        "earned": [
+          {
+            "trophyId": 0,
+            "trophyHidden": false,
+            "trophyType": "platinum",
+            "earned": false,
+            "trophyEarnedRate": "12.6",
+            "trophyRare": 1
+          },
+          {
+            "trophyId": 1,
+            "trophyHidden": false,
+            "trophyType": "bronze",
+            "earned": true,
+            "earnedDateTime": "2026-06-23T22:00:00Z",
+            "trophyEarnedRate": "98.7",
+            "trophyRare": 3
+          },
+          {
+            "trophyId": 2,
+            "trophyHidden": false,
+            "trophyType": "bronze",
+            "earned": true,
+            "earnedDateTime": "2026-07-03T22:00:00Z",
+            "trophyEarnedRate": "91.0",
+            "trophyRare": 3
+          },
+          {
+            "trophyId": 3,
+            "trophyHidden": true,
+            "trophyType": "gold",
+            "earned": true,
+            "earnedDateTime": "2026-10-21T22:00:00Z",
+            "trophyEarnedRate": "51.9",
+            "trophyRare": 3
+          },
+          {
+            "trophyId": 4,
+            "trophyHidden": false,
+            "trophyType": "silver",
+            "earned": false,
+            "trophyEarnedRate": "18.3",
+            "trophyRare": 2
+          },
+          {
+            "trophyId": 5,
+            "trophyHidden": false,
+            "trophyType": "silver",
+            "earned": true,
+            "earnedDateTime": "2026-11-21T22:00:00Z",
+            "trophyEarnedRate": "14.5",
+            "trophyRare": 1
+          }
+        ]
+      }
+    }
+  },
+  "friend": {
+    "capturedAt": "2026-11-30T12:00:00Z",
+    "profile": {
+      "onlineId": "lu_joga",
+      "accountId": "1000000000000000002",
+      "avatarUrl": null,
+      "plus": false,
+      "trophyLevel": 87
+    },
+    "playedGames": [
+      {
+        "titleId": "PPSA04102_00",
+        "name": "FINAL FANTASY VII REBIRTH",
+        "localizedName": "FINAL FANTASY VII REBIRTH",
+        "imageUrl": "",
+        "localizedImageUrl": "",
+        "category": "ps5_native_game",
+        "service": "none_purchased",
+        "playCount": 70,
+        "concept": {
+          "id": 10003999,
+          "titleIds": ["PPSA04102_00"],
+          "name": "FINAL FANTASY VII REBIRTH",
+          "media": {
+            "audios": [],
+            "videos": [],
+            "images": []
+          }
+        },
+        "media": {},
+        "firstPlayedDateTime": "2026-08-02T20:00:00Z",
+        "lastPlayedDateTime": "2026-11-29T23:00:00Z",
+        "playDuration": "PT85H20M17S"
+      },
+      {
+        "titleId": "PPSA01780_00",
+        "name": "Ghost of Tsushima DIRECTOR'S CUT",
+        "localizedName": "Ghost of Tsushima DIRECTOR'S CUT",
+        "imageUrl": "",
+        "localizedImageUrl": "",
+        "category": "ps5_native_game",
+        "service": "none_purchased",
+        "playCount": 45,
+        "concept": {
+          "id": 235227,
+          "titleIds": ["PPSA01780_00"],
+          "name": "Ghost of Tsushima DIRECTOR'S CUT",
+          "media": {
+            "audios": [],
+            "videos": [],
+            "images": []
+          }
+        },
+        "media": {},
+        "firstPlayedDateTime": "2026-02-03T20:00:00Z",
+        "lastPlayedDateTime": "2026-05-14T23:00:00Z",
+        "playDuration": "PT52H44M17S"
+      },
+      {
+        "titleId": "CUSA01433_00",
+        "name": "Rocket League®",
+        "localizedName": "Rocket League®",
+        "imageUrl": "",
+        "localizedImageUrl": "",
+        "category": "ps4_game",
+        "service": "none",
+        "playCount": 900,
+        "concept": {
+          "id": 203715,
+          "titleIds": ["CUSA01433_00"],
+          "name": "Rocket League®",
+          "media": {
+            "audios": [],
+            "videos": [],
+            "images": []
+          }
+        },
+        "media": {},
+        "firstPlayedDateTime": "2021-06-09T20:00:00Z",
+        "lastPlayedDateTime": "2026-11-27T23:00:00Z",
+        "playDuration": "PT310H2M17S"
+      },
+      {
+        "titleId": "PPSA01325_01",
+        "name": "ASTRO's PLAYROOM",
+        "localizedName": "ASTRO's PLAYROOM",
+        "imageUrl": "",
+        "localizedImageUrl": "",
+        "category": "ps5_native_game",
+        "service": "none",
+        "playCount": 5,
+        "concept": {
+          "id": 10000229,
+          "titleIds": ["PPSA01325_01"],
+          "name": "ASTRO's PLAYROOM",
+          "media": {
+            "audios": [],
+            "videos": [],
+            "images": []
+          }
+        },
+        "media": {},
+        "firstPlayedDateTime": "2024-03-05T20:00:00Z",
+        "lastPlayedDateTime": "2024-03-15T23:00:00Z",
+        "playDuration": "PT6H0M17S"
+      },
+      {
+        "titleId": "PPSA03016_00",
+        "name": "Marvel's Spider-Man 2",
+        "localizedName": "Marvel's Spider-Man 2",
+        "imageUrl": "",
+        "localizedImageUrl": "",
+        "category": "ps5_native_game",
+        "service": "ps_plus",
+        "playCount": 21,
+        "concept": {
+          "id": 10002456,
+          "titleIds": ["PPSA03016_00"],
+          "name": "Marvel's Spider-Man 2",
+          "media": {
+            "audios": [],
+            "videos": [],
+            "images": []
+          }
+        },
+        "media": {},
+        "firstPlayedDateTime": "2026-10-01T20:00:00Z",
+        "lastPlayedDateTime": "2026-11-05T23:00:00Z",
+        "playDuration": "PT22H10M17S"
+      }
+    ],
+    "trophyTitles": [
+      {
+        "npServiceName": "trophy2",
+        "npCommunicationId": "NPWR50000_00",
+        "trophySetVersion": "01.00",
+        "trophyTitleName": "FINAL FANTASY VII REBIRTH",
+        "trophyTitleIconUrl": "",
+        "trophyTitlePlatform": "PS5",
+        "hasTrophyGroups": false,
+        "definedTrophies": {
+          "bronze": 40,
+          "silver": 12,
+          "gold": 4,
+          "platinum": 1
+        },
+        "progress": 55,
+        "earnedTrophies": {
+          "bronze": 25,
+          "silver": 6,
+          "gold": 1,
+          "platinum": 0
+        },
+        "hiddenFlag": false,
+        "lastUpdatedDateTime": "2026-11-29T21:00:00Z"
+      },
+      {
+        "npServiceName": "trophy2",
+        "npCommunicationId": "NPWR50001_00",
+        "trophySetVersion": "01.00",
+        "trophyTitleName": "Ghost of Tsushima",
+        "trophyTitleIconUrl": "",
+        "trophyTitlePlatform": "PS4,PS5",
+        "hasTrophyGroups": false,
+        "definedTrophies": {
+          "bronze": 40,
+          "silver": 6,
+          "gold": 4,
+          "platinum": 1
+        },
+        "progress": 81,
+        "earnedTrophies": {
+          "bronze": 34,
+          "silver": 5,
+          "gold": 2,
+          "platinum": 0
+        },
+        "hiddenFlag": false,
+        "lastUpdatedDateTime": "2026-05-14T21:00:00Z"
+      },
+      {
+        "npServiceName": "trophy",
+        "npCommunicationId": "NPWR50002_00",
+        "trophySetVersion": "01.00",
+        "trophyTitleName": "Rocket League®",
+        "trophyTitleIconUrl": "",
+        "trophyTitlePlatform": "PS4",
+        "hasTrophyGroups": false,
+        "definedTrophies": {
+          "bronze": 30,
+          "silver": 8,
+          "gold": 2,
+          "platinum": 1
+        },
+        "progress": 70,
+        "earnedTrophies": {
+          "bronze": 21,
+          "silver": 6,
+          "gold": 1,
+          "platinum": 0
+        },
+        "hiddenFlag": false,
+        "lastUpdatedDateTime": "2026-11-27T21:00:00Z"
+      },
+      {
+        "npServiceName": "trophy2",
+        "npCommunicationId": "NPWR50003_00",
+        "trophySetVersion": "01.00",
+        "trophyTitleName": "ASTRO's PLAYROOM",
+        "trophyTitleIconUrl": "",
+        "trophyTitlePlatform": "PS5",
+        "hasTrophyGroups": false,
+        "definedTrophies": {
+          "bronze": 40,
+          "silver": 5,
+          "gold": 5,
+          "platinum": 1
+        },
+        "progress": 100,
+        "earnedTrophies": {
+          "bronze": 40,
+          "silver": 5,
+          "gold": 5,
+          "platinum": 1
+        },
+        "hiddenFlag": false,
+        "lastUpdatedDateTime": "2024-03-15T21:00:00Z"
+      },
+      {
+        "npServiceName": "trophy2",
+        "npCommunicationId": "NPWR50004_00",
+        "trophySetVersion": "01.00",
+        "trophyTitleName": "Marvel's Spider-Man 2",
+        "trophyTitleIconUrl": "",
+        "trophyTitlePlatform": "PS5",
+        "hasTrophyGroups": false,
+        "definedTrophies": {
+          "bronze": 30,
+          "silver": 10,
+          "gold": 2,
+          "platinum": 1
+        },
+        "progress": 30,
+        "earnedTrophies": {
+          "bronze": 9,
+          "silver": 2,
+          "gold": 0,
+          "platinum": 0
+        },
+        "hiddenFlag": false,
+        "lastUpdatedDateTime": "2026-11-05T21:00:00Z"
+      }
+    ],
+    "titleLinks": {
+      "PPSA04102_00": "NPWR50000_00",
+      "PPSA01780_00": "NPWR50001_00",
+      "CUSA01433_00": "NPWR50002_00",
+      "PPSA01325_01": "NPWR50003_00",
+      "PPSA03016_00": "NPWR50004_00"
+    },
+    "trophySets": {
+      "NPWR50000_00": {
+        "npServiceName": "trophy2",
+        "definitions": [
+          {
+            "trophyId": 0,
+            "trophyHidden": false,
+            "trophyType": "platinum",
+            "trophyName": "Além do destino",
+            "trophyDetail": "Ganhe todos os troféus",
+            "trophyGroupId": "default"
+          },
+          {
+            "trophyId": 1,
+            "trophyHidden": false,
+            "trophyType": "bronze",
+            "trophyName": "Fuga de Nibelheim",
+            "trophyDetail": "Termine o capítulo 1",
+            "trophyGroupId": "default"
+          },
+          {
+            "trophyId": 2,
+            "trophyHidden": false,
+            "trophyType": "silver",
+            "trophyName": "Queen's Blood",
+            "trophyDetail": "Vença um torneio de Queen's Blood",
+            "trophyGroupId": "default"
+          },
+          {
+            "trophyId": 3,
+            "trophyHidden": false,
+            "trophyType": "bronze",
+            "trophyName": "Chocobos selvagens",
+            "trophyDetail": "Capture todos os chocobos",
+            "trophyGroupId": "default"
+          },
+          {
+            "trophyId": 4,
+            "trophyHidden": true,
+            "trophyType": "gold",
+            "trophyName": "Cidade dos Anciões",
+            "trophyDetail": "Termine a história",
+            "trophyGroupId": "default"
+          }
+        ],
+        "earned": [
+          {
+            "trophyId": 0,
+            "trophyHidden": false,
+            "trophyType": "platinum",
+            "earned": false,
+            "trophyEarnedRate": "6.8",
+            "trophyRare": 1
+          },
+          {
+            "trophyId": 1,
+            "trophyHidden": false,
+            "trophyType": "bronze",
+            "earned": true,
+            "earnedDateTime": "2026-08-02T22:00:00Z",
+            "trophyEarnedRate": "88.2",
+            "trophyRare": 3
+          },
+          {
+            "trophyId": 2,
+            "trophyHidden": false,
+            "trophyType": "silver",
+            "earned": true,
+            "earnedDateTime": "2026-10-01T22:00:00Z",
+            "trophyEarnedRate": "33.0",
+            "trophyRare": 2
+          },
+          {
+            "trophyId": 3,
+            "trophyHidden": false,
+            "trophyType": "bronze",
+            "earned": true,
+            "earnedDateTime": "2026-10-31T22:00:00Z",
+            "trophyEarnedRate": "40.4",
+            "trophyRare": 2
+          },
+          {
+            "trophyId": 4,
+            "trophyHidden": true,
+            "trophyType": "gold",
+            "earned": false,
+            "trophyEarnedRate": "38.0",
+            "trophyRare": 2
+          }
+        ]
+      }
+    }
+  }
+}

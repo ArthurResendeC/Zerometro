@@ -16,6 +16,7 @@ import {
   shiftRecap,
 } from "../../shared/recap";
 import type { Records } from "../../shared/stats";
+import { listAccountPlaytimes } from "./account-playtimes";
 import type { UserScope } from "./context";
 import {
   closedSessions,
@@ -29,8 +30,8 @@ import {
 } from "./stats";
 
 const TOP = 5;
-/** Folga ao comparar a base da Steam com as sessões (arredondamentos da sincronização). */
-const STEAM_BASELINE_SLACK_MINUTES = 30;
+/** Folga ao comparar a base das contas com as sessões (arredondamentos da sincronização). */
+const ACCOUNT_BASELINE_SLACK_MINUTES = 30;
 
 interface RecapOptions {
   today: string;
@@ -83,7 +84,7 @@ export function getRecap(scope: UserScope, { today, timeZone, period, date }: Re
 
     bestDay: bestDay(days),
     longestSession: longestSession(scope, from, to),
-    finished: finished.map(({ priorMinutes: _prior, steamMinutes: _steam, ...game }) => game),
+    finished: finished.map(({ undatedMinutes: _undated, ...game }) => game),
     finishedSummary: summary,
     achievements: periodAchievements(scope, from, to, timeZone),
     profile: profile(scope, from, to, timeZone, days, totalMinutes),
@@ -124,12 +125,12 @@ interface PeriodGameRow extends RecapGame {
   /** Última sessão antes do período (null se nunca tinha jogado no Zerômetro). */
   lastBefore: string | null;
   priorMinutes: number | null;
-  /** Total da Steam já contado menos todas as sessões do jogo: o que havia antes da base. */
-  steamBefore: number;
+  /** O que as contas ligadas já tinham antes da primeira sincronização (`beforeMinutes`). */
+  accountsBefore: number;
 }
 
 function periodGames({ db, userId }: UserScope, from: string, to: string): PeriodGameRow[] {
-  return db.all<PeriodGameRow>(sql`
+  const rows = db.all<Omit<PeriodGameRow, "accountsBefore">>(sql`
     select g.id as gameId, g.igdb_id as igdbId, g.name as name, g.cover_image_id as coverImageId,
       sum(s.minutes) as minutes,
       count(distinct s.session_id) as sessions,
@@ -138,11 +139,7 @@ function periodGames({ db, userId }: UserScope, from: string, to: string): Perio
         select max(p.day) from play_session_days p
         where p.user_id = s.user_id and p.game_id = g.id and p.day < ${from}
       ) as lastBefore,
-      e.prior_minutes as priorMinutes,
-      coalesce(e.steam_counted_minutes, 0) - coalesce((
-        select sum(p.minutes) from play_sessions p
-        where p.user_id = s.user_id and p.game_id = g.id and p.minutes is not null
-      ), 0) as steamBefore
+      e.prior_minutes as priorMinutes
     from play_session_days s
     join games g on g.id = s.game_id
     left join library_entries e on e.user_id = s.user_id and e.game_id = g.id
@@ -150,6 +147,19 @@ function periodGames({ db, userId }: UserScope, from: string, to: string): Perio
     group by g.id
     order by minutes desc, g.name
   `);
+  const accounts = listAccountPlaytimes(
+    db,
+    userId,
+    rows.map((row) => row.gameId),
+  );
+  return rows.map((row) =>
+    Object.assign(row, {
+      accountsBefore: (accounts.get(row.gameId) ?? []).reduce(
+        (sum, a) => sum + (a.beforeMinutes ?? 0),
+        0,
+      ),
+    }),
+  );
 }
 
 function toRecapGame({ gameId, igdbId, name, coverImageId, minutes, sessions }: PeriodGameRow) {
@@ -158,13 +168,13 @@ function toRecapGame({ gameId, igdbId, name, coverImageId, minutes, sessions }: 
 
 /**
  * Estreia: a primeira sessão no Zerômetro caiu no período e não havia tempo de antes (nem o
- * informado, nem o que a Steam já tinha na primeira sincronização).
+ * informado, nem o que as contas já tinham na primeira sincronização).
  */
 function isFirstTime(game: PeriodGameRow): boolean {
   return (
     game.lastBefore === null &&
     !game.priorMinutes &&
-    game.steamBefore <= STEAM_BASELINE_SLACK_MINUTES
+    game.accountsBefore <= ACCOUNT_BASELINE_SLACK_MINUTES
   );
 }
 

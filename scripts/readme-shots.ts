@@ -441,7 +441,7 @@ function addFakeSteam(dbPath: string) {
   // Recém-sincronizado: dentro do intervalo, a sincronização automática não roda.
   upsert.run("steam:auto:owner", JSON.stringify({ lastRunAt: now, lastError: null }));
   db.query(
-    "update library_entries set steam_minutes = 860, steam_synced_at = ? where game_id = (select id from games where igdb_id = ?)",
+    "insert into account_playtimes (user_id, game_id, source, minutes, synced_at) select 'owner', id, 'steam', 860, ? from games where igdb_id = ?",
   ).run(now, CELESTE);
   db.close();
 }

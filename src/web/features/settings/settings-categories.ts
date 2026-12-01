@@ -46,17 +46,20 @@ export const settingsCategoryInfo: Record<SettingsCategory, SettingsCategoryInfo
   },
   jogo: {
     label: "Jogo",
-    description: "Aviso de sessão longa e como sai a nota das avaliações.",
+    description:
+      "Aviso de sessão longa, como a biblioteca aparece e como sai a nota das avaliações.",
     Icon: GamepadIcon,
   },
   sincronizacao: {
     label: "Sincronização",
-    description: "A conta da Steam: horas, conquistas e importação de jogos.",
+    description:
+      "As contas da Steam e da PlayStation: horas, conquistas, troféus e importação de jogos.",
     Icon: RefreshIcon,
   },
   admin: {
     label: "Administração",
-    description: "Convites, perfis, o mínimo da ofensiva e os temas oficiais.",
+    description:
+      "Convites, perfis, o mínimo da ofensiva, a PlayStation do servidor e os temas oficiais.",
     Icon: SettingsIcon,
     adminOnly: true,
   },

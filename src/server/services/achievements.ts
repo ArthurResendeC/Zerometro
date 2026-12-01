@@ -15,6 +15,7 @@ import {
   type LinkAchievementSetInput,
   parseSourceGameId,
   type SetAchievementInput,
+  summarizeSets,
 } from "../../shared/achievements";
 import { zonedToInstant } from "../../shared/dates";
 import {
@@ -53,7 +54,7 @@ export function listGameAchievements(
   const linked = linkedSets(scope, gameId);
   for (const set of linked) catalog.refreshIfStale(set);
   const sets = withProgress(scope, linked);
-  return { gameId, sources: catalog.enabled, sets, summary: sumUp(sets) };
+  return { gameId, sources: catalog.enabled, sets, summary: summarizeSets(sets) };
 }
 
 export function linkedSets({ db, userId }: UserScope, gameId: number): AchievementSet[] {
@@ -135,19 +136,6 @@ function summarize(items: AchievementItem[]): AchievementsSummary {
     }
   }
   return summary;
-}
-
-function sumUp(sets: AchievementsSummary[]): AchievementsSummary | null {
-  if (sets.length === 0) return null;
-  return sets.reduce(
-    (acc, s) => ({
-      total: acc.total + s.total,
-      unlocked: acc.unlocked + s.unlocked,
-      points: acc.points + s.points,
-      pointsUnlocked: acc.pointsUnlocked + s.pointsUnlocked,
-    }),
-    { total: 0, unlocked: 0, points: 0, pointsUnlocked: 0 },
-  );
 }
 
 // ---------------------------------------------------------------------------
@@ -287,7 +275,7 @@ export async function linkSet(
   const id = parseSourceGameId(input.source, input.id);
   if (id === null) throw new ValidationError(`Não reconheci um jogo da ${label} em "${input.id}"`);
 
-  const set = await catalog.ensureSet(input.source, String(id));
+  const set = await catalog.ensureSet(input.source, id);
   ctx.db.transaction((tx) => {
     tx.insert(userAchievementSets)
       .values({ userId: ctx.userId, gameId, setId: set.id })

@@ -4,7 +4,12 @@ import { achievementSourceLabels } from "../../shared/achievements";
 import type { Db } from "../db/client";
 import { type AchievementSet, achievementSets, achievements } from "../db/schema";
 import { AchievementSourceNotConfiguredError, NotFoundError } from "../errors";
-import type { AchievementSourceApi, FetchedAchievementSet } from "./achievement-sources";
+import {
+  type AchievementSourceApi,
+  disabledPsnTrophies,
+  type FetchedAchievementSet,
+  type PsnTrophySource,
+} from "./achievement-sources";
 import type { Clock } from "./context";
 import { createKvCache } from "./kv-cache";
 import type { RaGameListEntry, RetroAchievementsApi } from "./retroachievements";
@@ -45,17 +50,41 @@ export interface AchievementCatalogOptions {
   clock: Pick<Clock, "now">;
   steam: AchievementSourceApi;
   retroachievements: RetroAchievementsApi;
+  /** Padrão: desligada. */
+  psn?: PsnTrophySource;
   onError?: (error: unknown, what: string) => void;
 }
+
+/** Steam e RA buscam pelo número; o catálogo trabalha com o id em texto (o da PSN não é número). */
+const byTextId = (api: AchievementSourceApi): PsnTrophySource => ({
+  get enabled() {
+    return api.enabled;
+  },
+  getAchievementSet(externalId) {
+    const id = Number(externalId);
+    return Number.isSafeInteger(id) ? api.getAchievementSet(id) : Promise.resolve(null);
+  },
+});
 
 export function createAchievementCatalog({
   db,
   clock,
   steam,
   retroachievements,
+  psn = disabledPsnTrophies,
   onError = (error, what) => console.error(`Falha ao atualizar ${what}:`, error),
 }: AchievementCatalogOptions): AchievementCatalog {
-  const apis: Record<AchievementSource, AchievementSourceApi> = { steam, retroachievements };
+  /** Todas pelo id em texto (a PSN usa `NPWR12345_00`; Steam e RA, números). */
+  const apis: Record<AchievementSource, PsnTrophySource> = {
+    steam: byTextId(steam),
+    retroachievements: byTextId(retroachievements),
+    psn,
+  };
+  const howToEnable: Record<AchievementSource, string> = {
+    steam: "defina STEAM_WEB_API_KEY",
+    retroachievements: "defina RA_API_KEY",
+    psn: "o admin precisa ligar a conta da PlayStation do servidor",
+  };
   const background = new Set<Promise<unknown>>();
   /** Uma busca em voo por lista: dois cliques em "Ligar" não buscam duas vezes. */
   const inFlight = new Map<string, Promise<AchievementSet>>();
@@ -88,10 +117,7 @@ export function createAchievementCatalog({
     const running = inFlight.get(id);
     if (running) return running;
     const promise = (async () => {
-      const numericId = Number(externalId);
-      const fetched = Number.isSafeInteger(numericId)
-        ? await apis[source].getAchievementSet(numericId)
-        : null;
+      const fetched = await apis[source].getAchievementSet(externalId);
       if (!fetched) {
         throw new NotFoundError(
           `${achievementSourceLabels[source]} não tem conquistas para o jogo ${externalId}`,
@@ -104,7 +130,14 @@ export function createAchievementCatalog({
   }
 
   return {
-    enabled: { steam: steam.enabled, retroachievements: retroachievements.enabled },
+    // Getter: a PSN liga e desliga com o app no ar.
+    get enabled() {
+      return {
+        steam: steam.enabled,
+        retroachievements: retroachievements.enabled,
+        psn: psn.enabled,
+      };
+    },
 
     async ensureSet(source, externalId, options = {}) {
       const stored = find(source, externalId);
@@ -114,7 +147,7 @@ export function createAchievementCatalog({
         if (stored) return stored;
         throw new AchievementSourceNotConfiguredError(
           achievementSourceLabels[source],
-          source === "steam" ? "STEAM_WEB_API_KEY" : "RA_API_KEY",
+          howToEnable[source],
         );
       }
       try {

@@ -1,6 +1,7 @@
 import { isNotNull, and, desc, eq, inArray, isNull, ne, type SQL, sql } from "drizzle-orm";
 import { defaultProgressGoal, displayStateOf, estimateProgress } from "../../shared/completions";
 import {
+  type AccountSource,
   type CompletionType,
   completionTypes,
   type GameStatus,
@@ -9,6 +10,7 @@ import {
   gameStatusLabels,
 } from "../../shared/domain";
 import {
+  type AccountPlaytime,
   type AddToLibraryInput,
   type LibraryItem,
   type LibraryListQuery,
@@ -16,8 +18,10 @@ import {
   type StatusCounts,
   type UpdateLibraryEntryInput,
   type UpdateLibraryEntryResult,
+  syncedPlaytime,
 } from "../../shared/library";
 import {
+  accountPlaytimes,
   achievementSets,
   achievementUnlocks,
   achievements,
@@ -31,6 +35,7 @@ import {
   userAchievementSets,
 } from "../db/schema";
 import { AmbiguousGameError, ConflictError, NotFoundError, ValidationError } from "../errors";
+import { listAccountPlaytimes, seedAccountTotal } from "./account-playtimes";
 import { logActivity } from "./activity";
 import type { DbOrTx } from "../db/client";
 import type { ServiceContext, UserScope } from "./context";
@@ -201,16 +206,16 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
     .groupBy(objectives.gameId)
     .as("goals");
 
-  // Conquistas das listas que cada jogo segue (sem as removidas da fonte).
-  const trophies = db
+  // Conquistas de cada lista que o jogo segue (sem as removidas da fonte)...
+  const setProgress = db
     .select({
-      gameId: userAchievementSets.gameId,
-      total: sql<number>`count(*)`.as("achievements_total"),
-      unlocked: sql<number>`count(${achievementUnlocks.id})`.as("achievements_unlocked"),
-      points: sql<number>`coalesce(sum(${achievements.points}), 0)`.as("achievements_points"),
+      gameId: sql<number>`${userAchievementSets.gameId}`.as("set_game_id"),
+      total: sql<number>`count(*)`.as("set_total"),
+      unlocked: sql<number>`count(${achievementUnlocks.id})`.as("set_unlocked"),
+      points: sql<number>`coalesce(sum(${achievements.points}), 0)`.as("set_points"),
       pointsUnlocked:
         sql<number>`coalesce(sum(case when ${achievementUnlocks.id} is not null then ${achievements.points} end), 0)`.as(
-          "achievements_points_unlocked",
+          "set_points_unlocked",
         ),
     })
     .from(userAchievementSets)
@@ -226,7 +231,23 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
       ),
     )
     .where(eq(userAchievementSets.userId, userId))
-    .groupBy(userAchievementSets.gameId)
+    .groupBy(userAchievementSets.gameId, userAchievementSets.setId)
+    .as("set_progress");
+
+  // ...e o resumo do jogo é o da mais adiantada (`leadingSet`), nunca a soma.
+  const trophies = db
+    .select({
+      gameId: sql<number>`${setProgress.gameId}`.as("trophies_game_id"),
+      total: sql<number>`${setProgress.total}`.as("achievements_total"),
+      unlocked: sql<number>`${setProgress.unlocked}`.as("achievements_unlocked"),
+      points: sql<number>`${setProgress.points}`.as("achievements_points"),
+      pointsUnlocked: sql<number>`${setProgress.pointsUnlocked}`.as("achievements_points_unlocked"),
+      rank: sql<number>`row_number() over (
+        partition by ${setProgress.gameId}
+        order by ${setProgress.unlocked} * 1.0 / ${setProgress.total} desc, ${setProgress.total} desc
+      )`.as("trophies_rank"),
+    })
+    .from(setProgress)
     .as("trophies");
 
   // Jogos que seguem uma lista da Steam (ligada pelo IGDB ou colando a URL da loja).
@@ -268,7 +289,7 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
     .leftJoin(rankedNotes, and(eq(rankedNotes.gameId, games.id), eq(rankedNotes.rank, 1)))
     .leftJoin(done, eq(done.gameId, games.id))
     .leftJoin(goals, eq(goals.gameId, games.id))
-    .leftJoin(trophies, eq(trophies.gameId, games.id))
+    .leftJoin(trophies, and(eq(trophies.gameId, games.id), eq(trophies.rank, 1)))
     .leftJoin(steamLinks, eq(steamLinks.gameId, games.id))
     .where(and(eq(libraryEntries.userId, userId), ...filters))
     // Jogados recentemente primeiro; depois os mexidos por último.
@@ -279,6 +300,12 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
       desc(libraryEntries.id),
     )
     .all();
+
+  const accountsByGame = listAccountPlaytimes(
+    db,
+    userId,
+    rows.map((row) => row.game.id),
+  );
 
   return rows.map((row) => {
     const { game, entry, minutes, sessions, lastPlayedOn, firstPlayedOn } = row;
@@ -298,14 +325,17 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
             lastCompletedOn: row.lastCompletedOn,
           }
         : null;
-    const steamPlaytime =
-      entry.steamMinutes !== null && entry.steamSyncedAt
-        ? { minutes: entry.steamMinutes, syncedAt: entry.steamSyncedAt }
-        : null;
+    const accounts: AccountPlaytime[] = (accountsByGame.get(game.id) ?? []).map(
+      ({ gameId: _game, ...account }) => account,
+    );
+    // Modo contas: o "antes" de cada conta + todas as sessões. Sem nenhuma conta com base ainda
+    // (importada e nunca sincronizada não conta: tem base), vale o modo sessões.
+    const counted = accounts.filter((a) => a.beforeMinutes !== null);
     const minutesPlayed =
-      entry.playtimeSource === "steam" && steamPlaytime
-        ? steamPlaytime.minutes
+      entry.playtimeSource === "accounts" && counted.length > 0
+        ? counted.reduce((sum, a) => sum + (a.beforeMinutes ?? 0), minutes)
         : minutes + entry.priorMinutes;
+    const steamPlaytime = syncedPlaytime({ accounts }, "steam");
     const achievementsSummary = row.achievementsTotal
       ? {
           total: row.achievementsTotal,
@@ -372,7 +402,7 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
       sessionMinutes: minutes,
       priorMinutes: entry.priorMinutes,
       playtimeSource: entry.playtimeSource,
-      steamPlaytime,
+      accounts,
       onSteam,
       sessionsCount: sessions,
       lastPlayedOn: lastPlayedOn ?? null,
@@ -430,8 +460,8 @@ export interface NewLibraryEntry {
   emulatedOn?: string | null;
   priorMinutes?: number;
   playtimeSource?: PlaytimeSource;
-  /** Total na Steam já conhecido (a importação traz da conta). */
-  steamMinutes?: number | null;
+  /** Total já conhecido numa conta (a importação traz): vira o "antes" dela. */
+  account?: { source: AccountSource; minutes: number } | null;
 }
 
 /**
@@ -455,15 +485,13 @@ export function insertLibraryEntry(
       emulatedOn: entry.emulatedOn ?? null,
       priorMinutes: entry.priorMinutes ?? 0,
       playtimeSource: entry.playtimeSource ?? "sessions",
-      steamMinutes: entry.steamMinutes ?? null,
-      // O total que já vem é "antes": só o jogado daqui em diante vira sessão.
-      ...(entry.steamMinutes != null && {
-        steamCountedMinutes: entry.steamMinutes,
-        steamCountedAt: ctx.now.toISOString(),
-      }),
       ...dates,
     })
     .run();
+  // O total que já vem é "antes": só o jogado daqui em diante vira sessão.
+  if (entry.account) {
+    seedAccountTotal(tx, ctx, entry.account.source, game.id, entry.account.minutes);
+  }
   if (entry.status === "finished") ensureCompletion(tx, ctx.userId, game.id, ctx.today);
   logActivity(tx, ctx, "library.add", {
     gameId: game.id,
@@ -480,9 +508,12 @@ export function updateLibraryEntry(
   patch: UpdateLibraryEntryInput,
 ): UpdateLibraryEntryResult {
   const current = getLibraryItem(ctx, gameId);
-  if (patch.playtimeSource === "steam" && !current.steamPlaytime) {
+  if (
+    patch.playtimeSource === "accounts" &&
+    !current.accounts.some((a) => a.beforeMinutes !== null || a.syncedAt !== null)
+  ) {
     throw new ValidationError(
-      `Sincronize "${current.name}" com a Steam antes de usar o tempo jogado de lá`,
+      `Sincronize "${current.name}" com a Steam ou a PlayStation antes de usar o tempo de lá`,
     );
   }
   const dates = applyStatusRules(current, patch, ctx.today);
@@ -576,7 +607,7 @@ export function removeFromLibrary(ctx: ServiceContext, gameId: number): RemovalS
   const summary = previewRemoval(ctx, gameId);
   ctx.db.transaction((tx) => {
     // O jogo continua no cache do IGDB (`games`, compartilhado); saem só os dados do usuário.
-    for (const table of [playSessions, completions, objectives, ratings]) {
+    for (const table of [playSessions, completions, objectives, ratings, accountPlaytimes]) {
       tx.delete(table)
         .where(and(eq(table.userId, ctx.userId), eq(table.gameId, gameId)))
         .run();

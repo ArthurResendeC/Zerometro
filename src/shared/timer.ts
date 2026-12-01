@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { localTimeSchema } from "./dates";
-import type { GameStatus } from "./domain";
+import { type GameStatus, platformNameSchema } from "./domain";
 import { type LogSessionResult, noteSchema } from "./sessions";
 
 // Contrato do timer de sessão (o timer vive no servidor; o cliente só mostra o tempo decorrido).
@@ -46,6 +46,8 @@ export const startTimerSchema = z.object({
   startedAt: instantSchema.optional(),
   /** UUID gerado no aparelho: reenviar não cria outro timer, e o stop/cancel pode apontar para ele. */
   clientId: z.uuid().optional(),
+  /** Onde está jogando; padrão: a da última sessão do jogo ou a do jogo. */
+  platform: platformNameSchema.optional(),
 });
 export type StartTimerInput = z.infer<typeof startTimerSchema>;
 

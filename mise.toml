@@ -165,3 +165,18 @@ description = "Servidor de desenvolvimento com o banco de demonstração recém-
 depends = ["routes:gen", "demo:seed"]
 env = { DATABASE_PATH = "{{config_root}}/data/demo.db" }
 run = "bun --hot src/server/index.ts"
+
+[tasks."psn:smoke"]
+description = "Testa a PSN real com o PSN_NPSSO do .env (ex.: mise run psn:smoke -- <onlineId> --save); issue #12"
+run = "bun scripts/psn-smoke.ts"
+
+[tasks."psn:seed"]
+description = "Recria data/psn-demo.db com a biblioteca e os troféus da PSN importados (exemplo ou captura do psn:smoke)"
+env = { DATABASE_PATH = "{{config_root}}/data/psn-demo.db" }
+run = "bun scripts/seed-psn-demo.ts"
+
+[tasks."psn:demo"]
+description = "Servidor de desenvolvimento com o banco da demo da PSN recém-criado"
+depends = ["routes:gen", "psn:seed"]
+env = { DATABASE_PATH = "{{config_root}}/data/psn-demo.db" }
+run = "bun --hot src/server/index.ts"
