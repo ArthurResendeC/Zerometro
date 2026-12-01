@@ -185,8 +185,9 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
         completionTypes.map((type, rank) => `when '${type}' then ${rank}`).join(" "),
       )} end)`.as("best_rank"),
       count: sql<number>`count(*)`.as("completions"),
-      first: sql<string>`min(${completions.completedOn})`.as("first_completed_on"),
-      last: sql<string>`max(${completions.completedOn})`.as("last_completed_on"),
+      // Entre as conclusões com data (min/max ignoram as sem data).
+      first: sql<string | null>`min(${completions.completedOn})`.as("first_completed_on"),
+      last: sql<string | null>`max(${completions.completedOn})`.as("last_completed_on"),
     })
     .from(completions)
     .where(eq(completions.userId, userId))
@@ -316,15 +317,14 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
       : null;
     const best: CompletionType | null =
       row.bestRank === null ? null : (completionTypes[row.bestRank] ?? null);
-    const completion =
-      best && row.firstCompletedOn && row.lastCompletedOn
-        ? {
-            best,
-            count: row.completions ?? 0,
-            firstCompletedOn: row.firstCompletedOn,
-            lastCompletedOn: row.lastCompletedOn,
-          }
-        : null;
+    const completion = best
+      ? {
+          best,
+          count: row.completions ?? 0,
+          firstCompletedOn: row.firstCompletedOn,
+          lastCompletedOn: row.lastCompletedOn,
+        }
+      : null;
     const accounts: AccountPlaytime[] = (accountsByGame.get(game.id) ?? []).map(
       ({ gameId: _game, ...account }) => account,
     );
@@ -462,6 +462,11 @@ export interface NewLibraryEntry {
   playtimeSource?: PlaytimeSource;
   /** Total já conhecido numa conta (a importação traz): vira o "antes" dela. */
   account?: { source: AccountSource; minutes: number } | null;
+  /**
+   * Quando zerou, se entra como zerado. Padrão: hoje; null = não lembra (a importação: zerou em
+   * algum momento, não no dia em que importou).
+   */
+  finishedOn?: string | null;
 }
 
 /**
@@ -475,7 +480,13 @@ export function insertLibraryEntry(
   entry: NewLibraryEntry,
   log: Record<string, unknown> = {},
 ): void {
-  const dates = applyStatusRules(null, { status: entry.status }, ctx.today);
+  // A conclusão de quem já entra zerado fica no dia de hoje, ou sem data (`finishedOn: null`).
+  const finishedOn = entry.finishedOn === undefined ? ctx.today : entry.finishedOn;
+  const dates = applyStatusRules(
+    null,
+    { status: entry.status, ...(entry.status === "finished" && { finishedAt: finishedOn }) },
+    ctx.today,
+  );
   tx.insert(libraryEntries)
     .values({
       userId: ctx.userId,
@@ -492,7 +503,7 @@ export function insertLibraryEntry(
   if (entry.account) {
     seedAccountTotal(tx, ctx, entry.account.source, game.id, entry.account.minutes);
   }
-  if (entry.status === "finished") ensureCompletion(tx, ctx.userId, game.id, ctx.today);
+  if (entry.status === "finished") ensureCompletion(tx, ctx.userId, game.id, finishedOn);
   logActivity(tx, ctx, "library.add", {
     gameId: game.id,
     name: game.name,
@@ -569,7 +580,12 @@ export function updateLibraryEntry(
       .where(and(eq(libraryEntries.userId, ctx.userId), eq(libraryEntries.gameId, gameId)))
       .run();
     if (patch.status === "finished") {
-      ensureCompletion(tx, ctx.userId, gameId, dates.finishedAt ?? current.finishedAt ?? ctx.today);
+      ensureCompletion(
+        tx,
+        ctx.userId,
+        gameId,
+        dates.finishedAt !== undefined ? dates.finishedAt : current.finishedAt,
+      );
     }
     logActivity(tx, ctx, "library.update", {
       gameId,
@@ -670,7 +686,7 @@ function removeAchievementData(db: DbOrTx, userId: string, gameId: number) {
  * Virar "zerado" sem nenhuma conclusão cria a da história na data de término (o fluxo antigo de
  * "mudar o status para zerado", no site e no `set_status` do MCP). Com conclusão, não duplica.
  */
-function ensureCompletion(db: DbOrTx, userId: string, gameId: number, completedOn: string) {
+function ensureCompletion(db: DbOrTx, userId: string, gameId: number, completedOn: string | null) {
   const existing = db
     .select({ id: completions.id })
     .from(completions)
@@ -688,7 +704,7 @@ interface EntryDates {
 /**
  * Calcula started_at/finished_at a partir da mudança:
  * - virou "jogando" sem data de início → começa hoje
- * - virou "zerado" → termina hoje (ou na data informada)
+ * - virou "zerado" → termina hoje (ou na data informada; `finishedAt: null` = não lembra quando)
  * - saiu de "zerado" → limpa a data de término
  * Datas futuras e término antes do início são rejeitados.
  */
@@ -703,8 +719,10 @@ export function applyStatusRules(
     patch.finishedAt !== undefined ? patch.finishedAt : (current?.finishedAt ?? null);
 
   if ((status === "playing" || status === "endless") && !startedAt) startedAt = today;
-  if (status === "finished") finishedAt ??= today;
-  else finishedAt = null;
+  // Só ao virar zerado, e sem data informada: um zerado sem data continua sem data.
+  if (status === "finished") {
+    if (current?.status !== "finished" && patch.finishedAt === undefined) finishedAt ??= today;
+  } else finishedAt = null;
 
   for (const [label, date] of [
     ["início", startedAt],

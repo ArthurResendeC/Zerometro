@@ -37,7 +37,7 @@ export interface MarkCompletedResult {
 }
 
 /**
- * Registra uma conclusão (padrão: hoje). Não muda o status, a não ser com `moveToFinished`:
+ * Registra uma conclusão (padrão: hoje; `date: null` = sem data). Não muda o status, a não ser com `moveToFinished`:
  * um jogo "jogando" que acabou de ser zerado fica em pós-jogo até o usuário decidir.
  */
 export function markCompleted(
@@ -46,14 +46,16 @@ export function markCompleted(
   input: MarkCompletedInput,
 ): MarkCompletedResult {
   const current = getLibraryItem(ctx, gameId);
-  const completedOn = input.date ?? ctx.today;
-  if (completedOn > ctx.today)
+  // null = não lembra quando (fica sem data, fora das contas por período).
+  const completedOn = input.date === undefined ? ctx.today : input.date;
+  if (completedOn !== null && completedOn > ctx.today)
     throw new ValidationError("A data da conclusão não pode ser no futuro");
 
   const moving = input.moveToFinished === true && current.status !== "finished";
   // Zerou antes do "começou em" (ex.: adicionou como jogando depois de já ter zerado): o início
   // recua para a data da conclusão, como acontece com as sessões.
-  const pullsStart = current.startedAt !== null && completedOn < current.startedAt;
+  const pullsStart =
+    completedOn !== null && current.startedAt !== null && completedOn < current.startedAt;
   const dates = moving
     ? applyStatusRules(
         current,

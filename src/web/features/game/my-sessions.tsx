@@ -335,8 +335,8 @@ function EntryForm({
       const patch = toPatch(value, initial);
       if (Object.keys(patch).length === 0) return;
       await update.mutateAsync(patch);
-      // Zerou (a conclusão da história entra junto) ou abandonou: hora de avaliar.
-      if (patch.status === "finished" || patch.status === "dropped") promptRating();
+      // Abandonou: hora de avaliar (zerar passa pelo "Marcar como zerado", que já pergunta).
+      if (patch.status === "dropped") promptRating();
     },
     onSubmitInvalid: onShow,
   });
@@ -360,11 +360,15 @@ function EntryForm({
                   value={field.state.value}
                   onChange={(e) => field.handleChange(e.target.value as GameStatus)}
                 >
-                  {gameStatuses.map((s) => (
-                    <option key={s} value={s}>
-                      {gameStatusLabels[s]}
-                    </option>
-                  ))}
+                  {/* Zerar é pelo "Marcar como zerado" (tipo, data ou "não me lembro"); o
+                      Zerado só aparece aqui para o jogo que já está nele. */}
+                  {gameStatuses
+                    .filter((s) => s !== "finished" || initial.status === "finished")
+                    .map((s) => (
+                      <option key={s} value={s}>
+                        {gameStatusLabels[s]}
+                      </option>
+                    ))}
                 </NativeSelect>
               </div>
             )}

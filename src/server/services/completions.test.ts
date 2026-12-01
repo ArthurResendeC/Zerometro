@@ -108,6 +108,40 @@ describe("markCompleted", () => {
     expect(completionRows()).toEqual([{ type: "extras", completedOn: "2026-11-18" }]);
   });
 
+  test("sem data (não lembra quando): fica null e vai para o fim da lista", async () => {
+    const gameId = await add("backlog");
+    markCompleted(ctx, gameId, { type: "main", date: null });
+    const { completion, item } = markCompleted(ctx, gameId, { type: "full", date: "2026-01-05" });
+
+    expect(completion.completedOn).toBe("2026-01-05");
+    expect(item.completion).toEqual({
+      best: "full",
+      count: 2,
+      firstCompletedOn: "2026-01-05",
+      lastCompletedOn: "2026-01-05",
+    });
+    expect(listCompletions(ctx, gameId).map((c) => c.completedOn)).toEqual(["2026-01-05", null]);
+  });
+
+  test("sem data com moveToFinished: zerado sem data de término, e continua assim", async () => {
+    const gameId = await add("backlog");
+
+    const { item } = markCompleted(ctx, gameId, {
+      type: "main",
+      date: null,
+      moveToFinished: true,
+    });
+
+    expect(item).toMatchObject({
+      status: "finished",
+      finishedAt: null,
+      completion: { best: "main", count: 1, firstCompletedOn: null, lastCompletedOn: null },
+    });
+    // Editar outro campo não inventa a data de hoje.
+    const after = updateLibraryEntry(ctx, gameId, { notes: "Zerei na época do PS4" }).item;
+    expect(after.finishedAt).toBeNull();
+  });
+
   test("jogo fora da biblioteca → 404", () => {
     expect(() => markCompleted(ctx, 999, { type: "main" })).toThrow(NotFoundError);
   });
@@ -133,6 +167,13 @@ describe("status zerado e conclusões", () => {
 
     expect(completionRows()).toEqual([{ type: "full", completedOn: "2026-10-01" }]);
     expect(item.completion?.best).toBe("full");
+  });
+
+  test("virar zerado com finishedAt null cria a conclusão sem data", async () => {
+    const gameId = await add("backlog");
+    const { item } = updateLibraryEntry(ctx, gameId, { status: "finished", finishedAt: null });
+    expect(item.finishedAt).toBeNull();
+    expect(completionRows()).toEqual([{ type: "main", completedOn: null }]);
   });
 
   test("adicionar já como zerado cria a conclusão de hoje", async () => {

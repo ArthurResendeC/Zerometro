@@ -273,4 +273,15 @@ describe("importar", () => {
     const preview = await previewPsnImport(ctx, deps);
     expect(preview.candidates.find((c) => c.conceptId === 2)?.ignored).toBe(true);
   });
+
+  test("importado como zerado: a conclusão entra sem data (não zerou hoje)", async () => {
+    await link();
+    await importPsnGames(ctx, deps, { games: [{ conceptId: P5R_CONCEPT, status: "finished" }] });
+    const p5r = listLibrary(ctx).find((g) => g.name === "Persona 5 Royal")!;
+    expect(p5r).toMatchObject({
+      status: "finished",
+      finishedAt: null,
+      completion: { best: "main", count: 1, firstCompletedOn: null, lastCompletedOn: null },
+    });
+  });
 });

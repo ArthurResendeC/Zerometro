@@ -305,6 +305,8 @@ function ImportForm({
         <DialogFooter className="items-center gap-y-2">
           <p className="text-xs text-muted-foreground sm:mr-auto">
             Os desmarcados ficam ignorados e não vêm marcados da próxima vez.
+            {[...selection.values()].includes("finished") &&
+              " Os zerados entram sem data de conclusão: não contam como zerados neste mês."}
           </p>
           <Button onClick={submit} disabled={selection.size === 0}>
             {selection.size === 0

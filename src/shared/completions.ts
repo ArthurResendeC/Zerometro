@@ -15,8 +15,8 @@ export interface CompletionItem {
   id: number;
   gameId: number;
   type: CompletionType;
-  /** YYYY-MM-DD no fuso do usuário. */
-  completedOn: string;
+  /** YYYY-MM-DD no fuso do usuário; null = não lembra quando. */
+  completedOn: string | null;
   note: string | null;
   createdAt: string;
 }
@@ -26,8 +26,9 @@ export interface CompletionSummary {
   /** A maior conclusão: 100% > história + extras > história. */
   best: CompletionType;
   count: number;
-  firstCompletedOn: string;
-  lastCompletedOn: string;
+  /** Entre as conclusões com data; null se nenhuma tem data. */
+  firstCompletedOn: string | null;
+  lastCompletedOn: string | null;
 }
 
 /** O que aparece para o usuário: o status, ou "pós-jogo" (jogando um jogo já zerado). */
@@ -46,8 +47,8 @@ export const completionIdParamSchema = z.object({ id: z.coerce.number().int().po
 
 export const markCompletedSchema = z.object({
   type: completionTypeSchema,
-  /** Padrão: hoje no fuso do usuário. */
-  date: isoDateSchema.optional(),
+  /** Padrão: hoje no fuso do usuário; null = não lembra quando. */
+  date: isoDateSchema.nullish(),
   note: z.string().trim().max(500).nullish(),
   /**
    * Também move o jogo para Zerados. Sem isso, o status não muda: um jogo "jogando" com

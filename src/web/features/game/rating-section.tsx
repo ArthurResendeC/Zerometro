@@ -22,7 +22,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RatingRadar } from "@/features/rating/rating-radar";
 import { useRatingDrafts } from "@/features/rating/rating-draft-store";
-import { formatDate } from "@/lib/format";
+import { formatCompletion, formatDate } from "@/lib/format";
 import { completionsQuery, gameRatingsQuery, useDeleteRating } from "@/lib/queries";
 
 // Seção "Avaliação" da página do jogo: a avaliação atual (radar, as três notas, review), o
@@ -38,7 +38,7 @@ export function RatingSection({ item }: { item: LibraryItem }) {
   const [latest, ...previous] = ratings.data ?? [];
   const completionLabel = (id: number | null) => {
     const found = id === null ? undefined : completions.find((c) => c.id === id);
-    return found ? `${completionTypeLabels[found.type]} em ${formatDate(found.completedOn)}` : null;
+    return found ? formatCompletion(completionTypeLabels[found.type], found.completedOn) : null;
   };
 
   return (

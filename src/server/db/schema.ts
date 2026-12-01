@@ -356,8 +356,11 @@ export const completions = sqliteTable(
       .notNull()
       .references(() => games.id, { onDelete: "cascade" }),
     type: text("type", { enum: completionTypes }).notNull(),
-    /** Dia (no fuso do usuário) em que zerou. */
-    completedOn: text("completed_on").notNull(),
+    /**
+     * Dia (no fuso do usuário) em que zerou; null = não lembra quando (ex.: zerado há anos e
+     * importado da Steam/PlayStation). Sem data, a conclusão não entra nas contas por período.
+     */
+    completedOn: text("completed_on"),
     note: text("note"),
     createdAt: createdAt(),
   },

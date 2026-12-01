@@ -38,8 +38,9 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { formatDate } from "@/lib/format";
+import { formatCompletion, formatDate } from "@/lib/format";
 import { completionsQuery, useMarkCompleted, useRemoveCompletion } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { useRatePrompt } from "@/features/rating/use-rate-prompt";
@@ -93,7 +94,7 @@ export function CompletionsSection({
                     {completionTypeLabels[completion.type]}
                     <span className="text-muted-foreground">
                       {" "}
-                      · {formatDate(completion.completedOn)}
+                      · {completion.completedOn ? formatDate(completion.completedOn) : "sem data"}
                     </span>
                   </p>
                   {completion.note && (
@@ -103,7 +104,10 @@ export function CompletionsSection({
                 <RemoveCompletionButton
                   gameId={item.gameId}
                   id={completion.id}
-                  label={`${completionTypeLabels[completion.type]} em ${formatDate(completion.completedOn)}`}
+                  label={formatCompletion(
+                    completionTypeLabels[completion.type],
+                    completion.completedOn,
+                  )}
                 />
               </li>
             ))}
@@ -191,12 +195,13 @@ function CompleteForm({
   const [today] = useState(() => todayIn());
 
   const form = useForm({
-    defaultValues: { type: initialType, date: today, note: "" },
+    defaultValues: { type: initialType, date: today, unknownDate: false, note: "" },
     onSubmitMeta: { moveToFinished: false } as SubmitMeta,
     onSubmit: async ({ value, meta }) => {
       await mark.mutateAsync({
         type: value.type,
-        date: value.date,
+        // Sem data: zerou em algum momento, sem inventar um dia (fica fora das estatísticas).
+        date: value.unknownDate ? null : value.date,
         note: value.note.trim() || null,
         moveToFinished: meta.moveToFinished,
       });
@@ -256,21 +261,57 @@ function CompleteForm({
         )}
       </form.Field>
 
-      <form.Field name="date" validators={{ onSubmit: dateField({ max: today }) }}>
-        {(field) => (
+      <form.Subscribe selector={(s) => s.values.unknownDate}>
+        {(unknownDate) => (
           <div className="space-y-2">
-            <Label htmlFor="completion-date">Quando</Label>
-            <DateInput
-              id="completion-date"
-              max={today}
-              value={field.state.value}
-              onChange={field.handleChange}
-              aria-invalid={field.state.meta.errors.length > 0}
-            />
-            <FieldErrors errors={field.state.meta.errors} />
+            <div className="flex items-center justify-between gap-4">
+              <Label htmlFor="completion-date">Quando</Label>
+              <form.Field name="unknownDate">
+                {(field) => (
+                  <div className="flex items-center gap-2">
+                    <Label htmlFor="completion-unknown-date" className="font-normal">
+                      Não me lembro
+                    </Label>
+                    <Switch
+                      id="completion-unknown-date"
+                      checked={field.state.value}
+                      onCheckedChange={field.handleChange}
+                    />
+                  </div>
+                )}
+              </form.Field>
+            </div>
+            <form.Field
+              name="date"
+              validators={{
+                onSubmit: ({ value, fieldApi }) =>
+                  fieldApi.form.getFieldValue("unknownDate")
+                    ? undefined
+                    : dateField({ max: today }).safeParse(value).error?.issues[0]?.message,
+              }}
+            >
+              {(field) =>
+                unknownDate ? (
+                  <p className="text-sm text-muted-foreground">
+                    Fica sem data e não entra nas estatísticas de nenhum mês ou ano.
+                  </p>
+                ) : (
+                  <>
+                    <DateInput
+                      id="completion-date"
+                      max={today}
+                      value={field.state.value}
+                      onChange={field.handleChange}
+                      aria-invalid={field.state.meta.errors.length > 0}
+                    />
+                    <FieldErrors errors={field.state.meta.errors} />
+                  </>
+                )
+              }
+            </form.Field>
           </div>
         )}
-      </form.Field>
+      </form.Subscribe>
 
       <form.Field name="note" validators={{ onSubmit: z.string().max(500) }}>
         {(field) => (

@@ -116,7 +116,11 @@ const playingNow = (scope: UserScope): GroupGameRef | null => {
 function completionCounts({ db, userId }: UserScope, from: string, to: string) {
   const firstOf = (types?: "full") =>
     db
-      .select({ gameId: completions.gameId, first: min(completions.completedOn) })
+      // Sem data conta como antes de tudo: um jogo zerado sem data não é "zerado no período".
+      .select({
+        gameId: completions.gameId,
+        first: min(sql<string>`coalesce(${completions.completedOn}, '')`),
+      })
       .from(completions)
       .where(and(eq(completions.userId, userId), types ? eq(completions.type, types) : undefined))
       .groupBy(completions.gameId)
@@ -335,7 +339,8 @@ export function getMemberProfile(ctx: ServiceContext, handle: string): GroupMemb
             completedOn: completions.completedOn,
           })
           .from(completions)
-          .where(eq(completions.userId, member.userId))
+          // Sem data não é "recente".
+          .where(and(eq(completions.userId, member.userId), isNotNull(completions.completedOn)))
           .orderBy(desc(completions.completedOn), desc(completions.id))
           .all()
           // Um jogo por vez na lista, com a conclusão mais recente (o 100% depois da história).
@@ -343,7 +348,9 @@ export function getMemberProfile(ctx: ServiceContext, handle: string): GroupMemb
           .slice(0, PROFILE_GAMES)
           .flatMap((row) => {
             const item = byGameId.get(row.gameId);
-            return item ? [{ ...game(item), completedOn: row.completedOn, type: row.type }] : [];
+            return item && row.completedOn
+              ? [{ ...game(item), completedOn: row.completedOn, type: row.type }]
+              : [];
           })
       );
     }),

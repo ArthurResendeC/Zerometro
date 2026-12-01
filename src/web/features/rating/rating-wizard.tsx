@@ -36,7 +36,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { XpBar } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
-import { formatDate } from "@/lib/format";
+import { formatCompletion } from "@/lib/format";
 import { useUpdateSettings } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import {
@@ -329,7 +329,7 @@ function IntroStep({
             >
               {completions.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {completionTypeLabels[c.type]} em {formatDate(c.completedOn)}
+                  {formatCompletion(completionTypeLabels[c.type], c.completedOn)}
                 </option>
               ))}
               <option value="">Nenhum em especial</option>

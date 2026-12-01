@@ -12,6 +12,14 @@ export function formatHoursFromSeconds(seconds: number): string {
   return `${hoursFormat.format(seconds / 3600)}h`;
 }
 
+/**
+ * "História em 19/11/2026", ou "História (sem data)" para a conclusão de quem não lembra quando
+ * zerou.
+ */
+export function formatCompletion(typeLabel: string, completedOn: string | null): string {
+  return completedOn ? `${typeLabel} em ${formatDate(completedOn)}` : `${typeLabel} (sem data)`;
+}
+
 /** "2026-11-19" → "19/11/2026": toda data exibida ao usuário passa por aqui. */
 export function formatDate(isoDate: string): string {
   const [year, month, day] = isoDate.split("-");

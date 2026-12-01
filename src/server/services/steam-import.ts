@@ -186,6 +186,8 @@ export async function importSteamGames(
           status,
           platformPlayed: detail.platforms.includes("PC") ? "PC" : null,
           playtimeSource: "accounts",
+          // Zerado na importação: zerou em algum momento, não hoje (a conclusão fica sem data).
+          finishedOn: null,
           // Sem data de sincronização de propósito (`seedAccountTotal`): se a busca das
           // conquistas parar no meio, a sincronização automática termina.
           account: account ? { source: "steam", minutes: account.minutes } : null,

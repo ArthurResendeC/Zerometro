@@ -81,7 +81,7 @@ export interface GroupLeaderboard {
 export interface GroupMemberGame extends GroupGameRef {
   status: GameStatus;
   minutesPlayed: number;
-  completion: { best: CompletionType; lastCompletedOn: string } | null;
+  completion: { best: CompletionType; lastCompletedOn: string | null } | null;
   rating: number | null;
 }
 
@@ -159,7 +159,7 @@ export interface GroupGameEntry {
   member: GroupMember;
   status: GameStatus;
   minutesPlayed: number;
-  completion: { best: CompletionType; lastCompletedOn: string } | null;
+  completion: { best: CompletionType; lastCompletedOn: string | null } | null;
   rating: number | null;
   achievements: AchievementsSummary | null;
 }

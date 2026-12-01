@@ -367,6 +367,22 @@ describe("recordes e zerados", () => {
     expect(last.finishedSummary).toEqual({ games: 1, replays: 0, full: 0 });
   });
 
+  test("conclusão sem data não entra em nenhum período e faz do próximo um replay", () => {
+    // Persona: zerado sem data (importado), e zerado de novo em março.
+    markCompleted(ctx, persona, { type: "main", date: null, moveToFinished: true });
+    markCompleted(ctx, persona, { type: "main", date: "2026-03-01" });
+    // Undertale: só sem data.
+    markCompleted(ctx, undertale, { type: "main", date: null });
+
+    const r = getRecords(ctx, { today: TEST_TODAY, year: 2026 });
+
+    expect(r.finished.map((g) => [g.name, g.completedOn, g.replays])).toEqual([
+      ["Persona 5 Royal", "2026-03-01", 1],
+    ]);
+    expect(r.finishedSummary).toEqual({ games: 1, replays: 1, full: 0 });
+    expect(r.finishedByMonth.reduce((sum, m) => sum + m.count, 0)).toBe(1);
+  });
+
   test("ritmo usa o tempo jogado até a primeira conclusão, sem o pós-jogo", () => {
     updateLibraryEntry(ctx, persona, { priorMinutes: 3400 });
     play("2026-11-01", 600);

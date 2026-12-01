@@ -63,8 +63,13 @@ export function getTimeline(
     )
     .orderBy(asc(completions.completedOn), asc(completions.id))
     .all();
-  for (const { gameId, ...completion } of completionRows) {
-    completionsByGame.set(gameId, [...(completionsByGame.get(gameId) ?? []), completion]);
+  // O filtro por período já deixa de fora as sem data.
+  for (const { gameId, completedOn, type } of completionRows) {
+    if (completedOn === null) continue;
+    completionsByGame.set(gameId, [
+      ...(completionsByGame.get(gameId) ?? []),
+      { completedOn, type },
+    ]);
   }
 
   const games: TimelineGame[] = [];

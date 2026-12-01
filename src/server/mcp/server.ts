@@ -1343,11 +1343,14 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Zerei",
       description:
-        'Registra que o usuário zerou um jogo: type main = história ("zerei o Persona"), extras = história + extras, full = 100%/platina ("platinei", "fiz 100%"). Replays viram outra conclusão. Não muda o status por padrão: um jogo em "jogando" fica em pós-jogo ("zerei o Ocarina mas vou continuar jogando"). Se o usuário disser que terminou de vez, passe move_to_finished: true; se não ficar claro, registre e pergunte. Data padrão: hoje (YYYY-MM-DD, nunca no futuro).',
+        'Registra que o usuário zerou um jogo: type main = história ("zerei o Persona"), extras = história + extras, full = 100%/platina ("platinei", "fiz 100%"). Replays viram outra conclusão. Não muda o status por padrão: um jogo em "jogando" fica em pós-jogo ("zerei o Ocarina mas vou continuar jogando"). Se o usuário disser que terminou de vez, passe move_to_finished: true; se não ficar claro, registre e pergunte. Data padrão: hoje (YYYY-MM-DD, nunca no futuro). Se o usuário não lembrar quando zerou ("zerei há anos", "não lembro quando"), passe date: null: a conclusão fica sem data, fora das estatísticas por período; não invente uma data.',
       inputSchema: z.object({
         game: gameRefSchema,
         type: completionTypeSchema.default("main"),
-        date: isoDateSchema.optional().describe("Quando zerou (YYYY-MM-DD); padrão hoje"),
+        date: isoDateSchema
+          .nullable()
+          .optional()
+          .describe("Quando zerou (YYYY-MM-DD); padrão hoje; null = não lembra quando"),
         note: z.string().trim().max(500).optional().describe("Ex.: final verdadeiro, NG+"),
         move_to_finished: z
           .boolean()
@@ -1726,7 +1729,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Importar jogos da Steam",
       description:
-        "Põe na biblioteca jogos da conta Steam do usuário (os appIds vêm de list_steam_import). Eles entram com o tempo da Steam como tempo jogado (playtimeSource accounts) e com as conquistas já sincronizadas (pode levar alguns segundos por jogo). Sem status, vale o sugerido. ignore guarda appIds que o usuário não quer (somem de list_steam_import). Os que já estão na biblioteca, saíram da conta ou o IGDB não conhece voltam em skipped, com o motivo.",
+        "Põe na biblioteca jogos da conta Steam do usuário (os appIds vêm de list_steam_import). Eles entram com o tempo da Steam como tempo jogado (playtimeSource accounts) e com as conquistas já sincronizadas (pode levar alguns segundos por jogo). Sem status, vale o sugerido. Com status finished, a conclusão da história entra sem data (zerou em algum momento, não hoje). ignore guarda appIds que o usuário não quer (somem de list_steam_import). Os que já estão na biblioteca, saíram da conta ou o IGDB não conhece voltam em skipped, com o motivo.",
       inputSchema: z.object({
         games: z
           .array(
@@ -1887,7 +1890,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Importar jogos da PlayStation",
       description:
-        "Põe na biblioteca jogos da conta PSN do usuário (os conceptIds vêm de list_psn_import). Eles entram com as horas da PSN como tempo jogado (playtimeSource accounts) e na plataforma em que foram jogados; os troféus chegam numa sincronização que começa logo depois (a tool espera até 20s; se não acabar, acompanhe com sync_psn progress: true). Sem status, vale o sugerido. ignore guarda conceptIds que o usuário não quer (somem de list_psn_import). Os que já estão na biblioteca, saíram da conta ou o IGDB não conhece voltam em skipped, com o motivo.",
+        "Põe na biblioteca jogos da conta PSN do usuário (os conceptIds vêm de list_psn_import). Eles entram com as horas da PSN como tempo jogado (playtimeSource accounts) e na plataforma em que foram jogados; os troféus chegam numa sincronização que começa logo depois (a tool espera até 20s; se não acabar, acompanhe com sync_psn progress: true). Sem status, vale o sugerido. Com status finished, a conclusão da história entra sem data (zerou em algum momento, não hoje). ignore guarda conceptIds que o usuário não quer (somem de list_psn_import). Os que já estão na biblioteca, saíram da conta ou o IGDB não conhece voltam em skipped, com o motivo.",
       inputSchema: z.object({
         games: z
           .array(

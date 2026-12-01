@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, isNotNull, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
 import { completionRank } from "../../shared/completions";
 import { addDays, diffInDays, startOfWeek, zonedParts } from "../../shared/dates";
 import { sessionLengthBuckets } from "../../shared/stats";
@@ -322,7 +322,7 @@ export function activeYears({ db, userId }: UserScope, currentYear: number): num
     where ${playSessionDays.userId} = ${userId}
     union
     select substr(${completions.completedOn}, 1, 4) from ${completions}
-    where ${completions.userId} = ${userId}
+    where ${completions.userId} = ${userId} and ${completions.completedOn} is not null
     union
     select substr(${libraryEntries.acquiredOn}, 1, 4) from ${libraryEntries}
     where ${libraryEntries.userId} = ${userId} and ${libraryEntries.acquiredOn} is not null
@@ -507,7 +507,14 @@ export function finishedInPeriod(scope: UserScope, from: string, to: string) {
       completedOn: completions.completedOn,
     })
     .from(completions)
-    .where(and(eq(completions.userId, scope.userId), lte(completions.completedOn, to)))
+    // As sem data vêm primeiro (null é o menor no SQLite): contam como zeradas antes de tudo,
+    // então um replay com data depois delas não é a primeira vez.
+    .where(
+      and(
+        eq(completions.userId, scope.userId),
+        or(isNull(completions.completedOn), lte(completions.completedOn, to)),
+      ),
+    )
     .orderBy(asc(completions.completedOn), asc(completions.id))
     .all();
 
@@ -525,7 +532,7 @@ export function finishedInPeriod(scope: UserScope, from: string, to: string) {
     const before = reached.get(row.gameId);
     reached.set(row.gameId, Math.max(before ?? -1, rank));
     const item = items.get(row.gameId);
-    if (row.completedOn < from || !item) continue;
+    if (row.completedOn === null || row.completedOn < from || !item) continue;
 
     const isReplay = before !== undefined && rank <= before;
     if (isReplay) replays++;
