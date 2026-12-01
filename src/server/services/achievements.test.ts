@@ -170,12 +170,28 @@ describe("linkSet / listGameAchievements", () => {
     expect(ctx.db.select().from(activityLog).all().at(-1)?.action).toBe("achievements.link");
   });
 
-  test("Steam + RA no mesmo jogo somam no resumo (pontos só do RA)", async () => {
+  test("Steam + RA no mesmo jogo: o resumo é o da lista mais adiantada, não a soma", async () => {
     await linkSet(ctx, catalog, metroid, { source: "retroachievements", id: "1446" });
     const result = await linkSet(ctx, catalog, metroid, { source: "steam", id: "1687950" });
 
     expect(result.sets.map((s) => s.source)).toEqual(["retroachievements", "steam"]);
-    expect(result.summary).toEqual({ total: 5, unlocked: 0, points: 15, pointsUnlocked: 0 });
+    // Empate (nenhuma feita): vale a maior.
+    expect(result.summary).toEqual({ total: 3, unlocked: 0, points: 0, pointsUnlocked: 0 });
+    expect(getLibraryItem(ctx, metroid).achievements).toEqual(result.summary);
+
+    const ra = result.sets[0]!;
+    const one = setAchievementUnlocked(ctx, catalog, metroid, ra.achievements[0]!.id, {
+      unlocked: true,
+    });
+    expect(one.summary).toMatchObject({ total: 2, unlocked: 1 });
+    expect(getLibraryItem(ctx, metroid).achievements).toEqual(one.summary);
+
+    // Fechar uma lista fecha o jogo, mesmo com a outra pela metade.
+    const done = setAchievementUnlocked(ctx, catalog, metroid, ra.achievements[1]!.id, {
+      unlocked: true,
+    });
+    expect(done).toMatchObject({ allDoneNow: true, summary: { total: 2, unlocked: 2 } });
+    expect(getLibraryItem(ctx, metroid).progressDone).toBe(true);
   });
 
   test("ligar de novo não duplica", async () => {

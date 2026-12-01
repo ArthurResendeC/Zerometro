@@ -201,16 +201,16 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
     .groupBy(objectives.gameId)
     .as("goals");
 
-  // Conquistas das listas que cada jogo segue (sem as removidas da fonte).
-  const trophies = db
+  // Conquistas de cada lista que o jogo segue (sem as removidas da fonte)...
+  const setProgress = db
     .select({
-      gameId: userAchievementSets.gameId,
-      total: sql<number>`count(*)`.as("achievements_total"),
-      unlocked: sql<number>`count(${achievementUnlocks.id})`.as("achievements_unlocked"),
-      points: sql<number>`coalesce(sum(${achievements.points}), 0)`.as("achievements_points"),
+      gameId: sql<number>`${userAchievementSets.gameId}`.as("set_game_id"),
+      total: sql<number>`count(*)`.as("set_total"),
+      unlocked: sql<number>`count(${achievementUnlocks.id})`.as("set_unlocked"),
+      points: sql<number>`coalesce(sum(${achievements.points}), 0)`.as("set_points"),
       pointsUnlocked:
         sql<number>`coalesce(sum(case when ${achievementUnlocks.id} is not null then ${achievements.points} end), 0)`.as(
-          "achievements_points_unlocked",
+          "set_points_unlocked",
         ),
     })
     .from(userAchievementSets)
@@ -226,7 +226,23 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
       ),
     )
     .where(eq(userAchievementSets.userId, userId))
-    .groupBy(userAchievementSets.gameId)
+    .groupBy(userAchievementSets.gameId, userAchievementSets.setId)
+    .as("set_progress");
+
+  // ...e o resumo do jogo é o da mais adiantada (`leadingSet`), nunca a soma.
+  const trophies = db
+    .select({
+      gameId: sql<number>`${setProgress.gameId}`.as("trophies_game_id"),
+      total: sql<number>`${setProgress.total}`.as("achievements_total"),
+      unlocked: sql<number>`${setProgress.unlocked}`.as("achievements_unlocked"),
+      points: sql<number>`${setProgress.points}`.as("achievements_points"),
+      pointsUnlocked: sql<number>`${setProgress.pointsUnlocked}`.as("achievements_points_unlocked"),
+      rank: sql<number>`row_number() over (
+        partition by ${setProgress.gameId}
+        order by ${setProgress.unlocked} * 1.0 / ${setProgress.total} desc, ${setProgress.total} desc
+      )`.as("trophies_rank"),
+    })
+    .from(setProgress)
     .as("trophies");
 
   // Jogos que seguem uma lista da Steam (ligada pelo IGDB ou colando a URL da loja).
@@ -268,7 +284,7 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
     .leftJoin(rankedNotes, and(eq(rankedNotes.gameId, games.id), eq(rankedNotes.rank, 1)))
     .leftJoin(done, eq(done.gameId, games.id))
     .leftJoin(goals, eq(goals.gameId, games.id))
-    .leftJoin(trophies, eq(trophies.gameId, games.id))
+    .leftJoin(trophies, and(eq(trophies.gameId, games.id), eq(trophies.rank, 1)))
     .leftJoin(steamLinks, eq(steamLinks.gameId, games.id))
     .where(and(eq(libraryEntries.userId, userId), ...filters))
     // Jogados recentemente primeiro; depois os mexidos por último.

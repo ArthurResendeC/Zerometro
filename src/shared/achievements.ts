@@ -86,7 +86,7 @@ export interface GameAchievements {
   /** Fontes ligadas nesta instância (sem chave, a fonte some da interface). */
   sources: Record<AchievementSource, boolean>;
   sets: AchievementSetItem[];
-  /** Somando todas as listas; null se o jogo não segue nenhuma. */
+  /** O da lista mais adiantada (`leadingSet`); null se o jogo não segue nenhuma. */
   summary: AchievementsSummary | null;
 }
 
@@ -168,3 +168,35 @@ export type SetManyAchievementsInput = z.infer<typeof setManyAchievementsSchema>
 
 export const achievementsDone = (s: AchievementsSummary | null) =>
   s !== null && s.total > 0 && s.unlocked === s.total;
+
+/**
+ * O resumo de um jogo com mais de uma lista (troféus da PSN + conquistas da Steam, Steam + RA): o
+ * da lista mais adiantada, nunca a soma (fechar uma lista é fechar o jogo). Empate: a maior.
+ */
+export function leadingSet<T extends AchievementsSummary>(sets: readonly T[]): T | null {
+  let best: T | null = null;
+  for (const set of sets) {
+    if (set.total === 0) continue;
+    if (
+      !best ||
+      set.unlocked * best.total > best.unlocked * set.total ||
+      (set.unlocked * best.total === best.unlocked * set.total && set.total > best.total)
+    ) {
+      best = set;
+    }
+  }
+  return best;
+}
+
+/** `leadingSet` só com os números (sem os campos da lista). */
+export function summarizeSets(sets: readonly AchievementsSummary[]): AchievementsSummary | null {
+  const best = leadingSet(sets);
+  return best
+    ? {
+        total: best.total,
+        unlocked: best.unlocked,
+        points: best.points,
+        pointsUnlocked: best.pointsUnlocked,
+      }
+    : null;
+}
