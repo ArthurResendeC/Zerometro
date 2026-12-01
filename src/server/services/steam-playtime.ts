@@ -120,7 +120,14 @@ export function countSteamPlaytime(
     const minutes = Math.min(remaining, MAX_MINUTES_PER_DAY - minutesOnDay(scope, day));
     if (minutes > 0) {
       tx.insert(playSessions)
-        .values({ userId: ctx.userId, gameId, playedOn: day, minutes, source: "steam" })
+        .values({
+          userId: ctx.userId,
+          gameId,
+          playedOn: day,
+          minutes,
+          source: "steam",
+          platform: "PC",
+        })
         .run();
       applySessionToEntry(scope, entry, day);
       result.minutes += minutes;
@@ -199,6 +206,7 @@ function placeTimed(
         gameId: entry.gameId,
         playedOn: day,
         source: "steam",
+        platform: "PC",
         ...times,
       })
       .run();

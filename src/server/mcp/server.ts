@@ -20,6 +20,7 @@ import {
   completionTypeSchema,
   gameStatusLabels,
   gameStatusSchema,
+  platformNameSchema,
   playtimeSourceSchema,
 } from "../../shared/domain";
 import { feedKeys, feedTitles } from "../../shared/feeds";
@@ -176,6 +177,12 @@ const readOnly = { readOnlyHint: true, destructiveHint: false, openWorldHint: fa
 const write = { readOnlyHint: false, destructiveHint: false, openWorldHint: false } as const;
 /** Apaga algo: só executa com `confirm: true`; sem isso, devolve o que seria apagado. */
 const destructive = { readOnlyHint: false, destructiveHint: true, openWorldHint: false } as const;
+
+const platformArg = platformNameSchema
+  .optional()
+  .describe(
+    "Onde está jogando (PC, PS5, Switch…), se o usuário disser; padrão: a da última sessão do jogo ou a do jogo. Decide qual conta ligada (Steam, PlayStation) desconta a sessão",
+  );
 
 const confirmSchema = z
   .boolean()
@@ -938,7 +945,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Corrigir sessão",
       description:
-        'Corrige uma sessão encerrada (id em list_sessions): dia (playedOn), duração em minutos, nota (vazia apaga) e, só em sessões de timer (as que têm startedAt), horário de início e fim no fuso do usuário (HH:MM; fim antes do início = passou da meia-noite). Sessão registrada manualmente não tem horário: mande só playedOn/minutes. Nada pode ficar no futuro e o dia não passa de 24h somando todos os jogos. Para a nota da última sessão de um jogo ("onde parei"), set_session_note é mais simples.',
+        'Corrige uma sessão encerrada (id em list_sessions): dia (playedOn), duração em minutos, nota (vazia apaga), plataforma e, só em sessões de timer (as que têm startedAt), horário de início e fim no fuso do usuário (HH:MM; fim antes do início = passou da meia-noite). Sessão registrada manualmente não tem horário: mande só playedOn/minutes. Nada pode ficar no futuro e o dia não passa de 24h somando todos os jogos. Para a nota da última sessão de um jogo ("onde parei"), set_session_note é mais simples.',
       inputSchema: z
         .object({
           session_id: z.number().int().positive(),
@@ -951,6 +958,9 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
             "Só sessão de timer: início (HH:MM)",
           ),
           endTime: updateSessionSchema.shape.endTime.describe("Só sessão de timer: fim (HH:MM)"),
+          platform: updateSessionSchema.shape.platform.describe(
+            "Onde jogou (PC, PS5, Switch…); null apaga",
+          ),
         })
         .refine((v) => Object.keys(v).some((key) => key !== "session_id"), "Nada para atualizar"),
       annotations: { ...write, idempotentHint: true },
@@ -1014,14 +1024,15 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
           .boolean()
           .optional()
           .describe("Encerra o timer de outro jogo que esteja rodando e começa este"),
+        platform: platformArg,
       }),
       annotations: { ...write, idempotentHint: true },
     },
-    ({ game, replaceActive }) =>
+    ({ game, replaceActive, platform }) =>
       run(() => {
         const scope = ctx();
         const { gameId } = resolveLibraryGame(scope, game);
-        const result = startTimer(scope, { gameId, replaceActive });
+        const result = startTimer(scope, { gameId, replaceActive, platform });
         return {
           active: result.active,
           alreadyRunning: result.alreadyRunning,
@@ -1082,14 +1093,15 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
         minutes: z.number().int().min(1).max(1440).describe("Duração em minutos"),
         playedOn: isoDateSchema.optional().describe("Dia em que jogou (YYYY-MM-DD); padrão hoje"),
         note: noteSchema.optional().describe("Anotação curta sobre a sessão"),
+        platform: platformArg,
       }),
       annotations: { ...write, idempotentHint: false },
     },
-    ({ game, minutes, playedOn, note }) =>
+    ({ game, minutes, playedOn, note, platform }) =>
       run(() => {
         const scope = ctx();
         const { gameId } = resolveLibraryGame(scope, game);
-        return sessionLogged(logSession(scope, { gameId, minutes, playedOn, note }));
+        return sessionLogged(logSession(scope, { gameId, minutes, playedOn, note, platform }));
       }),
   );
 

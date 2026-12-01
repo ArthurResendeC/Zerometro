@@ -30,6 +30,9 @@ export const sessionSources = ["manual", "timer", "mcp", "steam", "psn"] as cons
 export const sessionSourceSchema = z.enum(sessionSources);
 export type SessionSource = z.infer<typeof sessionSourceSchema>;
 
+/** Plataforma (texto livre, os nomes curtos do IGDB: PC, PS5, Switch…). */
+export const platformNameSchema = z.string().trim().min(1).max(50);
+
 /** Contas ligadas: mandam só o total de cada jogo, e a diferença entre sincronizações vira sessão. */
 export const accountSources = ["steam", "psn"] as const;
 export type AccountSource = (typeof accountSources)[number];
@@ -38,6 +41,17 @@ export const accountSourceLabels: Record<AccountSource, string> = {
   steam: "Steam",
   psn: "PlayStation",
 };
+
+/**
+ * A conta que conta o tempo jogado nessa plataforma: PC (e Steam Deck) na Steam, PS4/PS5 na
+ * PlayStation. null: nenhuma (Switch, Xbox…), ou plataforma desconhecida.
+ */
+export function accountOfPlatform(platform: string | null | undefined): AccountSource | null {
+  if (!platform) return null;
+  if (/^(pc\b|windows|linux|mac|steam\s*deck)/i.test(platform.trim())) return "steam";
+  if (/^(ps\s*[345]|playstation\s*[345])\b/i.test(platform.trim())) return "psn";
+  return null;
+}
 
 /** Sessão criada pela sincronização de uma conta (horário estimado, não registrado). */
 export const isAccountSession = (source: SessionSource): source is AccountSource =>

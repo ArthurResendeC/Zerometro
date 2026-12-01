@@ -14,6 +14,7 @@ import {
   type GameStatus,
   gameStatusSchema,
   type PlaytimeSource,
+  platformNameSchema,
   playtimeSourceSchema,
 } from "./domain";
 import type { TimeToBeat } from "./igdb";
@@ -207,7 +208,7 @@ export const libraryListQuerySchema = z.object({
 });
 export type LibraryListQuery = z.infer<typeof libraryListQuerySchema>;
 
-const platformSchema = z.string().trim().min(1).max(50);
+const platformSchema = platformNameSchema;
 
 /** Onde costuma rodar a emulação (o campo aceita qualquer texto em "Outro"). */
 export const emulationTargets = ["PC", "Android", "Steam Deck"] as const;

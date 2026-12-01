@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { addDays, isoDateSchema, localTimeSchema, zonedParts, zonedToInstant } from "./dates";
-import type { GameStatus, SessionSource } from "./domain";
+import { type GameStatus, platformNameSchema, type SessionSource } from "./domain";
 
 // Contrato das sessões de jogo, compartilhado por API, frontend e MCP.
 
@@ -46,6 +46,11 @@ export interface PlaySessionItem {
   endedAt: string | null;
   note: string | null;
   source: SessionSource;
+  /**
+   * Onde jogou (PC, PS5, Switch…): decide qual conta ligada desconta a sessão. Sem informar, vale a
+   * da última sessão do jogo ou a plataforma do jogo; null se nenhuma.
+   */
+  platform: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -89,6 +94,8 @@ export const logSessionSchema = z.object({
   /** Padrão: hoje. */
   playedOn: isoDateSchema.optional(),
   note: noteSchema.optional(),
+  /** Onde jogou; padrão: a da última sessão do jogo ou a do jogo. */
+  platform: platformNameSchema.optional(),
   /** UUID gerado no aparelho (fila offline): reenviar o mesmo id não duplica a sessão. */
   clientId: z.uuid().optional(),
 });
@@ -99,6 +106,7 @@ export const updateSessionSchema = z
     minutes: minutesSchema,
     playedOn: isoDateSchema,
     note: noteSchema.nullable(),
+    platform: platformNameSchema.nullable(),
     /** Só para sessões de timer: horários locais (HH:MM); fim antes do início = dia seguinte. */
     startTime: localTimeSchema,
     endTime: localTimeSchema,

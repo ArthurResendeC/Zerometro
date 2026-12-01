@@ -256,6 +256,11 @@ export const playSessions = sqliteTable(
     note: text("note"),
     source: text("source", { enum: sessionSources }).notNull().default("manual"),
     /**
+     * Onde jogou (PC, PS5, Switch…), no vocabulário do `platform_played`: decide qual conta ligada
+     * desconta a sessão (`accountOfPlatform`). null: desconhecida.
+     */
+    platform: text("platform"),
+    /**
      * UUID gerado no aparelho para sessões registradas offline (fila de sincronização):
      * reenviar o mesmo id devolve a sessão existente em vez de duplicar.
      */

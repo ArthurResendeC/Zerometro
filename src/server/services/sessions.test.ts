@@ -12,6 +12,7 @@ import {
   noteLastSession,
   updateSession,
 } from "./sessions";
+import { startTimer } from "./timer";
 
 const igdb = createFakeIgdb([
   fakeIgdbGame(),
@@ -133,6 +134,33 @@ describe("logSession", () => {
     expect(() =>
       logSession(ctx, { gameId: undertale, minutes: 441, playedOn: "2026-11-18" }),
     ).not.toThrow();
+  });
+});
+
+describe("plataforma da sessão", () => {
+  test("padrão: a da última sessão do jogo; sem nenhuma, a do jogo", () => {
+    expect(logSession(ctx, { gameId: persona, minutes: 30 }).session.platform).toBeNull();
+
+    updateLibraryEntry(ctx, persona, { platformPlayed: "PS5" });
+    expect(logSession(ctx, { gameId: persona, minutes: 30 }).session.platform).toBe("PS5");
+
+    // Jogou uma vez no PC: a próxima continua no PC, mesmo com o jogo no PS5.
+    logSession(ctx, { gameId: persona, minutes: 30, platform: "PC" });
+    expect(logSession(ctx, { gameId: persona, minutes: 30 }).session.platform).toBe("PC");
+    // A de outro jogo não conta.
+    expect(logSession(ctx, { gameId: undertale, minutes: 30 }).session.platform).toBeNull();
+  });
+
+  test("timer usa o mesmo padrão; editar troca ou apaga", () => {
+    updateLibraryEntry(ctx, persona, { platformPlayed: "PS5" });
+    const started = startTimer(ctx, { gameId: persona });
+    expect(started.active?.gameId).toBe(persona);
+    const row = ctx.db.select({ platform: playSessions.platform }).from(playSessions).get();
+    expect(row?.platform).toBe("PS5");
+
+    const { session } = logSession(ctx, { gameId: undertale, minutes: 30, platform: "Switch" });
+    expect(updateSession(ctx, session.id, { platform: "PC" }).platform).toBe("PC");
+    expect(updateSession(ctx, session.id, { platform: null }).platform).toBeNull();
   });
 });
 

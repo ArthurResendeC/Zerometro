@@ -18,6 +18,7 @@ function session(overrides: Partial<PlaySessionItem>): PlaySessionItem {
     endedAt: null,
     note: null,
     source: "timer",
+    platform: null,
     createdAt: "2026-11-28T00:00:00.000Z",
     updatedAt: "2026-11-28T00:00:00.000Z",
     ...overrides,
