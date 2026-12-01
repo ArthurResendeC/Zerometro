@@ -8,6 +8,7 @@ import {
   type AchievementsSummary,
   achievementSourceLabels,
   achievementSources,
+  leadingSet,
 } from "@shared/achievements";
 import { DEFAULT_TIME_ZONE, zonedParts } from "@shared/dates";
 import type { CompletionType } from "@shared/domain";
@@ -156,7 +157,7 @@ export function AchievementsTab({ item }: { item: LibraryItem }) {
         </div>
 
         {data.summary ? (
-          <Overview summary={data.summary} />
+          <Overview summary={data.summary} source={leadingSet(data.sets)?.source ?? null} />
         ) : (
           <Card className="gap-4">
             <p className="text-sm text-muted-foreground">
@@ -257,7 +258,20 @@ function NotConfigured() {
   );
 }
 
-function Overview({ summary }: { summary: AchievementsSummary }) {
+/** De onde vêm os pontos do resumo (a Steam não tem). */
+const pointsLabels: Partial<Record<AchievementSource, string>> = {
+  retroachievements: "pontos no RetroAchievements",
+  psn: "pontos de troféus na PlayStation",
+};
+
+/** O resumo é o da lista mais adiantada (`leadingSet`), e os pontos são os da fonte dela. */
+function Overview({
+  summary,
+  source,
+}: {
+  summary: AchievementsSummary;
+  source: AchievementSource | null;
+}) {
   const { total, unlocked, points, pointsUnlocked } = summary;
   const ratio = total > 0 ? unlocked / total : 0;
   return (
@@ -273,9 +287,9 @@ function Overview({ summary }: { summary: AchievementsSummary }) {
           {unlocked}/{total} · {formatPercent(ratio)}
         </span>
       </div>
-      {points > 0 && (
+      {points > 0 && source && pointsLabels[source] && (
         <p className="text-xs text-muted-foreground tabular-nums">
-          {pointsUnlocked} de {points} pontos no RetroAchievements
+          {pointsUnlocked} de {points} {pointsLabels[source]}
         </p>
       )}
     </Card>

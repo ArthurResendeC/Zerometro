@@ -1,8 +1,17 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { eq } from "drizzle-orm";
+import { createTestDb } from "../db/client";
 import { activityLog, coinLedger, user } from "../db/schema";
 import { grantItemIn } from "../services/items";
+import {
+  createTestPsn,
+  fakePlayed,
+  fakePsnServer,
+  fakeTrophySet,
+  fakeTrophyTitle,
+  SERVER_ONLINE_ID,
+} from "../services/psn/testing";
 import {
   createFakeIgdb,
   createFakeSteamUser,
@@ -196,6 +205,7 @@ describe("tools", () => {
       "list_achievements",
       "list_library",
       "list_objectives",
+      "list_psn_import",
       "list_sessions",
       "list_steam_import",
       "list_themes",
@@ -754,6 +764,85 @@ describe("tools", () => {
     expect(after.data.games).toEqual([
       { appId: 504230, name: "Celeste", hours: 0, suggestedStatus: "backlog", ignored: true },
     ]);
+
+    await client.close();
+  });
+
+  test("psn: liga o PSN ID, lista, importa com os troféus e sincroniza", async () => {
+    const db = createTestDb();
+    const server = fakePsnServer(
+      [
+        {
+          accountId: "4418318493478459151",
+          onlineId: "Amigo_PS",
+          played: [fakePlayed({ minutes: 600 })],
+          trophyTitles: [fakeTrophyTitle()],
+          titleLinks: { PPSA01234_00: "NPWR22810_00" },
+          earned: {
+            NPWR22810_00: [{ trophyId: 1, earned: true, earnedDateTime: "2026-03-01T12:00:00Z" }],
+          },
+        },
+      ],
+      { NPWR22810_00: fakeTrophySet() },
+    );
+    t = await createTestApp({
+      db,
+      igdb: createFakeIgdb(
+        [fakeIgdbGame({ igdbId: 119133, name: "Elden Ring", steamAppId: 1245620 })],
+        {},
+        { 10000176: 119133 },
+      ),
+      psn: await createTestPsn(db, server),
+    });
+    const client = await connect(t, await authorize(t));
+
+    const unlinked = await callJson(client, "link_psn");
+    expect(unlinked.data).toMatchObject({
+      enabled: true,
+      serverOnlineId: SERVER_ONLINE_ID,
+      onlineId: null,
+    });
+    expect((await callJson(client, "list_psn_import")).isError).toBe(true);
+
+    const linked = await callJson(client, "link_psn", { online_id: "Amigo_PS" });
+    expect(linked.data).toMatchObject({ onlineId: "Amigo_PS" });
+
+    const list = await callJson(client, "list_psn_import");
+    expect(list.data).toEqual({
+      inLibrary: 0,
+      ignored: 0,
+      games: [
+        {
+          conceptId: 10000176,
+          name: "Elden Ring",
+          hours: 10,
+          platform: "PS5",
+          lastPlayedOn: "2026-11-18",
+          suggestedStatus: "playing",
+          trophyProgress: 10,
+        },
+      ],
+      notInIgdb: [],
+    });
+
+    const imported = await callJson(client, "import_psn_games", {
+      games: [{ concept_id: 10000176 }],
+    });
+    expect(imported.data).toMatchObject({
+      added: [{ name: "Elden Ring", status: "playing" }],
+      skipped: [],
+      trophies: { status: "done", newUnlocks: 1 },
+    });
+    const game = await callJson(client, "get_game", { game: "elden" });
+    expect(game.data).toMatchObject({
+      playtimeSource: "accounts",
+      minutesPlayed: 600,
+      platformPlayed: "PS5",
+    });
+    expect(game.data.achievementSets[0]).toMatchObject({ source: "psn", unlocked: 1 });
+
+    const again = await callJson(client, "sync_psn", { progress: true });
+    expect(again.data).toEqual(imported.data.trophies);
 
     await client.close();
   });
