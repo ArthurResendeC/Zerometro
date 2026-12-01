@@ -130,7 +130,9 @@ export function createDisabledSteamApi(): AchievementSourceApi {
   return {
     enabled: false,
     getAchievementSet() {
-      return Promise.reject(new AchievementSourceNotConfiguredError("Steam", "STEAM_WEB_API_KEY"));
+      return Promise.reject(
+        new AchievementSourceNotConfiguredError("Steam", "defina STEAM_WEB_API_KEY"),
+      );
     },
   };
 }

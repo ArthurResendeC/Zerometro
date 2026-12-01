@@ -787,11 +787,7 @@ function PasteId({
           aria-label="Id ou URL do jogo na fonte"
           value={id}
           onChange={(e) => setId(e.target.value)}
-          placeholder={
-            source === "steam"
-              ? "store.steampowered.com/app/504230"
-              : "retroachievements.org/game/1446"
-          }
+          placeholder={SOURCE_PLACEHOLDERS[source]}
           className="min-w-0 flex-1 basis-56"
         />
         <Button type="submit" variant="outline" disabled={pending || !id.trim()}>
@@ -802,19 +798,29 @@ function PasteId({
   );
 }
 
+const SOURCE_PLACEHOLDERS: Record<AchievementSource, string> = {
+  steam: "store.steampowered.com/app/504230",
+  retroachievements: "retroachievements.org/game/1446",
+  psn: "NPWR12345_00",
+};
+
 /** Crédito das fontes (exigência dos termos) e aviso de que não há afiliação. */
 function Credits({ sets }: { sets: AchievementSetItem[] }) {
   return (
     <p className="text-xs text-muted-foreground">
       {sets.map((set) => (
         <span key={set.id} className="mr-3 inline-block">
-          <ExternalLink href={set.url} className="underline underline-offset-2">
-            Conquistas: {achievementSourceLabels[set.source]}
-          </ExternalLink>
+          {set.url ? (
+            <ExternalLink href={set.url} className="underline underline-offset-2">
+              Conquistas: {achievementSourceLabels[set.source]}
+            </ExternalLink>
+          ) : (
+            <>Troféus: {achievementSourceLabels[set.source]}</>
+          )}
         </span>
       ))}
-      Nomes, descrições, ícones e raridade vêm da Steam e do RetroAchievements. O Zerômetro não é
-      afiliado à Valve nem ao RetroAchievements.
+      Nomes, descrições, ícones e raridade vêm das fontes (Steam, RetroAchievements, PlayStation). O
+      Zerômetro não é afiliado à Valve, ao RetroAchievements nem à Sony.
     </p>
   );
 }

@@ -1,37 +1,49 @@
 import { z } from "zod";
 import { isoDateSchema } from "./dates";
 
-// Contrato das conquistas (Steam e RetroAchievements), compartilhado por API, frontend e MCP.
+// Contrato das conquistas (Steam, RetroAchievements e troféus da PlayStation), compartilhado por
+// API, frontend e MCP.
 
-export const achievementSources = ["steam", "retroachievements"] as const;
+export const achievementSources = ["steam", "retroachievements", "psn"] as const;
 export const achievementSourceSchema = z.enum(achievementSources);
 export type AchievementSource = z.infer<typeof achievementSourceSchema>;
 
 export const achievementSourceLabels: Record<AchievementSource, string> = {
   steam: "Steam",
   retroachievements: "RetroAchievements",
+  psn: "PlayStation",
 };
 
 /**
  * O id do jogo na fonte a partir do que o usuário colar: o número ou a URL
- * (`store.steampowered.com/app/504230/...`, `retroachievements.org/game/1446`).
+ * (`store.steampowered.com/app/504230/...`, `retroachievements.org/game/1446`); na PlayStation, o
+ * id da lista de troféus (`NPWR12345_00`).
  */
-export function parseSourceGameId(source: AchievementSource, input: string): number | null {
+export function parseSourceGameId(source: AchievementSource, input: string): string | null {
   const trimmed = input.trim();
+  if (source === "psn") return /\bNPWR\d{5}_\d{2}\b/i.exec(trimmed)?.[0].toUpperCase() ?? null;
   const pattern =
     source === "steam"
       ? /(?:steampowered|steamcommunity)\.com\/(?:app|stats)\/(\d+)/i
       : /retroachievements\.org\/game\/(\d+)/i;
   const digits = /^\d+$/.test(trimmed) ? trimmed : pattern.exec(trimmed)?.[1];
   const id = Number(digits);
-  return digits && Number.isSafeInteger(id) && id > 0 ? id : null;
+  return digits && Number.isSafeInteger(id) && id > 0 ? String(id) : null;
 }
 
-/** Página do jogo na fonte (crédito "Conquistas: Steam" / "Conquistas: RetroAchievements"). */
-export function achievementSourceUrl(source: AchievementSource, externalId: string): string {
-  return source === "steam"
-    ? `https://store.steampowered.com/app/${externalId}/`
-    : `https://retroachievements.org/game/${externalId}`;
+/**
+ * Página do jogo na fonte (crédito "Conquistas: Steam" / "Conquistas: RetroAchievements"); null
+ * na PlayStation, que não tem uma página pública por lista de troféus.
+ */
+export function achievementSourceUrl(source: AchievementSource, externalId: string): string | null {
+  switch (source) {
+    case "steam":
+      return `https://store.steampowered.com/app/${externalId}/`;
+    case "retroachievements":
+      return `https://retroachievements.org/game/${externalId}`;
+    case "psn":
+      return null;
+  }
 }
 
 /** Desbloqueio marcado à mão (fase 1) ou vindo do perfil na fonte (fase 2). */
@@ -74,8 +86,8 @@ export interface AchievementSetItem extends AchievementsSummary {
   title: string | null;
   /** Console no RA. */
   platform: string | null;
-  /** Página do jogo na fonte (crédito). */
-  url: string;
+  /** Página do jogo na fonte (crédito); null se a fonte não tem uma (PlayStation). */
+  url: string | null;
   /** Quando a lista foi buscada na fonte (ISO UTC). */
   fetchedAt: string;
   achievements: AchievementItem[];

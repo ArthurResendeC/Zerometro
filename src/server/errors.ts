@@ -117,12 +117,9 @@ export class SourceRateLimitedError extends AppError {
 
 /** A fonte de conquistas não tem chave configurada nesta instância. */
 export class AchievementSourceNotConfiguredError extends AppError {
-  constructor(sourceLabel: string, envVar: string) {
-    super(
-      503,
-      "achievements_source_not_configured",
-      `${sourceLabel} não configurado: defina ${envVar}`,
-    );
+  /** `fix`: o que fazer, ex. "defina STEAM_WEB_API_KEY". */
+  constructor(sourceLabel: string, fix: string) {
+    super(503, "achievements_source_not_configured", `${sourceLabel} não configurado: ${fix}`);
   }
 }
 

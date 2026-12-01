@@ -25,9 +25,23 @@ export const gameStatusLabels: Record<GameStatus, string> = {
   dropped: "Abandonado",
 };
 
-export const sessionSources = ["manual", "timer", "mcp", "steam"] as const;
+/** De onde veio a sessão: registrada (manual, timer, MCP) ou a diferença de uma conta ligada. */
+export const sessionSources = ["manual", "timer", "mcp", "steam", "psn"] as const;
 export const sessionSourceSchema = z.enum(sessionSources);
 export type SessionSource = z.infer<typeof sessionSourceSchema>;
+
+/** Contas ligadas: mandam só o total de cada jogo, e a diferença entre sincronizações vira sessão. */
+export const accountSources = ["steam", "psn"] as const;
+export type AccountSource = (typeof accountSources)[number];
+
+export const accountSourceLabels: Record<AccountSource, string> = {
+  steam: "Steam",
+  psn: "PlayStation",
+};
+
+/** Sessão criada pela sincronização de uma conta (horário estimado, não registrado). */
+export const isAccountSession = (source: SessionSource): source is AccountSource =>
+  (accountSources as readonly string[]).includes(source);
 
 export const activityActors = ["web", "mcp", "job"] as const;
 export const activityActorSchema = z.enum(activityActors);

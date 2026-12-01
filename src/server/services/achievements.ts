@@ -275,7 +275,7 @@ export async function linkSet(
   const id = parseSourceGameId(input.source, input.id);
   if (id === null) throw new ValidationError(`Não reconheci um jogo da ${label} em "${input.id}"`);
 
-  const set = await catalog.ensureSet(input.source, String(id));
+  const set = await catalog.ensureSet(input.source, id);
   ctx.db.transaction((tx) => {
     tx.insert(userAchievementSets)
       .values({ userId: ctx.userId, gameId, setId: set.id })

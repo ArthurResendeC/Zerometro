@@ -141,7 +141,7 @@ export function createRetroAchievementsApi(
 }
 
 const notConfigured = () =>
-  Promise.reject(new AchievementSourceNotConfiguredError("RetroAchievements", "RA_API_KEY"));
+  Promise.reject(new AchievementSourceNotConfiguredError("RetroAchievements", "defina RA_API_KEY"));
 
 /** RA desligado (sem chave): falha com uma mensagem clara. */
 export function createDisabledRetroAchievementsApi(): RetroAchievementsApi {

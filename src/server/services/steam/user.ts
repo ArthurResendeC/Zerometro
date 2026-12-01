@@ -185,7 +185,7 @@ export function createSteamUserApi(options: SteamUserApiOptions): SteamUserApi {
 }
 
 const notConfigured = () =>
-  Promise.reject(new AchievementSourceNotConfiguredError("Steam", "STEAM_WEB_API_KEY"));
+  Promise.reject(new AchievementSourceNotConfiguredError("Steam", "defina STEAM_WEB_API_KEY"));
 
 /** Steam desligada (sem chave). */
 export function createDisabledSteamUserApi(): SteamUserApi {

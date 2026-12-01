@@ -3,7 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { z } from "zod";
 import { DEFAULT_TIME_ZONE, addDays, localTimeSchema, todayIn, zonedParts } from "@shared/dates";
-import { gameStatuses, gameStatusLabels } from "@shared/domain";
+import {
+  accountSourceLabels,
+  gameStatuses,
+  gameStatusLabels,
+  isAccountSession,
+} from "@shared/domain";
 import type { LibraryItem } from "@shared/library";
 import { MAX_MINUTES_PER_DAY, type PlaySessionItem } from "@shared/sessions";
 import { Button } from "@/components/ui/button";
@@ -213,8 +218,9 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
             </form.Field>
           </div>
           <p className="text-xs text-muted-foreground">
-            {editing?.source === "steam" &&
-              "Horário estimado pelas sincronizações com a Steam; ajuste se lembrar do real. "}
+            {editing &&
+              isAccountSession(editing.source) &&
+              `Horário estimado pelas sincronizações com a ${accountSourceLabels[editing.source]}; ajuste se lembrar do real. `}
             Fim antes do início conta como o dia seguinte (passou da meia-noite).
           </p>
         </div>

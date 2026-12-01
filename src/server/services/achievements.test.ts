@@ -53,7 +53,7 @@ describe("findSetCandidates", () => {
   test("Steam pelo appid do IGDB, com o total de conquistas", async () => {
     const result = await findSetCandidates(ctx, catalog, igdb, p5r);
 
-    expect(result.sources).toEqual({ steam: true, retroachievements: true });
+    expect(result.sources).toEqual({ steam: true, retroachievements: true, psn: false });
     expect(result.candidates).toEqual([
       {
         source: "steam",
@@ -134,7 +134,7 @@ describe("findSetCandidates", () => {
 
     const result = await findSetCandidates(ctx, catalog, igdb, p5r);
 
-    expect(result.sources).toEqual({ steam: true, retroachievements: false });
+    expect(result.sources).toEqual({ steam: true, retroachievements: false, psn: false });
     expect(result.candidates).toEqual([]);
     expect(result.errors).toEqual([{ source: "steam", message: "Steam fora do ar" }]);
   });
