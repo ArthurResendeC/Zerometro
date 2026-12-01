@@ -1,5 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
-import type { LibraryItem } from "../../shared/library";
+import { type LibraryItem, syncedPlaytime } from "../../shared/library";
 import {
   STEAM_AUTO_SYNC_INTERVAL_MS,
   type SteamAutoSync,
@@ -9,12 +9,7 @@ import {
   type SteamProfile,
 } from "../../shared/steam";
 import type { AchievementSet } from "../db/schema";
-import {
-  achievementUnlocks,
-  achievements,
-  libraryEntries,
-  userAchievementSets,
-} from "../db/schema";
+import { achievementUnlocks, achievements, userAchievementSets } from "../db/schema";
 import {
   AppError,
   SourceRateLimitedError,
@@ -28,13 +23,17 @@ import type { ServiceContext } from "./context";
 import type { IgdbApi } from "./igdb";
 import { getLibraryItem, listLibrary } from "./library";
 import { getAutoSyncState, getSteamProfile, setAutoSyncState } from "./steam-account";
-import { countSteamPlaytime } from "./steam-playtime";
+import { countAccountPlaytime } from "./account-playtime";
+import { markAccountSynced, recordAccountTotal } from "./account-playtimes";
 import type { SteamOwnedGame, SteamUserApi } from "./steam/user";
+
+/** As sessões da Steam foram jogadas no PC (o Steam Deck também é PC). */
+const STEAM_PLATFORM = "PC";
 
 // Sincronização com a conta Steam: traz as conquistas desbloqueadas (com a data real) e o tempo
 // total de cada jogo. Só adiciona desbloqueios, nunca desmarca os manuais. O tempo da Steam fica
 // guardado à parte; ele só vale como "tempo jogado" se o jogo usar a Steam como fonte, e aí o
-// que foi jogado desde a última sincronização vira sessão (ver `steam-playtime.ts`).
+// que foi jogado desde a última sincronização vira sessão (ver `account-playtime.ts`).
 //
 // Manual: o botão no jogo (na hora) ou "Sincronizar tudo" (em segundo plano, ver
 // `startSteamLibrarySync`). Automática (ao abrir o app e o job do servidor): no máximo a cada
@@ -222,11 +221,13 @@ async function syncOne(
           .all().length;
       }
     }
-    tx.update(libraryEntries)
-      .set({ steamMinutes: result.steamMinutes, steamSyncedAt: ctx.now.toISOString() })
-      .where(and(eq(libraryEntries.userId, ctx.userId), eq(libraryEntries.gameId, item.gameId)))
-      .run();
-    if (game) result.sessionMinutes = countSteamPlaytime(tx, ctx, item.gameId, game).minutes;
+    recordAccountTotal(tx, ctx, "steam", item.gameId, result.steamMinutes);
+    if (game) {
+      result.sessionMinutes = countAccountPlaytime(tx, ctx, "steam", item.gameId, {
+        ...game,
+        platform: STEAM_PLATFORM,
+      }).minutes;
+    }
   });
   return result;
 }
@@ -304,19 +305,15 @@ export async function autoSyncSteam(
     // As horas desses foram conferidas agora, mesmo sem mudar (e a base das sessões avança).
     if (unchanged.length > 0) {
       ctx.db.transaction((tx) => {
-        tx.update(libraryEntries)
-          .set({ steamSyncedAt: lastRunAt })
-          .where(
-            and(
-              eq(libraryEntries.userId, ctx.userId),
-              inArray(
-                libraryEntries.gameId,
-                unchanged.map((u) => u.gameId),
-              ),
-            ),
-          )
-          .run();
-        for (const { gameId, game } of unchanged) countSteamPlaytime(tx, ctx, gameId, game);
+        markAccountSynced(
+          tx,
+          ctx,
+          "steam",
+          unchanged.map((u) => u.gameId),
+        );
+        for (const { gameId, game } of unchanged) {
+          countAccountPlaytime(tx, ctx, "steam", gameId, { ...game, platform: STEAM_PLATFORM });
+        }
       });
     }
   } catch (error) {
@@ -345,11 +342,11 @@ export async function autoSyncSteam(
  * "sem fim".
  */
 export function changedSinceSync(
-  item: Pick<LibraryItem, "status" | "steamPlaytime">,
+  item: Pick<LibraryItem, "status" | "accounts">,
   game: SteamOwnedGame,
   hidesPlaytime: boolean,
 ): boolean {
-  const last = item.steamPlaytime;
+  const last = syncedPlaytime(item, "steam");
   if (!last) return true;
   if (hidesPlaytime) return item.status === "playing" || item.status === "endless";
   if (game.minutes !== last.minutes) return true;

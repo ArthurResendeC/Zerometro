@@ -105,11 +105,12 @@ describe("/api/steam/import", () => {
     expect(p5r).toMatchObject({
       status: "playing",
       startedAt: "2026-11-19",
-      playtimeSource: "steam",
+      playtimeSource: "accounts",
       platformPlayed: "PC",
-      // As horas ficam valendo quando as conquistas forem buscadas.
-      steamPlaytime: null,
+      // O total da conta já vale como "antes"; a sincronização ainda não passou por ele.
+      accounts: [{ source: "steam", syncedAt: null }],
     });
+    expect(p5r.minutesPlayed).toBe(p5r.accounts[0]!.minutes ?? -1);
     expect(items.find((i) => i.name === "Hollow Knight")?.status).toBe("paused");
 
     const sync = await request(

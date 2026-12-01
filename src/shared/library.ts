@@ -11,6 +11,7 @@ import type { ObjectivesSummary } from "./objectives";
 import { isoDateSchema } from "./dates";
 import { MAX_PRICE_CENTS } from "./money";
 import {
+  type AccountSource,
   type GameStatus,
   gameStatusSchema,
   type PlaytimeSource,
@@ -57,18 +58,19 @@ export interface LibraryItem {
   addedAt: string;
   updatedAt: string;
   /**
-   * Total jogado, o que vale para o progresso: sessões + `priorMinutes`, ou o total da Steam
-   * quando `playtimeSource` é "steam" (e já sincronizou).
+   * Total jogado, o que vale para o progresso: sessões + `priorMinutes` ou, quando
+   * `playtimeSource` é "accounts" (e alguma conta já tem base), o "antes" de cada conta + todas as
+   * sessões (o total de cada conta + o jogado fora delas).
    */
   minutesPlayed: number;
-  /** Só o das sessões registradas no Zerômetro. */
+  /** Só o das sessões registradas no Zerômetro (inclui as das contas). */
   sessionMinutes: number;
   /** Tempo jogado antes de registrar no Zerômetro (sem data, fora das estatísticas). */
   priorMinutes: number;
-  /** De onde vem `minutesPlayed`: sessões (controle manual) ou Steam. */
+  /** De onde vem `minutesPlayed`: sessões (controle manual) ou as contas ligadas. */
   playtimeSource: PlaytimeSource;
-  /** Tempo na Steam na última sincronização (null se nunca sincronizou ou não está na conta). */
-  steamPlaytime: { minutes: number; syncedAt: string } | null;
+  /** O jogo nas contas ligadas (Steam, PlayStation), na ordem de `accountSources`. */
+  accounts: AccountPlaytime[];
   /**
    * O jogo está na Steam: o IGDB tem o app (`external_games`), o jogo segue uma lista da Steam ou
    * já tem tempo de lá. null: o IGDB ainda não foi consultado (a próxima sincronização confere).
@@ -98,6 +100,28 @@ export interface LibraryItem {
   progressTargetMinutes: number | null;
   /** Meta cumprida (todas as conquistas, conclusão no nível da meta ou as horas alcançadas). */
   progressDone: boolean;
+}
+
+/** O tempo de um jogo numa conta ligada. */
+export interface AccountPlaytime {
+  source: AccountSource;
+  /** Total na conta na última sincronização (null: não está na conta). */
+  minutes: number | null;
+  /** null: o total veio da importação e ainda não sincronizou. */
+  syncedAt: string | null;
+  /** Quanto dessa conta é "antes do Zerômetro" (sem data); null: ainda sem base. */
+  beforeMinutes: number | null;
+}
+
+/** O total da conta na última sincronização; null se nunca sincronizou ou não está nela. */
+export function syncedPlaytime(
+  item: Pick<LibraryItem, "accounts">,
+  source: AccountSource,
+): { minutes: number; syncedAt: string } | null {
+  const account = item.accounts.find((a) => a.source === source);
+  return account && account.minutes !== null && account.syncedAt
+    ? { minutes: account.minutes, syncedAt: account.syncedAt }
+    : null;
 }
 
 export interface Purchase {

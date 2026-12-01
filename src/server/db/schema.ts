@@ -11,6 +11,7 @@ import {
   text,
 } from "drizzle-orm/sqlite-core";
 import {
+  accountSources,
   activityActors,
   completionTypes,
   gameStatuses,
@@ -194,20 +195,13 @@ export const libraryEntries = sqliteTable(
     notes: text("notes"),
     /** Tempo jogado antes de registrar no Zerômetro: conta no total do jogo, não nas estatísticas. */
     priorMinutes: integer("prior_minutes").notNull().default(0),
-    /** De onde vem o total jogado: sessões (+ `priorMinutes`) ou o total da Steam. */
+    /**
+     * De onde vem o total jogado: sessões (+ `priorMinutes`) ou as contas ligadas
+     * (`account_playtimes`: o "antes" de cada conta + todas as sessões).
+     */
     playtimeSource: text("playtime_source", { enum: playtimeSources })
       .notNull()
       .default("sessions"),
-    /** Total na Steam na última sincronização (null: nunca sincronizou ou não está na conta). */
-    steamMinutes: integer("steam_minutes"),
-    steamSyncedAt: text("steam_synced_at"),
-    /**
-     * Total da Steam já contado (como "antes" ou em sessões `steam`): a próxima sincronização
-     * transforma em sessão só o que passar disso. null: ainda sem base (a próxima só marca).
-     */
-    steamCountedMinutes: integer("steam_counted_minutes"),
-    /** Quando a base foi marcada: as sessões do timer/manuais depois disso são descontadas. */
-    steamCountedAt: text("steam_counted_at"),
     /** Compra (comprei × zerei): dia em que comprou ou resgatou (YYYY-MM-DD). */
     acquiredOn: text("acquired_on"),
     /** Preço pago, em centavos de real (0 = de graça; null = não informado). */
@@ -229,6 +223,37 @@ export const libraryEntries = sqliteTable(
       sql`${t.pricePaidCents} is null or ${t.pricePaidCents} >= 0`,
     ),
   ],
+);
+
+/**
+ * O tempo de um jogo numa conta ligada (Steam, PlayStation). A conta só manda o total, então a
+ * sincronização guarda a base (o total já contado) e a diferença vira sessão da conta. O "antes do
+ * Zerômetro" de cada conta não é guardado: é a base menos as sessões que ela já conta.
+ */
+export const accountPlaytimes = sqliteTable(
+  "account_playtimes",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: userId(),
+    gameId: integer("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    source: text("source", { enum: accountSources }).notNull(),
+    /** Total na conta na última sincronização (null: não está na conta). */
+    minutes: integer("minutes"),
+    /** null: o total veio da importação e o jogo ainda não sincronizou. */
+    syncedAt: text("synced_at"),
+    /**
+     * Total já contado (como "antes" ou em sessões da conta): a próxima sincronização transforma
+     * em sessão só o que passar disso. null: ainda sem base (a próxima só marca).
+     */
+    countedMinutes: integer("counted_minutes"),
+    /** Quando a base foi marcada: as sessões registradas depois disso são descontadas. */
+    countedAt: text("counted_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("account_playtimes_user_game_source_idx").on(t.userId, t.gameId, t.source)],
 );
 
 /** Sessões de jogo: um registro por "joguei X minutos de Y no dia Z". */

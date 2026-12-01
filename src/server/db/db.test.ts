@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { createDb, createTestDb, type Db, MIGRATIONS_FOLDER, runMigrations } from "./client";
+import { getLibraryItem } from "../services/library";
 import {
   achievementSets,
   achievementUnlocks,
@@ -577,5 +578,62 @@ describe("migration 0016: perfis por convite", () => {
     ).toThrow();
     sql(`INSERT INTO invites (kind, token_hash, created_by, target_user_id, expires_at)
       VALUES ('reset', 'h3', 'owner', 'a', '2026-12-01')`);
+  });
+});
+
+describe("migrations 0022–0023: plataforma nas sessões e o tempo da Steam nas contas", () => {
+  test("o tempo da Steam vai para account_playtimes e o total dos jogos não muda", async () => {
+    const old = await migratedUntil(21);
+    const sql = (statement: string) => old.$client.run(statement);
+    sql(
+      `INSERT INTO games (id, igdb_id, name) VALUES (10, 10, 'Celeste'), (11, 11, 'Hades'), (12, 12, 'Zelda')`,
+    );
+    // Celeste no modo Steam (3000 na Steam; 120 de "antes" manual, que não contava), Hades no
+    // modo sessões com a Steam sincronizada, Zelda sem Steam nenhuma.
+    sql(`INSERT INTO library_entries
+      (user_id, game_id, status, platform_played, prior_minutes, playtime_source,
+       steam_minutes, steam_synced_at, steam_counted_minutes, steam_counted_at) VALUES
+      ('owner', 10, 'playing', NULL, 120, 'steam', 3000, '2026-11-20T00:00:00.000Z', 3000, '2026-11-20T00:00:00.000Z'),
+      ('owner', 11, 'playing', 'PC', 30, 'sessions', 500, '2026-11-20T00:00:00.000Z', 500, '2026-11-20T00:00:00.000Z'),
+      ('owner', 12, 'playing', 'Switch', 0, 'sessions', NULL, NULL, NULL, NULL)`);
+    sql(`INSERT INTO play_sessions
+      (user_id, game_id, played_on, minutes, started_at, ended_at, source, created_at) VALUES
+      ('owner', 10, '2026-11-18', 60, '2026-11-18T20:00:00.000Z', '2026-11-18T21:00:00.000Z', 'steam', '2026-11-18T21:00:00.000Z'),
+      ('owner', 10, '2026-11-19', 30, '2026-11-19T20:00:00.000Z', '2026-11-19T20:30:00.000Z', 'timer', '2026-11-19T20:30:00.000Z'),
+      ('owner', 11, '2026-11-19', 45, NULL, NULL, 'manual', '2026-11-19T20:30:00.000Z'),
+      ('owner', 12, '2026-11-19', 40, NULL, NULL, 'manual', '2026-11-19T20:30:00.000Z')`);
+
+    runMigrations(old);
+
+    expect(
+      old.$client.query("SELECT game_id, source, platform FROM play_sessions ORDER BY id").all(),
+    ).toEqual([
+      { game_id: 10, source: "steam", platform: "PC" },
+      { game_id: 10, source: "timer", platform: null },
+      { game_id: 11, source: "manual", platform: "PC" },
+      { game_id: 12, source: "manual", platform: "Switch" },
+    ]);
+    expect(
+      old.$client
+        .query(
+          "SELECT game_id, source, minutes, counted_minutes FROM account_playtimes ORDER BY game_id",
+        )
+        .all(),
+    ).toEqual([
+      { game_id: 10, source: "steam", minutes: 3000, counted_minutes: 3000 },
+      { game_id: 11, source: "steam", minutes: 500, counted_minutes: 500 },
+    ]);
+    const scope = { db: old, userId: "owner" };
+    // Modo Steam → contas: o total continua o da Steam (o timer sem plataforma conta para ela).
+    expect(getLibraryItem(scope, 10)).toMatchObject({
+      playtimeSource: "accounts",
+      minutesPlayed: 3000,
+      priorMinutes: 120,
+    });
+    expect(getLibraryItem(scope, 11)).toMatchObject({
+      playtimeSource: "sessions",
+      minutesPlayed: 75,
+    });
+    expect(getLibraryItem(scope, 12)).toMatchObject({ minutesPlayed: 40, accounts: [] });
   });
 });

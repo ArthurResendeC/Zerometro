@@ -1,6 +1,7 @@
 import { isNotNull, and, desc, eq, inArray, isNull, ne, type SQL, sql } from "drizzle-orm";
 import { defaultProgressGoal, displayStateOf, estimateProgress } from "../../shared/completions";
 import {
+  type AccountSource,
   type CompletionType,
   completionTypes,
   type GameStatus,
@@ -9,6 +10,7 @@ import {
   gameStatusLabels,
 } from "../../shared/domain";
 import {
+  type AccountPlaytime,
   type AddToLibraryInput,
   type LibraryItem,
   type LibraryListQuery,
@@ -16,8 +18,10 @@ import {
   type StatusCounts,
   type UpdateLibraryEntryInput,
   type UpdateLibraryEntryResult,
+  syncedPlaytime,
 } from "../../shared/library";
 import {
+  accountPlaytimes,
   achievementSets,
   achievementUnlocks,
   achievements,
@@ -31,6 +35,7 @@ import {
   userAchievementSets,
 } from "../db/schema";
 import { AmbiguousGameError, ConflictError, NotFoundError, ValidationError } from "../errors";
+import { listAccountPlaytimes, seedAccountTotal } from "./account-playtimes";
 import { logActivity } from "./activity";
 import type { DbOrTx } from "../db/client";
 import type { ServiceContext, UserScope } from "./context";
@@ -296,6 +301,12 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
     )
     .all();
 
+  const accountsByGame = listAccountPlaytimes(
+    db,
+    userId,
+    rows.map((row) => row.game.id),
+  );
+
   return rows.map((row) => {
     const { game, entry, minutes, sessions, lastPlayedOn, firstPlayedOn } = row;
     const hasTtb =
@@ -314,14 +325,17 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
             lastCompletedOn: row.lastCompletedOn,
           }
         : null;
-    const steamPlaytime =
-      entry.steamMinutes !== null && entry.steamSyncedAt
-        ? { minutes: entry.steamMinutes, syncedAt: entry.steamSyncedAt }
-        : null;
+    const accounts: AccountPlaytime[] = (accountsByGame.get(game.id) ?? []).map(
+      ({ gameId: _game, ...account }) => account,
+    );
+    // Modo contas: o "antes" de cada conta + todas as sessões. Sem nenhuma conta com base ainda
+    // (importada e nunca sincronizada não conta: tem base), vale o modo sessões.
+    const counted = accounts.filter((a) => a.beforeMinutes !== null);
     const minutesPlayed =
-      entry.playtimeSource === "steam" && steamPlaytime
-        ? steamPlaytime.minutes
+      entry.playtimeSource === "accounts" && counted.length > 0
+        ? counted.reduce((sum, a) => sum + (a.beforeMinutes ?? 0), minutes)
         : minutes + entry.priorMinutes;
+    const steamPlaytime = syncedPlaytime({ accounts }, "steam");
     const achievementsSummary = row.achievementsTotal
       ? {
           total: row.achievementsTotal,
@@ -388,7 +402,7 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
       sessionMinutes: minutes,
       priorMinutes: entry.priorMinutes,
       playtimeSource: entry.playtimeSource,
-      steamPlaytime,
+      accounts,
       onSteam,
       sessionsCount: sessions,
       lastPlayedOn: lastPlayedOn ?? null,
@@ -446,8 +460,8 @@ export interface NewLibraryEntry {
   emulatedOn?: string | null;
   priorMinutes?: number;
   playtimeSource?: PlaytimeSource;
-  /** Total na Steam já conhecido (a importação traz da conta). */
-  steamMinutes?: number | null;
+  /** Total já conhecido numa conta (a importação traz): vira o "antes" dela. */
+  account?: { source: AccountSource; minutes: number } | null;
 }
 
 /**
@@ -471,15 +485,13 @@ export function insertLibraryEntry(
       emulatedOn: entry.emulatedOn ?? null,
       priorMinutes: entry.priorMinutes ?? 0,
       playtimeSource: entry.playtimeSource ?? "sessions",
-      steamMinutes: entry.steamMinutes ?? null,
-      // O total que já vem é "antes": só o jogado daqui em diante vira sessão.
-      ...(entry.steamMinutes != null && {
-        steamCountedMinutes: entry.steamMinutes,
-        steamCountedAt: ctx.now.toISOString(),
-      }),
       ...dates,
     })
     .run();
+  // O total que já vem é "antes": só o jogado daqui em diante vira sessão.
+  if (entry.account) {
+    seedAccountTotal(tx, ctx, entry.account.source, game.id, entry.account.minutes);
+  }
   if (entry.status === "finished") ensureCompletion(tx, ctx.userId, game.id, ctx.today);
   logActivity(tx, ctx, "library.add", {
     gameId: game.id,
@@ -496,9 +508,12 @@ export function updateLibraryEntry(
   patch: UpdateLibraryEntryInput,
 ): UpdateLibraryEntryResult {
   const current = getLibraryItem(ctx, gameId);
-  if (patch.playtimeSource === "steam" && !current.steamPlaytime) {
+  if (
+    patch.playtimeSource === "accounts" &&
+    !current.accounts.some((a) => a.beforeMinutes !== null || a.syncedAt !== null)
+  ) {
     throw new ValidationError(
-      `Sincronize "${current.name}" com a Steam antes de usar o tempo jogado de lá`,
+      `Sincronize "${current.name}" com a Steam ou a PlayStation antes de usar o tempo de lá`,
     );
   }
   const dates = applyStatusRules(current, patch, ctx.today);
@@ -592,7 +607,7 @@ export function removeFromLibrary(ctx: ServiceContext, gameId: number): RemovalS
   const summary = previewRemoval(ctx, gameId);
   ctx.db.transaction((tx) => {
     // O jogo continua no cache do IGDB (`games`, compartilhado); saem só os dados do usuário.
-    for (const table of [playSessions, completions, objectives, ratings]) {
+    for (const table of [playSessions, completions, objectives, ratings, accountPlaytimes]) {
       tx.delete(table)
         .where(and(eq(table.userId, ctx.userId), eq(table.gameId, gameId)))
         .run();

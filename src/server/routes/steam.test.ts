@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import type { GameAchievements } from "../../shared/achievements";
-import type { LibraryItem } from "../../shared/library";
+import { type LibraryItem, syncedPlaytime } from "../../shared/library";
 import type {
   SteamAutoSync,
   SteamAutoSyncState,
@@ -123,11 +123,18 @@ describe("sincronizar com a Steam", () => {
       ["Confidente máximo", "2026-11-19T18:00:00.000Z", "sync"],
     ]);
 
-    // O tempo da Steam fica à parte; o total continua o das sessões até escolher a Steam.
+    // O tempo da Steam fica à parte; o total continua o das sessões até escolher as contas.
     expect(body.item).toMatchObject({
       minutesPlayed: 0,
       playtimeSource: "sessions",
-      steamPlaytime: { minutes: 3000, syncedAt: "2026-11-19T18:00:00.000Z" },
+      accounts: [
+        {
+          source: "steam",
+          minutes: 3000,
+          syncedAt: "2026-11-19T18:00:00.000Z",
+          beforeMinutes: 3000,
+        },
+      ],
     });
 
     // De novo: nada novo (os desbloqueios já estão lá).
@@ -163,11 +170,12 @@ describe("sincronizar com a Steam", () => {
     await linkProfile(request);
     await request(`${entry}/steam/sync`, { method: "POST" });
     await request(entry, json({ priorMinutes: 120 }, "PATCH"));
+    // "steam" é o nome antigo de "accounts" (clientes de antes continuam funcionando).
     const steam = await request(entry, json({ playtimeSource: "steam" }, "PATCH"));
     expect(((await steam.json()) as { item: LibraryItem }).item).toMatchObject({
       minutesPlayed: 3000,
       priorMinutes: 120,
-      playtimeSource: "steam",
+      playtimeSource: "accounts",
     });
 
     // Voltar para o controle manual: o tempo anterior continua lá.
@@ -385,7 +393,7 @@ describe("sincronização automática (ao abrir o app)", () => {
     const quiet = await auto();
     expect(quiet).toMatchObject({ status: "synced", games: [], newUnlocks: 0 });
     expect(fake.calls).toEqual(["owned:"]);
-    expect((await libraryItem()).steamPlaytime).toEqual({
+    expect(syncedPlaytime(await libraryItem(), "steam")).toEqual({
       minutes: 3000,
       syncedAt: minutes(31).toISOString(),
     });

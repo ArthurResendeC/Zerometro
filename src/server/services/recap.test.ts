@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
-import { achievementUnlocks, libraryEntries, playSessions } from "../db/schema";
+import { accountPlaytimes, achievementUnlocks, playSessions } from "../db/schema";
 import {
   createFakeIgdb,
   createTestCatalog,
@@ -157,20 +157,34 @@ describe("estreias e retornos", () => {
   test("o que a Steam já tinha antes da primeira sincronização não é estreia", async () => {
     const witcher = await add(1942);
     play("2026-11-13", 45, witcher);
-    // Base da Steam: 5000 min já contados, só 45 em sessões.
+    // Base da Steam: 5000 min já contados, só 45 em sessões (registradas no PC, antes da base).
+    updateLibraryEntry(ctx, witcher, { platformPlayed: "PC" });
     ctx.db
-      .update(libraryEntries)
-      .set({ steamCountedMinutes: 5045 })
-      .where(eq(libraryEntries.gameId, witcher))
+      .update(playSessions)
+      .set({ platform: "PC" })
+      .where(eq(playSessions.gameId, witcher))
       .run();
+    const base = (countedMinutes: number) =>
+      ctx.db
+        .insert(accountPlaytimes)
+        .values({
+          userId: ctx.userId,
+          gameId: witcher,
+          source: "steam",
+          minutes: countedMinutes,
+          countedMinutes,
+          countedAt: "2999-01-01T00:00:00.000Z",
+        })
+        .onConflictDoUpdate({
+          target: [accountPlaytimes.userId, accountPlaytimes.gameId, accountPlaytimes.source],
+          set: { countedMinutes },
+        })
+        .run();
+    base(5045);
     expect(recap().newGames).toEqual([]);
 
     // Base só com o que foi jogado no Zerômetro (o timer avança a base): continua estreia.
-    ctx.db
-      .update(libraryEntries)
-      .set({ steamCountedMinutes: 45 })
-      .where(eq(libraryEntries.gameId, witcher))
-      .run();
+    base(45);
     expect(recap().newGames.map((g) => g.name)).toEqual(["The Witcher 3"]);
   });
 });

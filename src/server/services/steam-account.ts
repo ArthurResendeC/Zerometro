@@ -11,7 +11,7 @@ import { ValidationError } from "../errors";
 import { logActivity } from "./activity";
 import type { ServiceContext, UserScope } from "./context";
 import { deleteKv, getKv, setKv } from "./kv";
-import { resetSteamBaselines } from "./steam-playtime";
+import { resetAccountBaselines } from "./account-playtimes";
 import type { SteamUserApi } from "./steam/user";
 
 // O perfil da Steam de cada usuário (no `kv`): de onde vêm as conquistas desbloqueadas e as
@@ -55,7 +55,8 @@ export async function linkSteamProfile(
   const previous = getSteamProfile(ctx);
   ctx.db.transaction((tx) => {
     // Outra conta: as horas guardadas são da anterior, a próxima sincronização marca a base.
-    if (previous && previous.steamId !== profile.steamId) resetSteamBaselines(tx, ctx.userId);
+    if (previous && previous.steamId !== profile.steamId)
+      resetAccountBaselines(tx, ctx.userId, "steam");
     setKv(tx, profileKey(ctx.userId), JSON.stringify(profile));
     // Perfil novo: a próxima abertura do app já sincroniza, e nada da outra conta fica ignorado.
     deleteKv(tx, autoSyncKey(ctx.userId));

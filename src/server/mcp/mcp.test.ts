@@ -667,7 +667,7 @@ describe("tools", () => {
     expect(synced.data.sync).toMatchObject({ newUnlocks: 1, steamMinutes: 3000, linkedSet: true });
     expect(synced.data.game).toMatchObject({
       playtimeSource: "sessions",
-      steamPlaytime: { minutes: 3000 },
+      accounts: [{ source: "steam", minutes: 3000 }],
       achievements: { total: 3, unlocked: 1 },
     });
 
@@ -675,7 +675,7 @@ describe("tools", () => {
       game: "persona",
       source: "steam",
     });
-    expect(steam.data).toMatchObject({ playtimeSource: "steam", minutesPlayed: 3000 });
+    expect(steam.data).toMatchObject({ playtimeSource: "accounts", minutesPlayed: 3000 });
 
     const before = await callJson(client, "sync_steam", { progress: true });
     expect(before.data).toMatchObject({ status: null });
@@ -748,7 +748,7 @@ describe("tools", () => {
       ignored: 1,
     });
     const game = await callJson(client, "get_game", { game: "persona" });
-    expect(game.data).toMatchObject({ playtimeSource: "steam", minutesPlayed: 3000 });
+    expect(game.data).toMatchObject({ playtimeSource: "accounts", minutesPlayed: 3000 });
 
     const after = await callJson(client, "list_steam_import", { include_ignored: true });
     expect(after.data.games).toEqual([

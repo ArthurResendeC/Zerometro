@@ -57,6 +57,18 @@ export function accountOfPlatform(platform: string | null | undefined): AccountS
 export const isAccountSession = (source: SessionSource): source is AccountSource =>
   (accountSources as readonly string[]).includes(source);
 
+/**
+ * A conta que já conta o tempo de uma sessão: a própria (sessão da conta) ou a da plataforma em
+ * que foi jogada. Sem plataforma, vale `sole`, a única conta do jogo (se tiver só uma).
+ */
+export function sessionAccount(
+  session: { source: SessionSource; platform: string | null },
+  sole: AccountSource | null,
+): AccountSource | null {
+  if (isAccountSession(session.source)) return session.source;
+  return session.platform ? accountOfPlatform(session.platform) : sole;
+}
+
 export const activityActors = ["web", "mcp", "job"] as const;
 export const activityActorSchema = z.enum(activityActors);
 export type ActivityActor = z.infer<typeof activityActorSchema>;
@@ -80,12 +92,17 @@ export const completionTypeLabels: Record<CompletionType, string> = {
 };
 
 /**
- * De onde vem o tempo jogado de um jogo: das sessões (+ o tempo antes do Zerômetro) ou do total
- * da Steam, sincronizado. As sessões continuam valendo para ofensiva e estatísticas por dia.
+ * De onde vem o tempo jogado de um jogo: das sessões (+ o tempo antes do Zerômetro) ou das contas
+ * ligadas (Steam, PlayStation): o total de cada conta + o jogado fora delas. As sessões continuam
+ * valendo para ofensiva e estatísticas por dia nos dois casos.
  */
-export const playtimeSources = ["sessions", "steam"] as const;
-export const playtimeSourceSchema = z.enum(playtimeSources);
-export type PlaytimeSource = z.infer<typeof playtimeSourceSchema>;
+export const playtimeSources = ["sessions", "accounts"] as const;
+/** Aceita "steam", o nome antigo de "accounts" (clientes do MCP e do app de antes). */
+export const playtimeSourceSchema = z.preprocess(
+  (value) => (value === "steam" ? "accounts" : value),
+  z.enum(playtimeSources),
+);
+export type PlaytimeSource = (typeof playtimeSources)[number];
 
 /** Objetivos manuais hoje; conquistas da Steam/RetroAchievements no futuro. */
 export const objectiveSources = ["manual", "steam", "retroachievements"] as const;

@@ -162,6 +162,13 @@
       "when": 1796084167007,
       "tag": "0022_sessoes-plataforma",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1796084461498,
+      "tag": "0023_contas-ligadas",
+      "breakpoints": true
     }
   ]
 }

@@ -238,13 +238,14 @@ function gameSummary(item: LibraryItem) {
     /** Onde roda a emulação (null = nativo). */
     emulatedOn: item.emulatedOn,
     releaseYear: item.releaseYear,
-    /** Total que vale para o progresso (pelas sessões + tempo anterior, ou pela Steam). */
+    /** Total que vale para o progresso (pelas sessões + tempo anterior, ou pelas contas). */
     minutesPlayed: item.minutesPlayed,
     sessionMinutes: item.sessionMinutes,
     priorMinutes: item.priorMinutes,
-    /** sessions = controle manual; steam = o total vem da Steam (sync_steam). */
+    /** sessions = controle manual; accounts = o total vem das contas ligadas (Steam, PlayStation). */
     playtimeSource: item.playtimeSource,
-    steamPlaytime: item.steamPlaytime,
+    /** O jogo em cada conta: total na última sincronização e quanto dele é "antes do Zerômetro". */
+    accounts: item.accounts,
     /** false: não está na Steam (sync_steam e o tempo da Steam não valem); null: não conferido. */
     onSteam: item.onSteam,
     displayState: item.displayState,
@@ -1187,7 +1188,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Tempo jogado antes do Zerômetro",
       description:
-        'Define quanto o usuário jogou de um jogo antes de começar a registrar no Zerômetro ("já tenho 39h de Witcher 3"). Substitui o valor anterior (não soma). Esse tempo não tem data: entra no total e no progresso do jogo, mas não nas estatísticas (ofensiva, médias, semanas, mais jogados). Para tempo jogado num dia específico, use log_session. Se o jogo usa o tempo da Steam (playtimeSource steam), este valor fica guardado mas só conta quando voltar para as sessões (set_playtime_source).',
+        'Define quanto o usuário jogou de um jogo antes de começar a registrar no Zerômetro ("já tenho 39h de Witcher 3"). Substitui o valor anterior (não soma). Esse tempo não tem data: entra no total e no progresso do jogo, mas não nas estatísticas (ofensiva, médias, semanas, mais jogados). Para tempo jogado num dia específico, use log_session. Se o jogo usa o tempo das contas ligadas (playtimeSource accounts), este valor fica guardado mas só conta quando voltar para as sessões (set_playtime_source).',
       inputSchema: z.object({
         game: gameRefSchema,
         minutes: priorMinutesSchema.describe("Total de minutos jogados antes (0 para limpar)"),
@@ -1631,7 +1632,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Sincronizar com a Steam",
       description:
-        "Traz da conta Steam do usuário (o perfil conectado nos Ajustes do site) as conquistas desbloqueadas, com a data real, e o tempo total de cada jogo. Com game: só esse jogo, na hora. Sem game: todos os da biblioteca que estão na conta, em segundo plano no servidor (um jogo de cada vez, no ritmo da Steam): a tool espera até 20s e, se ainda não acabou, devolve status running com o andamento (done/total); chame de novo com progress: true para ver o andamento ou o resultado, sem começar outra rodada. Se a Steam pedir uma pausa por excesso de consultas, a rodada para e a mensagem diz a partir de que horas tentar de novo. Só adiciona desbloqueios, nunca desmarca. Um jogo na conta sem lista de conquistas ganha a da Steam. O tempo da Steam fica guardado à parte (steamPlaytime): só vira o tempo jogado se o jogo usar a Steam como fonte (set_playtime_source), e aí o que foi jogado na Steam desde a última sincronização vira sessão (source steam, sessionMinutes; sincronizações seguidas com o jogo aberto estendem a mesma sessão, com startedAt/endedAt aproximados), que entra na ofensiva e nas estatísticas, descontado o que o timer ou log_session já registraram. O total da primeira sincronização (ou da importação) não tem data e fica como tempo antes do Zerômetro. O servidor também sincroniza sozinho de meia em meia hora. Se o perfil não estiver conectado ou esconder os jogos, a mensagem de erro diz o que o usuário precisa fazer.",
+        "Traz da conta Steam do usuário (o perfil conectado nos Ajustes do site) as conquistas desbloqueadas, com a data real, e o tempo total de cada jogo. Com game: só esse jogo, na hora. Sem game: todos os da biblioteca que estão na conta, em segundo plano no servidor (um jogo de cada vez, no ritmo da Steam): a tool espera até 20s e, se ainda não acabou, devolve status running com o andamento (done/total); chame de novo com progress: true para ver o andamento ou o resultado, sem começar outra rodada. Se a Steam pedir uma pausa por excesso de consultas, a rodada para e a mensagem diz a partir de que horas tentar de novo. Só adiciona desbloqueios, nunca desmarca. Um jogo na conta sem lista de conquistas ganha a da Steam. O tempo da Steam fica guardado à parte (accounts): só vira o tempo jogado se o jogo usar as contas como fonte (set_playtime_source accounts), e aí o que foi jogado na Steam desde a última sincronização vira sessão (source steam, sessionMinutes; sincronizações seguidas com o jogo aberto estendem a mesma sessão, com startedAt/endedAt aproximados), que entra na ofensiva e nas estatísticas, descontado o que o timer ou log_session já registraram. O total da primeira sincronização (ou da importação) não tem data e fica como tempo antes do Zerômetro. O servidor também sincroniza sozinho de meia em meia hora. Se o perfil não estiver conectado ou esconder os jogos, a mensagem de erro diz o que o usuário precisa fazer.",
       inputSchema: z.object({
         game: gameRefSchema.optional().describe("Um jogo só; omita para sincronizar todos"),
         progress: z
@@ -1708,7 +1709,7 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Importar jogos da Steam",
       description:
-        "Põe na biblioteca jogos da conta Steam do usuário (os appIds vêm de list_steam_import). Eles entram com o tempo da Steam como tempo jogado (playtimeSource steam) e com as conquistas já sincronizadas (pode levar alguns segundos por jogo). Sem status, vale o sugerido. ignore guarda appIds que o usuário não quer (somem de list_steam_import). Os que já estão na biblioteca, saíram da conta ou o IGDB não conhece voltam em skipped, com o motivo.",
+        "Põe na biblioteca jogos da conta Steam do usuário (os appIds vêm de list_steam_import). Eles entram com o tempo da Steam como tempo jogado (playtimeSource accounts) e com as conquistas já sincronizadas (pode levar alguns segundos por jogo). Sem status, vale o sugerido. ignore guarda appIds que o usuário não quer (somem de list_steam_import). Os que já estão na biblioteca, saíram da conta ou o IGDB não conhece voltam em skipped, com o motivo.",
       inputSchema: z.object({
         games: z
           .array(
@@ -1778,10 +1779,10 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
     {
       title: "Fonte do tempo jogado",
       description:
-        'Escolhe de onde vem o tempo jogado de um jogo: "sessions" (controle manual: sessões registradas + tempo antes do Zerômetro) ou "steam" (o total da Steam, da última sync_steam; o jogado na Steam daí em diante vira sessão e entra na ofensiva e nas estatísticas). As sessões continuam contando na ofensiva e nas estatísticas nos dois casos. Para usar "steam", sincronize o jogo antes.',
+        'Escolhe de onde vem o tempo jogado de um jogo: "sessions" (controle manual: sessões registradas + tempo antes do Zerômetro) ou "accounts" (as contas ligadas, Steam e PlayStation: o total de cada conta, da última sincronização, + o jogado fora delas, como Switch; o jogado na conta daí em diante vira sessão e entra na ofensiva e nas estatísticas, descontado o que o timer ou log_session registraram na plataforma da conta). As sessões continuam contando na ofensiva e nas estatísticas nos dois casos. Para usar "accounts", sincronize o jogo antes ("steam" ainda é aceito e vale "accounts").',
       inputSchema: z.object({
         game: gameRefSchema,
-        source: playtimeSourceSchema.describe("sessions ou steam"),
+        source: playtimeSourceSchema.describe("sessions ou accounts"),
       }),
       annotations: { ...write, idempotentHint: true },
     },
