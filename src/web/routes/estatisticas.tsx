@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
 import { ActivityHeatmap } from "@/features/stats/activity-heatmap";
 import { GamesCard, GenresCard } from "@/features/stats/breakdown-cards";
-import { RecordsSection } from "@/features/stats/records-section";
+// import { RecordsSection } from "@/features/stats/records-section";
 import { PurchasesSection } from "@/features/stats/purchases-section";
 import { RhythmSection } from "@/features/stats/rhythm-section";
 import { TimelineSection } from "@/features/stats/timeline-section";
@@ -45,7 +45,7 @@ function StatsPage() {
   const { data: heatmap } = useSuspenseQuery(heatmapQuery(year));
   const { data: breakdown } = useSuspenseQuery(breakdownQuery(year));
   const { data: rhythm } = useSuspenseQuery(rhythmQuery(year));
-  const { data: records } = useSuspenseQuery(recordsQuery(year));
+  // const { data: records } = useSuspenseQuery(recordsQuery(year));
   const { data: timeline } = useSuspenseQuery(timelineQuery(year));
   const { data: purchases } = useSuspenseQuery(purchasesQuery(year));
   const period = year ? `em ${year}` : "nos últimos 12 meses";
@@ -90,7 +90,7 @@ function StatsPage() {
 
       <RhythmSection rhythm={rhythm} />
 
-      <RecordsSection records={records} />
+      {/* <RecordsSection records={records} /> */}
 
       <PurchasesSection purchases={purchases} />
     </div>
