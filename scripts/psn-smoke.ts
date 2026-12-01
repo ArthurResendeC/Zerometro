@@ -6,8 +6,9 @@
 // caminho do app com vários usuários, em que a credencial do servidor lê o perfil de outra
 // pessoa (funciona se a privacidade dela deixar: troféus e jogos visíveis).
 // --save grava tudo em data/psn/capture-<onlineId>.json (fora do git), e a seed `psn:demo` usa.
-// --trophies N: quantos jogos trazem a lista completa de troféus (padrão 5).
-import { mkdirSync } from "node:fs";
+// --trophies N: quantos jogos trazem a lista completa de troféus (padrão: 5; com --save, todos).
+// Com --save, as listas que não mudaram desde a captura anterior são reaproveitadas.
+import { existsSync, mkdirSync } from "node:fs";
 import {
   exchangeAccessCodeForAuthTokens,
   exchangeNpssoForAccessCode,
@@ -33,7 +34,7 @@ import {
 const args = process.argv.slice(2);
 const save = args.includes("--save");
 const trophiesIdx = args.indexOf("--trophies");
-const trophyLimit = trophiesIdx === -1 ? 5 : Number(args[trophiesIdx + 1] ?? 5);
+const trophyLimit = trophiesIdx === -1 ? (save ? Infinity : 5) : Number(args[trophiesIdx + 1] ?? 5);
 const target =
   args.find((a, i) => !a.startsWith("--") && (trophiesIdx === -1 || i !== trophiesIdx + 1)) ?? "me";
 const lang = { headerOverrides: { "Accept-Language": "pt-BR" } };
@@ -168,27 +169,57 @@ for (let i = 0; i < withTrophies.length; i += 5) {
 }
 console.log(`${Object.keys(titleLinks).length} de ${withTrophies.length} ligados`);
 
-// 6. Lista completa de alguns jogos ------------------------------------------------------------
-step(`Lista completa de troféus (${trophyLimit} jogos)`);
+// 6. Listas completas -------------------------------------------------------------------------
+// Pela lista de troféus da conta (getUserTitles), não pelo link com o jogo: assim vêm todas,
+// inclusive as dos jogos que a PSN não ligou ao titleId (a seed casa essas pelo nome).
+const captureFile = `data/psn/capture-${target}.json`;
+const previous: PsnCapture | null =
+  save && existsSync(captureFile) ? ((await Bun.file(captureFile).json()) as PsnCapture) : null;
+const toFetch = trophyTitles.slice(0, trophyLimit);
+step(`Listas completas de troféus (${toFetch.length} de ${trophyTitles.length})`);
 const trophySets: PsnCapture["trophySets"] = {};
-const byComm = new Map(trophyTitles.map((t) => [t.npCommunicationId, t]));
-for (const comm of [...new Set(Object.values(titleLinks))].slice(0, trophyLimit)) {
-  const npServiceName = byComm.get(comm)?.npServiceName ?? "trophy2";
-  // oxlint-disable-next-line no-await-in-loop
-  const [defs, earned] = await Promise.all([
-    getTitleTrophies(auth, comm, "all", { npServiceName, ...lang }),
-    getUserTrophiesEarnedForTitle(auth, accountId, comm, "all", { npServiceName, ...lang }),
-  ]);
-  trophySets[comm] = { npServiceName, definitions: defs.trophies, earned: earned.trophies };
-  const got = earned.trophies.filter((t) => t.earned).length;
-  console.log(`  ${byComm.get(comm)?.trophyTitleName ?? comm}: ${got}/${defs.trophies.length}`);
-  const sample = defs.trophies.find((t) => !t.trophyHidden);
-  const mine = earned.trophies.find((t) => t.trophyId === sample?.trophyId);
-  if (sample && Object.keys(trophySets).length === 1) {
-    console.log("  Um troféu cru (definição + desbloqueio):");
-    console.log(JSON.stringify({ ...sample, ...mine }, null, 2).replaceAll("\n", "\n  "));
+const counts = { fetched: 0, reused: 0, failed: 0 };
+for (const title of toFetch) {
+  const comm = title.npCommunicationId;
+  // Nada mudou desde a captura anterior (a PSN atualiza a data a cada troféu): reaproveita.
+  const old = previous?.trophySets[comm];
+  if (old && previous && title.lastUpdatedDateTime <= previous.capturedAt) {
+    trophySets[comm] = old;
+    counts.reused++;
+    continue;
   }
+  const { npServiceName } = title;
+  try {
+    // oxlint-disable-next-line no-await-in-loop
+    const [defs, earned] = await Promise.all([
+      getTitleTrophies(auth, comm, "all", { npServiceName, ...lang }),
+      getUserTrophiesEarnedForTitle(auth, accountId, comm, "all", { npServiceName, ...lang }),
+    ]);
+    trophySets[comm] = { npServiceName, definitions: defs.trophies, earned: earned.trophies };
+    counts.fetched++;
+    if (counts.fetched === 1) {
+      const sample = defs.trophies.find((t) => !t.trophyHidden);
+      const mine = earned.trophies.find((t) => t.trophyId === sample?.trophyId);
+      console.log(`Um troféu cru (${title.trophyTitleName}, definição + desbloqueio):`);
+      console.log(JSON.stringify({ ...sample, ...mine }, null, 2));
+    }
+  } catch (error) {
+    counts.failed++;
+    console.log(`  ${title.trophyTitleName}: ${String(error)}`);
+    // Muitas falhas seguidas: provavelmente o limite da Sony. Para e grava o que já veio.
+    if (counts.failed >= 5) {
+      console.log("  Parando: falhas demais (limite de requisições?). Rode de novo mais tarde.");
+      break;
+    }
+  }
+  const done = counts.fetched + counts.reused + counts.failed;
+  if (done % 25 === 0) console.log(`  ${done}/${toFetch.length}…`);
+  // oxlint-disable-next-line no-await-in-loop
+  await Bun.sleep(200); // sem pressa: o limite da API não é documentado
 }
+console.log(
+  `${counts.fetched} baixadas, ${counts.reused} reaproveitadas da captura anterior, ${counts.failed} com erro`,
+);
 
 // 7. IGDB pelo concept id ----------------------------------------------------------------------
 step("IGDB: casar pelo concept id (external_games, fonte 36 = PlayStation Store)");
@@ -216,7 +247,6 @@ if (!clientId || !clientSecret) {
 
 if (save) {
   mkdirSync("data/psn", { recursive: true });
-  const file = `data/psn/capture-${target}.json`;
   const capture: PsnCapture = {
     capturedAt: new Date().toISOString(),
     profile,
@@ -225,6 +255,6 @@ if (save) {
     titleLinks,
     trophySets,
   };
-  await Bun.write(file, JSON.stringify(capture, null, 2));
-  console.log(`\nGravado em ${file} (dados pessoais: fica fora do git).`);
+  await Bun.write(captureFile, JSON.stringify(capture, null, 2));
+  console.log(`\nGravado em ${captureFile} (dados pessoais: fica fora do git).`);
 }
