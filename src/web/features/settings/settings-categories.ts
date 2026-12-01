@@ -56,7 +56,8 @@ export const settingsCategoryInfo: Record<SettingsCategory, SettingsCategoryInfo
   },
   admin: {
     label: "Administração",
-    description: "Convites, perfis, o mínimo da ofensiva e os temas oficiais.",
+    description:
+      "Convites, perfis, o mínimo da ofensiva, a PlayStation do servidor e os temas oficiais.",
     Icon: SettingsIcon,
     adminOnly: true,
   },

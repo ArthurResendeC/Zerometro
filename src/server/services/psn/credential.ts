@@ -261,6 +261,7 @@ export function createPsnCredential(options: PsnCredentialOptions): PsnCredentia
           throw new PsnCredentialError(
             "A Sony recusou esse NPSSO. Entre no playstation.com com a conta do Zerômetro, abra " +
               "https://ca.account.sony.com/api/v1/ssocookie e copie o valor de novo",
+            422,
           );
         }
         throw error;

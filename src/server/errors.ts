@@ -167,7 +167,8 @@ export class PsnNotLinkedError extends AppError {
  * resolve, colando um novo.
  */
 export class PsnCredentialError extends AppError {
-  constructor(message: string) {
-    super(503, "psn_credential", message);
+  /** 503 quando a credencial guardada parou de valer; 422 quando o admin colou um NPSSO recusado. */
+  constructor(message: string, status: 422 | 503 = 503) {
+    super(status, "psn_credential", message);
   }
 }

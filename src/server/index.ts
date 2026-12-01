@@ -11,6 +11,7 @@ import { createGamePagesService } from "./services/game-pages";
 import { createIgdbFromEnv } from "./services/igdb";
 import { startIgdbBackfill } from "./services/igdb-backfill-job";
 import { createRetroAchievementsFromEnv } from "./services/retroachievements";
+import { createServerPsn, startPsnKeepAlive } from "./services/psn";
 import { createSteamFromEnv, createSteamGate } from "./services/steam";
 import { startSteamSyncJob } from "./services/steam-sync-job";
 import { createSteamUserFromEnv } from "./services/steam/user";
@@ -49,6 +50,8 @@ const clock = { now: () => new Date(), timeZone: env.TZ };
 // Uma chave da Steam para a instância inteira: as listas de conquistas e as contas dos perfis
 // dividem a mesma fila e o mesmo disjuntor.
 const steamGate = createSteamGate();
+// A PSN não tem chave no ambiente: o admin cola o NPSSO nos Ajustes (cifrado no banco).
+const psn = createServerPsn(db, env.SESSION_SECRET || env.ZEROMETRO_TOKEN!);
 const deps = {
   db,
   auth,
@@ -60,8 +63,10 @@ const deps = {
     clock,
     steam: createSteamFromEnv(env, steamGate),
     retroachievements: createRetroAchievementsFromEnv(env),
+    psn,
   }),
   steamUser: createSteamUserFromEnv(env, steamGate),
+  psn,
   recapImages: createRecapImageRenderer(),
   clock,
 };
@@ -96,6 +101,9 @@ const stopSteamSync = startSteamSyncJob(db, clock, {
   steamUser: deps.steamUser,
 });
 
+// O refresh token da PSN vence em 10 dias: renova sozinho enquanto o NPSSO valer.
+const stopPsnKeepAlive = startPsnKeepAlive(psn);
+
 // Jogos gravados antes de um campo novo do IGDB (temas, empresas, séries) são buscados de novo.
 const stopIgdbBackfill = startIgdbBackfill(db, igdb);
 
@@ -103,6 +111,7 @@ const stopIgdbBackfill = startIgdbBackfill(db, igdb);
 for (const signal of ["SIGTERM", "SIGINT"] as const) {
   process.once(signal, async () => {
     stopSteamSync();
+    stopPsnKeepAlive();
     stopIgdbBackfill();
     await server.stop();
     db.$client.close();
