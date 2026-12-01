@@ -118,20 +118,33 @@ function toRow(key: string, name: string, members: LibraryItem[]): ProfileRow {
   };
 }
 
-/** As desenvolvedoras de cada jogo (as publishers não entram no perfil). */
+/**
+ * As desenvolvedoras de cada jogo (as publishers não entram no perfil). Uma subsidiária creditada
+ * junto com a mãe no mesmo jogo não conta: o IGDB credita o Genshin à miHoYo, à HoYoverse e à
+ * Cognosphere (as duas últimas filhas da primeira), e seriam três linhas para o mesmo jogo.
+ */
 function developerCredits({ db }: UserScope, gameIds: number[]) {
   const byGame = new Map<number, Tag[]>();
   if (gameIds.length === 0) return byGame;
   const rows = db
-    .select({ gameId: gameCompanies.gameId, igdbId: companies.igdbId, name: companies.name })
+    .select({
+      gameId: gameCompanies.gameId,
+      igdbId: companies.igdbId,
+      name: companies.name,
+      parentIgdbId: companies.parentIgdbId,
+    })
     .from(gameCompanies)
     .innerJoin(companies, eq(companies.id, gameCompanies.companyId))
     .where(and(inArray(gameCompanies.gameId, gameIds), eq(gameCompanies.developer, true)))
     .all();
-  for (const row of rows) {
-    const credited = byGame.get(row.gameId) ?? [];
-    credited.push({ key: String(row.igdbId), name: row.name });
-    byGame.set(row.gameId, credited);
+  for (const [gameId, credits] of Map.groupBy(rows, (r) => r.gameId)) {
+    const credited = new Set(credits.map((c) => c.igdbId));
+    byGame.set(
+      gameId,
+      credits
+        .filter((c) => c.parentIgdbId === null || !credited.has(c.parentIgdbId))
+        .map((c) => ({ key: String(c.igdbId), name: c.name })),
+    );
   }
   return byGame;
 }

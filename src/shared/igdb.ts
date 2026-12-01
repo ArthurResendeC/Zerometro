@@ -27,6 +27,8 @@ export interface IgdbGameSummary {
 export interface IgdbCompanyCredit {
   igdbId: number;
   name: string;
+  /** A empresa-mãe no IGDB (ex.: HoYoverse → miHoYo), ou null. */
+  parentIgdbId: number | null;
   developer: boolean;
   publisher: boolean;
 }

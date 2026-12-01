@@ -1,0 +1,1 @@
+ALTER TABLE `companies` ADD `parent_igdb_id` integer;

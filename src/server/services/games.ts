@@ -20,7 +20,7 @@ import type { IgdbApi } from "./igdb";
  * Sobe quando `saveGame` passar a gravar algo novo do IGDB: o backfill busca de novo os jogos
  * gravados com uma versão menor (ver igdb-backfill-job.ts).
  */
-export const IGDB_META_VERSION = 1;
+export const IGDB_META_VERSION = 2;
 
 export function findGameByIgdbId(db: Db, igdbId: number): Game | null {
   return db.select().from(games).where(eq(games.igdbId, igdbId)).get() ?? null;
@@ -62,8 +62,11 @@ export function saveGameLinks(db: DbOrTx, gameId: number, details: GameLinks): v
     for (const credit of details.companies) {
       const company = tx
         .insert(companies)
-        .values({ igdbId: credit.igdbId, name: credit.name })
-        .onConflictDoUpdate({ target: companies.igdbId, set: { name: credit.name } })
+        .values({ igdbId: credit.igdbId, name: credit.name, parentIgdbId: credit.parentIgdbId })
+        .onConflictDoUpdate({
+          target: companies.igdbId,
+          set: { name: credit.name, parentIgdbId: credit.parentIgdbId },
+        })
         .returning({ id: companies.id })
         .get();
       tx.insert(gameCompanies)

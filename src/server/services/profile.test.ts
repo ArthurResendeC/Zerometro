@@ -7,9 +7,48 @@ import { addToLibrary, updateLibraryEntry } from "./library";
 import { getProfile } from "./profile";
 import { logSession } from "./sessions";
 
-const sandfall = { igdbId: 1, name: "Sandfall Interactive", developer: true, publisher: false };
-const kepler = { igdbId: 2, name: "Kepler Interactive", developer: false, publisher: true };
-const supergiant = { igdbId: 3, name: "Supergiant Games", developer: true, publisher: true };
+const sandfall = {
+  igdbId: 1,
+  name: "Sandfall Interactive",
+  parentIgdbId: null,
+  developer: true,
+  publisher: false,
+};
+const kepler = {
+  igdbId: 2,
+  name: "Kepler Interactive",
+  parentIgdbId: null,
+  developer: false,
+  publisher: true,
+};
+const mihoyo = {
+  igdbId: 15932,
+  name: "miHoYo",
+  parentIgdbId: null,
+  developer: true,
+  publisher: true,
+};
+const hoyoverse = {
+  igdbId: 41907,
+  name: "HoYoverse",
+  parentIgdbId: 15932,
+  developer: true,
+  publisher: true,
+};
+const cognosphere = {
+  igdbId: 40242,
+  name: "Cognosphere",
+  parentIgdbId: 15932,
+  developer: true,
+  publisher: true,
+};
+const supergiant = {
+  igdbId: 3,
+  name: "Supergiant Games",
+  parentIgdbId: null,
+  developer: true,
+  publisher: true,
+};
 
 const igdb = createFakeIgdb([
   fakeIgdbGame({
@@ -51,6 +90,21 @@ const igdb = createFakeIgdb([
     franchises: [],
   }),
   fakeIgdbGame({ igdbId: 999, name: "Desejo intocado", companies: [kepler] }),
+  // O IGDB credita a miHoYo e duas filhas dela no mesmo jogo; a HoYoverse aparece sozinha noutro.
+  fakeIgdbGame({
+    igdbId: 119277,
+    name: "Genshin Impact",
+    companies: [hoyoverse, cognosphere, mihoyo],
+    collections: [],
+    franchises: [],
+  }),
+  fakeIgdbGame({
+    igdbId: 176469,
+    name: "Honkai: Star Rail",
+    companies: [hoyoverse],
+    collections: [],
+    franchises: [],
+  }),
 ]);
 
 let ctx: ServiceContext;
@@ -85,6 +139,24 @@ describe("getProfile", () => {
       ["Supergiant Games", 500, 2],
     ]);
     expect(profile).not.toHaveProperty("publishers");
+  });
+
+  test("subsidiária creditada junto com a mãe no mesmo jogo não vira outra linha", async () => {
+    const genshin = (await addToLibrary(ctx, igdb, { igdbId: 119277, status: "playing" })).gameId;
+    const starRail = (await addToLibrary(ctx, igdb, { igdbId: 176469, status: "playing" })).gameId;
+    // Noutro dia: o dia de teste já tem 1100 min e a sessão não passa das 24h.
+    logSession(ctx, { gameId: genshin, minutes: 900, playedOn: "2026-11-18" });
+    logSession(ctx, { gameId: starRail, minutes: 100, playedOn: "2026-11-18" });
+
+    const { developers } = getProfile(ctx, ctx);
+
+    // Genshin só para a miHoYo; Star Rail, sem a mãe creditada, fica com a HoYoverse.
+    expect(developers.map((r) => [r.name, r.minutes, r.games])).toEqual([
+      ["miHoYo", 900, 1],
+      ["Sandfall Interactive", 600, 1],
+      ["Supergiant Games", 500, 2],
+      ["HoYoverse", 100, 1],
+    ]);
   });
 
   test("franquias (sem as séries), gêneros e plataformas com zerados, nota média e capas", () => {

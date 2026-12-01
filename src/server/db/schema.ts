@@ -121,6 +121,8 @@ export const companies = sqliteTable("companies", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   igdbId: integer("igdb_id").notNull().unique(),
   name: text("name").notNull(),
+  /** A empresa-mãe no IGDB (id do IGDB, não desta tabela: a mãe pode não estar gravada). */
+  parentIgdbId: integer("parent_igdb_id"),
 });
 
 /** Quem desenvolveu e quem publicou cada jogo (a mesma empresa pode ser as duas coisas). */

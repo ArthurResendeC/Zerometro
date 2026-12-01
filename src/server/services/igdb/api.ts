@@ -106,7 +106,7 @@ interface RawGameDetails extends RawGame {
   game_modes?: { name: string }[];
   player_perspectives?: { name: string }[];
   involved_companies?: {
-    company?: { id: number; name: string };
+    company?: { id: number; name: string; parent?: number };
     developer?: boolean;
     publisher?: boolean;
   }[];
@@ -139,6 +139,7 @@ const DETAIL_FIELDS = [
   "game_modes.name",
   "player_perspectives.name",
   "involved_companies.company.name",
+  "involved_companies.company.parent",
   "involved_companies.developer",
   "involved_companies.publisher",
   "collections.name",
@@ -578,6 +579,7 @@ function companyCredits(raw: RawGameDetails): IgdbCompanyCredit[] {
     const current = byId.get(ic.company.id) ?? {
       igdbId: ic.company.id,
       name: ic.company.name,
+      parentIgdbId: ic.company.parent ?? null,
       developer: false,
       publisher: false,
     };

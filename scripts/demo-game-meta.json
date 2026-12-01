@@ -5,8 +5,20 @@
     "gameModes": ["Single player"],
     "perspectives": ["Bird view / Isometric"],
     "companies": [
-      { "igdbId": 11740, "name": "Bird Studio", "developer": true, "publisher": false },
-      { "igdbId": 250, "name": "Square", "developer": true, "publisher": true }
+      {
+        "igdbId": 11740,
+        "name": "Bird Studio",
+        "parentIgdbId": null,
+        "developer": true,
+        "publisher": false
+      },
+      {
+        "igdbId": 250,
+        "name": "Square",
+        "parentIgdbId": null,
+        "developer": true,
+        "publisher": true
+      }
     ],
     "collections": [{ "igdbId": 345, "name": "Chrono" }],
     "franchises": [{ "igdbId": 1844, "name": "Chrono" }]
@@ -17,16 +29,41 @@
     "gameModes": ["Single player"],
     "perspectives": ["Third person"],
     "companies": [
-      { "igdbId": 50, "name": "WB Games", "developer": false, "publisher": true },
-      { "igdbId": 3119, "name": "cdp.pl", "developer": false, "publisher": true },
-      { "igdbId": 1217, "name": "Spike Chunsoft", "developer": false, "publisher": true },
       {
-        "igdbId": 248,
-        "name": "Bandai Namco Entertainment",
+        "igdbId": 50,
+        "name": "WB Games",
+        "parentIgdbId": 1633,
         "developer": false,
         "publisher": true
       },
-      { "igdbId": 908, "name": "CD Projekt RED", "developer": true, "publisher": false }
+      {
+        "igdbId": 3119,
+        "name": "cdp.pl",
+        "parentIgdbId": null,
+        "developer": false,
+        "publisher": true
+      },
+      {
+        "igdbId": 1217,
+        "name": "Spike Chunsoft",
+        "parentIgdbId": null,
+        "developer": false,
+        "publisher": true
+      },
+      {
+        "igdbId": 248,
+        "name": "Bandai Namco Entertainment",
+        "parentIgdbId": 5024,
+        "developer": false,
+        "publisher": true
+      },
+      {
+        "igdbId": 908,
+        "name": "CD Projekt RED",
+        "parentIgdbId": 4291,
+        "developer": true,
+        "publisher": false
+      }
     ],
     "collections": [{ "igdbId": 62, "name": "The Witcher" }],
     "franchises": [{ "igdbId": 452, "name": "The Witcher" }]
@@ -37,9 +74,27 @@
     "gameModes": ["Single player"],
     "perspectives": ["First person"],
     "companies": [
-      { "igdbId": 11662, "name": "Annapurna Interactive", "developer": false, "publisher": true },
-      { "igdbId": 6209, "name": "Mobius Digital", "developer": true, "publisher": false },
-      { "igdbId": 31592, "name": "Limited Run Games", "developer": false, "publisher": true }
+      {
+        "igdbId": 11662,
+        "name": "Annapurna Interactive",
+        "parentIgdbId": null,
+        "developer": false,
+        "publisher": true
+      },
+      {
+        "igdbId": 6209,
+        "name": "Mobius Digital",
+        "parentIgdbId": null,
+        "developer": true,
+        "publisher": false
+      },
+      {
+        "igdbId": 31592,
+        "name": "Limited Run Games",
+        "parentIgdbId": 42848,
+        "developer": false,
+        "publisher": true
+      }
     ],
     "collections": [{ "igdbId": 6980, "name": "Outer Wilds" }],
     "franchises": []
@@ -49,7 +104,15 @@
     "themes": ["Action", "Fantasy"],
     "gameModes": ["Single player"],
     "perspectives": ["Side view"],
-    "companies": [{ "igdbId": 7263, "name": "Team Cherry", "developer": true, "publisher": true }],
+    "companies": [
+      {
+        "igdbId": 7263,
+        "name": "Team Cherry",
+        "parentIgdbId": null,
+        "developer": true,
+        "publisher": true
+      }
+    ],
     "collections": [{ "igdbId": 5702, "name": "Hollow Knight" }],
     "franchises": []
   },
@@ -59,9 +122,27 @@
     "gameModes": ["Single player", "Multiplayer", "Co-operative"],
     "perspectives": ["Bird view / Isometric"],
     "companies": [
-      { "igdbId": 1418, "name": "Chucklefish Games", "developer": false, "publisher": true },
-      { "igdbId": 8452, "name": "ConcernedApe", "developer": true, "publisher": true },
-      { "igdbId": 445, "name": "505 Games", "developer": false, "publisher": true }
+      {
+        "igdbId": 1418,
+        "name": "Chucklefish Games",
+        "parentIgdbId": null,
+        "developer": false,
+        "publisher": true
+      },
+      {
+        "igdbId": 8452,
+        "name": "ConcernedApe",
+        "parentIgdbId": null,
+        "developer": true,
+        "publisher": true
+      },
+      {
+        "igdbId": 445,
+        "name": "505 Games",
+        "parentIgdbId": 21291,
+        "developer": false,
+        "publisher": true
+      }
     ],
     "collections": [],
     "franchises": []
@@ -75,11 +156,24 @@
       {
         "igdbId": 10100,
         "name": "Sony Interactive Entertainment",
+        "parentIgdbId": 10282,
         "developer": false,
         "publisher": true
       },
-      { "igdbId": 170, "name": "Kojima Productions", "developer": true, "publisher": false },
-      { "igdbId": 445, "name": "505 Games", "developer": false, "publisher": true }
+      {
+        "igdbId": 170,
+        "name": "Kojima Productions",
+        "parentIgdbId": null,
+        "developer": true,
+        "publisher": false
+      },
+      {
+        "igdbId": 445,
+        "name": "505 Games",
+        "parentIgdbId": 21291,
+        "developer": false,
+        "publisher": true
+      }
     ],
     "collections": [{ "igdbId": 10104, "name": "Death Stranding" }],
     "franchises": [{ "igdbId": 6445, "name": "Death Stranding" }]
@@ -90,8 +184,20 @@
     "gameModes": ["Single player", "Multiplayer", "Co-operative"],
     "perspectives": ["First person", "Third person"],
     "companies": [
-      { "igdbId": 139, "name": "Take-Two Interactive", "developer": false, "publisher": true },
-      { "igdbId": 29, "name": "Rockstar Games", "developer": true, "publisher": true }
+      {
+        "igdbId": 139,
+        "name": "Take-Two Interactive",
+        "parentIgdbId": null,
+        "developer": false,
+        "publisher": true
+      },
+      {
+        "igdbId": 29,
+        "name": "Rockstar Games",
+        "parentIgdbId": 139,
+        "developer": true,
+        "publisher": true
+      }
     ],
     "collections": [
       { "igdbId": 2100, "name": "Red Dead Redemption" },
@@ -105,8 +211,20 @@
     "gameModes": ["Single player"],
     "perspectives": ["Side view"],
     "companies": [
-      { "igdbId": 33387, "name": "Extremely OK Games", "developer": true, "publisher": false },
-      { "igdbId": 5542, "name": "Maddy Makes Games", "developer": false, "publisher": true }
+      {
+        "igdbId": 33387,
+        "name": "Extremely OK Games",
+        "parentIgdbId": null,
+        "developer": true,
+        "publisher": false
+      },
+      {
+        "igdbId": 5542,
+        "name": "Maddy Makes Games",
+        "parentIgdbId": null,
+        "developer": false,
+        "publisher": true
+      }
     ],
     "collections": [{ "igdbId": 3109, "name": "Celeste" }],
     "franchises": []
@@ -116,7 +234,15 @@
     "themes": ["Thriller", "Drama", "Mystery"],
     "gameModes": ["Single player"],
     "perspectives": ["Bird view / Isometric", "Text"],
-    "companies": [{ "igdbId": 15094, "name": "ZA/UM", "developer": true, "publisher": true }],
+    "companies": [
+      {
+        "igdbId": 15094,
+        "name": "ZA/UM",
+        "parentIgdbId": null,
+        "developer": true,
+        "publisher": true
+      }
+    ],
     "collections": [],
     "franchises": []
   },
@@ -129,11 +255,24 @@
       {
         "igdbId": 65520,
         "name": "Nintendo EPD Production Group No. 6",
+        "parentIgdbId": 7902,
         "developer": true,
         "publisher": false
       },
-      { "igdbId": 766, "name": "Retro Studios", "developer": true, "publisher": false },
-      { "igdbId": 70, "name": "Nintendo", "developer": false, "publisher": true }
+      {
+        "igdbId": 766,
+        "name": "Retro Studios",
+        "parentIgdbId": 773,
+        "developer": true,
+        "publisher": false
+      },
+      {
+        "igdbId": 70,
+        "name": "Nintendo",
+        "parentIgdbId": null,
+        "developer": false,
+        "publisher": true
+      }
     ],
     "collections": [
       { "igdbId": 6240, "name": "Metroid Prime" },
@@ -147,9 +286,27 @@
     "gameModes": ["Single player", "Multiplayer", "Co-operative"],
     "perspectives": ["First person", "Third person"],
     "companies": [
-      { "igdbId": 29, "name": "Rockstar Games", "developer": true, "publisher": true },
-      { "igdbId": 139, "name": "Take-Two Interactive", "developer": false, "publisher": true },
-      { "igdbId": 365, "name": "Rockstar North", "developer": true, "publisher": false }
+      {
+        "igdbId": 29,
+        "name": "Rockstar Games",
+        "parentIgdbId": 139,
+        "developer": true,
+        "publisher": true
+      },
+      {
+        "igdbId": 139,
+        "name": "Take-Two Interactive",
+        "parentIgdbId": null,
+        "developer": false,
+        "publisher": true
+      },
+      {
+        "igdbId": 365,
+        "name": "Rockstar North",
+        "parentIgdbId": 29,
+        "developer": true,
+        "publisher": false
+      }
     ],
     "collections": [{ "igdbId": 847, "name": "Grand Theft Auto" }],
     "franchises": [{ "igdbId": 493, "name": "Grand Theft Auto" }]
@@ -160,8 +317,20 @@
     "gameModes": ["Single player"],
     "perspectives": ["Third person"],
     "companies": [
-      { "igdbId": 66, "name": "Activision", "developer": false, "publisher": true },
-      { "igdbId": 1012, "name": "FromSoftware", "developer": true, "publisher": false }
+      {
+        "igdbId": 66,
+        "name": "Activision",
+        "parentIgdbId": 179,
+        "developer": false,
+        "publisher": true
+      },
+      {
+        "igdbId": 1012,
+        "name": "FromSoftware",
+        "parentIgdbId": 7707,
+        "developer": true,
+        "publisher": false
+      }
     ],
     "collections": [],
     "franchises": []
@@ -172,8 +341,20 @@
     "gameModes": ["Single player"],
     "perspectives": ["Bird view / Isometric"],
     "companies": [
-      { "igdbId": 928, "name": "Supergiant Games", "developer": true, "publisher": true },
-      { "igdbId": 27224, "name": "Netflix", "developer": false, "publisher": true }
+      {
+        "igdbId": 928,
+        "name": "Supergiant Games",
+        "parentIgdbId": null,
+        "developer": true,
+        "publisher": true
+      },
+      {
+        "igdbId": 27224,
+        "name": "Netflix",
+        "parentIgdbId": null,
+        "developer": false,
+        "publisher": true
+      }
     ],
     "collections": [{ "igdbId": 8454, "name": "Hades" }],
     "franchises": []
@@ -184,9 +365,21 @@
     "gameModes": ["Single player"],
     "perspectives": ["Third person"],
     "companies": [
-      { "igdbId": 9969, "name": "P Studio", "developer": true, "publisher": false },
-      { "igdbId": 112, "name": "Sega", "developer": false, "publisher": true },
-      { "igdbId": 818, "name": "Atlus", "developer": false, "publisher": true }
+      {
+        "igdbId": 9969,
+        "name": "P Studio",
+        "parentIgdbId": 818,
+        "developer": true,
+        "publisher": false
+      },
+      {
+        "igdbId": 112,
+        "name": "Sega",
+        "parentIgdbId": 2211,
+        "developer": false,
+        "publisher": true
+      },
+      { "igdbId": 818, "name": "Atlus", "parentIgdbId": 112, "developer": false, "publisher": true }
     ],
     "collections": [
       { "igdbId": 552, "name": "Persona" },
@@ -203,7 +396,15 @@
     "themes": ["Action", "Fantasy"],
     "gameModes": ["Single player"],
     "perspectives": ["Side view"],
-    "companies": [{ "igdbId": 7263, "name": "Team Cherry", "developer": true, "publisher": true }],
+    "companies": [
+      {
+        "igdbId": 7263,
+        "name": "Team Cherry",
+        "parentIgdbId": null,
+        "developer": true,
+        "publisher": true
+      }
+    ],
     "collections": [{ "igdbId": 5702, "name": "Hollow Knight" }],
     "franchises": [{ "igdbId": 8542, "name": "Hollow Knight" }]
   },
@@ -216,10 +417,17 @@
       {
         "igdbId": 248,
         "name": "Bandai Namco Entertainment",
+        "parentIgdbId": 5024,
         "developer": false,
         "publisher": true
       },
-      { "igdbId": 1012, "name": "FromSoftware", "developer": true, "publisher": true }
+      {
+        "igdbId": 1012,
+        "name": "FromSoftware",
+        "parentIgdbId": 7707,
+        "developer": true,
+        "publisher": true
+      }
     ],
     "collections": [{ "igdbId": 10964, "name": "Elden Ring" }],
     "franchises": [{ "igdbId": 8190, "name": "Elden Ring" }]
@@ -230,7 +438,13 @@
     "gameModes": ["Single player", "Multiplayer", "Co-operative", "Split screen"],
     "perspectives": ["Bird view / Isometric"],
     "companies": [
-      { "igdbId": 510, "name": "Larian Studios", "developer": true, "publisher": true }
+      {
+        "igdbId": 510,
+        "name": "Larian Studios",
+        "parentIgdbId": null,
+        "developer": true,
+        "publisher": true
+      }
     ],
     "collections": [{ "igdbId": 7, "name": "Baldur's Gate" }],
     "franchises": [
@@ -247,10 +461,17 @@
       {
         "igdbId": 45209,
         "name": "Nintendo EPD Production Group No. 3",
+        "parentIgdbId": 7902,
         "developer": true,
         "publisher": false
       },
-      { "igdbId": 70, "name": "Nintendo", "developer": false, "publisher": true }
+      {
+        "igdbId": 70,
+        "name": "Nintendo",
+        "parentIgdbId": null,
+        "developer": false,
+        "publisher": true
+      }
     ],
     "collections": [
       { "igdbId": 8988, "name": "The Legend of Zelda: Breath of the Wild" },
@@ -264,7 +485,13 @@
     "gameModes": ["Single player"],
     "perspectives": ["Bird view / Isometric"],
     "companies": [
-      { "igdbId": 928, "name": "Supergiant Games", "developer": true, "publisher": true }
+      {
+        "igdbId": 928,
+        "name": "Supergiant Games",
+        "parentIgdbId": null,
+        "developer": true,
+        "publisher": true
+      }
     ],
     "collections": [{ "igdbId": 8454, "name": "Hades" }],
     "franchises": []
@@ -275,8 +502,20 @@
     "gameModes": ["Single player"],
     "perspectives": ["Third person"],
     "companies": [
-      { "igdbId": 55283, "name": "Sandfall Interactive", "developer": true, "publisher": false },
-      { "igdbId": 37893, "name": "Kepler Interactive", "developer": false, "publisher": true }
+      {
+        "igdbId": 55283,
+        "name": "Sandfall Interactive",
+        "parentIgdbId": null,
+        "developer": true,
+        "publisher": false
+      },
+      {
+        "igdbId": 37893,
+        "name": "Kepler Interactive",
+        "parentIgdbId": null,
+        "developer": false,
+        "publisher": true
+      }
     ],
     "collections": [],
     "franchises": []

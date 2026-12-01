@@ -120,7 +120,9 @@ describe("saveGame: empresas e séries", () => {
     const updated = saveGame(
       db,
       fakeIgdbGame({
-        companies: [{ igdbId: 112, name: "SEGA", developer: false, publisher: true }],
+        companies: [
+          { igdbId: 112, name: "SEGA", parentIgdbId: null, developer: false, publisher: true },
+        ],
       }),
     );
 

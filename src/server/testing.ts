@@ -42,8 +42,8 @@ export function fakeIgdbGame(overrides: Partial<IgdbGameDetails> = {}): IgdbGame
     gameModes: ["Single player"],
     perspectives: ["Third person"],
     companies: [
-      { igdbId: 1128, name: "Atlus", developer: true, publisher: true },
-      { igdbId: 112, name: "Sega", developer: false, publisher: true },
+      { igdbId: 1128, name: "Atlus", parentIgdbId: null, developer: true, publisher: true },
+      { igdbId: 112, name: "Sega", parentIgdbId: null, developer: false, publisher: true },
     ],
     collections: [{ igdbId: 456, name: "Persona" }],
     franchises: [{ igdbId: 789, name: "Megami Tensei" }],

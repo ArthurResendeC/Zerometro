@@ -169,7 +169,11 @@ describe("getGames", () => {
           player_perspectives: [{ name: "Third person" }],
           involved_companies: [
             { company: { id: 1, name: "Sandfall Interactive" }, developer: true, publisher: false },
-            { company: { id: 2, name: "Kepler Interactive" }, developer: false, publisher: true },
+            {
+              company: { id: 2, name: "Kepler Interactive", parent: 9 },
+              developer: false,
+              publisher: true,
+            },
             // A mesma empresa duas vezes vira uma linha só; port/apoio fica de fora.
             { company: { id: 1, name: "Sandfall Interactive" }, developer: false, publisher: true },
             { company: { id: 3, name: "Estúdio de port" }, developer: false, publisher: false },
@@ -183,13 +187,26 @@ describe("getGames", () => {
     const [game] = await createIgdbApi(client).getGames([305152]);
 
     expect(queries[0]!.body).toContain("involved_companies.company.name");
+    expect(queries[0]!.body).toContain("involved_companies.company.parent");
     expect(game).toMatchObject({
       themes: ["Fantasy", "Drama"],
       gameModes: ["Single player"],
       perspectives: ["Third person"],
       companies: [
-        { igdbId: 1, name: "Sandfall Interactive", developer: true, publisher: true },
-        { igdbId: 2, name: "Kepler Interactive", developer: false, publisher: true },
+        {
+          igdbId: 1,
+          name: "Sandfall Interactive",
+          parentIgdbId: null,
+          developer: true,
+          publisher: true,
+        },
+        {
+          igdbId: 2,
+          name: "Kepler Interactive",
+          parentIgdbId: 9,
+          developer: false,
+          publisher: true,
+        },
       ],
       collections: [{ igdbId: 10, name: "Clair Obscur" }],
       franchises: [{ igdbId: 20, name: "Clair Obscur" }],
