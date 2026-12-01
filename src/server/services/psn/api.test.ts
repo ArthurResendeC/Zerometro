@@ -11,7 +11,7 @@ import { createPsnApi, type PsnApi } from "./api";
 import { createPsnCredential } from "./credential";
 import { fakeSony, NPSSO } from "./testing";
 
-const ACCOUNT = "4418318493478459151";
+const ACCOUNT = "1000000000000000099";
 type Handler = (url: URL, auth: string | null) => Response | undefined;
 
 let handler: Handler;

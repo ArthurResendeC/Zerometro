@@ -54,7 +54,7 @@ const at = (min: number): ServiceContext => ({
 beforeEach(async () => {
   ctx = createTestContext();
   account = {
-    accountId: "4418318493478459151",
+    accountId: "1000000000000000099",
     onlineId: "Amigo_PS",
     played: [
       fakePlayed({ minutes: 600 }),

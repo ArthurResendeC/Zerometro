@@ -773,7 +773,7 @@ describe("tools", () => {
     const server = fakePsnServer(
       [
         {
-          accountId: "4418318493478459151",
+          accountId: "1000000000000000099",
           onlineId: "Amigo_PS",
           played: [fakePlayed({ minutes: 600 })],
           trophyTitles: [fakeTrophyTitle()],
