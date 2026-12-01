@@ -7,9 +7,18 @@ import { createPsnCredential } from "./credential";
 export type { PsnApi } from "./api";
 
 /** A PSN do servidor: a credencial no banco, cifrada com o segredo da instância. */
-export function createServerPsn(db: Db, secret: string, fetch?: FetchFn): PsnApi {
+export function createServerPsn(
+  db: Db,
+  secret: string,
+  options: { fetch?: FetchFn; minIntervalMs?: number } = {},
+): PsnApi {
   const box = createSecretBox(secret, "psn-credential");
-  return createPsnApi({ credential: createPsnCredential({ db, box, fetch }), fetch });
+  const { fetch } = options;
+  return createPsnApi({
+    credential: createPsnCredential({ db, box, fetch }),
+    fetch,
+    minIntervalMs: options.minIntervalMs,
+  });
 }
 
 const KEEP_ALIVE_MS = 6 * 3_600_000;

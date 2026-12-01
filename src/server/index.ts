@@ -12,6 +12,7 @@ import { createIgdbFromEnv } from "./services/igdb";
 import { startIgdbBackfill } from "./services/igdb-backfill-job";
 import { createRetroAchievementsFromEnv } from "./services/retroachievements";
 import { createServerPsn, startPsnKeepAlive } from "./services/psn";
+import { startPsnSyncJob } from "./services/psn-sync";
 import { createSteamFromEnv, createSteamGate } from "./services/steam";
 import { startSteamSyncJob } from "./services/steam-sync-job";
 import { createSteamUserFromEnv } from "./services/steam/user";
@@ -101,6 +102,13 @@ const stopSteamSync = startSteamSyncJob(db, clock, {
   steamUser: deps.steamUser,
 });
 
+// Horas e troféus da PSN de meia em meia hora (as horas viram sessões no dia certo).
+const stopPsnSync = startPsnSyncJob(db, clock, {
+  catalog: deps.achievements,
+  igdb,
+  psn,
+});
+
 // O refresh token da PSN vence em 10 dias: renova sozinho enquanto o NPSSO valer.
 const stopPsnKeepAlive = startPsnKeepAlive(psn);
 
@@ -112,6 +120,7 @@ for (const signal of ["SIGTERM", "SIGINT"] as const) {
   process.once(signal, async () => {
     stopSteamSync();
     stopPsnKeepAlive();
+    stopPsnSync();
     stopIgdbBackfill();
     await server.stop();
     db.$client.close();

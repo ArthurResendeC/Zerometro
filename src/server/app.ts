@@ -21,7 +21,7 @@ import { createSettingsRoutes } from "./routes/settings";
 import { createShopRoutes } from "./routes/shop";
 import { createThemeRoutes } from "./routes/themes";
 import { createAdminThemeRoutes } from "./routes/admin-themes";
-import { createAdminPsnRoutes } from "./routes/psn";
+import { createAdminPsnRoutes, createPsnRoutes } from "./routes/psn";
 import { createWalletRoutes } from "./routes/wallet";
 import { createStatsRoutes } from "./routes/stats";
 import { createProfileRoutes } from "./routes/profile";
@@ -102,6 +102,7 @@ export function createApp(deps: AppDeps) {
       .route("/shop", createShopRoutes(deps))
       .route("/themes", createThemeRoutes(deps))
       .route("/steam", createSteamRoutes(deps))
+      .route("/psn", createPsnRoutes(deps))
       .route("/timer", createTimerRoutes(deps))
       .route("/group", createGroupRoutes(deps))
       .route("/me", createMeRoutes(deps))

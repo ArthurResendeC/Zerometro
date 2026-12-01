@@ -101,11 +101,14 @@ export function fakeGamePage(
 export function createFakeIgdb(
   catalog: IgdbGameDetails[] = [fakeIgdbGame()],
   feeds: Partial<Record<FeedKey, FeedGame[]>> = {},
+  /** concept da PSN → igdbId (o `external_games` 36 do IGDB). */
+  psnConcepts: Record<number, number> = {},
 ): IgdbApi & {
   calls: {
     getGame: number[];
     getGames: number[][];
     findBySteamAppIds: number[][];
+    findByPsnConceptIds: number[][];
     getGamePage: number[];
     getFeed: FeedKey[];
   };
@@ -114,6 +117,7 @@ export function createFakeIgdb(
     getGame: [] as number[],
     getGames: [] as number[][],
     findBySteamAppIds: [] as number[][],
+    findByPsnConceptIds: [] as number[][],
     getGamePage: [] as number[],
     getFeed: [] as FeedKey[],
   };
@@ -142,6 +146,17 @@ export function createFakeIgdb(
             ? [[steamAppId, summary] as const]
             : [],
         ),
+      );
+    },
+    async findByPsnConceptIds(conceptIds) {
+      calls.findByPsnConceptIds.push(conceptIds);
+      return new Map(
+        conceptIds.flatMap((conceptId) => {
+          const game = catalog.find((g) => g.igdbId === psnConcepts[conceptId]);
+          if (!game) return [];
+          const { timeToBeat: _ttb, steamAppId: _app, ...summary } = game;
+          return [[conceptId, summary] as const];
+        }),
       );
     },
     async getGamePage(igdbId) {
@@ -446,7 +461,7 @@ export async function createTestApp(
   });
   const feeds = createFeedsService({ db, igdb, clock });
   const gamePages = createGamePagesService({ db, igdb, clock });
-  const psn = overrides.psn ?? createServerPsn(db, TEST_TOKEN, offline);
+  const psn = overrides.psn ?? createServerPsn(db, TEST_TOKEN, { fetch: offline });
   const achievements = createTestCatalog(db, clock, { ...overrides, psn });
   const steamUser = overrides.steamUser ?? createFakeSteamUser();
   // Sem rede nos testes: as capas não carregam e entram as iniciais.

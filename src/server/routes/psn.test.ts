@@ -20,7 +20,7 @@ async function setup() {
     }
     return new Response(null, { status: 404 });
   };
-  const psn = createServerPsn(db, "segredo", fetch);
+  const psn = createServerPsn(db, "segredo", { fetch });
   return { sony, ...(await createTestApp({ db, psn })) };
 }
 
