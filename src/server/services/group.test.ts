@@ -87,6 +87,18 @@ describe("ranking", () => {
     expect(byHandle(ana, "month").bia!.minutes).toBe(30);
   });
 
+  test('em "sempre", o mais jogado também conta o tempo de fora das sessões', async () => {
+    const undertale = (await addToLibrary(bia, igdb, { igdbId: 12517, status: "playing" })).gameId;
+    logSession(bia, { gameId, minutes: 120, playedOn: "2026-11-10" });
+    db.update(libraryEntries)
+      .set({ priorMinutes: 600 })
+      .where(eq(libraryEntries.gameId, undertale))
+      .run();
+
+    expect(byHandle(ana, "all").bia!.topGame).toMatchObject({ igdbId: 12517, minutes: 600 });
+    expect(byHandle(ana, "year").bia!.topGame).toMatchObject({ igdbId: 114283, minutes: 120 });
+  });
+
   test("zerados: só a primeira conclusão de cada jogo conta, e 100% à parte", () => {
     markCompleted(ana, gameId, { type: "main", date: "2025-12-01" });
     markCompleted(ana, gameId, { type: "full", date: "2026-11-17" });

@@ -203,6 +203,22 @@ function topGameIn({ db, userId }: UserScope, from: string, to: string) {
 const libraryMinutes = (items: LibraryItem[]) =>
   items.reduce((sum, item) => sum + item.minutesPlayed, 0);
 
+/** O mais jogado da biblioteca inteira, contando o tempo da conta e o de antes do Zerômetro. */
+function topLibraryGame(items: LibraryItem[]) {
+  const top = items
+    .filter((item) => item.minutesPlayed > 0)
+    .reduce<LibraryItem | null>(
+      (best, item) =>
+        !best ||
+        item.minutesPlayed > best.minutesPlayed ||
+        (item.minutesPlayed === best.minutesPlayed && item.name < best.name)
+          ? item
+          : best,
+      null,
+    );
+  return top ? { ...gameRef(top), minutes: top.minutesPlayed } : null;
+}
+
 function memberStats(
   ctx: ServiceContext,
   member: GroupMember,
@@ -213,14 +229,16 @@ function memberStats(
   const scope: UserScope = { db: ctx.db, userId: member.userId };
   const daily = minutesByDay(scope, from, to);
   const sessionMinutes = [...daily.values()].reduce((sum, m) => sum + m, 0);
+  // Em "sempre" vale a biblioteca (com o tempo importado, que não tem dia); nos outros, as sessões.
+  const library = period === "all" ? listLibrary(scope) : null;
   return {
     ...member,
-    minutes: period === "all" ? libraryMinutes(listLibrary(scope)) : sessionMinutes,
+    minutes: library ? libraryMinutes(library) : sessionMinutes,
     playedDays: daily.size,
     ...completionCounts(scope, from, to),
     ...achievementStats(scope, from, to),
     streak: currentStreak(scope, ctx.today),
-    topGame: topGameIn(scope, from, to),
+    topGame: library ? topLibraryGame(library) : topGameIn(scope, from, to),
     playingNow: playingNow(scope),
   };
 }
