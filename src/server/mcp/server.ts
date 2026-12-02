@@ -7,7 +7,7 @@ import {
   achievementSourceLabels,
   achievementSourceSchema,
 } from "../../shared/achievements";
-import { isoDateSchema, localTimeSchema } from "../../shared/dates";
+import { addDays, isoDateSchema, localTimeSchema } from "../../shared/dates";
 import {
   type CompletionItem,
   displayStateLabels,
@@ -118,9 +118,22 @@ import {
   addToLibrary,
   getLibraryItem,
   listLibrary,
+  listQueue,
+  moveInQueue,
   resolveLibraryGame,
   updateLibraryEntry,
 } from "../services/library";
+import { getBacklogForecast } from "../services/forecast";
+import {
+  type BacklogForecast,
+  DEFAULT_FORECAST_STATUSES,
+  forecastStatusSchema,
+  planLevelLabels,
+  WEEKEND_WEIGHT_MAX,
+  WEEKEND_WEIGHT_MIN,
+  weekdayLabels,
+} from "../../shared/forecast";
+import { formatMinutes } from "../../shared/format";
 import {
   addObjective,
   deleteObjective,
@@ -228,6 +241,71 @@ function sessionLogged(result: LogSessionResult) {
     gameTotalMinutes: result.gameTotalMinutes,
     statusChangedTo: result.statusChangedTo,
     streak: result.streak,
+  };
+}
+
+/** A previsão do backlog para o modelo: minutos arredondados e rótulos em português. */
+function forecastSummary(f: BacklogForecast) {
+  const round = Math.round;
+  return {
+    today: f.today,
+    statuses: f.statuses,
+    goal: f.goal,
+    totalRemainingMinutes: f.totalRemainingMinutes,
+    totalRemaining: formatMinutes(f.totalRemainingMinutes),
+    habit: {
+      days: f.habit.days,
+      sparse: f.habit.sparse,
+      dailyAverageMinutes: round(f.habit.dailyAverage),
+      weekdayAverageMinutes: round(f.habit.weekdayAverage),
+      weekendAverageMinutes: round(f.habit.weekendAverage),
+      weekendWeight: f.habit.weekendWeight,
+      perWeekday: Object.fromEntries(
+        weekdayLabels.map((label, w) => [label, round(f.habit.perWeekday[w]!)]),
+      ),
+    },
+    finish: f.finish,
+    optimistic: f.optimistic,
+    pessimistic: f.pessimistic,
+    endless: f.endless.map((e) => ({
+      gameId: e.gameId,
+      name: e.name,
+      minutesPerDay: round(e.minutesPerDay),
+    })),
+    withoutEndless: f.withoutEndless,
+    games: f.games.map((g) => ({
+      gameId: g.gameId,
+      name: g.name,
+      status: g.status,
+      queueRank: g.queueRank,
+      minutesPlayed: g.minutesPlayed,
+      remainingMinutes: round(g.remainingMinutes),
+      /** igdb = tempo do IGDB para a meta; hours = meta em horas do usuário. */
+      source: g.source,
+      /** Já passou do tempo estimado sem zerar: conta um resto mínimo. */
+      overtime: g.overtime,
+      recentMinutes: g.recentMinutes,
+      /** Quando entra no lugar de um que terminou (fila e pausados). */
+      startOn: g.startOn,
+      finishOn: g.finishOn,
+    })),
+    unknown: f.unknown.map((g) => ({ gameId: g.gameId, name: g.name, status: g.status })),
+    excluded: f.excluded.map((g) => ({ gameId: g.gameId, name: g.name })),
+    plan: f.plan && {
+      deadline: f.plan.deadline,
+      days: f.plan.days,
+      weekdays: f.plan.weekdays,
+      weekendDays: f.plan.weekendDays,
+      weekendWeight: f.plan.weekendWeight,
+      weekendWeightFromHabit: f.plan.weekendWeightFromHabit,
+      weekdayMinutes: round(f.plan.weekdayMinutes),
+      weekendMinutes: round(f.plan.weekendMinutes),
+      habitMinutes: round(f.plan.habitMinutes),
+      intensity: f.plan.intensity === null ? null : Math.round(f.plan.intensity * 100) / 100,
+      level: f.plan.level,
+      levelLabel: planLevelLabels[f.plan.level],
+      fitsByHabit: f.plan.fitsByHabit,
+    },
   };
 }
 
@@ -870,6 +948,111 @@ export function createMcpServer(deps: McpDeps, userId: string): McpServer {
         }
         return { suggestions: top.map(suggestionSummary) };
       }),
+  );
+
+  server.registerTool(
+    "forecast_backlog",
+    {
+      title: "Previsão do backlog",
+      description:
+        'Quanto falta para zerar os jogos em andamento e a fila de Próximos (e, se pedir, os Pausados) e quando termina no ritmo das últimas 8 semanas ("quando eu termino meu backlog?", "no meu ritmo, quando zero o que estou jogando?"). A data final vem com uma faixa (otimista/pessimista, pelas semanas boas e fracas) e cada jogo tem a sua: os em andamento seguem a fatia de tempo que tiveram nas últimas 4 semanas e, quando um termina, entra o próximo da fila (a ordem de set_queue_position). O tempo de jogos Sem fim (multiplayer) fica fora do ritmo: endless diz quanto vai para eles e withoutEndless, quando terminaria deixando-os de lado; comente isso com o usuário. Com deadline ou days ("quero zerar em 15 dias"), monta o plano: minutos por dia útil e por dia de fim de semana (o fim de semana vale weekendWeight dias úteis; sem ele, o padrão do histórico do usuário), quanto isso é do ritmo atual (intensity) e se é realista (level). Se for puxado, sugira tirar jogos (exclude), mirar só a história (goal: "main") ou um prazo maior. Jogos sem tempo do IGDB nem meta em horas ficam em unknown: sugira set_progress_goal com hours.',
+      inputSchema: z.object({
+        statuses: z
+          .array(forecastStatusSchema)
+          .min(1)
+          .optional()
+          .describe("Quais status entram (padrão: playing e backlog); paused entra depois da fila"),
+        deadline: isoDateSchema
+          .optional()
+          .describe("Quero zerar até (YYYY-MM-DD, hoje ou depois): monta o plano"),
+        days: z
+          .number()
+          .int()
+          .min(1)
+          .max(3650)
+          .optional()
+          .describe("Quero zerar em N dias (contando hoje); alternativa a deadline"),
+        weekendWeight: z
+          .number()
+          .min(WEEKEND_WEIGHT_MIN)
+          .max(WEEKEND_WEIGHT_MAX)
+          .optional()
+          .describe(
+            "No plano, quantos dias úteis vale um dia de sábado ou domingo (ex.: 2 = o dobro); padrão: o do histórico",
+          ),
+        goal: completionTypeSchema
+          .optional()
+          .describe(
+            "Mesma meta para todos (main = só a história); sem ela, a meta de cada jogo. Metas em horas ficam",
+          ),
+        exclude: z
+          .array(gameRefSchema)
+          .optional()
+          .describe('Jogos fora da conta ("e se eu largar o X?")'),
+      }),
+      annotations: readOnly,
+    },
+    ({ statuses, deadline, days, weekendWeight, goal, exclude }) =>
+      run(() => {
+        const scope = ctx();
+        if (deadline && days) throw new ValidationError("Passe deadline ou days, não os dois");
+        const forecast = getBacklogForecast(scope, {
+          today: scope.today,
+          statuses: statuses ?? DEFAULT_FORECAST_STATUSES,
+          deadline: deadline ?? (days ? addDays(scope.today, days - 1) : undefined),
+          weekendWeight,
+          goal,
+          exclude: exclude?.map((ref) => resolveLibraryGame(scope, ref).gameId),
+        });
+        return forecastSummary(forecast);
+      }),
+  );
+
+  server.registerTool(
+    "set_queue_position",
+    {
+      title: "Ordem da fila de Próximos",
+      description:
+        'Muda a posição de um jogo na fila de Próximos ("o próximo que vou jogar é o Hollow Knight", "joga o Celeste pro fim da fila"). position 1 = o próximo; maior que a fila = o fim. Só jogos com status backlog (Próximos) estão na fila: para pôr um jogo nela, set_status backlog antes (entra no fim). A fila decide a ordem em que os Próximos entram na previsão (forecast_backlog). Devolve a fila na ordem nova.',
+      inputSchema: z.object({
+        game: gameRefSchema,
+        position: z.number().int().min(1).describe("1 = o próximo a jogar"),
+      }),
+      annotations: { ...write, idempotentHint: true },
+    },
+    ({ game, position }) =>
+      run(() => {
+        const scope = ctx();
+        const { gameId } = resolveLibraryGame(scope, game);
+        const queue = moveInQueue(scope, gameId, position);
+        return {
+          queue: queue.map((item, i) => ({
+            position: i + 1,
+            gameId: item.gameId,
+            name: item.name,
+          })),
+        };
+      }),
+  );
+
+  server.registerTool(
+    "get_queue",
+    {
+      title: "Fila de Próximos",
+      description:
+        "A fila de Próximos na ordem escolhida (1 = o próximo a jogar). Para mudar, set_queue_position.",
+      inputSchema: z.object({}),
+      annotations: readOnly,
+    },
+    () =>
+      run(() => ({
+        queue: listQueue(ctx()).map((item, i) => ({
+          position: i + 1,
+          gameId: item.gameId,
+          name: item.name,
+          minutesPlayed: item.minutesPlayed,
+        })),
+      })),
   );
 
   server.registerTool(

@@ -428,6 +428,56 @@ export function useDeleteSession() {
 export const statsKeys = { all: ["stats"] as const };
 
 /**
+ * Minutos por dia e jogo das últimas 8 semanas, para a previsão do backlog (a conta roda no
+ * aparelho). Debaixo de `statsKeys`: toda sessão nova invalida.
+ */
+export const forecastHistoryQuery = () =>
+  queryOptions({
+    queryKey: [...statsKeys.all, "forecast-history"] as const,
+    queryFn: () => unwrap(api.stats["forecast-history"].$get()),
+  });
+
+type LibraryListData = Awaited<ReturnType<ReturnType<typeof libraryListQuery>["queryFn"] & {}>>;
+
+/**
+ * Reordena a fila de Próximos (arrastar na página de previsão). Otimista: as listas da
+ * biblioteca já mostram a ordem nova e voltam atrás se o servidor recusar. Só online.
+ */
+export function useReorderQueue() {
+  const queryClient = useQueryClient();
+  const listKey = [...libraryKeys.all, "list"];
+  return useMutation({
+    mutationFn: async (gameIds: number[]) => {
+      if (isOffline()) throw new Error("Sem conexão: a ordem da fila só muda online");
+      return (await unwrap(api.library.queue.$put({ json: { gameIds } }))).items;
+    },
+    onMutate: async (gameIds) => {
+      await queryClient.cancelQueries({ queryKey: listKey });
+      const previous = queryClient.getQueriesData<LibraryListData>({ queryKey: listKey });
+      const positions = new Map(gameIds.map((id, i) => [id, i + 1]));
+      queryClient.setQueriesData<LibraryListData>({ queryKey: listKey }, (data) =>
+        data
+          ? {
+              ...data,
+              items: data.items.map((item) =>
+                positions.has(item.gameId)
+                  ? { ...item, queuePosition: positions.get(item.gameId)! }
+                  : item,
+              ),
+            }
+          : data,
+      );
+      return { previous };
+    },
+    onError: (error, _gameIds, context) => {
+      for (const [key, data] of context?.previous ?? []) queryClient.setQueryData(key, data);
+      onError(error);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: libraryKeys.all }),
+  });
+}
+
+/**
  * Carteira de moedas. A chave fica debaixo de `statsKeys`: tudo que mexe nas estatísticas
  * (sessões, conquistas sincronizadas) também mexe no saldo, e já invalida os dois.
  */

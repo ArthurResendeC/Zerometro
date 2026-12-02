@@ -9,6 +9,7 @@ import { TimerButton } from "@/components/timer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { DiscoverSection } from "@/features/feeds/discover-section";
+import { ForecastCard } from "@/features/forecast/forecast-card";
 import { ActivityHeatmap } from "@/features/stats/activity-heatmap";
 import { WeeksChart } from "@/features/stats/weeks-chart";
 import { formatMinutes } from "@/lib/format";
@@ -60,6 +61,10 @@ function Dashboard() {
             value={formatMinutes(stats.weeklyAverageMinutes)}
             hint={`Total: ${formatMinutes(stats.totalMinutes)}`}
           />
+        </div>
+        {/* O m-1 do Card anularia a margem do space-y: a div leva a margem. */}
+        <div>
+          <ForecastCard />
         </div>
         <WeeksChart weeks={stats.weeks} />
         <ActivityHeatmap heatmap={heatmap} />

@@ -188,6 +188,7 @@ describe("tools", () => {
       .filter((tool) => tool.annotations?.readOnlyHint)
       .map((tool) => tool.name);
     expect(readOnly.toSorted()).toEqual([
+      "forecast_backlog",
       "get_active_session",
       "get_feeds",
       "get_friend_profile",
@@ -195,6 +196,7 @@ describe("tools", () => {
       "get_group_leaderboard",
       "get_period_stats",
       "get_profile",
+      "get_queue",
       "get_rating",
       "get_rating_template",
       "get_recap",
@@ -280,6 +282,47 @@ describe("tools", () => {
     const picked = await callJson(client, "suggest_next", { random: true });
     expect(picked.data).toMatchObject({ poolSize: 2 });
     expect((await callJson(client, "suggest_next", { mood: "coop" })).data.suggestions).toEqual([]);
+
+    // Previsão: Persona (5250min da história, 45 jogados hoje) e o Pokémon Blue da fila. Só há a
+    // sessão de hoje, então ainda não há ritmo; o plano de 30 dias divide o total.
+    const forecast = await callJson(client, "forecast_backlog", { days: 30, weekendWeight: 2 });
+    expect(forecast.data.games.map((g: { name: string }) => g.name)).toEqual([
+      "Persona 5 Royal",
+      "Pokémon Blue",
+    ]);
+    expect(forecast.data).toMatchObject({
+      totalRemainingMinutes: 5205 + 5250,
+      finish: { on: null },
+      habit: { days: 0 },
+      plan: {
+        deadline: "2026-12-18",
+        days: 30,
+        weekdayMinutes: 275,
+        weekendMinutes: 550,
+        level: "puxado",
+      },
+    });
+    const onlyPersona = await callJson(client, "forecast_backlog", {
+      exclude: ["pokemon blue"],
+      goal: "main",
+    });
+    expect(onlyPersona.data.excluded).toEqual([{ gameId: 3, name: "Pokémon Blue" }]);
+    expect(onlyPersona.data.plan).toBeNull();
+    const past = await client.callTool({
+      name: "forecast_backlog",
+      arguments: { deadline: "2026-11-18" },
+    });
+    expect(past.isError).toBe(true);
+
+    // Fila de Próximos: só o Pokémon Blue; o Persona (Jogando) não entra.
+    expect((await callJson(client, "get_queue", {})).data.queue).toEqual([
+      { position: 1, gameId: 3, name: "Pokémon Blue", minutesPlayed: 0 },
+    ]);
+    const notQueued = await client.callTool({
+      name: "set_queue_position",
+      arguments: { game: "persona", position: 1 },
+    });
+    expect(notQueued.isError).toBe(true);
 
     // Recap da semana atual (a sessão é de hoje), com a imagem junto.
     const recap = await client.callTool({

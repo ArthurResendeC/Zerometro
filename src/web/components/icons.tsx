@@ -87,6 +87,16 @@ export const ListIcon = pixelIcon(
   "ListIcon",
 );
 export const ChartIcon = pixelIcon(r(0, 4, 2, 4) + r(3, 1, 2, 7) + r(6, 3, 2, 5), "ChartIcon");
+/** Ampulheta: a previsão do backlog. */
+export const HourglassIcon = pixelIcon(
+  r(0, 0, 8) + r(1, 1, 6) + r(2, 2, 4) + r(3, 3, 2, 2) + r(2, 5, 4) + r(1, 6, 6) + r(0, 7, 8),
+  "HourglassIcon",
+);
+/** Alça de arrastar (2 colunas de 3 pontos). */
+export const GripIcon = pixelIcon(
+  r(1, 0, 2, 2) + r(5, 0, 2, 2) + r(1, 3, 2, 2) + r(5, 3, 2, 2) + r(1, 6, 2, 2) + r(5, 6, 2, 2),
+  "GripIcon",
+);
 export const UserIcon = pixelIcon(r(2, 0, 4, 3) + r(1, 4, 6, 1) + r(0, 5, 8, 3), "UserIcon");
 export const UsersIcon = pixelIcon(
   r(0, 1, 3, 2) + r(5, 1, 3, 2) + r(0, 4, 3, 4) + r(5, 4, 3, 4),

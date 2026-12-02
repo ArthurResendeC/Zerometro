@@ -6,70 +6,82 @@ import { statsPeriodSchema } from "../../shared/stats";
 import { validate } from "../lib/validate";
 import { getRecap } from "../services/recap";
 import { getTimeline } from "../services/timeline";
+import { getForecastHistory } from "../services/forecast";
 import { getPurchaseStats } from "../services/purchases";
 import { recapImageTheme, renderRecapImage } from "../services/recap-image";
 import { getHeatmap, getPeriodBreakdown, getRecords, getRhythm, getStats } from "../services/stats";
 
 export function createStatsRoutes(deps: AppDeps) {
-  return createRouter()
-    .get("/", (c) => {
-      const ctx = webContext(deps, c);
-      return c.json(
-        getStats(ctx, { today: ctx.today, streakMinMinutes: getStreakMinMinutes(ctx.db) }),
-      );
-    })
-    .get("/heatmap", validate("query", statsPeriodSchema), (c) => {
-      const ctx = webContext(deps, c);
-      const { year } = c.req.valid("query");
-      return c.json(
-        getHeatmap(ctx, { today: ctx.today, streakMinMinutes: getStreakMinMinutes(ctx.db), year }),
-      );
-    })
-    .get("/breakdown", validate("query", statsPeriodSchema), (c) => {
-      const ctx = webContext(deps, c);
-      const { year } = c.req.valid("query");
-      return c.json(getPeriodBreakdown(ctx, { today: ctx.today, year }));
-    })
-    .get("/rhythm", validate("query", statsPeriodSchema), (c) => {
-      const ctx = webContext(deps, c);
-      const { year } = c.req.valid("query");
-      return c.json(getRhythm(ctx, { today: ctx.today, timeZone: ctx.timeZone, year }));
-    })
-    .get("/records", validate("query", statsPeriodSchema), (c) => {
-      const ctx = webContext(deps, c);
-      const { year } = c.req.valid("query");
-      return c.json(getRecords(ctx, { today: ctx.today, year }));
-    })
-    .get("/purchases", validate("query", statsPeriodSchema), (c) => {
-      const ctx = webContext(deps, c);
-      const { year } = c.req.valid("query");
-      return c.json(getPurchaseStats(ctx, { today: ctx.today, year }));
-    })
-    .get("/timeline", validate("query", statsPeriodSchema), (c) => {
-      const ctx = webContext(deps, c);
-      const { year } = c.req.valid("query");
-      return c.json(getTimeline(ctx, { today: ctx.today, year }));
-    })
-    .get("/recap", validate("query", recapQuerySchema), (c) => {
-      const ctx = webContext(deps, c);
-      const { period, date } = c.req.valid("query");
-      return c.json(getRecap(ctx, { today: ctx.today, timeZone: ctx.timeZone, period, date }));
-    })
-    .get("/recap/image", validate("query", recapImageQuerySchema), async (c) => {
-      const ctx = webContext(deps, c);
-      const { period, date, format, slide, theme } = c.req.valid("query");
-      const recap = getRecap(ctx, { today: ctx.today, timeZone: ctx.timeZone, period, date });
-      const png = await renderRecapImage(deps.recapImages, recap, {
-        format,
-        slide,
-        theme: recapImageTheme(ctx, theme),
-      });
-      const name = recapImageFileName(recap, slide ?? format);
-      return c.body(png, 200, {
-        "Content-Type": "image/png",
-        "Content-Disposition": `inline; filename="${name}"`,
-        // Muda a cada sessão registrada: cache curto, só no aparelho.
-        "Cache-Control": "private, max-age=60",
-      });
-    });
+  return (
+    createRouter()
+      .get("/", (c) => {
+        const ctx = webContext(deps, c);
+        return c.json(
+          getStats(ctx, { today: ctx.today, streakMinMinutes: getStreakMinMinutes(ctx.db) }),
+        );
+      })
+      // Histórico da previsão do backlog (a conta roda na web, para recalcular na hora e offline).
+      .get("/forecast-history", (c) => {
+        const ctx = webContext(deps, c);
+        return c.json(getForecastHistory(ctx, ctx.today));
+      })
+      .get("/heatmap", validate("query", statsPeriodSchema), (c) => {
+        const ctx = webContext(deps, c);
+        const { year } = c.req.valid("query");
+        return c.json(
+          getHeatmap(ctx, {
+            today: ctx.today,
+            streakMinMinutes: getStreakMinMinutes(ctx.db),
+            year,
+          }),
+        );
+      })
+      .get("/breakdown", validate("query", statsPeriodSchema), (c) => {
+        const ctx = webContext(deps, c);
+        const { year } = c.req.valid("query");
+        return c.json(getPeriodBreakdown(ctx, { today: ctx.today, year }));
+      })
+      .get("/rhythm", validate("query", statsPeriodSchema), (c) => {
+        const ctx = webContext(deps, c);
+        const { year } = c.req.valid("query");
+        return c.json(getRhythm(ctx, { today: ctx.today, timeZone: ctx.timeZone, year }));
+      })
+      .get("/records", validate("query", statsPeriodSchema), (c) => {
+        const ctx = webContext(deps, c);
+        const { year } = c.req.valid("query");
+        return c.json(getRecords(ctx, { today: ctx.today, year }));
+      })
+      .get("/purchases", validate("query", statsPeriodSchema), (c) => {
+        const ctx = webContext(deps, c);
+        const { year } = c.req.valid("query");
+        return c.json(getPurchaseStats(ctx, { today: ctx.today, year }));
+      })
+      .get("/timeline", validate("query", statsPeriodSchema), (c) => {
+        const ctx = webContext(deps, c);
+        const { year } = c.req.valid("query");
+        return c.json(getTimeline(ctx, { today: ctx.today, year }));
+      })
+      .get("/recap", validate("query", recapQuerySchema), (c) => {
+        const ctx = webContext(deps, c);
+        const { period, date } = c.req.valid("query");
+        return c.json(getRecap(ctx, { today: ctx.today, timeZone: ctx.timeZone, period, date }));
+      })
+      .get("/recap/image", validate("query", recapImageQuerySchema), async (c) => {
+        const ctx = webContext(deps, c);
+        const { period, date, format, slide, theme } = c.req.valid("query");
+        const recap = getRecap(ctx, { today: ctx.today, timeZone: ctx.timeZone, period, date });
+        const png = await renderRecapImage(deps.recapImages, recap, {
+          format,
+          slide,
+          theme: recapImageTheme(ctx, theme),
+        });
+        const name = recapImageFileName(recap, slide ?? format);
+        return c.body(png, 200, {
+          "Content-Type": "image/png",
+          "Content-Disposition": `inline; filename="${name}"`,
+          // Muda a cada sessão registrada: cache curto, só no aparelho.
+          "Cache-Control": "private, max-age=60",
+        });
+      })
+  );
 }

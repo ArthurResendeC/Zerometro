@@ -1,0 +1,336 @@
+import { Link } from "@tanstack/react-router";
+import { Reorder, useDragControls } from "motion/react";
+import { type ReactNode, useRef, useState } from "react";
+import type { BacklogForecast, ForecastGame } from "@shared/forecast";
+import { type LibraryItem, sortQueue } from "@shared/library";
+import { GameCover } from "@/components/game-cover";
+import { ArrowDownIcon, ArrowUpIcon, CloseIcon, GripIcon, PlusIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { formatLongDate, formatMinutes } from "@/lib/format";
+import { useReorderQueue } from "@/lib/queries";
+import { cn } from "@/lib/utils";
+
+// Os jogos da previsão: os em andamento, a fila de Próximos (arrastável: a ordem decide quem
+// entra quando um termina) e, se escolhidos, os pausados. Cada um pode sair da conta.
+
+/** O estado de um jogo na previsão. */
+type GameState =
+  | { kind: "counted"; game: ForecastGame }
+  | { kind: "unknown" }
+  | { kind: "excluded" }
+  | { kind: "done" };
+
+interface ForecastGamesProps {
+  items: LibraryItem[];
+  forecast: BacklogForecast;
+  includePaused: boolean;
+  onToggleExclude: (gameId: number) => void;
+}
+
+export function ForecastGames({
+  items,
+  forecast,
+  includePaused,
+  onToggleExclude,
+}: ForecastGamesProps) {
+  const states = new Map<number, GameState>([
+    ...forecast.games.map((game) => [game.gameId, { kind: "counted", game }] as const),
+    ...forecast.unknown.map((g) => [g.gameId, { kind: "unknown" }] as const),
+    ...forecast.excluded.map((g) => [g.gameId, { kind: "excluded" }] as const),
+  ]);
+  const stateOf = (gameId: number): GameState => states.get(gameId) ?? { kind: "done" };
+  // Na ordem da previsão (o mais jogado primeiro); os sem conta, depois.
+  const order = new Map(
+    [...forecast.games, ...forecast.unknown, ...forecast.excluded].map((g, i) => [g.gameId, i]),
+  );
+  const byForecast = (status: LibraryItem["status"]) =>
+    items
+      .filter((i) => i.status === status && order.has(i.gameId))
+      .toSorted((a, b) => order.get(a.gameId)! - order.get(b.gameId)!);
+
+  const playing = byForecast("playing");
+  const paused = includePaused ? byForecast("paused") : [];
+  const queue = sortQueue(items);
+  const row = (item: LibraryItem) => (
+    <GameRowContent
+      item={item}
+      state={stateOf(item.gameId)}
+      today={forecast.today}
+      onToggleExclude={onToggleExclude}
+    />
+  );
+
+  return (
+    <div className="space-y-8">
+      <GameSection title="Jogando" empty="Nenhum jogo em andamento.">
+        {playing.length > 0 && (
+          <ol className="space-y-2">
+            {playing.map((item) => (
+              <li key={item.gameId} className="flex items-center gap-3 p-2">
+                {row(item)}
+              </li>
+            ))}
+          </ol>
+        )}
+      </GameSection>
+
+      <GameSection
+        title="Fila de Próximos"
+        hint="Arraste para mudar a ordem: quando um jogo em andamento termina, o primeiro da fila entra no lugar dele."
+        empty="Nenhum jogo em Próximos."
+      >
+        {queue.length > 0 && <QueueList queue={queue} renderRow={row} />}
+      </GameSection>
+
+      {includePaused && (
+        <GameSection title="Pausados" hint="Entram depois da fila." empty="Nenhum jogo pausado.">
+          {paused.length > 0 && (
+            <ol className="space-y-2">
+              {paused.map((item) => (
+                <li key={item.gameId} className="flex items-center gap-3 p-2">
+                  {row(item)}
+                </li>
+              ))}
+            </ol>
+          )}
+        </GameSection>
+      )}
+    </div>
+  );
+}
+
+function GameSection({
+  title,
+  hint,
+  empty,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  empty: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="space-y-3">
+      <div>
+        <h2 className="display-md">{title}</h2>
+        {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
+      </div>
+      {children || <p className="text-muted-foreground">{empty}</p>}
+    </section>
+  );
+}
+
+/**
+ * A fila arrastável. A ordem local muda durante o arraste e vai para o servidor ao soltar; os
+ * botões ↑/↓ fazem o mesmo pelo teclado.
+ */
+function QueueList({
+  queue,
+  renderRow,
+}: {
+  queue: LibraryItem[];
+  renderRow: (item: LibraryItem) => ReactNode;
+}) {
+  const reorder = useReorderQueue();
+  const serverOrder = queue.map((i) => i.gameId);
+  const [dragging, setDragging] = useState<number[] | null>(null);
+  const order = dragging ?? serverOrder;
+  // O soltar lê a ordem mais recente (o onReorder do último movimento pode não ter renderizado).
+  const latest = useRef<number[] | null>(null);
+  const onReorder = (next: number[]) => {
+    latest.current = next;
+    setDragging(next);
+  };
+  const drop = () => {
+    const next = latest.current;
+    latest.current = null;
+    if (next) save(next);
+  };
+  const byId = new Map(queue.map((i) => [i.gameId, i]));
+
+  const save = (next: number[]) => {
+    if (next.join() === serverOrder.join()) {
+      setDragging(null);
+      return;
+    }
+    reorder.mutate(next, { onSettled: () => setDragging(null) });
+  };
+  const move = (index: number, delta: number) => {
+    const next = [...order];
+    const [id] = next.splice(index, 1);
+    next.splice(index + delta, 0, id!);
+    setDragging(next);
+    save(next);
+  };
+
+  return (
+    <Reorder.Group axis="y" values={order} onReorder={onReorder} className="space-y-2">
+      {order.map((gameId, index) => {
+        const item = byId.get(gameId);
+        if (!item) return null;
+        return (
+          <QueueRow
+            key={gameId}
+            gameId={gameId}
+            rank={index + 1}
+            name={item.name}
+            first={index === 0}
+            last={index === order.length - 1}
+            onMove={(delta) => move(index, delta)}
+            onDrop={drop}
+          >
+            {renderRow(item)}
+          </QueueRow>
+        );
+      })}
+    </Reorder.Group>
+  );
+}
+
+function QueueRow({
+  gameId,
+  rank,
+  name,
+  first,
+  last,
+  onMove,
+  onDrop,
+  children,
+}: {
+  gameId: number;
+  rank: number;
+  name: string;
+  first: boolean;
+  last: boolean;
+  onMove: (delta: number) => void;
+  onDrop: () => void;
+  children: ReactNode;
+}) {
+  const controls = useDragControls();
+  return (
+    <Reorder.Item
+      value={gameId}
+      dragListener={false}
+      dragControls={controls}
+      onDragEnd={onDrop}
+      className="relative flex items-center gap-2 bg-background p-2"
+      whileDrag={{ scale: 1.02, zIndex: 10 }}
+    >
+      <button
+        type="button"
+        aria-label={`Arrastar ${name}`}
+        className="flex h-11 w-6 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground hover:text-foreground active:cursor-grabbing"
+        onPointerDown={(e) => controls.start(e)}
+        tabIndex={-1}
+      >
+        <GripIcon />
+      </button>
+      <span className="w-6 shrink-0 text-center display-xs text-muted-foreground tabular-nums">
+        {rank}
+      </span>
+      {children}
+      <div className="flex shrink-0 flex-col">
+        <button
+          type="button"
+          aria-label={`Subir ${name} na fila`}
+          disabled={first}
+          onClick={() => onMove(-1)}
+          className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+        >
+          <ArrowUpIcon className="size-3" />
+        </button>
+        <button
+          type="button"
+          aria-label={`Descer ${name} na fila`}
+          disabled={last}
+          onClick={() => onMove(1)}
+          className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+        >
+          <ArrowDownIcon className="size-3" />
+        </button>
+      </div>
+    </Reorder.Item>
+  );
+}
+
+function GameRowContent({
+  item,
+  state,
+  today,
+  onToggleExclude,
+}: {
+  item: LibraryItem;
+  state: GameState;
+  today: string;
+  onToggleExclude: (gameId: number) => void;
+}) {
+  const muted = state.kind !== "counted";
+  return (
+    <>
+      <Link
+        to="/jogo/$igdbId"
+        params={{ igdbId: item.igdbId }}
+        className={cn(
+          "flex min-w-0 flex-1 items-center gap-3 hover:bg-accent",
+          muted && "opacity-60",
+        )}
+        draggable={false}
+      >
+        <GameCover
+          name={item.name}
+          imageId={item.coverImageId}
+          size="thumb"
+          className="w-10 shrink-0"
+        />
+        <div className="min-w-0">
+          <p className="truncate">{item.name}</p>
+          <p className="text-xs text-muted-foreground">{describe(state, today)}</p>
+        </div>
+      </Link>
+      {(state.kind === "counted" || state.kind === "excluded") && (
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="shrink-0 max-sm:size-9 max-sm:px-0"
+          aria-pressed={state.kind === "excluded"}
+          onClick={() => onToggleExclude(item.gameId)}
+        >
+          {state.kind === "excluded" ? (
+            <PlusIcon className="sm:hidden" />
+          ) : (
+            <CloseIcon className="sm:hidden" />
+          )}
+          {/* No celular, só o ícone: o texto fica para leitores de tela. */}
+          <span className="max-sm:sr-only">
+            {state.kind === "excluded" ? "Voltar pra conta" : "Tirar da conta"}
+          </span>
+        </Button>
+      )}
+    </>
+  );
+}
+
+function describe(state: GameState, today: string): string {
+  switch (state.kind) {
+    case "unknown":
+      return "Sem estimativa: defina uma meta em horas na página do jogo";
+    case "excluded":
+      return "Fora da conta";
+    case "done":
+      return "Meta já cumprida";
+    case "counted": {
+      const { game } = state;
+      const left = game.overtime
+        ? `Passou do tempo estimado: contando ~${formatMinutes(Math.round(game.remainingMinutes))}`
+        : `Faltam ${formatMinutes(Math.round(game.remainingMinutes))}${game.source === "hours" ? " da sua meta" : ""}`;
+      const on = (date: string) => (date === today ? "hoje" : `em ${formatLongDate(date, today)}`);
+      const when = game.finishOn
+        ? (game.startOn && game.startOn !== today ? `começa ${on(game.startOn)}, ` : "") +
+          `termina ${on(game.finishOn)}`
+        : "sem data no ritmo atual";
+      return `${left} · ${when}`;
+    }
+  }
+}

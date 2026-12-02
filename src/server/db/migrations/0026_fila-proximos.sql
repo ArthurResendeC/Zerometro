@@ -1,0 +1,1 @@
+ALTER TABLE `library_entries` ADD `queue_position` integer;

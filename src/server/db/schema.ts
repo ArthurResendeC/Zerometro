@@ -212,6 +212,12 @@ export const libraryEntries = sqliteTable(
     store: text("store"),
     /** Veio de uma assinatura (Game Pass, PS Plus…): fica fora do custo por hora. */
     viaSubscription: integer("via_subscription", { mode: "boolean" }).notNull().default(false),
+    /**
+     * Posição na fila de Próximos (1 = o próximo a jogar). Só vale com o status "backlog": vira
+     * null ao entrar na fila (vai para o fim) e, fora dela, é ignorada. Sem posição, a fila segue
+     * a ordem em que os jogos entraram na biblioteca.
+     */
+    queuePosition: integer("queue_position"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

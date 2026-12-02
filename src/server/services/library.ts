@@ -18,6 +18,7 @@ import {
   type StatusCounts,
   type UpdateLibraryEntryInput,
   type UpdateLibraryEntryResult,
+  sortQueue,
   syncedPlaytime,
 } from "../../shared/library";
 import {
@@ -398,6 +399,7 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
           : null,
       addedAt: entry.createdAt,
       updatedAt: entry.updatedAt,
+      queuePosition: entry.status === "backlog" ? entry.queuePosition : null,
       minutesPlayed,
       sessionMinutes: minutes,
       priorMinutes: entry.priorMinutes,
@@ -556,6 +558,8 @@ export function updateLibraryEntry(
   const changes = {
     ...(goalChanged && { progressGoal: goal, progressGoalMinutes: goalMinutes }),
     ...(patch.status !== undefined && { status: patch.status }),
+    // Quem entra na fila de Próximos vai para o fim dela (sem posição, depois dos ordenados).
+    ...(patch.status === "backlog" && current.status !== "backlog" && { queuePosition: null }),
     ...(patch.notes !== undefined && { notes: patch.notes || null }),
     ...(patch.platformPlayed !== undefined && { platformPlayed: patch.platformPlayed }),
     ...(patch.emulatedOn !== undefined && { emulatedOn: patch.emulatedOn }),
@@ -591,6 +595,61 @@ export function updateLibraryEntry(
   });
 
   return { item: getLibraryItem(ctx, gameId), previousStatus: current.status };
+}
+
+// ---------------------------------------------------------------------------
+// Fila de Próximos
+
+/** Os jogos em Próximos na ordem da fila. */
+export function listQueue(scope: UserScope): LibraryItem[] {
+  return sortQueue(listLibrary(scope, { status: "backlog" }));
+}
+
+/**
+ * Reordena a fila: os jogos de `gameIds` vão para o começo, nessa ordem; os que ficaram de fora
+ * seguem depois, na ordem em que estavam. Todos precisam estar em Próximos. Regrava a posição de
+ * todos (a fila é curta), então ninguém fica sem posição no meio dos ordenados.
+ */
+export function reorderQueue(ctx: ServiceContext, gameIds: readonly number[]): LibraryItem[] {
+  const queue = listQueue(ctx);
+  const byId = new Map(queue.map((item) => [item.gameId, item]));
+  const outside = gameIds.filter((id) => !byId.has(id));
+  if (outside.length > 0) {
+    throw new ValidationError(
+      outside.length === 1
+        ? "Esse jogo não está em Próximos: só os Próximos entram na fila"
+        : "Alguns jogos não estão em Próximos: só os Próximos entram na fila",
+    );
+  }
+  const listed = new Set(gameIds);
+  const order = [...gameIds, ...queue.filter((i) => !listed.has(i.gameId)).map((i) => i.gameId)];
+
+  ctx.db.transaction((tx) => {
+    for (const [index, gameId] of order.entries()) {
+      tx.update(libraryEntries)
+        .set({ queuePosition: index + 1 })
+        .where(and(eq(libraryEntries.userId, ctx.userId), eq(libraryEntries.gameId, gameId)))
+        .run();
+    }
+    logActivity(tx, ctx, "library.queue", {
+      order: order.map((gameId) => ({ gameId, name: byId.get(gameId)!.name })),
+    });
+  });
+  return listQueue(ctx);
+}
+
+/** Move um jogo para a posição (1 = o próximo; maior que a fila = o fim). */
+export function moveInQueue(ctx: ServiceContext, gameId: number, position: number): LibraryItem[] {
+  const ids = listQueue(ctx).map((item) => item.gameId);
+  if (!ids.includes(gameId)) {
+    const item = getLibraryItem(ctx, gameId);
+    throw new ValidationError(
+      `"${item.name}" está em ${gameStatusLabels[item.status]}: só os Próximos entram na fila`,
+    );
+  }
+  const rest = ids.filter((id) => id !== gameId);
+  const index = Math.min(Math.max(position, 1), ids.length) - 1;
+  return reorderQueue(ctx, rest.toSpliced(index, 0, gameId));
 }
 
 /** O que seria apagado ao remover o jogo (usado para confirmação no site e no MCP). */
