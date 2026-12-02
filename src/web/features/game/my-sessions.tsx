@@ -23,6 +23,7 @@ import { DateInput, dateField } from "@/components/date-input";
 import { DurationInput } from "@/components/duration-input";
 import { FieldErrors } from "@/components/field-errors";
 import { TimerIcon, TrashIcon } from "@/components/icons";
+import { TabsCarousel } from "@/components/tabs-carousel";
 import { TimerButton } from "@/components/timer";
 import {
   AlertDialog,
@@ -155,10 +156,7 @@ function SectionNav({
   onChange: (section: SessionSection) => void;
 }) {
   return (
-    <nav
-      aria-label="Seções"
-      className="flex overflow-x-auto border-b-(length:--rule-thick) border-border pt-1"
-    >
+    <TabsCarousel label="Seções" activeIndex={sessionSections.indexOf(section)}>
       {sessionSections.map((option) => {
         const active = option === section;
         return (
@@ -178,7 +176,7 @@ function SectionNav({
           </button>
         );
       })}
-    </nav>
+    </TabsCarousel>
   );
 }
 

@@ -14,6 +14,7 @@ import {
 import { GameCard, GameGrid } from "@/components/game-card";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon } from "@/components/icons";
 import { SearchInput } from "@/components/search-input";
+import { TabsCarousel } from "@/components/tabs-carousel";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -153,9 +154,10 @@ function LibraryPage() {
         </div>
       </div>
 
-      <nav
-        aria-label="Status"
-        className="-mx-4 flex overflow-x-auto border-b-(length:--rule-thick) border-border px-4 pt-1"
+      <TabsCarousel
+        label="Status"
+        activeIndex={tabs.findIndex((tab) => tab.status === search.status)}
+        bleed
       >
         {tabs.map((tab) => {
           const active = search.status === tab.status;
@@ -179,7 +181,7 @@ function LibraryPage() {
             </Link>
           );
         })}
-      </nav>
+      </TabsCarousel>
 
       {search.status === "playing" && (data?.postgame ?? 0) > 0 && (
         <div className="flex">
