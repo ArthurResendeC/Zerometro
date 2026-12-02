@@ -45,7 +45,7 @@ import { completionsQuery, useMarkCompleted, useRemoveCompletion } from "@/lib/q
 import { cn } from "@/lib/utils";
 import { useRatePrompt } from "@/features/rating/use-rate-prompt";
 
-// Conclusões do jogo (história, + extras, 100%) na aba "Minhas sessões": histórico e o diálogo
+// Conclusões do jogo (história, + extras, 100%) na aba "Meu jogo": histórico e o diálogo
 // de "Marcar como zerado".
 
 const typeHints: Record<CompletionType, string> = {

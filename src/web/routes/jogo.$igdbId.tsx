@@ -26,12 +26,12 @@ import { ApiError } from "@/lib/api";
 import { gamePageQuery, libraryByIgdbQuery } from "@/lib/queries";
 
 // Página do jogo, aberta pelo id do IGDB (na biblioteca ou não). Abas: "Sobre" (dados do IGDB),
-// "Minhas sessões" e "Conquistas" (essas duas só para jogos da biblioteca). O cabeçalho é o mesmo.
+// "Meu jogo" e "Conquistas" (essas duas só para jogos da biblioteca). O cabeçalho é o mesmo.
 
 const searchSchema = z.object({
   /** Sem aba: "sessoes" se o jogo estiver na biblioteca, senão "sobre". */
   aba: z.enum(gameTabs).optional().catch(undefined),
-  /** Subtela de "Minhas sessões" (sem ela, "progresso"). */
+  /** Subtela de "Meu jogo" (sem ela, "progresso"). */
   secao: z.enum(sessionSections).optional().catch(undefined),
 });
 
@@ -153,7 +153,7 @@ function BackButton({ fallback }: { fallback: "/biblioteca" | "/" }) {
 
 /**
  * Jogo fora da biblioteca: já lançado → "Próximos" (ou "Jogando", se já começou);
- * por lançar → "Desejos". Começar a jogar leva para a aba das sessões.
+ * por lançar → "Desejos". Começar a jogar leva para a aba "Meu jogo".
  */
 function AddButtons({ game, onAdded }: { game: IgdbGamePage; onAdded: (tab: GameTab) => void }) {
   // Datas do IGDB são em UTC.
