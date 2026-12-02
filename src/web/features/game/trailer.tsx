@@ -1,10 +1,14 @@
 import { useState } from "react";
 import type { GameVideo } from "@shared/game-page";
 import { PlayIcon } from "@/components/icons";
+import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import { cn } from "@/lib/utils";
 
 // Vídeos do IGDB (YouTube). Embed leve: até o clique é só a miniatura, sem iframe nem cookies
 // do YouTube; o player (youtube-nocookie) só carrega quando a pessoa quer assistir.
+
+// Miniaturas em carrossel de arrasto livre, sem setas nem barra de rolagem.
+const thumbsOpts = { align: "start", dragFree: true } as const;
 
 const thumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
@@ -56,41 +60,49 @@ export function Trailer({ videos, gameName }: { videos: GameVideo[]; gameName: s
       </div>
 
       {videos.length > 1 && (
-        <ol className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
-          {videos.map((v, i) => (
-            <li key={v.youtubeId} className="w-36 shrink-0 snap-start sm:w-44">
-              <button
-                type="button"
-                onClick={() => {
-                  setCurrent(i);
-                  setPlaying(true);
-                }}
-                aria-pressed={i === current}
-                className="group flex w-full cursor-pointer flex-col gap-1.5 text-left"
+        <Carousel opts={thumbsOpts} aria-label={`Vídeos de ${gameName}`} className="-mx-4">
+          {/* Sangra até a borda da tela; o Embla conta o padding inicial e a margem do último
+              slide (mr-4), não o padding final. */}
+          <CarouselContent className="ml-0 px-4 pb-2">
+            {videos.map((v, i) => (
+              <CarouselItem
+                key={v.youtubeId}
+                className="mr-3 w-36 basis-auto pl-0 select-none last:mr-4 sm:w-44"
               >
-                <img
-                  src={thumbnail(v.youtubeId)}
-                  alt=""
-                  loading="lazy"
-                  className={cn(
-                    "m-0.5 aspect-video w-[calc(100%-4px)] object-cover pixel-frame-thin",
-                    i === current
-                      ? "[--px-frame-color:var(--primary)]"
-                      : "opacity-70 group-hover:opacity-100",
-                  )}
-                />
-                <span
-                  className={cn(
-                    "line-clamp-2 text-sm leading-4",
-                    i === current ? "text-foreground" : "text-muted-foreground",
-                  )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrent(i);
+                    setPlaying(true);
+                  }}
+                  aria-pressed={i === current}
+                  className="group flex w-full cursor-pointer flex-col gap-1.5 text-left"
                 >
-                  {v.name}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
+                  <img
+                    src={thumbnail(v.youtubeId)}
+                    alt=""
+                    loading="lazy"
+                    draggable={false}
+                    className={cn(
+                      "m-0.5 aspect-video w-[calc(100%-4px)] object-cover pixel-frame-thin",
+                      i === current
+                        ? "[--px-frame-color:var(--primary)]"
+                        : "opacity-70 group-hover:opacity-100",
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "line-clamp-2 text-sm leading-4",
+                      i === current ? "text-foreground" : "text-muted-foreground",
+                    )}
+                  >
+                    {v.name}
+                  </span>
+                </button>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+        </Carousel>
       )}
     </div>
   );
