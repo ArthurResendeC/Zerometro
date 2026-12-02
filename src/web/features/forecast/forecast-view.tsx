@@ -2,7 +2,14 @@ import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { todayIn } from "@shared/dates";
 import { type CompletionType, completionTypeLabels, completionTypes } from "@shared/domain";
-import { type BacklogForecast, type ForecastHistory, forecastBacklog } from "@shared/forecast";
+import {
+  type BacklogForecast,
+  DEFAULT_FORECAST_STATUSES,
+  type ForecastHistory,
+  type ForecastStatus,
+  forecastBacklog,
+  forecastStatuses,
+} from "@shared/forecast";
 import type { LibraryItem } from "@shared/library";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -16,7 +23,8 @@ import { PlanSection } from "./plan-section";
 // na hora ao trocar filtros, prazo, peso do fim de semana ou a ordem da fila, e funciona offline.
 
 export interface ForecastPrefs {
-  pausados?: boolean;
+  /** Sem ele, `DEFAULT_FORECAST_STATUSES` (Jogando e Próximos). */
+  incluir?: ForecastStatus[];
   meta?: CompletionType;
   prazo?: string;
   peso?: number;
@@ -34,19 +42,22 @@ export function ForecastView({ items, history, search, onSearch }: ForecastViewP
   /** "E se eu largar esse?": fica só nesta tela. */
   const [exclude, setExclude] = useState<number[]>([]);
   const deadline = search.prazo && search.prazo >= today ? search.prazo : undefined;
-  const { pausados, meta, peso } = search;
+  const { meta, peso } = search;
+  const statuses = search.incluir ?? DEFAULT_FORECAST_STATUSES;
+  // Chave estável para o memo (o array da URL é novo a cada navegação).
+  const statusKey = statuses.join();
 
   const forecast = useMemo(
     () =>
       forecastBacklog(items, history, {
         today,
-        statuses: pausados ? ["playing", "backlog", "paused"] : ["playing", "backlog"],
+        statuses: statusKey.split(",") as ForecastStatus[],
         goal: meta,
         deadline,
         weekendWeight: peso,
         exclude,
       }),
-    [items, history, today, pausados, meta, deadline, peso, exclude],
+    [items, history, today, statusKey, meta, deadline, peso, exclude],
   );
 
   const toggleExclude = (gameId: number) =>
@@ -57,15 +68,15 @@ export function ForecastView({ items, history, search, onSearch }: ForecastViewP
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-3">
-        <Button
-          type="button"
-          size="sm"
-          variant={search.pausados ? "default" : "outline"}
-          aria-pressed={!!search.pausados}
-          onClick={() => onSearch({ pausados: search.pausados ? undefined : true })}
-        >
-          Incluir pausados
-        </Button>
+        <StatusToggles
+          selected={statuses}
+          onChange={(next) => {
+            const isDefault =
+              next.length === DEFAULT_FORECAST_STATUSES.length &&
+              DEFAULT_FORECAST_STATUSES.every((s) => next.includes(s));
+            onSearch({ incluir: isDefault ? undefined : next });
+          }}
+        />
         <NativeSelect
           aria-label="Meta"
           value={search.meta ?? ""}
@@ -87,10 +98,54 @@ export function ForecastView({ items, history, search, onSearch }: ForecastViewP
       <ForecastGames
         items={items}
         forecast={forecast}
-        includePaused={!!search.pausados}
+        statuses={statuses}
         onToggleExclude={toggleExclude}
       />
     </div>
+  );
+}
+
+const statusToggleLabels: Record<ForecastStatus, string> = {
+  playing: "Jogando",
+  backlog: "Próximos",
+  paused: "Pausados",
+};
+
+/** Quais status entram na conta (só a visualização: nenhum status muda). Ao menos um fica ligado. */
+function StatusToggles({
+  selected,
+  onChange,
+}: {
+  selected: readonly ForecastStatus[];
+  onChange: (next: ForecastStatus[]) => void;
+}) {
+  return (
+    <fieldset className="flex flex-wrap items-center gap-2">
+      <legend className="sr-only">Status na conta</legend>
+      {forecastStatuses.map((status) => {
+        const on = selected.includes(status);
+        const last = on && selected.length === 1;
+        return (
+          <Button
+            key={status}
+            type="button"
+            size="sm"
+            variant={on ? "default" : "outline"}
+            aria-pressed={on}
+            // Não `disabled`: o botão apagado pareceria desligado, e ele está na conta.
+            aria-disabled={last}
+            title={last ? "Ao menos um status fica na conta" : undefined}
+            onClick={() => {
+              if (last) return;
+              // Na ordem de `forecastStatuses`, para a URL não mudar com a ordem dos cliques.
+              onChange(forecastStatuses.filter((s) => (s === status ? !on : selected.includes(s))));
+            }}
+          >
+            {statusToggleLabels[status]}
+          </Button>
+        );
+      })}
+    </fieldset>
   );
 }
 
