@@ -16,6 +16,7 @@ import {
   addToLibrarySchema,
   gameIdParamSchema,
   libraryListQuerySchema,
+  queueOrderSchema,
   updateLibraryEntrySchema,
 } from "../../shared/library";
 import type { AppDeps } from "../app";
@@ -43,6 +44,7 @@ import {
   getLibraryItem,
   listLibrary,
   removeFromLibrary,
+  reorderQueue,
   updateLibraryEntry,
 } from "../services/library";
 
@@ -61,6 +63,11 @@ export function createLibraryRoutes(deps: AppDeps) {
       .post("/", validate("json", addToLibrarySchema), async (c) => {
         const item = await addToLibrary(webContext(deps, c), deps.igdb, c.req.valid("json"));
         return c.json({ item }, 201);
+      })
+      // Ordem da fila de Próximos (arrastar na página de previsão).
+      .put("/queue", validate("json", queueOrderSchema), (c) => {
+        const items = reorderQueue(webContext(deps, c), c.req.valid("json").gameIds);
+        return c.json({ items });
       })
       // "Não está na biblioteca" é um estado normal da página do jogo: item null, sem 404.
       .get("/igdb/:igdbId", validate("param", z.object({ igdbId: igdbIdSchema })), (c) => {

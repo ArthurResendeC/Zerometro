@@ -58,6 +58,11 @@ export interface LibraryItem {
   addedAt: string;
   updatedAt: string;
   /**
+   * Posição escolhida na fila de Próximos (1 = o próximo); null fora da fila ou sem posição (aí
+   * vale a ordem em que entrou). Para a ordem da fila, use `sortQueue`.
+   */
+  queuePosition: number | null;
+  /**
    * Total jogado, o que vale para o progresso: sessões + `priorMinutes` ou, quando
    * `playtimeSource` é "accounts" (e alguma conta já tem base), o "antes" de cada conta + todas as
    * sessões (o total de cada conta + o jogado fora delas).
@@ -323,3 +328,37 @@ export const updateLibraryEntrySchema = z
   .partial()
   .refine((patch) => Object.keys(patch).length > 0, "Nada para atualizar");
 export type UpdateLibraryEntryInput = z.infer<typeof updateLibraryEntrySchema>;
+
+// ---------------------------------------------------------------------------
+// Fila de Próximos
+
+/**
+ * Os jogos em Próximos na ordem da fila: os com posição primeiro (a escolhida ao arrastar), depois
+ * os sem posição pela ordem em que entraram na biblioteca.
+ */
+export function sortQueue<T extends LibraryItem>(items: readonly T[]): T[] {
+  return items
+    .filter((item) => item.status === "backlog")
+    .toSorted((a, b) => {
+      // `?? null`: itens salvos offline antes do campo existir.
+      const pa = a.queuePosition ?? null;
+      const pb = b.queuePosition ?? null;
+      if (pa !== pb) {
+        if (pa === null) return 1;
+        if (pb === null) return -1;
+        return pa - pb;
+      }
+      if (a.addedAt !== b.addedAt) return a.addedAt < b.addedAt ? -1 : 1;
+      return a.gameId - b.gameId;
+    });
+}
+
+/** Nova ordem da fila: os ids dos jogos em Próximos, do próximo a jogar ao último. */
+export const queueOrderSchema = z.object({
+  gameIds: z
+    .array(z.number().int().positive())
+    .min(1, "A fila está vazia")
+    .max(1000)
+    .refine((ids) => new Set(ids).size === ids.length, "Jogo repetido na fila"),
+});
+export type QueueOrderInput = z.infer<typeof queueOrderSchema>;
