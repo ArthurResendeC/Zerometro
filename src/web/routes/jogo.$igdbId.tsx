@@ -29,8 +29,15 @@ import { gamePageQuery, libraryByIgdbQuery } from "@/lib/queries";
 // "Meu jogo" e "Conquistas" (essas duas só para jogos da biblioteca). O cabeçalho é o mesmo.
 
 const searchSchema = z.object({
-  /** Sem aba: "sessoes" se o jogo estiver na biblioteca, senão "sobre". */
-  aba: z.enum(gameTabs).optional().catch(undefined),
+  /**
+   * Sem aba: "meu-jogo" se o jogo estiver na biblioteca, senão "sobre". A aba se chamava
+   * "sessoes": links antigos (?aba=sessoes) continuam abrindo nela.
+   */
+  aba: z
+    .enum([...gameTabs, "sessoes"])
+    .transform((aba): GameTab => (aba === "sessoes" ? "meu-jogo" : aba))
+    .optional()
+    .catch(undefined),
   /** Subtela de "Meu jogo" (sem ela, "progresso"). */
   secao: z.enum(sessionSections).optional().catch(undefined),
 });
@@ -64,12 +71,12 @@ function GamePage() {
   const { data: item } = useSuspenseQuery(libraryByIgdbQuery(igdbId));
   const page = useQuery(gamePageQuery(igdbId));
 
-  const tab: GameTab = item ? (aba ?? "sessoes") : "sobre";
+  const tab: GameTab = item ? (aba ?? "meu-jogo") : "sobre";
   // Trocar de aba ou subtela não volta a página para o topo.
   const setTab = (next: GameTab) =>
     void navigate({ search: { aba: next }, replace: true, resetScroll: false });
   const setSection = (next: SessionSection) =>
-    void navigate({ search: { aba: "sessoes", secao: next }, replace: true, resetScroll: false });
+    void navigate({ search: { aba: "meu-jogo", secao: next }, replace: true, resetScroll: false });
 
   // O básico vem da biblioteca (sem esperar o IGDB, sem pulo quando ele chega); o IGDB
   // completa o banner, os estúdios e o selo de status.
@@ -117,7 +124,7 @@ function GamePage() {
 
       <GameInGroup igdbId={igdbId} />
 
-      {tab === "sessoes" && item ? (
+      {tab === "meu-jogo" && item ? (
         <MySessions item={item} section={secao ?? "progresso"} onSectionChange={setSection} />
       ) : tab === "conquistas" && item ? (
         <AchievementsTab item={item} />
@@ -162,7 +169,7 @@ function AddButtons({ game, onAdded }: { game: IgdbGamePage; onAdded: (tab: Game
   return (
     <div className="flex flex-wrap justify-end">
       {status === "backlog" && (
-        <AddToLibraryButton game={game} status="playing" onAdded={() => onAdded("sessoes")} />
+        <AddToLibraryButton game={game} status="playing" onAdded={() => onAdded("meu-jogo")} />
       )}
       <AddToLibraryButton
         game={game}

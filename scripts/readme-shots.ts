@@ -85,7 +85,7 @@ const shots: Shot[] = [
     // A subtela "Progresso", até o fim dos objetivos.
     capture: async (page) =>
       single(
-        await page.shoot(`/jogo/${CELESTE}?aba=sessoes`, DESKTOP, {
+        await page.shoot(`/jogo/${CELESTE}?aba=meu-jogo`, DESKTOP, {
           cropBelow: `[...document.querySelectorAll("p")].find(p => p.textContent.includes("Alvo 1 vira uma caixinha"))?.closest(".pixel-frame")`,
         }),
       ),

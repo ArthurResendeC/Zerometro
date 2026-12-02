@@ -71,7 +71,7 @@ function RatePage() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <Button asChild variant="ghost" size="sm" className="-ml-2">
-        <Link to="/jogo/$igdbId" params={{ igdbId }} search={{ aba: "sessoes" }}>
+        <Link to="/jogo/$igdbId" params={{ igdbId }} search={{ aba: "meu-jogo" }}>
           <ArrowLeftIcon /> {item.name}
         </Link>
       </Button>
@@ -79,7 +79,7 @@ function RatePage() {
         item={item}
         quick={rapida === true}
         onSaved={() =>
-          void navigate({ to: "/jogo/$igdbId", params: { igdbId }, search: { aba: "sessoes" } })
+          void navigate({ to: "/jogo/$igdbId", params: { igdbId }, search: { aba: "meu-jogo" } })
         }
       />
     </div>
