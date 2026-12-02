@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Reorder, useDragControls } from "motion/react";
 import { type ReactNode, useRef, useState } from "react";
-import type { BacklogForecast, ForecastGame } from "@shared/forecast";
+import type { BacklogForecast, ForecastGame, ForecastStatus } from "@shared/forecast";
 import { type LibraryItem, sortQueue } from "@shared/library";
 import { GameCover } from "@/components/game-cover";
 import { ArrowDownIcon, ArrowUpIcon, CloseIcon, GripIcon, PlusIcon } from "@/components/icons";
@@ -18,27 +18,29 @@ type GameState =
   | { kind: "counted"; game: ForecastGame }
   | { kind: "unknown" }
   | { kind: "excluded" }
-  | { kind: "done" };
+  | { kind: "done" }
+  /** O status do jogo está desligado nos filtros. */
+  | { kind: "off" };
 
 interface ForecastGamesProps {
   items: LibraryItem[];
   forecast: BacklogForecast;
-  includePaused: boolean;
+  /** Os status na conta (os outros aparecem, mas fora dela). */
+  statuses: readonly ForecastStatus[];
   onToggleExclude: (gameId: number) => void;
 }
 
-export function ForecastGames({
-  items,
-  forecast,
-  includePaused,
-  onToggleExclude,
-}: ForecastGamesProps) {
+export function ForecastGames({ items, forecast, statuses, onToggleExclude }: ForecastGamesProps) {
+  const counts = (status: ForecastStatus) => statuses.includes(status);
   const states = new Map<number, GameState>([
     ...forecast.games.map((game) => [game.gameId, { kind: "counted", game }] as const),
     ...forecast.unknown.map((g) => [g.gameId, { kind: "unknown" }] as const),
     ...forecast.excluded.map((g) => [g.gameId, { kind: "excluded" }] as const),
   ]);
-  const stateOf = (gameId: number): GameState => states.get(gameId) ?? { kind: "done" };
+  const stateOf = (item: LibraryItem): GameState =>
+    counts(item.status as ForecastStatus)
+      ? (states.get(item.gameId) ?? { kind: "done" })
+      : { kind: "off" };
   // Na ordem da previsão (o mais jogado primeiro); os sem conta, depois.
   const order = new Map(
     [...forecast.games, ...forecast.unknown, ...forecast.excluded].map((g, i) => [g.gameId, i]),
@@ -48,13 +50,19 @@ export function ForecastGames({
       .filter((i) => i.status === status && order.has(i.gameId))
       .toSorted((a, b) => order.get(a.gameId)! - order.get(b.gameId)!);
 
-  const playing = byForecast("playing");
-  const paused = includePaused ? byForecast("paused") : [];
+  // Jogando desligado: os jogos continuam na tela, do jogado mais recentemente ao mais antigo.
+  const playing = counts("playing")
+    ? byForecast("playing")
+    : items
+        .filter((i) => i.status === "playing")
+        .toSorted((a, b) => (b.lastPlayedOn ?? "").localeCompare(a.lastPlayedOn ?? ""));
+  const paused = counts("paused") ? byForecast("paused") : [];
+  const offHint = "Fora da conta: ligue o status lá em cima para incluir.";
   const queue = sortQueue(items);
   const row = (item: LibraryItem) => (
     <GameRowContent
       item={item}
-      state={stateOf(item.gameId)}
+      state={stateOf(item)}
       today={forecast.today}
       onToggleExclude={onToggleExclude}
     />
@@ -62,7 +70,11 @@ export function ForecastGames({
 
   return (
     <div className="space-y-8">
-      <GameSection title="Jogando" empty="Nenhum jogo em andamento.">
+      <GameSection
+        title="Jogando"
+        hint={counts("playing") ? undefined : offHint}
+        empty="Nenhum jogo em andamento."
+      >
         {playing.length > 0 && (
           <ol className="space-y-2">
             {playing.map((item) => (
@@ -76,13 +88,16 @@ export function ForecastGames({
 
       <GameSection
         title="Fila de Próximos"
-        hint="Arraste para mudar a ordem: quando um jogo em andamento termina, o primeiro da fila entra no lugar dele."
+        hint={
+          (counts("backlog") ? "" : `${offHint} `) +
+          "Arraste para mudar a ordem: quando um jogo em andamento termina, o primeiro da fila entra no lugar dele."
+        }
         empty="Nenhum jogo em Próximos."
       >
         {queue.length > 0 && <QueueList queue={queue} renderRow={row} />}
       </GameSection>
 
-      {includePaused && (
+      {counts("paused") && (
         <GameSection title="Pausados" hint="Entram depois da fila." empty="Nenhum jogo pausado.">
           {paused.length > 0 && (
             <ol className="space-y-2">
@@ -317,6 +332,7 @@ function describe(state: GameState, today: string): string {
     case "unknown":
       return "Sem estimativa: defina uma meta em horas na página do jogo";
     case "excluded":
+    case "off":
       return "Fora da conta";
     case "done":
       return "Meta já cumprida";

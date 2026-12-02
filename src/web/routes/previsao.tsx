@@ -3,13 +3,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { isoDateSchema } from "@shared/dates";
 import { completionTypeSchema } from "@shared/domain";
-import { WEEKEND_WEIGHT_MAX, WEEKEND_WEIGHT_MIN } from "@shared/forecast";
+import { forecastStatusSchema, WEEKEND_WEIGHT_MAX, WEEKEND_WEIGHT_MIN } from "@shared/forecast";
 import { ForecastView } from "@/features/forecast/forecast-view";
 import { forecastHistoryQuery, libraryListQuery } from "@/lib/queries";
 
 const searchSchema = z.object({
-  /** Os Pausados entram depois da fila. */
-  pausados: z.boolean().optional().catch(undefined),
+  /** Quais status entram na conta; sem ele, Jogando e Próximos (os Pausados entram depois da fila). */
+  incluir: z.array(forecastStatusSchema).min(1).optional().catch(undefined),
   /** A mesma meta para todos (só a história…); sem ela, a de cada jogo. */
   meta: completionTypeSchema.optional().catch(undefined),
   /** "Quero zerar até": monta o plano. */
