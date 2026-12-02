@@ -44,7 +44,7 @@ import {
 } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
-// Objetivos do jogo na aba "Minhas sessões": checkbox (alvo 1) ou contador (−/+ e campo),
+// Objetivos do jogo na aba "Meu jogo": checkbox (alvo 1) ou contador (−/+ e campo),
 // com barra geral. Concluir o último sugere marcar o jogo como 100%.
 
 interface ObjectivesSectionProps {
