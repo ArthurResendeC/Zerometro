@@ -95,3 +95,30 @@ export function formatDaysAgo(isoDate: string, today: string): string {
   const years = Math.floor(days / 365);
   return years === 1 ? "há 1 ano" : `há ${years} anos`;
 }
+
+const dayMonth = new Intl.DateTimeFormat("pt-BR", {
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
+const dayMonthYear = new Intl.DateTimeFormat("pt-BR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** "2027-03-14" → "14 de março" no ano de `today`; em outro ano, "14 de março de 2027". */
+export function formatLongDate(isoDate: string, today: string): string {
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  return (isoDate.slice(0, 4) === today.slice(0, 4) ? dayMonth : dayMonthYear).format(date);
+}
+
+/** Uma duração em dias, arredondada como se fala: "1 dia", "45 dias", "~4 meses", "~2 anos". */
+export function formatDayCount(days: number): string {
+  if (days === 1) return "1 dia";
+  if (days < 90) return `${formatCount(days)} dias`;
+  if (days < 540) return `~${Math.round(days / 30)} meses`;
+  const years = Math.round((days / 365) * 2) / 2;
+  return `~${hoursFormat.format(years)} anos`;
+}

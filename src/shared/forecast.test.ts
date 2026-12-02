@@ -180,10 +180,11 @@ describe("forecastBacklog", () => {
       history(() => ({ [a.gameId]: 60 })),
       { today: TODAY },
     );
-    expect(result.games.map((g) => [g.name, g.queueRank, g.finishOn])).toEqual([
-      ["A", null, TODAY],
-      ["Primeiro", 1, addDays(TODAY, 1)],
-      ["Segundo", 2, addDays(TODAY, 2)],
+    expect(result.games.map((g) => [g.name, g.queueRank, g.startOn, g.finishOn])).toEqual([
+      ["A", null, null, TODAY],
+      // O A usa o dia inteiro de hoje: o Primeiro começa amanhã, no primeiro tempo livre.
+      ["Primeiro", 1, addDays(TODAY, 1), addDays(TODAY, 1)],
+      ["Segundo", 2, addDays(TODAY, 2), addDays(TODAY, 2)],
     ]);
   });
 

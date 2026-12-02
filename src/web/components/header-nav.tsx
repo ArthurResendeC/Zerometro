@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ComponentType } from "react";
-import { ChartIcon, ListIcon, UserIcon, UsersIcon } from "@/components/icons";
+import { ChartIcon, HourglassIcon, ListIcon, UserIcon, UsersIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,15 +13,25 @@ export type HeaderNavVariant = "compact" | "labeled";
 /** A escolha do app inteiro: troque aqui para voltar aos nomes por extenso no PC. */
 export const HEADER_NAV_VARIANT: HeaderNavVariant = "compact";
 
-type NavPath = "/biblioteca" | "/estatisticas" | "/perfil" | "/grupo";
+type NavPath = "/biblioteca" | "/previsao" | "/estatisticas" | "/perfil" | "/grupo";
 
 const links: {
   to: NavPath;
   label: string;
   title?: string;
   Icon: ComponentType<{ className?: string }>;
+  /** Classes a mais no link (ex.: esconder em telas muito estreitas). */
+  className?: string;
 }[] = [
   { to: "/biblioteca", label: "Biblioteca", Icon: ListIcon },
+  // Abaixo de 400px o menu não cabe com ela: lá, o card da previsão no Início leva até a página.
+  {
+    to: "/previsao",
+    label: "Previsão",
+    title: "Previsão do backlog",
+    Icon: HourglassIcon,
+    className: "max-xs:hidden",
+  },
   { to: "/estatisticas", label: "Estatísticas", Icon: ChartIcon },
   { to: "/perfil", label: "Perfil", title: "Perfil de gamer", Icon: UserIcon },
   { to: "/grupo", label: "Grupo", Icon: UsersIcon },
@@ -56,11 +66,11 @@ export function HeaderNav({ variant = HEADER_NAV_VARIANT }: { variant?: HeaderNa
           Início
         </Link>
       )}
-      {links.map(({ to, label, title = label, Icon }) => (
+      {links.map(({ to, label, title = label, Icon, className }) => (
         <Link
           key={to}
           to={to}
-          className={cn(baseClass, style.link)}
+          className={cn(baseClass, style.link, className)}
           activeProps={{ className: "text-foreground" }}
           aria-label={title}
           title={variant === "compact" ? title : undefined}

@@ -124,6 +124,8 @@ export interface ForecastGame {
   overtime: boolean;
   /** Jogado nas últimas 4 semanas (a fatia dele no ritmo). */
   recentMinutes: number;
+  /** Quando um jogo da fila (ou pausado) entra no lugar de um que terminou; null nos em andamento. */
+  startOn: string | null;
   /** Quando termina no ritmo atual; null se passar de 3 anos ou sem ritmo. */
   finishOn: string | null;
 }
@@ -391,6 +393,8 @@ interface SimGame {
 interface Simulation {
   finish: ForecastFinish;
   byGame: Map<number, string>;
+  /** Quando cada um da fila entrou. */
+  startedOn: Map<number, string>;
 }
 
 /**
@@ -407,14 +411,19 @@ function simulate(
   const running = active.map((g) => ({ ...g }));
   const waiting = queue.map((g) => ({ ...g }));
   const byGame = new Map<number, string>();
+  const startedOn = new Map<number, string>();
   const total = running.length + waiting.length;
-  if (total === 0) return { finish: { on: today, days: 0 }, byGame };
+  if (total === 0) return { finish: { on: today, days: 0 }, byGame, startedOn };
 
   for (let index = 0; index < MAX_FORECAST_DAYS; index++) {
     const day = addDays(today, index);
     let left = capacity(day, index);
     while (left > 1e-6) {
-      while (running.length < slots && waiting.length > 0) running.push(waiting.shift()!);
+      while (running.length < slots && waiting.length > 0) {
+        const next = waiting.shift()!;
+        startedOn.set(next.gameId, day);
+        running.push(next);
+      }
       if (running.length === 0) break;
       const weights = running.reduce((sum, g) => sum + g.weight, 0);
       const finishing = running.filter((g) => (left * g.weight) / weights >= g.remaining - 1e-6);
@@ -430,9 +439,9 @@ function simulate(
         running.splice(running.indexOf(g), 1);
       }
     }
-    if (byGame.size === total) return { finish: { on: day, days: index + 1 }, byGame };
+    if (byGame.size === total) return { finish: { on: day, days: index + 1 }, byGame, startedOn };
   }
-  return { finish: { on: null, days: null }, byGame };
+  return { finish: { on: null, days: null }, byGame, startedOn };
 }
 
 // ---------------------------------------------------------------------------
@@ -473,7 +482,7 @@ export function forecastBacklog(
     status: i.status as ForecastStatus,
     queueRank: queueRank.get(i.gameId) ?? null,
   });
-  const games: Omit<ForecastGame, "finishOn">[] = [];
+  const games: Omit<ForecastGame, "startOn" | "finishOn">[] = [];
   const unknown: ForecastSkipped[] = [];
   const excluded: ForecastSkipped[] = [];
   for (const item of ordered) {
@@ -537,7 +546,11 @@ export function forecastBacklog(
     today,
     statuses,
     goal: goal ?? null,
-    games: games.map((g) => ({ ...g, finishOn: expected.byGame.get(g.gameId) ?? null })),
+    games: games.map((g) => ({
+      ...g,
+      startOn: g.status === "playing" ? null : (expected.startedOn.get(g.gameId) ?? null),
+      finishOn: expected.byGame.get(g.gameId) ?? null,
+    })),
     unknown,
     excluded,
     totalRemainingMinutes,

@@ -285,6 +285,8 @@ function forecastSummary(f: BacklogForecast) {
       /** Já passou do tempo estimado sem zerar: conta um resto mínimo. */
       overtime: g.overtime,
       recentMinutes: g.recentMinutes,
+      /** Quando entra no lugar de um que terminou (fila e pausados). */
+      startOn: g.startOn,
       finishOn: g.finishOn,
     })),
     unknown: f.unknown.map((g) => ({ gameId: g.gameId, name: g.name, status: g.status })),

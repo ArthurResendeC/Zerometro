@@ -3,7 +3,9 @@ import {
   daysBetween,
   formatCount,
   formatCountdown,
+  formatDayCount,
   formatDaysAgo,
+  formatLongDate,
   formatReleaseDate,
 } from "./format";
 
@@ -42,5 +44,20 @@ describe("formatDaysAgo", () => {
     expect(formatDaysAgo("2026-11-12", today)).toBe("há 2 semanas");
     expect(formatDaysAgo("2026-08-20", today)).toBe("há 3 meses");
     expect(formatDaysAgo("2025-11-01", today)).toBe("há 1 ano");
+  });
+});
+
+describe("formatLongDate e formatDayCount", () => {
+  test("sem o ano quando é o mesmo de hoje", () => {
+    expect(formatLongDate("2026-12-14", "2026-12-02")).toBe("14 de dezembro");
+    expect(formatLongDate("2027-03-01", "2026-12-02")).toBe("1 de março de 2027");
+  });
+
+  test("dias, meses e anos arredondados", () => {
+    expect(formatDayCount(1)).toBe("1 dia");
+    expect(formatDayCount(45)).toBe("45 dias");
+    expect(formatDayCount(120)).toBe("~4 meses");
+    expect(formatDayCount(800)).toBe("~2 anos");
+    expect(formatDayCount(950)).toBe("~2,5 anos");
   });
 });

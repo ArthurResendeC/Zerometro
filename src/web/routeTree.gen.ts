@@ -20,6 +20,7 @@ import { Route as EstatisticasRouteImport } from "./routes/estatisticas"
 import { Route as GrupoRouteImport } from "./routes/grupo"
 import { Route as LojaRouteImport } from "./routes/loja"
 import { Route as PerfilRouteImport } from "./routes/perfil"
+import { Route as PrevisaoRouteImport } from "./routes/previsao"
 import { Route as RecapRouteImport } from "./routes/recap"
 import { Route as AmigoHandleRouteImport } from "./routes/amigo.$handle"
 import { Route as ConviteCodeRouteImport } from "./routes/convite.$code"
@@ -84,6 +85,11 @@ const PerfilRoute = PerfilRouteImport.update({
   path: "/perfil",
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrevisaoRoute = PrevisaoRouteImport.update({
+  id: "/previsao",
+  path: "/previsao",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecapRoute = RecapRouteImport.update({
   id: "/recap",
   path: "/recap",
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   "/grupo": typeof GrupoRoute
   "/loja": typeof LojaRoute
   "/perfil": typeof PerfilRoute
+  "/previsao": typeof PrevisaoRoute
   "/recap": typeof RecapRoute
   "/amigo/$handle": typeof AmigoHandleRoute
   "/convite/$code": typeof ConviteCodeRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   "/grupo": typeof GrupoRoute
   "/loja": typeof LojaRoute
   "/perfil": typeof PerfilRoute
+  "/previsao": typeof PrevisaoRoute
   "/recap": typeof RecapRoute
   "/amigo/$handle": typeof AmigoHandleRoute
   "/convite/$code": typeof ConviteCodeRoute
@@ -180,6 +188,7 @@ export interface FileRoutesById {
   "/grupo": typeof GrupoRoute
   "/loja": typeof LojaRoute
   "/perfil": typeof PerfilRoute
+  "/previsao": typeof PrevisaoRoute
   "/recap": typeof RecapRoute
   "/amigo/$handle": typeof AmigoHandleRoute
   "/convite/$code": typeof ConviteCodeRoute
@@ -203,6 +212,7 @@ export interface FileRouteTypes {
     | "/grupo"
     | "/loja"
     | "/perfil"
+    | "/previsao"
     | "/recap"
     | "/amigo/$handle"
     | "/convite/$code"
@@ -224,6 +234,7 @@ export interface FileRouteTypes {
     | "/grupo"
     | "/loja"
     | "/perfil"
+    | "/previsao"
     | "/recap"
     | "/amigo/$handle"
     | "/convite/$code"
@@ -245,6 +256,7 @@ export interface FileRouteTypes {
     | "/grupo"
     | "/loja"
     | "/perfil"
+    | "/previsao"
     | "/recap"
     | "/amigo/$handle"
     | "/convite/$code"
@@ -267,6 +279,7 @@ export interface RootRouteChildren {
   GrupoRoute: typeof GrupoRoute
   LojaRoute: typeof LojaRoute
   PerfilRoute: typeof PerfilRoute
+  PrevisaoRoute: typeof PrevisaoRoute
   RecapRoute: typeof RecapRoute
   AmigoHandleRoute: typeof AmigoHandleRoute
   ConviteCodeRoute: typeof ConviteCodeRoute
@@ -356,6 +369,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof PerfilRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/previsao": {
+      id: "/previsao"
+      path: "/previsao"
+      fullPath: "/previsao"
+      preLoaderRoute: typeof PrevisaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/recap": {
       id: "/recap"
       path: "/recap"
@@ -427,6 +447,7 @@ const rootRouteChildren: RootRouteChildren = {
   GrupoRoute: GrupoRoute,
   LojaRoute: LojaRoute,
   PerfilRoute: PerfilRoute,
+  PrevisaoRoute: PrevisaoRoute,
   RecapRoute: RecapRoute,
   AmigoHandleRoute: AmigoHandleRoute,
   ConviteCodeRoute: ConviteCodeRoute,
