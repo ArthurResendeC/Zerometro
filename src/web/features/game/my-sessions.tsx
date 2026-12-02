@@ -57,7 +57,7 @@ import { useRatePrompt } from "@/features/rating/use-rate-prompt";
 import { cn } from "@/lib/utils";
 import { type SessionSection, sessionSections } from "./tab-toggle";
 
-// Aba "Minhas sessões" da página do jogo, em subtelas: progresso (tempo, conclusões, avaliação e
+// Aba "Meu jogo" da página do jogo, em subtelas: progresso (tempo, conclusões, avaliação e
 // objetivos), sessões e detalhes da entrada (que mudam pouco e não precisam ficar à vista).
 
 const sectionLabels: Record<SessionSection, string> = {
