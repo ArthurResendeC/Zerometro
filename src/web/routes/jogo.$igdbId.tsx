@@ -100,7 +100,7 @@ function GamePage() {
       <div className="flex flex-wrap items-center justify-between gap-x-2">
         <BackButton fallback={item ? "/biblioteca" : "/"} />
         {item ? (
-          <TabToggle tab={tab} onChange={setTab} />
+          <TabToggle tab={tab} />
         ) : (
           page.data && <AddButtons game={page.data} onAdded={setTab} />
         )}

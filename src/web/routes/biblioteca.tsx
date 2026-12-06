@@ -14,7 +14,7 @@ import {
 import { GameCard, GameGrid } from "@/components/game-card";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon } from "@/components/icons";
 import { SearchInput } from "@/components/search-input";
-import { TabsCarousel } from "@/components/tabs-carousel";
+import { QueryTabs } from "@/components/query-tabs";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -154,34 +154,22 @@ function LibraryPage() {
         </div>
       </div>
 
-      <TabsCarousel
+      <QueryTabs
         label="Status"
-        activeIndex={tabs.findIndex((tab) => tab.status === search.status)}
+        variant="tabs"
         bleed
-      >
-        {tabs.map((tab) => {
-          const active = search.status === tab.status;
-          return (
-            <Link
-              key={tab.label}
-              to="/biblioteca"
-              search={(prev) => ({ ...prev, status: tab.status, estado: undefined })}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "relative flex shrink-0 items-center gap-2 px-4 pt-3.5 pb-3 display-xs",
-                active
-                  ? "mx-1 bg-card text-foreground tab-frame after:absolute after:inset-x-0 after:top-0 after:h-1 after:bg-primary"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
-              )}
-            >
-              {tab.label}
-              <span className="font-sans text-xs text-muted-foreground normal-case">
-                {tab.count}
-              </span>
-            </Link>
-          );
-        })}
-      </TabsCarousel>
+        // Cada status é uma entrada no histórico: o voltar do navegador volta ao anterior.
+        replace={false}
+        value={search.status ?? "all"}
+        tabs={tabs.map((tab) => ({
+          value: tab.status ?? "all",
+          search: { status: tab.status, estado: undefined },
+          label: tab.label,
+          extra: (
+            <span className="font-sans text-xs text-muted-foreground normal-case">{tab.count}</span>
+          ),
+        }))}
+      />
 
       {search.status === "playing" && (data?.postgame ?? 0) > 0 && (
         <div className="flex">

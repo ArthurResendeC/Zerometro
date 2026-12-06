@@ -10,7 +10,7 @@ import {
 } from "@shared/group";
 import { GameCover } from "@/components/game-cover";
 import { PixelFlame, PlayIcon, TrophyIcon } from "@/components/icons";
-import { SegmentedToggle } from "@/components/segmented-toggle";
+import { QueryTabs } from "@/components/query-tabs";
 import { Card } from "@/components/ui/card";
 import { ProfileAvatar } from "@/features/profile/avatars";
 import { leaderboardQuery } from "@/features/group/queries";
@@ -73,7 +73,6 @@ const medals = ["🥇", "🥈", "🥉"];
 
 function GroupPage() {
   const search = Route.useSearch();
-  const navigate = Route.useNavigate();
   const period: GroupPeriod = periodParams[search.periodo ?? "mes"];
   const metric: GroupMetric = metricParams[search.por ?? "horas"];
   const { data: board } = useSuspenseQuery(leaderboardQuery(period));
@@ -103,37 +102,24 @@ function GroupPage() {
       <Highlights members={board.members} />
 
       <div className="flex flex-wrap items-start gap-x-2">
-        <SegmentedToggle
-          legend="Período"
-          options={groupPeriods.map((value) => ({ value, label: groupPeriodLabels[value] }))}
+        <QueryTabs
+          label="Período"
           value={period}
-          onChange={(value) =>
-            navigate({
-              search: (s) => ({
-                ...s,
-                periodo: value === "month" ? undefined : periodParamOf[value],
-              }),
-              replace: true,
-            })
-          }
-        />
-        <SegmentedToggle
-          legend="Ordenar por"
-          options={(Object.keys(metricLabels) as GroupMetric[]).map((value) => ({
+          tabs={groupPeriods.map((value) => ({
             value,
+            search: { periodo: value === "month" ? undefined : periodParamOf[value] },
+            label: groupPeriodLabels[value],
+          }))}
+        />
+        <QueryTabs
+          label="Ordenar por"
+          value={metric}
+          tabs={(Object.keys(metricLabels) as GroupMetric[]).map((value) => ({
+            value,
+            search: { por: value === "minutes" ? undefined : metricParamOf[value] },
             label: metricLabels[value],
             short: metricShort[value],
           }))}
-          value={metric}
-          onChange={(value) =>
-            navigate({
-              search: (s) => ({
-                ...s,
-                por: value === "minutes" ? undefined : metricParamOf[value],
-              }),
-              replace: true,
-            })
-          }
         />
       </div>
 

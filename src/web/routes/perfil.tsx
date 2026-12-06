@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { FavoritesSection } from "@/features/gamer-profile/favorites-section";
 import { PersonalitySection } from "@/features/gamer-profile/personality-section";
-import { sortParamFor, sortParams } from "@/features/gamer-profile/profile-sort";
+import { sortParams } from "@/features/gamer-profile/profile-sort";
 import { useGamerProfile } from "@/features/gamer-profile/use-gamer-profile";
 import { ValuesCard } from "@/features/gamer-profile/values-card";
 import { formatMinutes } from "@/lib/format";
@@ -20,7 +20,6 @@ export const Route = createFileRoute("/perfil")({
 
 function ProfilePage() {
   const { por } = Route.useSearch();
-  const navigate = Route.useNavigate();
   const profile = useGamerProfile();
 
   return (
@@ -39,11 +38,7 @@ function ProfilePage() {
 
       {profile.criteria.length > 0 && <ValuesCard criteria={profile.criteria} />}
 
-      <FavoritesSection
-        rows={profile}
-        sort={sortParams[por ?? "horas"]}
-        onSortChange={(sort) => navigate({ search: { por: sortParamFor(sort) }, replace: true })}
-      />
+      <FavoritesSection rows={profile} sort={sortParams[por ?? "horas"]} />
     </div>
   );
 }

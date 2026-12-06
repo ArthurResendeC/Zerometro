@@ -23,7 +23,7 @@ import { DateInput, dateField } from "@/components/date-input";
 import { DurationInput } from "@/components/duration-input";
 import { FieldErrors } from "@/components/field-errors";
 import { TimerIcon, TrashIcon } from "@/components/icons";
-import { TabsCarousel } from "@/components/tabs-carousel";
+import { QueryTabs } from "@/components/query-tabs";
 import { TimerButton } from "@/components/timer";
 import {
   AlertDialog,
@@ -55,7 +55,6 @@ import { ObjectivesSection } from "./objectives-section";
 import { ProgressGoalControl } from "./progress-goal";
 import { RatingSection } from "./rating-section";
 import { useRatePrompt } from "@/features/rating/use-rate-prompt";
-import { cn } from "@/lib/utils";
 import { type SessionSection, sessionSections } from "./tab-toggle";
 
 // Aba "Meu jogo" da página do jogo, em subtelas: progresso (tempo, conclusões, avaliação e
@@ -85,7 +84,7 @@ export function MySessions({
 
   return (
     <div className="space-y-6">
-      <SectionNav section={section} onChange={onSectionChange} />
+      <SectionNav section={section} />
 
       {section === "progresso" && (
         <>
@@ -148,35 +147,18 @@ export function MySessions({
 }
 
 /** As subtelas, no mesmo estilo das abas de status da biblioteca. */
-function SectionNav({
-  section,
-  onChange,
-}: {
-  section: SessionSection;
-  onChange: (section: SessionSection) => void;
-}) {
+function SectionNav({ section }: { section: SessionSection }) {
   return (
-    <TabsCarousel label="Seções" activeIndex={sessionSections.indexOf(section)}>
-      {sessionSections.map((option) => {
-        const active = option === section;
-        return (
-          <button
-            key={option}
-            type="button"
-            aria-current={active ? "page" : undefined}
-            onClick={() => onChange(option)}
-            className={cn(
-              "relative flex shrink-0 cursor-pointer items-center px-4 pt-3.5 pb-3 display-xs",
-              active
-                ? "mx-1 bg-card text-foreground tab-frame after:absolute after:inset-x-0 after:top-0 after:h-1 after:bg-primary"
-                : "text-muted-foreground hover:bg-accent hover:text-foreground",
-            )}
-          >
-            {sectionLabels[option]}
-          </button>
-        );
-      })}
-    </TabsCarousel>
+    <QueryTabs
+      label="Seções"
+      variant="tabs"
+      value={section}
+      tabs={sessionSections.map((option) => ({
+        value: option,
+        search: { aba: "meu-jogo", secao: option },
+        label: sectionLabels[option],
+      }))}
+    />
   );
 }
 

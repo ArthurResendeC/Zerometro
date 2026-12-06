@@ -14,13 +14,13 @@ import {
 import type { ProfileSort } from "@shared/profile";
 import { GameCover } from "@/components/game-cover";
 import { ArrowLeftIcon, PlayIcon } from "@/components/icons";
-import { SegmentedToggle } from "@/components/segmented-toggle";
+import { QueryTabs } from "@/components/query-tabs";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
 import { FavoritesSection } from "@/features/gamer-profile/favorites-section";
 import { PersonalitySection } from "@/features/gamer-profile/personality-section";
-import { sortParamFor, sortParams } from "@/features/gamer-profile/profile-sort";
+import { sortParams } from "@/features/gamer-profile/profile-sort";
 import { ValuesCard } from "@/features/gamer-profile/values-card";
 import {
   memberGamerProfileQuery,
@@ -97,7 +97,6 @@ export const Route = createFileRoute("/amigo/$handle")({
 function FriendPage() {
   const { handle } = Route.useParams();
   const { aba } = Route.useSearch();
-  const navigate = Route.useNavigate();
   const { data: profile } = useSuspenseQuery(memberProfileQuery(handle.toLowerCase()));
   const { member } = profile;
   const tabs = availableTabs(profile.sections);
@@ -156,23 +155,15 @@ function FriendPage() {
       ) : (
         <>
           {tabs.length > 1 && (
-            <SegmentedToggle
-              legend="Seção do perfil"
-              options={tabs.map((value) => ({
+            <QueryTabs
+              label="Seção do perfil"
+              value={tab}
+              tabs={tabs.map((value) => ({
                 value,
+                search: { aba: value === tabs[0] ? undefined : tabParamOf[value] },
                 label: groupTabLabels[value],
                 short: value === "profile" ? "Perfil" : undefined,
               }))}
-              value={tab}
-              onChange={(value) =>
-                navigate({
-                  search: (prev) => ({
-                    ...prev,
-                    aba: value === tabs[0] ? undefined : tabParamOf[value],
-                  }),
-                  replace: true,
-                })
-              }
             />
           )}
           {tab === "summary" && <SummaryTab profile={profile} />}
@@ -329,7 +320,6 @@ function StatsTab({ handle, person }: { handle: string; person: string }) {
 
 function GamerProfileTab({ handle, person }: { handle: string; person: string }) {
   const { por } = Route.useSearch();
-  const navigate = Route.useNavigate();
   const { data: profile } = useSuspenseQuery(memberGamerProfileQuery(handle));
   const asked: ProfileSort = sortParams[por ?? "horas"];
   // Sem as notas compartilhadas, não há como ordenar por nota.
@@ -356,12 +346,6 @@ function GamerProfileTab({ handle, person }: { handle: string; person: string })
         sort={sort}
         withRating={profile.ratingsShared}
         person={person}
-        onSortChange={(value) =>
-          navigate({
-            search: (prev) => ({ ...prev, por: sortParamFor(value) }),
-            replace: true,
-          })
-        }
       />
     </div>
   );

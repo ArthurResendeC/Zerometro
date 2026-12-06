@@ -6,20 +6,14 @@ import { ProfileSortToggle } from "./profile-sort-toggle";
 interface FavoritesSectionProps {
   /** As linhas de cada categoria (null: a pessoa não compartilha). */
   rows: Partial<Record<ProfileSection, readonly ProfileRow[] | null>>;
+  /** A ordem, que vem de ?por= (o seletor troca o parâmetro). */
   sort: ProfileSort;
-  onSortChange: (sort: ProfileSort) => void;
   withRating?: boolean;
   person?: string;
 }
 
 /** Os favoritos de cada categoria, pela ordem escolhida (horas, zerados ou nota). */
-export function FavoritesSection({
-  rows,
-  sort,
-  onSortChange,
-  withRating,
-  person,
-}: FavoritesSectionProps) {
+export function FavoritesSection({ rows, sort, withRating, person }: FavoritesSectionProps) {
   const shown = favoriteSections.flatMap((info) => {
     const list = rows[info.section];
     return list ? [{ info, list }] : [];
@@ -30,7 +24,7 @@ export function FavoritesSection({
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h2 className="mr-auto display-sm">Favoritos</h2>
-        <ProfileSortToggle value={sort} onChange={onSortChange} withRating={withRating} />
+        <ProfileSortToggle value={sort} withRating={withRating} />
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {shown.map(({ info, list }) => (
