@@ -15,6 +15,16 @@ const tabsOpts = {
   inViewThreshold: 1,
 } as const;
 
+/** Uma aba da barra (link ou botão), ativa ou não. */
+export function tabsItemClass(active: boolean) {
+  return cn(
+    "relative flex shrink-0 cursor-pointer items-center gap-2 px-4 pt-3.5 pb-3 display-xs",
+    active
+      ? "mx-1 bg-card text-foreground tab-frame after:absolute after:inset-x-0 after:top-0 after:h-1 after:bg-primary"
+      : "text-muted-foreground hover:bg-accent hover:text-foreground",
+  );
+}
+
 interface TabsCarouselProps {
   /** Nome da navegação para leitores de tela. */
   label: string;
