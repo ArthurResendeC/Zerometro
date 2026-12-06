@@ -1,12 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ComponentType, ReactNode } from "react";
-import {
-  SegmentedLabel,
-  segmentedFrameClass,
-  segmentedItemClass,
-} from "@/components/segmented-toggle";
+import { SegmentedFrame, SegmentedLabel, segmentedItemClass } from "@/components/segmented-toggle";
 import { TabsCarousel, tabsItemClass } from "@/components/tabs-carousel";
-import { cn } from "@/lib/utils";
 
 // Abas que vivem na URL (?aba=…, ?status=…). Cada aba é um link para a mesma página com outros
 // parâmetros: dá para abrir em outra guia e o voltar do navegador funciona. Trocar de aba não
@@ -82,21 +77,17 @@ export function QueryTabs<T extends string>({
     );
   });
 
+  const activeIndex = tabs.findIndex((tab) => tab.value === value);
   if (variant === "tabs") {
     return (
-      <TabsCarousel
-        label={label}
-        activeIndex={tabs.findIndex((tab) => tab.value === value)}
-        bleed={bleed}
-        className={className}
-      >
+      <TabsCarousel label={label} activeIndex={activeIndex} bleed={bleed} className={className}>
         {links}
       </TabsCarousel>
     );
   }
   return (
-    <nav aria-label={label} className={cn(segmentedFrameClass, className)}>
+    <SegmentedFrame as="nav" label={label} activeIndex={activeIndex} className={className}>
       {links}
-    </nav>
+    </SegmentedFrame>
   );
 }
