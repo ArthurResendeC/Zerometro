@@ -3,7 +3,7 @@
 # Uso: `mise install` e depois `mise run <tarefa>` (ou `mise tasks` para listar).
 
 [tools]
-bun = "1.4.4"
+bun = "1.4.5"
 node = "lts" # usado pelo oxfmt (backend npm) e pelo npx (ex.: MCP Inspector)
 oxlint = "1.94.0"
 oxfmt = "0.79.0"

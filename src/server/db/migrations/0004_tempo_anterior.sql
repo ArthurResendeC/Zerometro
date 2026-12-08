@@ -14,8 +14,8 @@ CREATE TABLE `__new_library_entries` (
 	`updated_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`game_id`) REFERENCES `games`(`id`) ON UPDATE no action ON DELETE cascade,
-	CONSTRAINT "library_entries_rating_range" CHECK("__new_library_entries"."rating" is null or "__new_library_entries"."rating" between 1 and 10),
-	CONSTRAINT "library_entries_prior_minutes_non_negative" CHECK("__new_library_entries"."prior_minutes" >= 0)
+	CONSTRAINT "library_entries_rating_range" CHECK("rating" is null or "rating" between 1 and 10),
+	CONSTRAINT "library_entries_prior_minutes_non_negative" CHECK("prior_minutes" >= 0)
 );
 --> statement-breakpoint
 INSERT INTO `__new_library_entries`("id", "user_id", "game_id", "status", "platform_played", "started_at", "finished_at", "rating", "notes", "prior_minutes", "created_at", "updated_at") SELECT "id", "user_id", "game_id", "status", "platform_played", "started_at", "finished_at", "rating", "notes", 0, "created_at", "updated_at" FROM `library_entries`;--> statement-breakpoint
