@@ -15,9 +15,9 @@ CREATE TABLE `__new_play_sessions` (
 	`updated_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`game_id`) REFERENCES `games`(`id`) ON UPDATE no action ON DELETE cascade,
-	CONSTRAINT "play_sessions_minutes_positive" CHECK("__new_play_sessions"."minutes" is null or "__new_play_sessions"."minutes" > 0),
-	CONSTRAINT "play_sessions_next_day_minutes_range" CHECK("__new_play_sessions"."next_day_minutes" >= 0 and "__new_play_sessions"."next_day_minutes" <= coalesce("__new_play_sessions"."minutes", 0)),
-	CONSTRAINT "play_sessions_active_shape" CHECK(("__new_play_sessions"."minutes" is null) = ("__new_play_sessions"."started_at" is not null and "__new_play_sessions"."ended_at" is null))
+	CONSTRAINT "play_sessions_minutes_positive" CHECK("minutes" is null or "minutes" > 0),
+	CONSTRAINT "play_sessions_next_day_minutes_range" CHECK("next_day_minutes" >= 0 and "next_day_minutes" <= coalesce("minutes", 0)),
+	CONSTRAINT "play_sessions_active_shape" CHECK(("minutes" is null) = ("started_at" is not null and "ended_at" is null))
 );
 --> statement-breakpoint
 INSERT INTO `__new_play_sessions`("id", "user_id", "game_id", "played_on", "minutes", "next_day_minutes", "started_at", "ended_at", "note", "source", "client_id", "created_at", "updated_at") SELECT "id", "user_id", "game_id", "played_on", "minutes", 0, "started_at", "ended_at", "note", "source", "client_id", "created_at", "updated_at" FROM `play_sessions`;--> statement-breakpoint
