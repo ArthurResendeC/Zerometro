@@ -39,7 +39,7 @@ export function PlanSection({ forecast, today, search, onSearch }: PlanSectionPr
   const { plan } = forecast;
   return (
     <section className="space-y-4">
-      <h2 className="display-md">Quero zerar até…</h2>
+      <h2 className="display-md pt-4">Quero zerar até…</h2>
       <div className="flex flex-wrap items-center gap-2">
         {QUICK_DAYS.map((days) => {
           const date = addDays(today, days - 1);
