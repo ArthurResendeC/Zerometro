@@ -5,11 +5,6 @@ import { formatMinutes } from "../../../shared/format";
 import { genreLabel } from "../../../shared/genres";
 import { coverUrl } from "../../../shared/igdb";
 import { type Recap, type RecapImageFormat, recapImageSizes } from "../../../shared/recap";
-import { type RecapSlideId, recapSlides } from "../../../shared/recap-slides";
-import { NotFoundError } from "../../errors";
-import type { UserScope } from "../context";
-import { getSettings } from "../settings";
-import { canUseTheme, getTheme } from "../themes";
 import { periodLabel, plural, profileTitle, recapKicker } from "../../../shared/recap-text";
 import { loadRecapAssets } from "./assets";
 import { createThemeFontLoader } from "./fonts";
@@ -39,6 +34,7 @@ import {
   Trend,
 } from "./parts";
 import { SlideLayout } from "./slides";
+import type { RecapImageRenderer } from "./api";
 
 // Imagens do recap para compartilhar, no tema do usuário (cores, fontes e forma; ver look.ts): a
 // geral (stories 9:16 ou paisagem 16:9) e a de cada slide (stories). O Satori monta o SVG a partir
@@ -47,22 +43,12 @@ import { SlideLayout } from "./slides";
 
 type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
 
-export type { LookTheme as RecapImageTheme } from "./look";
-
-export interface RecapImageRenderer {
-  /** A imagem geral do recap; sem tema, a do Cartucho. */
-  render(
-    recap: Recap,
-    format: RecapImageFormat,
-    theme?: LookTheme,
-  ): Promise<Uint8Array<ArrayBuffer>>;
-  /** Um slide do recap, em stories (9:16). */
-  renderSlide(
-    recap: Recap,
-    slide: RecapSlideId,
-    theme?: LookTheme,
-  ): Promise<Uint8Array<ArrayBuffer>>;
-}
+export {
+  type RecapImageRenderer,
+  type RecapImageTheme,
+  recapImageTheme,
+  renderRecapImage,
+} from "./api";
 
 interface RendererOptions {
   fetch?: FetchFn;
@@ -164,29 +150,6 @@ export function createRecapImageRenderer({
       );
     },
   };
-}
-
-/**
- * O tema das imagens: o pedido (o que está na tela, que pode ser uma prévia), se o perfil puder
- * usá-lo; senão, o dos ajustes. Um tema que sumiu do banco cai no Cartucho (sem tema).
- */
-export function recapImageTheme(scope: UserScope, requested?: string): LookTheme | undefined {
-  const id = requested && canUseTheme(scope, requested) ? requested : getSettings(scope).themeId;
-  return getTheme(scope.db, id);
-}
-
-/** A imagem pedida: a de um slide (que precisa existir nesse recap) ou a geral, no formato. */
-export function renderRecapImage(
-  renderer: RecapImageRenderer,
-  recap: Recap,
-  { format, slide, theme }: { format: RecapImageFormat; slide?: RecapSlideId; theme?: LookTheme },
-): Promise<Uint8Array<ArrayBuffer>> {
-  if (!slide) return renderer.render(recap, format, theme);
-  // Um slide sem dados no período não aparece no recap: também não vira imagem.
-  if (!recapSlides(recap).includes(slide)) {
-    throw new NotFoundError(`O slide "${slide}" não existe no recap desse período`);
-  }
-  return renderer.renderSlide(recap, slide, theme);
 }
 
 // ---------------------------------------------------------------------------

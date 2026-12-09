@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Subprocess } from "bun";
-import type { RecapImageRenderer } from ".";
+import type { RecapImageRenderer } from "./api";
 import type { LookTheme } from "./look";
 import type { RecapWorkerRequest, RecapWorkerResponse } from "./recap-worker";
 

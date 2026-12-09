@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import type { RecapImageRenderer } from "./services/recap-image";
+import type { RecapImageRenderer } from "./services/recap-image/api";
 import type { Auth } from "./auth";
 import type { AppEnv } from "./lib/hono";
 import { HTTPException } from "hono/http-exception";

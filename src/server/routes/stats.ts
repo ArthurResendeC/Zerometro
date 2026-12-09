@@ -8,7 +8,7 @@ import { getRecap } from "../services/recap";
 import { getTimeline } from "../services/timeline";
 import { getForecastHistory } from "../services/forecast";
 import { getPurchaseStats } from "../services/purchases";
-import { recapImageTheme, renderRecapImage } from "../services/recap-image";
+import { recapImageTheme, renderRecapImage } from "../services/recap-image/api";
 import { getHeatmap, getPeriodBreakdown, getRecords, getRhythm, getStats } from "../services/stats";
 
 export function createStatsRoutes(deps: AppDeps) {

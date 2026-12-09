@@ -165,7 +165,7 @@ import { getLeaderboard, getMemberGamerProfile, getMemberProfile } from "../serv
 import { type GroupMemberGame, groupMetrics, groupPeriods } from "../../shared/group";
 import { createRating, getLatestRating, getRatingTemplate, listRatings } from "../services/ratings";
 import { getRecap } from "../services/recap";
-import { recapImageTheme, renderRecapImage } from "../services/recap-image";
+import { recapImageTheme, renderRecapImage } from "../services/recap-image/api";
 import { getHeatmap, getPeriodBreakdown, getRecords, getRhythm, getStats } from "../services/stats";
 import { getTimeline } from "../services/timeline";
 import { getPurchaseStats } from "../services/purchases";
