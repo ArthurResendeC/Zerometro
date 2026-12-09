@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import type { Recap } from "../../../shared/recap";
-import { createWorkerRecapImageRenderer } from "./worker";
+import { createIsolatedRecapImageRenderer } from "./worker";
 
-/** Sem capas nem tema: o worker não busca nada na rede. */
+/** Sem capas nem tema: o processo filho não busca nada na rede. */
 const recap: Recap = {
   period: "week",
   from: "2026-11-09",
@@ -32,12 +32,12 @@ const recap: Recap = {
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
-let renderer: ReturnType<typeof createWorkerRecapImageRenderer> | undefined;
+let renderer: ReturnType<typeof createIsolatedRecapImageRenderer> | undefined;
 afterEach(() => renderer?.close());
 
-describe("imagem do recap no worker", () => {
-  test("desenha no worker e encerra quando ocioso; o próximo pedido cria outro", async () => {
-    renderer = createWorkerRecapImageRenderer({ idleMs: 50 });
+describe("imagem do recap no processo filho", () => {
+  test("desenha no processo filho e encerra quando ocioso; o próximo pedido cria outro", async () => {
+    renderer = createIsolatedRecapImageRenderer({ idleMs: 50 });
     expect(renderer.alive).toBe(false);
 
     const [story, wide] = await Promise.all([
@@ -56,8 +56,8 @@ describe("imagem do recap no worker", () => {
   }, 30_000);
 
   test("o erro do renderer chega como rejeição", async () => {
-    renderer = createWorkerRecapImageRenderer({ idleMs: 50 });
-    // Um slide que não existe quebra dentro do desenho, no worker.
+    renderer = createIsolatedRecapImageRenderer({ idleMs: 50 });
+    // Um slide que não existe quebra dentro do desenho, no filho.
     await expect(renderer.renderSlide(recap, "nao-existe" as never)).rejects.toThrow();
     expect(renderer.alive).toBe(true);
   }, 30_000);
