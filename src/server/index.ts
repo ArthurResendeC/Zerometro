@@ -1,5 +1,5 @@
 import { env } from "./env";
-import { createRecapImageRenderer } from "./services/recap-image";
+import { createWorkerRecapImageRenderer } from "./services/recap-image/worker";
 import { createApp } from "./app";
 import { createAuth, resolvePublicUrl, tokenProblem } from "./auth";
 import { db } from "./db";
@@ -68,7 +68,8 @@ const deps = {
   }),
   steamUser: createSteamUserFromEnv(env, steamGate),
   psn,
-  recapImages: createRecapImageRenderer(),
+  // Num Worker que encerra quando ocioso: a memória do resvg (wasm), fontes e capas volta ao sistema.
+  recapImages: createWorkerRecapImageRenderer(),
   clock,
 };
 const app = createApp(deps);
@@ -122,6 +123,7 @@ for (const signal of ["SIGTERM", "SIGINT"] as const) {
     stopPsnKeepAlive();
     stopPsnSync();
     stopIgdbBackfill();
+    deps.recapImages.close();
     await server.stop();
     db.$client.close();
     process.exit(0);

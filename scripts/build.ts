@@ -11,7 +11,8 @@ import {
 rmSync("./dist", { recursive: true, force: true });
 
 const result = await Bun.build({
-  entrypoints: ["./src/server/index.ts"],
+  // O worker das imagens do recap (src/server/services/recap-image/worker.ts) vira dist/recap-worker.js.
+  entrypoints: ["./src/server/index.ts", "./src/server/services/recap-image/recap-worker.ts"],
   outdir: "./dist",
   root: "./src",
   // Tudo na raiz de dist/; em produção o servidor roda com cwd = dist/ (ver tarefa `start`).
