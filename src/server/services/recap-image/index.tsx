@@ -78,7 +78,17 @@ async function toPng(node: ReactNode, width: number, height: number, extraFonts:
   const fonts = [...extraFonts, ...(await loadRecapAssets())];
   const svg = await satori(node, { width, height, fonts });
   // Cópia com um ArrayBuffer próprio (o que o Response/Hono aceita).
-  return new Uint8Array(new Resvg(svg, { fitTo: { mode: "original" } }).render().asPng());
+  const resvg = new Resvg(svg, { fitTo: { mode: "original" } });
+  try {
+    const image = resvg.render();
+    try {
+      return new Uint8Array(image.asPng());
+    } finally {
+      image.free();
+    }
+  } finally {
+    resvg.free();
+  }
 }
 
 export function createRecapImageRenderer({
