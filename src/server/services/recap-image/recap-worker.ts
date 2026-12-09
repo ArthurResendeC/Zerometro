@@ -1,11 +1,10 @@
-/// <reference lib="webworker" />
 import type { Recap, RecapImageFormat } from "../../../shared/recap";
 import type { RecapSlideId } from "../../../shared/recap-slides";
 import { createRecapImageRenderer } from ".";
 import type { LookTheme } from "./look";
 
-// O lado de dentro do worker do recap (ver worker.ts): o renderer de verdade, com o wasm do resvg,
-// o Satori, as fontes e o cache de capas. Tudo isso some quando o worker é encerrado.
+// O lado de dentro do processo filho do recap (ver worker.ts): o renderer de verdade, com o wasm
+// do resvg, o Satori, as fontes e o cache de capas. Tudo isso volta ao sistema quando o processo sai.
 
 export type RecapWorkerRequest =
   | { id: number; kind: "render"; recap: Recap; format: RecapImageFormat; theme?: LookTheme }
@@ -15,19 +14,20 @@ export type RecapWorkerResponse =
   | { id: number; png: Uint8Array<ArrayBuffer> }
   | { id: number; error: string };
 
-declare const self: Worker;
-
 const renderer = createRecapImageRenderer();
+const reply = (message: RecapWorkerResponse) => process.send!(message);
 
-self.onmessage = async ({ data }: MessageEvent<RecapWorkerRequest>) => {
+process.on("message", async (data: RecapWorkerRequest) => {
   try {
     const png =
       data.kind === "render"
         ? await renderer.render(data.recap, data.format, data.theme)
         : await renderer.renderSlide(data.recap, data.slide, data.theme);
-    self.postMessage({ id: data.id, png } satisfies RecapWorkerResponse, [png.buffer]);
+    reply({ id: data.id, png });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    self.postMessage({ id: data.id, error: message } satisfies RecapWorkerResponse);
+    reply({ id: data.id, error: error instanceof Error ? error.message : String(error) });
   }
-};
+});
+
+// O servidor saiu (ou fechou o canal): não fica processo órfão.
+process.on("disconnect", () => process.exit(0));

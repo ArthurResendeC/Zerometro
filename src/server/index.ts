@@ -1,5 +1,5 @@
 import { env } from "./env";
-import { createWorkerRecapImageRenderer } from "./services/recap-image/worker";
+import { createIsolatedRecapImageRenderer } from "./services/recap-image/worker";
 import { createApp } from "./app";
 import { createAuth, resolvePublicUrl, tokenProblem } from "./auth";
 import { db } from "./db";
@@ -68,8 +68,8 @@ const deps = {
   }),
   steamUser: createSteamUserFromEnv(env, steamGate),
   psn,
-  // Num Worker que encerra quando ocioso: a memória do resvg (wasm), fontes e capas volta ao sistema.
-  recapImages: createWorkerRecapImageRenderer(),
+  // Num processo filho que sai quando ocioso: a memória do resvg (wasm), fontes e capas volta ao sistema.
+  recapImages: createIsolatedRecapImageRenderer(),
   clock,
 };
 const app = createApp(deps);
