@@ -21,7 +21,7 @@ export { durationToMinutes, isApp, normalizeName, platformOf, serviceToPurchase,
 
 export type PsnPlayedGame = UserPlayedGamesResponse["titles"][number];
 
-/** O que o `psn:smoke -- --save` grava em data/psn/ (e o formato de scripts/demo-psn.json). */
+/** O que o `psn:smoke --save` grava em data/psn/ (e o formato de scripts/demo-psn.json). */
 export interface PsnCapture {
   capturedAt: string;
   profile: {

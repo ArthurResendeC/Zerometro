@@ -1,4 +1,4 @@
-// Teste manual contra o IGDB real: `mise run igdb:smoke [termo]`.
+// Teste manual contra o IGDB real: `bun run igdb:smoke [termo]`.
 // Usa as credenciais do .env e guarda o token no banco local (tabela kv). Não grava jogos.
 import { db } from "../src/server/db";
 import { env } from "../src/server/env";

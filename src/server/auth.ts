@@ -175,9 +175,9 @@ export function resolvePublicUrl(env: {
 
 /** Problema com o ZEROMETRO_TOKEN que impede o servidor de subir, ou null. */
 export function tokenProblem(token: string | undefined): string | null {
-  if (!token) return "Defina ZEROMETRO_TOKEN no .env (gere com: mise run token)";
+  if (!token) return "Defina ZEROMETRO_TOKEN no .env (gere com: bun run token)";
   if (token.length < MIN_TOKEN_LENGTH) {
-    return `ZEROMETRO_TOKEN precisa de pelo menos ${MIN_TOKEN_LENGTH} caracteres (gere com: mise run token)`;
+    return `ZEROMETRO_TOKEN precisa de pelo menos ${MIN_TOKEN_LENGTH} caracteres (gere com: bun run token)`;
   }
   return null;
 }

@@ -1,4 +1,4 @@
-// Congela no demo as listas de conquistas reais: `mise run demo:capture-achievements`.
+// Congela no demo as listas de conquistas reais: `bun run demo:capture-achievements`.
 // Busca na Steam (STEAM_WEB_API_KEY do .env) e grava em scripts/demo-achievements.json, que o
 // seed põe no banco e liga ao jogo. Só os dados da lista (nomes, descrições, raridade e os links
 // dos ícones no CDN da Steam), nada de imagens.

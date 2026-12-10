@@ -1,5 +1,5 @@
 // Gera os ícones PNG do app (manifest do PWA e tela inicial do iOS) a partir da chama em pixel art.
-// Rodar só quando o desenho mudar (`mise run icons`); os PNGs ficam versionados.
+// Rodar só quando o desenho mudar (`bun run icons`); os PNGs ficam versionados.
 import { mkdirSync } from "node:fs";
 import sharp from "sharp";
 

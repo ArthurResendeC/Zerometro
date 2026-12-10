@@ -97,7 +97,7 @@ Tracker pessoal de jogos: backlog, tempo jogado por dia, ofensiva e estimativa d
   </tr>
 </table>
 
-<sub>Prints com os dados de exemplo de <code>mise run demo</code>, refeitos com <code>mise run readme:shots</code>. Capas e tempos para zerar: IGDB.</sub>
+<sub>Prints com os dados de exemplo de <code>bun run demo</code>, refeitos com <code>bun run readme:shots</code>. Capas e tempos para zerar: IGDB.</sub>
 
 ---
 
@@ -203,7 +203,7 @@ src/
 
 ### Pré-requisitos
 
-- [mise](https://mise.jdx.dev): instala as versões certas do Bun, Node, oxlint e oxfmt e centraliza variáveis de ambiente e tarefas no `mise.toml`
+- [mise](https://mise.jdx.dev): instala as versões certas do Bun, Node, oxlint e oxfmt e centraliza as variáveis de ambiente no `mise.toml`; as tarefas são scripts do `package.json` (`bun run <script>`)
 - Credenciais do IGDB: crie um app no [Twitch Developer Console](https://dev.twitch.tv/console/apps) para obter `client_id` e `client_secret`
 
 ### Passos
@@ -212,35 +212,35 @@ src/
 git clone https://github.com/ArthurResendeC/Zerometro.git zerometro
 cd zerometro
 mise trust && mise install   # Bun e Node nas versões do mise.toml
-mise run install             # dependências
+bun install                  # dependências
 cp .env.example .env         # preencha as credenciais do IGDB
-mise run token >> .env       # gera o ZEROMETRO_TOKEN (com ele você entra como admin)
-mise run db:migrate
-mise run dev                 # http://localhost:3000
+bun run token >> .env        # gera o ZEROMETRO_TOKEN (com ele você entra como admin)
+bun run db:migrate
+bun run dev                  # http://localhost:3000
 ```
 
-Depois de entrar com o token, defina a sua senha em **Ajustes → Sua conta** e convide os amigos em **Pessoas**. Para ver o grupo com dados, `mise run demo` cria três amigos de exemplo (`@bia`, `@caio` e `@duda`, senha `demo-senha`).
+Depois de entrar com o token, defina a sua senha em **Ajustes → Sua conta** e convide os amigos em **Pessoas**. Para ver o grupo com dados, `bun run demo` cria três amigos de exemplo (`@bia`, `@caio` e `@duda`, senha `demo-senha`).
 
-Outras tarefas (`mise tasks` lista todas):
+Outras tarefas (`bun run` lista todas):
 
-| Tarefa                                 | O que faz                                                                        |
-| -------------------------------------- | -------------------------------------------------------------------------------- |
-| `mise run check`                       | formatação + lint + typecheck + testes                                           |
-| `mise run token`                       | gera um token de acesso novo                                                     |
-| `mise run fmt` / `mise run lint:fix`   | formata (oxfmt) e corrige lint (oxlint)                                          |
-| `mise run build` / `mise run start`    | build de produção em `dist/` e execução                                          |
-| `mise run db:generate`                 | gera migration a partir do schema                                                |
-| `mise run db:studio`                   | abre o Drizzle Studio                                                            |
-| `mise run mcp:inspect`                 | abre o MCP Inspector                                                             |
-| `mise run igdb:smoke [termo]`          | testa busca e tempo para zerar no IGDB real                                      |
-| `mise run achievements:smoke [perfil]` | testa as conquistas na Steam e no RA (e a sincronização, com um perfil da Steam) |
-| `mise run psn:smoke [-- <PSN ID>]`     | testa a PSN real com o `PSN_NPSSO` do `.env` (só para desenvolvimento)           |
-| `mise run psn:demo`                    | sobe um demo com a biblioteca e os troféus da PSN em `data/psn-demo.db`          |
-| `mise run demo`                        | sobe com dados de exemplo em `data/demo.db` (com três amigos no grupo)           |
-| `mise run demo:capture`                | congela as páginas de jogo do demo (IGDB real)                                   |
-| `mise run demo:capture-achievements`   | congela as conquistas do demo (Steam real)                                       |
-| `mise run readme:shots [telas]`        | refaz os prints do README num demo novo (precisa de um Chromium headless)        |
-| `mise run icons`                       | gera os ícones PNG do app (PWA e iOS)                                            |
+| Tarefa                                | O que faz                                                                        |
+| ------------------------------------- | -------------------------------------------------------------------------------- |
+| `bun run check`                       | formatação + lint + typecheck + testes                                           |
+| `bun run token`                       | gera um token de acesso novo                                                     |
+| `bun run fmt` / `bun run lint:fix`    | formata (oxfmt) e corrige lint (oxlint)                                          |
+| `bun run build` / `bun run start`     | build de produção em `dist/` e execução                                          |
+| `bun run db:generate`                 | gera migration a partir do schema                                                |
+| `bun run db:studio`                   | abre o Drizzle Studio                                                            |
+| `bun run mcp:inspect`                 | abre o MCP Inspector                                                             |
+| `bun run igdb:smoke [termo]`          | testa busca e tempo para zerar no IGDB real                                      |
+| `bun run achievements:smoke [perfil]` | testa as conquistas na Steam e no RA (e a sincronização, com um perfil da Steam) |
+| `bun run psn:smoke [<PSN ID>]`        | testa a PSN real com o `PSN_NPSSO` do `.env` (só para desenvolvimento)           |
+| `bun run psn:demo`                    | sobe um demo com a biblioteca e os troféus da PSN em `data/psn-demo.db`          |
+| `bun run demo`                        | sobe com dados de exemplo em `data/demo.db` (com três amigos no grupo)           |
+| `bun run demo:capture`                | congela as páginas de jogo do demo (IGDB real)                                   |
+| `bun run demo:capture-achievements`   | congela as conquistas do demo (Steam real)                                       |
+| `bun run readme:shots [telas]`        | refaz os prints do README num demo novo (precisa de um Chromium headless)        |
+| `bun run icons`                       | gera os ícones PNG do app (PWA e iOS)                                            |
 
 ### Variáveis de ambiente
 
@@ -251,7 +251,7 @@ Os padrões ficam no `[env]` do `mise.toml`; valores locais e segredos vão no `
 | `IGDB_CLIENT_ID` / `IGDB_CLIENT_SECRET` | Credenciais do app na Twitch                                                                                                                                   |
 | `STEAM_WEB_API_KEY`                     | Chave da Steam Web API ([pedir aqui](https://steamcommunity.com/dev/apikey)). Opcional: sem ela, a Steam some das conquistas e da sincronização                |
 | `RA_API_KEY`                            | Chave da API do RetroAchievements (no site: Settings → Keys). Opcional, idem                                                                                   |
-| `ZEROMETRO_TOKEN`                       | Token do admin: entra como admin, aprova conectores MCP e vale como Bearer na API (pelo menos 32 caracteres; `mise run token`). Obrigatório                    |
+| `ZEROMETRO_TOKEN`                       | Token do admin: entra como admin, aprova conectores MCP e vale como Bearer na API (pelo menos 32 caracteres; `bun run token`). Obrigatório                     |
 | `SESSION_SECRET`                        | Chave que assina os logins e os conectores MCP (ex.: `openssl rand -hex 32`). Opcional: sem ela, vem do `ZEROMETRO_TOKEN`, e trocar o token desloga todo mundo |
 | `PUBLIC_URL`                            | URL pública do site (padrão: domínio da Railway ou `http://localhost:$PORT`)                                                                                   |
 | `DATABASE_PATH`                         | Caminho do arquivo SQLite (padrão: `data/zerometro.db` na raiz do projeto)                                                                                     |
@@ -295,7 +295,7 @@ Por segurança, o OAuth só devolve a pessoa para o claude.ai e para endereços 
 
 **Planejadas:** `update_session`, `update_game_entry`, `remove_game`, `delete_session`. As destrutivas só vão executar com confirmação explícita.
 
-Para inspecionar localmente: `mise run mcp:inspect` e aponte para `http://localhost:3000/mcp`.
+Para inspecionar localmente: `bun run mcp:inspect` e aponte para `http://localhost:3000/mcp`.
 
 ---
 
@@ -350,7 +350,7 @@ O que muda de uma instância para outra **não fica no código**: o `railway.ts`
 Testar a imagem localmente (precisa do Docker):
 
 ```sh
-mise run docker:run   # builda e sobe em http://localhost:3000 com os segredos do .env
+bun run docker:run   # builda e sobe em http://localhost:3000 com os segredos do .env
 ```
 
 Primeiro deploy (precisa de acesso de colaborador ao repositório e do [app da Railway no GitHub](https://docs.railway.com/guides/github-autodeploys) com acesso a ele):
@@ -362,12 +362,12 @@ railway init --name zerometro      # cria o SEU projeto e vincula esta pasta (ou
 # (opcional) domínio próprio: no .env
 echo 'ZEROMETRO_DOMAIN=zerometro.exemplo.com' >> .env
 
-mise run deploy:plan               # confere o que vai ser criado
-mise run deploy:apply              # cria o serviço, o volume, o bucket do backup e o domínio próprio
+bun run deploy:plan               # confere o que vai ser criado
+bun run deploy:apply              # cria o serviço, o volume, o bucket do backup e o domínio próprio
 
 # Segredos (uma vez; o railway.ts usa preserve() e nunca guarda valores).
 # O token de produção é o que você vai digitar para entrar como admin: guarde num gerenciador de senhas.
-railway variable set --service web "$(mise run -q token)" --skip-deploys
+railway variable set --service web "$(bun run --silent token)" --skip-deploys
 # Chave dos logins: com ela, trocar o token não desloga os amigos.
 railway variable set --service web SESSION_SECRET="$(openssl rand -hex 32)" --skip-deploys
 railway variable set --service web IGDB_CLIENT_ID=... IGDB_CLIENT_SECRET=... --skip-deploys
@@ -380,11 +380,11 @@ railway domain --service web
 
 Com domínio próprio, crie no seu DNS o registro que a Railway mostra em _Settings → Networking_ do serviço. O deploy que o `apply` dispara falha até os segredos existirem (sem `ZEROMETRO_TOKEN` o servidor nem sobe, e não mexe no banco); depois deles, `railway redeploy --service web`. Daí em diante, cada push na `main` faz um deploy novo. Entre com o token, defina a sua senha em **Ajustes → Sua conta** e convide os amigos em **Pessoas**.
 
-**Ver ou trocar o token:** `railway variable list --service web` mostra o atual. Para trocar (ex.: vazou), rode `railway variable set --service web "$(mise run -q token)"`. Com `SESSION_SECRET`, ninguém é deslogado; sem ela, o deploy novo desloga todos os aparelhos e desconecta todos os conectores MCP de todos os perfis. Trocar a `SESSION_SECRET` desloga todo mundo.
+**Ver ou trocar o token:** `railway variable list --service web` mostra o atual. Para trocar (ex.: vazou), rode `railway variable set --service web "$(bun run --silent token)"`. Com `SESSION_SECRET`, ninguém é deslogado; sem ela, o deploy novo desloga todos os aparelhos e desconecta todos os conectores MCP de todos os perfis. Trocar a `SESSION_SECRET` desloga todo mundo.
 
 **Migrando de uma instância de uma pessoa só:** é só fazer o deploy. A migration transforma o dono em admin (`@owner`) sem mexer em nenhum dado de jogo; os aparelhos pedem login de novo (entre com o token e defina a senha), e o conector do claude.ai que já estava ligado continua funcionando como o admin (enquanto a `SESSION_SECRET` não for definida: com ela, os conectores antigos precisam ser ligados de novo).
 
-Mudanças de infraestrutura: edite `.railway/railway.ts`, rode `mise run deploy:plan` e depois `mise run deploy:apply`. Rode sempre com o **seu** `.env`: sem `ZEROMETRO_DOMAIN`, o plan apaga a `PUBLIC_URL` da instância. Se o plan apagar algo (variáveis ou recursos que saíram do `railway.ts`), o apply recusa até você confirmar com `railway config apply --confirm-destructive`. Confira antes no plan que só sai o esperado.
+Mudanças de infraestrutura: edite `.railway/railway.ts`, rode `bun run deploy:plan` e depois `bun run deploy:apply`. Rode sempre com o **seu** `.env`: sem `ZEROMETRO_DOMAIN`, o plan apaga a `PUBLIC_URL` da instância. Se o plan apagar algo (variáveis ou recursos que saíram do `railway.ts`), o apply recusa até você confirmar com `railway config apply --confirm-destructive`. Confira antes no plan que só sai o esperado.
 
 ### Backup do banco
 
@@ -411,5 +411,5 @@ No R2, crie um token de API com permissão _Object Read & Write_ só nesse bucke
 **Restaurar:**
 
 - **Volume perdido:** é automático, basta subir com um volume vazio.
-- **Voltar no tempo** (ex.: apagou algo sem querer): `mise run backup:restore -- -timestamp 2026-11-20T15:00:00Z` baixa o estado anterior a esse instante para `data/restaurado-*.db`, sem tocar na instância. Precisa do Docker e do projeto vinculado (`railway link`). Sem `-timestamp`, baixa o estado atual.
+- **Voltar no tempo** (ex.: apagou algo sem querer): `bun run backup:restore -timestamp 2026-11-20T15:00:00Z` baixa o estado anterior a esse instante para `data/restaurado-*.db`, sem tocar na instância. Precisa do Docker e do projeto vinculado (`railway link`). Sem `-timestamp`, baixa o estado atual.
   - Para pôr esse arquivo em produção: pare o serviço, envie o arquivo com `railway volume files upload data/restaurado-....db /zerometro.db` e apague o `zerometro.db-wal`, o `zerometro.db-shm` e a pasta `.zerometro.db-litestream` do volume (`railway volume files delete`). Depois, suba o serviço de novo.

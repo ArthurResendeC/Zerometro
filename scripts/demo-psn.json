@@ -1,5 +1,5 @@
 {
-  "_nota": "Exemplo inventado no formato exato do `psn:smoke -- --save` (jogos e concept ids reais; contas, tempos e troféus de mentira). Para usar a sua conta: mise run psn:smoke -- --save",
+  "_nota": "Exemplo inventado no formato exato do `psn:smoke --save` (jogos e concept ids reais; contas, tempos e troféus de mentira). Para usar a sua conta: bun run psn:smoke --save",
   "owner": {
     "capturedAt": "2026-11-30T12:00:00Z",
     "profile": {

@@ -1,6 +1,6 @@
 // Infraestrutura do Zerômetro na Railway (IaC). Aplicar com:
-//   mise run deploy:plan    → railway config plan (só mostra o diff)
-//   mise run deploy:apply   → railway config apply
+//   bun run deploy:plan    → railway config plan (só mostra o diff)
+//   bun run deploy:apply   → railway config apply
 // Docs: https://docs.railway.com/infrastructure-as-code
 //
 // O que muda de uma instância para outra vem do ambiente de quem roda o plan/apply (o mise

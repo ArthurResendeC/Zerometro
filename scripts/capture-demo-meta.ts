@@ -1,5 +1,5 @@
 // Congela os metadados do IGDB dos jogos do demo (temas, modos, perspectivas, empresas e séries):
-// `mise run demo:capture-meta`. Grava scripts/demo-game-meta.json, que o seed põe nas tabelas, para
+// `bun run demo:capture-meta`. Grava scripts/demo-game-meta.json, que o seed põe nas tabelas, para
 // o perfil de gamer do demo funcionar sem credenciais do IGDB.
 import { writeFileSync } from "node:fs";
 import { db } from "../src/server/db";

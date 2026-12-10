@@ -1,4 +1,4 @@
-// Aplica as migrations pendentes no banco de DATABASE_PATH (tarefa `mise run db:migrate`).
+// Aplica as migrations pendentes no banco de DATABASE_PATH (tarefa `bun run db:migrate`).
 import { env } from "../env";
 import { createDb, MIGRATIONS_FOLDER, runMigrations } from "./client";
 

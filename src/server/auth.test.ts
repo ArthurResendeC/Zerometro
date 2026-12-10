@@ -31,7 +31,7 @@ describe("resolvePublicUrl", () => {
 
 describe("tokenProblem", () => {
   test("exige o token, com pelo menos 32 caracteres", () => {
-    expect(tokenProblem(undefined)).toContain("mise run token");
+    expect(tokenProblem(undefined)).toContain("bun run token");
     expect(tokenProblem("curto")).toContain("32 caracteres");
     expect(tokenProblem("a".repeat(32))).toBeNull();
   });

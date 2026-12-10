@@ -1,4 +1,4 @@
-// Teste manual contra a Steam e o RetroAchievements reais: `mise run achievements:smoke [perfil]`.
+// Teste manual contra a Steam e o RetroAchievements reais: `bun run achievements:smoke [perfil]`.
 // Usa STEAM_WEB_API_KEY e RA_API_KEY do .env (a fonte sem chave é pulada). Não grava nada.
 // Com um perfil da Steam (URL ou SteamID64), também testa a sincronização: perfil, horas do
 // Celeste e conquistas desbloqueadas.

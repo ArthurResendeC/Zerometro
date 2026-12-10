@@ -1,4 +1,4 @@
-// Banco de demonstração para prints do README: `mise run demo` (seed + servidor).
+// Banco de demonstração para prints do README: `bun run demo` (seed + servidor).
 // Recria do zero o banco de DATABASE_PATH (só aceita um arquivo com "demo" no nome, para
 // nunca apagar dados de verdade) com jogos reais do IGDB, ~10 meses de sessões, uma ofensiva
 // em andamento e um timer rodando. As datas são relativas a hoje, então os gráficos sempre
@@ -46,9 +46,9 @@ import { DEMO_PASSWORD, seedDemoFriends } from "./seed-demo-friends";
 import { seedDemoMeta } from "./seed-demo-meta";
 // Listas da home (IGDB, nov/2026) congeladas: o demo roda sem credenciais do IGDB.
 import demoFeeds from "./demo-feeds.json";
-// Páginas de jogo (aba "Sobre") dos jogos do demo e das listas: `mise run demo:capture`.
+// Páginas de jogo (aba "Sobre") dos jogos do demo e das listas: `bun run demo:capture`.
 import demoGamePages from "./demo-game-pages.json";
-// Listas de conquistas reais (Steam): `mise run demo:capture-achievements`.
+// Listas de conquistas reais (Steam): `bun run demo:capture-achievements`.
 import demoAchievements from "./demo-achievements.json";
 
 const path = process.env.DATABASE_PATH ?? "";

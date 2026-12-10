@@ -1,6 +1,6 @@
 // Plataformas do IGDB → consoles do RetroAchievements. O IGDB guarda a abreviação da plataforma
 // (ou o nome, quando não há abreviação), então cada console lista os dois e algumas variações.
-// Ids de API_GetConsoleIDs (o `mise run achievements:smoke` confere contra a API real).
+// Ids de API_GetConsoleIDs (o `bun run achievements:smoke` confere contra a API real).
 
 export interface RaConsole {
   id: number;

@@ -1,4 +1,4 @@
-// Congela as páginas de jogo (aba "Sobre") do demo: `mise run demo:capture`.
+// Congela as páginas de jogo (aba "Sobre") do demo: `bun run demo:capture`.
 // Busca no IGDB real (credenciais do .env) os jogos da biblioteca do demo e das listas de
 // "Descobrir" e grava em scripts/demo-game-pages.json, que o seed põe no cache. Assim o demo
 // mostra as páginas completas sem credenciais do IGDB.

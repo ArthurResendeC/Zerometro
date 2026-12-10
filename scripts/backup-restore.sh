@@ -1,7 +1,7 @@
 #!/bin/sh
 # Baixa o backup do SQLite (Litestream) para um arquivo local, sem tocar na instância.
-# Uso: mise run backup:restore [-- <flags do litestream restore>]
-#   ex.: mise run backup:restore -- -timestamp 2026-11-20T15:00:00Z   (estado antes desse instante)
+# Uso: bun run backup:restore [<flags do litestream restore>]
+#   ex.: bun run backup:restore -timestamp 2026-11-20T15:00:00Z   (estado antes desse instante)
 # A task roda isto via `railway run`, que traz as BACKUP_* do serviço. O Litestream roda pela
 # imagem oficial no Docker, com a mesma config da produção (deploy/litestream.yml).
 set -eu

@@ -1,4 +1,4 @@
-// Teste manual contra a PSN real (issue #12): `mise run psn:smoke [-- <onlineId>] [-- --save]`.
+// Teste manual contra a PSN real (issue #12): `bun run psn:smoke [<onlineId>] [--save]`.
 // Usa PSN_NPSSO do .env (o cookie `npsso` de https://ca.account.sony.com/api/v1/ssocookie, depois
 // de entrar no playstation.com). O NPSSO vale como a senha: só no .env, nunca no repo.
 //

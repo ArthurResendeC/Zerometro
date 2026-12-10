@@ -1,4 +1,4 @@
-// Demo da integração com a PlayStation (issue #12): `mise run psn:demo` (seed + servidor; só a seed: `psn:seed`).
+// Demo da integração com a PlayStation (issue #12): `bun run psn:demo` (seed + servidor; só a seed: `psn:seed`).
 // Recria do zero data/psn-demo.db com o dono (entra com o ZEROMETRO_TOKEN) e uma amiga (@lu,
 // senha "demo-senha"), cada um com a "conta PSN" importada como seria no app:
 //
@@ -10,7 +10,7 @@
 //   numa lista com `source: "psn"` (fonte que o app ainda não conhece:
 //   o rótulo fica vazio e o link aponta para o RetroAchievements).
 //
-// Dados: scripts/demo-psn.json (exemplo). Com uma captura real (`mise run psn:smoke -- --save`),
+// Dados: scripts/demo-psn.json (exemplo). Com uma captura real (`bun run psn:smoke --save`),
 // o dono usa data/psn/capture-me.json; para a amiga, `PSN_DEMO_FRIEND=<onlineId>` usa
 // data/psn/capture-<onlineId>.json. Precisa de IGDB_CLIENT_ID/SECRET (capas, tempo para zerar).
 import { existsSync, rmSync } from "node:fs";

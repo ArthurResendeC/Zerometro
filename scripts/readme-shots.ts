@@ -1,6 +1,6 @@
-// Prints do README: `mise run readme:shots` (todos) ou `mise run readme:shots ajustes jogo`.
+// Prints do README: `bun run readme:shots` (todos) ou `bun run readme:shots ajustes jogo`.
 //
-// Sobe um demo novo num diretório temporário (o mesmo seed do `mise run demo`), liga uma conta
+// Sobe um demo novo num diretório temporário (o mesmo seed do `bun run demo`), liga uma conta
 // Steam fictícia, roda o servidor numa porta livre, captura as telas num Chromium headless (via
 // CDP) e grava em docs/readme/ com a moldura dos prints: borda #7a7396 de 4px com os cantos em
 // degrau, sombra preta deslocada 4px, margem transparente e PNG com paleta.

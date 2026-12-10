@@ -14,7 +14,7 @@ const envSchema = z.object({
   /** Token do admin da instância (primeiro acesso, scripts e MCP). Obrigatório para o servidor subir. */
   ZEROMETRO_TOKEN: z.string().trim().optional(),
   /**
-   * Chave dos cookies de sessão e do OAuth do MCP (gere com: mise run token). Sem ela, sai do
+   * Chave dos cookies de sessão e do OAuth do MCP (gere com: bun run token). Sem ela, sai do
    * ZEROMETRO_TOKEN; com ela, trocar o token não desloga os perfis.
    */
   SESSION_SECRET: z.string().trim().optional(),
