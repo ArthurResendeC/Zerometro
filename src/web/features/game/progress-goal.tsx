@@ -10,7 +10,7 @@ import type { LibraryItem } from "@shared/library";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { useUpdateLibraryEntry } from "@/lib/queries";
+import { useUpdateLibraryEntry } from "@/features/library/queries";
 
 type Choice = ProgressGoal | "default";
 

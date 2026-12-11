@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { formatCount } from "@/lib/format";
-import { usePurchase } from "@/lib/queries";
+import { usePurchase } from "@/features/shop/queries";
 
 /**
  * "Comprar · 250": confirma e compra (o que acontece depois, em `usePurchase`). Sem saldo, o botão

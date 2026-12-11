@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { STREAK_MIN_MINUTES } from "@shared/instance-settings";
 import { LONG_SESSION_MINUTES, type Settings } from "@shared/settings";
 import { adminSettingsQuery, useUpdateAdminSettings } from "@/features/profile/queries";
-import { useUpdateSettings } from "@/lib/queries";
+import { useUpdateSettings } from "@/features/settings/queries";
 import { DurationSettingCard } from "./duration-setting-card";
 
 // A key reinicia o formulário quando o valor salvo muda (em outro aparelho, por exemplo).

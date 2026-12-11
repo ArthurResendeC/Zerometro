@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { CoinIcon } from "@/components/icons";
 import { formatCount } from "@/lib/format";
-import { walletQuery } from "@/lib/queries";
+import { walletQuery } from "@/features/wallet/queries";
 import { cn } from "@/lib/utils";
 
 /** Saldo de moedas no menu, levando à carteira. Some até o saldo chegar. */

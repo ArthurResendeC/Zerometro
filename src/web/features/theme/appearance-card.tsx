@@ -6,7 +6,8 @@ import type { Settings } from "@shared/settings";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
-import { itemsQuery, themesQuery, useUpdateSettings } from "@/lib/queries";
+import { itemsQuery, useUpdateSettings } from "@/features/settings/queries";
+import { themesQuery } from "@/features/theme/queries";
 import { ThemeOption } from "./theme-option";
 
 /** Aparência: o tema e o pacote de sons da conta, entre os que o perfil tem; mais na loja. */

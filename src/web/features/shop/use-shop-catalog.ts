@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { themeCategories } from "@shared/themes";
-import { shopQuery, themesQuery } from "@/lib/queries";
+import { shopQuery } from "@/features/shop/queries";
+import { themesQuery } from "@/features/theme/queries";
 
 /** A vitrine da loja já separada em prateleiras (a rota carregou as duas queries no loader). */
 export function useShopCatalog() {

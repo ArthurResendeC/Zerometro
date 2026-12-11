@@ -6,7 +6,7 @@ import { GameCover } from "@/components/game-cover";
 import { ArrowDownIcon, ArrowUpIcon, CloseIcon, GripIcon, PlusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { formatLongDate, formatMinutes } from "@/lib/format";
-import { useReorderQueue } from "@/lib/queries";
+import { useReorderQueue } from "@/features/library/queries";
 import { cn } from "@/lib/utils";
 
 // Os jogos da previsão: os em andamento, a fila de Próximos (arrastável: a ordem decide quem

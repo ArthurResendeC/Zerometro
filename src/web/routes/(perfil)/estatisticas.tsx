@@ -7,7 +7,7 @@ import {
   recordsQuery,
   rhythmQuery,
   timelineQuery,
-} from "@/lib/queries";
+} from "@/features/stats/queries";
 
 const searchSchema = z.object({
   /** Ano de calendário; sem ano, os últimos 12 meses. */

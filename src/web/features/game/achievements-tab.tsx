@@ -54,13 +54,12 @@ import {
   type AchievementChange,
   achievementCandidatesQuery,
   achievementsQuery,
-  steamProfileQuery,
   useAchievementChange,
   useLinkAchievementSet,
   useRefreshAchievements,
-  useSyncSteamGame,
   useUnlinkAchievementSet,
-} from "@/lib/queries";
+} from "@/features/achievements/queries";
+import { steamProfileQuery, useSyncSteamGame } from "@/features/steam/queries";
 import { cn, normalizeForSearch } from "@/lib/utils";
 import { CompleteDialog } from "./completions-section";
 

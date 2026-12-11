@@ -17,7 +17,7 @@ import {
   formatHoursFromSeconds,
   formatReleaseDate,
 } from "@/lib/format";
-import { gamePageQuery } from "@/lib/queries";
+import { gamePageQuery } from "@/features/library/queries";
 import { cn } from "@/lib/utils";
 import { Gallery } from "./gallery";
 import { GameDetails } from "./game-details";

@@ -11,7 +11,10 @@ import type {
 } from "@shared/psn";
 import { api, unwrap } from "@/lib/api";
 import { formatMinutes } from "@/lib/format";
-import { achievementKeys, libraryKeys, sessionKeys, statsKeys } from "@/lib/queries";
+import { achievementKeys } from "@/features/achievements/queries";
+import { libraryKeys } from "@/features/library/queries";
+import { sessionKeys } from "@/features/sessions/queries";
+import { statsKeys } from "@/features/stats/queries";
 
 // A PlayStation: o PSN ID de quem usa o app (/api/psn) e a credencial do servidor (/api/admin/psn,
 // só o admin).

@@ -3,7 +3,7 @@ import { type GameStatus, gameStatusLabels } from "@shared/domain";
 import type { LibraryItem } from "@shared/library";
 import { PlusIcon, StatusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { useAddToLibrary } from "@/lib/queries";
+import { useAddToLibrary } from "@/features/library/queries";
 
 /** Já lançado vai para "Próximos"; ainda por lançar (ou sem data), para a lista de desejos. */
 export function defaultAddStatus(releaseDate: string | null, today: string): GameStatus {

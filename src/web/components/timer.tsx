@@ -32,13 +32,8 @@ import { useUserOutbox } from "@/features/offline/outbox";
 import { type EffectiveTimer, effectiveTimer } from "@/features/offline/outbox-core";
 import { useNow } from "@/hooks/use-now";
 import { formatDate, formatMinutes } from "@/lib/format";
-import {
-  settingsQuery,
-  timerQuery,
-  useCancelTimer,
-  useStartTimer,
-  useStopTimer,
-} from "@/lib/queries";
+import { settingsQuery } from "@/features/settings/queries";
+import { timerQuery, useCancelTimer, useStartTimer, useStopTimer } from "@/features/timer/queries";
 import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------

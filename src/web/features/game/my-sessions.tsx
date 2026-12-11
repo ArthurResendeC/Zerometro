@@ -47,7 +47,7 @@ import { PlaytimeSourceControl } from "@/features/steam/playtime-source";
 import { SteamSyncIconButton } from "@/features/steam/sync-game-button";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate, formatHoursFromSeconds, formatMinutes, formatPercent } from "@/lib/format";
-import { useRemoveFromLibrary, useUpdateLibraryEntry } from "@/lib/queries";
+import { useRemoveFromLibrary, useUpdateLibraryEntry } from "@/features/library/queries";
 import { SessionsTimeline } from "./sessions-timeline";
 import { useLogSessionDialog } from "@/stores/log-session-dialog";
 import { CompleteDialog, CompletionsSection } from "./completions-section";

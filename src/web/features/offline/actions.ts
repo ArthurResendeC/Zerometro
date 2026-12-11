@@ -13,8 +13,8 @@ import {
 } from "./outbox-core";
 import { useOutbox, userItems } from "./outbox";
 
-// Peças usadas pelos hooks de escrita (lib/queries.ts) para decidir entre enviar agora ou pôr
-// na fila, e para montar os itens. Sem importar lib/queries.ts (evita import circular).
+// Peças usadas pelos hooks de escrita (features/*/queries.ts) para decidir entre enviar agora ou pôr
+// na fila, e para montar os itens. Sem importar os queries.ts (evita import circular).
 
 /** Requisições diretas desistem depois disso e vão para a fila (internet ruim). */
 const REQUEST_TIMEOUT_MS = 15_000;

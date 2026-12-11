@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import type { GroupMemberProfile } from "@shared/group";
 import { Button } from "@/components/ui/button";
-import { settingsQuery, useUpdateSettings } from "@/lib/queries";
+import { settingsQuery, useUpdateSettings } from "@/features/settings/queries";
 import { toThemeRef, useTheme } from "@/lib/theme";
 
 // O /amigo de alguém aparece no tema que a pessoa usa (cores, forma e fontes; os sons continuam

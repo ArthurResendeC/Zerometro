@@ -41,7 +41,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { formatCompletion, formatDate } from "@/lib/format";
-import { completionsQuery, useMarkCompleted, useRemoveCompletion } from "@/lib/queries";
+import {
+  completionsQuery,
+  useMarkCompleted,
+  useRemoveCompletion,
+} from "@/features/completions/queries";
 import { cn } from "@/lib/utils";
 import { useRatePrompt } from "@/features/rating/use-rate-prompt";
 

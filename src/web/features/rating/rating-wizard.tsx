@@ -37,7 +37,7 @@ import { XpBar } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { formatCompletion } from "@/lib/format";
-import { useUpdateSettings } from "@/lib/queries";
+import { useUpdateSettings } from "@/features/settings/queries";
 import { cn } from "@/lib/utils";
 import {
   draftScores,

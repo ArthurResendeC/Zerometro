@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { useSound } from "@/features/audio/use-sound";
 import { api, unwrap } from "@/lib/api";
 import { formatCount } from "@/lib/format";
-import { walletQuery } from "@/lib/queries";
+import { walletQuery } from "@/features/wallet/queries";
 
 /**
  * Avisa o criador das vendas dos temas dele (um toast por venda, uma vez só). Confere a cada

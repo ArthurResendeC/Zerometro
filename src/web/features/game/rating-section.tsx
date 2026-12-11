@@ -23,7 +23,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { RatingRadar } from "@/features/rating/rating-radar";
 import { useRatingDrafts } from "@/features/rating/rating-draft-store";
 import { formatCompletion, formatDate } from "@/lib/format";
-import { completionsQuery, gameRatingsQuery, useDeleteRating } from "@/lib/queries";
+import { completionsQuery } from "@/features/completions/queries";
+import { gameRatingsQuery, useDeleteRating } from "@/features/rating/queries";
 
 // Seção "Avaliação" da página do jogo: a avaliação atual (radar, as três notas, review), o
 // histórico (uma por playthrough ou reavaliação) e o botão para avaliar.

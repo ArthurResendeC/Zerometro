@@ -6,7 +6,7 @@ import { SegmentedToggle } from "@/components/segmented-toggle";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
-import { useUpdateSettings } from "@/lib/queries";
+import { useUpdateSettings } from "@/features/settings/queries";
 
 // Seção "Avaliação" dos ajustes: como sai a nota final, o peso da mistura e os pesos padrão.
 // Vale para as avaliações novas: as antigas guardam os pesos e a nota com que foram feitas.

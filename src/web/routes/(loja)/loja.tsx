@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { shopQuery, themesQuery } from "@/lib/queries";
+import { shopQuery } from "@/features/shop/queries";
+import { themesQuery } from "@/features/theme/queries";
 
 export const Route = createFileRoute("/(loja)/loja")({
   loader: ({ context }) =>

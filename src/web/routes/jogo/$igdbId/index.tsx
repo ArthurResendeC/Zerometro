@@ -23,7 +23,7 @@ import {
 } from "@/features/game/tab-toggle";
 import { useNow } from "@/hooks/use-now";
 import { ApiError } from "@/lib/api";
-import { gamePageQuery, libraryByIgdbQuery } from "@/lib/queries";
+import { gamePageQuery, libraryByIgdbQuery } from "@/features/library/queries";
 
 // Página do jogo, aberta pelo id do IGDB (na biblioteca ou não). Abas: "Sobre" (dados do IGDB),
 // "Meu jogo" e "Conquistas" (essas duas só para jogos da biblioteca). O cabeçalho é o mesmo.

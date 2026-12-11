@@ -12,7 +12,8 @@ import type { Settings } from "@shared/settings";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { sessionQuery, useUpdateSettings } from "@/lib/queries";
+import { useUpdateSettings } from "@/features/settings/queries";
+import { sessionQuery } from "@/lib/auth";
 
 /** "Aparecer no grupo" e, seção por seção, o que os amigos veem no seu perfil do grupo. */
 export function GroupSettingsCard({ settings }: { settings: Settings }) {

@@ -7,7 +7,8 @@ import { HourglassIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatDayCount, formatLongDate, formatMinutes } from "@/lib/format";
-import { forecastHistoryQuery, libraryListQuery } from "@/lib/queries";
+import { forecastHistoryQuery } from "@/features/forecast/queries";
+import { libraryListQuery } from "@/features/library/queries";
 
 /** Resumo da previsão no Início ("no seu ritmo, termina em março"), com o atalho para a página. */
 export function ForecastCard() {

@@ -2,7 +2,7 @@ import { Link, createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
-import { libraryItemQuery } from "@/lib/queries";
+import { libraryItemQuery } from "@/features/library/queries";
 
 // Endereço antigo da página do jogo (pelo id interno da biblioteca). A página agora é aberta
 // pelo id do IGDB em /jogo/$igdbId; este só redireciona links e favoritos antigos.

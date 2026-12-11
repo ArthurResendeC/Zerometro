@@ -4,7 +4,8 @@ import { type LibraryItem, syncedPlaytime } from "@shared/library";
 import { DownloadIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { formatMinutes } from "@/lib/format";
-import { steamProfileQuery, useSyncSteamGame, useUpdateLibraryEntry } from "@/lib/queries";
+import { useUpdateLibraryEntry } from "@/features/library/queries";
+import { steamProfileQuery, useSyncSteamGame } from "@/features/steam/queries";
 import { cn } from "@/lib/utils";
 
 /** "Steam", "PlayStation" ou "Steam + PlayStation": as contas que o jogo tem (ou a Steam). */

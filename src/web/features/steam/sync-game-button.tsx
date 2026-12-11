@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { LibraryItem } from "@shared/library";
 import { RefreshIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { steamProfileQuery, useSyncSteamGame } from "@/lib/queries";
+import { steamProfileQuery, useSyncSteamGame } from "@/features/steam/queries";
 import { cn } from "@/lib/utils";
 
 /**
