@@ -19,8 +19,9 @@
     "paths": {
       "@/*": ["./src/web/*"],
       "@server/*": ["./src/server/*"],
-      "@shared/*": ["./src/shared/*"]
+      "@shared/*": ["./src/shared/*"],
+      "@tests/*": ["./tests/*"]
     }
   },
-  "include": ["src", "scripts", "*.ts", ".railway"]
+  "include": ["src", "tests", "scripts", "*.ts", ".railway"]
 }

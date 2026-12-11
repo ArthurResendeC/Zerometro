@@ -25,7 +25,7 @@
   "ignorePatterns": ["dist/**", "src/web/routeTree.gen.ts"],
   "overrides": [
     {
-      "files": ["**/*.test.ts", "**/*.test.tsx", "**/testing.ts"],
+      "files": ["tests/**"],
       "rules": {
         "typescript/await-thenable": "off",
         "typescript/require-array-sort-compare": "off",
