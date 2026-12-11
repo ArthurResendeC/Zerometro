@@ -1,7 +1,12 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/web/main.tsx", "src/web/styles.css", "src/**/*.test.{ts,tsx}", "scripts/*.ts"],
-  "project": ["src/**/*.{ts,tsx,css}", "scripts/**/*.ts", ".railway/**/*.ts"],
+  "entry": ["src/web/main.tsx", "src/web/styles.css", "tests/**/*.test.{ts,tsx}", "scripts/*.ts"],
+  "project": [
+    "src/**/*.{ts,tsx,css}",
+    "tests/**/*.{ts,tsx}",
+    "scripts/**/*.ts",
+    ".railway/**/*.ts"
+  ],
   "ignoreIssues": {
     "src/web/components/ui/**": ["exports", "types"]
   },

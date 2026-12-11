@@ -369,7 +369,7 @@ Os dois ficam escondidos atrás de uma flag de desenvolvimento até a loja exist
 >   - `lib/theme.ts` aplica o tema e guarda no `localStorage` já resolvido (id, modo, fontes, cor da barra);
 >   - um script inline no `index.html` aplica esse valor antes da primeira pintura, sem piscar o tema base;
 >   - as fontes do tema (Google Fonts) só carregam quando ele está ativo.
-> - **Testes** (`src/web/themes/themes.test.ts`): todo tema do registro tem CSS importado, define todas as
+> - **Testes** (`tests/web/themes/themes.test.ts`): todo tema do registro tem CSS importado, define todas as
 >   cores em cada modo e passa no contraste de 4.5:1 nos pares texto/fundo. Conferi que o teste falha
 >   quando falta um token ou o contraste cai.
 > - **O tema base continua igual pixel a pixel:** a comparação de capturas antes e depois só acusou o card
@@ -520,8 +520,8 @@ Os temas deixaram de ser só CSS no bundle. Cada tema tem duas camadas:
   da primeira pintura.
 - **Catálogo.** `GET /api/themes` devolve cada tema como vale agora (`ThemeSummary`: seed + edições,
   posse, preço na temporada, versão do CSS). A loja, a Aparência e a prévia leem daqui.
-- **Testes.** `src/web/themes/themes.test.ts` valida o seed (todos os tokens em hex, contraste, `--fx-*`
-  usados no CSS existem e têm rótulo, o CSS não define cores); `src/shared/theme-css.test.ts` cobre as
+- **Testes.** `tests/web/themes/themes.test.ts` valida o seed (todos os tokens em hex, contraste, `--fx-*`
+  usados no CSS existem e têm rótulo, o CSS não define cores); `tests/shared/theme-css.test.ts` cobre as
   tentativas de injeção.
 - **Temas dos perfis.** Um derivado (`u-<n>`) tem só os dados: as cores por cima das da base e,
   opcionalmente, sons próprios (o JSON do jsfxr, validado em `src/shared/sounds.ts`); forma e
