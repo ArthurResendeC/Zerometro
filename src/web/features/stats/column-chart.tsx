@@ -1,18 +1,9 @@
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Tooltip,
-  type TooltipContentProps,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { ChartContainer, ChartTooltipBox, hourTicks } from "@/components/ui/chart";
+import { ChartTooltipBox, hourTicks } from "@/components/ui/chart";
+import { BarGrid } from "./bar-grid";
 import { formatMinutes } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-// Gráfico de colunas de uma série só (Recharts): barras finas, eixo em horas ou em
+// Gráfico de colunas de uma série só (feito à mão, em HTML/CSS): barras finas, eixo em horas ou em
 // quantidade, tooltip por coluna e uma tabela para leitores de tela.
 
 interface Column {
@@ -48,53 +39,27 @@ function countTicks(max: number): number[] {
   return Array.from({ length: Math.max(1, Math.ceil(max / step)) + 1 }, (_, i) => i * step);
 }
 
-function ColumnTooltip({ active, payload }: TooltipContentProps) {
-  const column = payload?.[0]?.payload as (Column & { unit: ColumnUnit }) | undefined;
-  if (!active || !column) return null;
-  return (
-    <ChartTooltipBox value={formatColumnValue(column.value, column.unit)} label={column.title} />
-  );
-}
-
 export function ColumnChart({ data, unit = "minutes", caption, className }: ColumnChartProps) {
   const max = Math.max(...data.map((d) => d.value), 0);
   const ticks = unit === "minutes" ? hourTicks(max) : countTicks(max);
-  const rows = data.map((d) => ({ ...d, unit }));
 
   return (
     <>
-      <ChartContainer className={cn("h-40", className)}>
-        <BarChart data={rows} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
-          <CartesianGrid vertical={false} />
-          <XAxis
-            dataKey="label"
-            tickLine={false}
-            axisLine={{ stroke: "var(--border)", strokeWidth: 2 }}
-            interval="preserveStartEnd"
-            minTickGap={8}
-          />
-          <YAxis
-            ticks={ticks}
-            domain={[0, ticks.at(-1) ?? 1]}
-            tickFormatter={(value: number) => (unit === "minutes" ? `${value / 60}h` : `${value}`)}
-            interval={0}
-            allowDecimals={false}
-            tickLine={false}
-            axisLine={false}
-            width={44}
-          />
-          <Tooltip
-            cursor={{ fill: "var(--muted)", opacity: 0.6 }}
-            isAnimationActive={false}
-            content={ColumnTooltip}
-          />
-          <Bar dataKey="value" maxBarSize={24} isAnimationActive={false}>
-            {rows.map((d) => (
-              <Cell key={d.key} fill={d.highlight ? "var(--primary)" : "var(--chart-2)"} />
-            ))}
-          </Bar>
-        </BarChart>
-      </ChartContainer>
+      <BarGrid
+        className={cn("h-40", className)}
+        groups={data.map((d) => ({
+          key: d.key,
+          label: d.label,
+          item: d,
+          bars: [{ value: d.value, color: d.highlight ? "var(--primary)" : "var(--chart-2)" }],
+        }))}
+        ticks={ticks}
+        formatTick={(value) => (unit === "minutes" ? `${value / 60}h` : `${value}`)}
+        maxBarWidth={24}
+        renderTooltip={(d) => (
+          <ChartTooltipBox value={formatColumnValue(d.value, unit)} label={d.title} />
+        )}
+      />
       {/* Os valores não dependem do hover. */}
       {/* sr-only numa div: em <table> a altura de 1px e o overflow não valem. */}
       <div className="sr-only">
