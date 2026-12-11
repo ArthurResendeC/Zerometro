@@ -1,4 +1,3 @@
-import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 import type { Suggestion } from "@shared/suggest";
 import { GameCover } from "@/components/game-cover";
@@ -11,7 +10,31 @@ import { useSound } from "@/features/audio/use-sound";
 const SLOT = 72;
 /** Voltas completas antes de parar. */
 const LOOPS = 5;
-const DURATION_S = 3.2;
+const DURATION_MS = 3200;
+
+/** Curva cubic-bezier(0.15, 0.85, 0.25, 1): arranca rápido e freia devagar, como uma roleta. */
+const easing = cubicBezier(0.15, 0.85, 0.25, 1);
+
+/** Um eixo da curva de Bézier no ponto t (os extremos são 0 e 1). */
+function axis(a: number, b: number, t: number) {
+  return 3 * a * (1 - t) ** 2 * t + 3 * b * (1 - t) * t ** 2 + t ** 3;
+}
+
+/** A função de easing de uma cubic-bezier CSS (progresso do tempo → progresso do valor). */
+function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
+  return (progress: number) => {
+    if (progress <= 0 || progress >= 1) return Math.min(Math.max(progress, 0), 1);
+    // Acha o t da curva cujo x é o progresso, por bisseção.
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (axis(x1, x2, mid) < progress) lo = mid;
+      else hi = mid;
+    }
+    return axis(y1, y2, (lo + hi) / 2);
+  };
+}
 
 interface RouletteProps {
   pool: Suggestion[];
@@ -20,9 +43,8 @@ interface RouletteProps {
 }
 
 export function Roulette({ pool, picked, onDone }: RouletteProps) {
-  const reduceMotion = useReducedMotion();
   const { play } = useSound();
-  const x = useMotionValue(0);
+  const track = useRef<HTMLUListElement>(null);
   // A faixa: o pool repetido; o alvo é o sorteado na volta LOOPS, com mais uma volta depois
   // para a faixa não acabar à direita do marcador.
   const strip = Array.from({ length: LOOPS + 2 }, (_, loop) =>
@@ -34,29 +56,34 @@ export function Roulette({ pool, picked, onDone }: RouletteProps) {
   done.current = onDone;
 
   useEffect(() => {
-    if (reduceMotion) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       play("roulette-win");
       done.current();
       return;
     }
+    const list = track.current!;
+    const distance = target * SLOT;
     let lastSlot = 0;
-    const controls = animate(x, -target * SLOT, {
-      duration: DURATION_S,
-      // Arranca rápido e freia devagar, como uma roleta de verdade.
-      ease: [0.15, 0.85, 0.25, 1],
-      onUpdate: (value) => {
-        const slot = Math.round(-value / SLOT);
-        if (slot !== lastSlot) {
-          lastSlot = slot;
-          play("roulette-tick");
-        }
-      },
-      onComplete: () => {
+    let frame = 0;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min((now - start) / DURATION_MS, 1);
+      const x = -distance * easing(t);
+      list.style.transform = `translateX(${x}px)`;
+      const slot = Math.round(-x / SLOT);
+      if (slot !== lastSlot) {
+        lastSlot = slot;
+        play("roulette-tick");
+      }
+      if (t < 1) {
+        frame = requestAnimationFrame(step);
+      } else {
         play("roulette-win");
         done.current();
-      },
-    });
-    return () => controls.stop();
+      }
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
     // Uma animação por sorteio (o pai troca a `key` para sortear de novo).
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -69,10 +96,11 @@ export function Roulette({ pool, picked, onDone }: RouletteProps) {
         className="absolute inset-y-0 left-1/2 z-10 w-[68px] -translate-x-1/2 border-(length:--rule-thick) border-primary"
         aria-hidden
       />
-      <motion.ul
+      <ul
+        ref={track}
         className="absolute top-2 left-1/2 flex gap-2"
         // A capa 0 começa centralizada: cada SLOT de x anda uma capa.
-        style={{ x, marginLeft: -32 }}
+        style={{ marginLeft: -32 }}
       >
         {strip.map(({ key, suggestion }) => (
           <li key={key} className="w-16 shrink-0">
@@ -83,7 +111,7 @@ export function Roulette({ pool, picked, onDone }: RouletteProps) {
             />
           </li>
         ))}
-      </motion.ul>
+      </ul>
     </div>
   );
 }
