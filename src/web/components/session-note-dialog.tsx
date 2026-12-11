@@ -11,7 +11,10 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useNoteLastSession, useUpdateSession } from "@/features/sessions/queries";
-import { type SessionNoteTarget, useSessionNoteDialog } from "@/stores/session-note-dialog";
+import {
+  type SessionNoteTarget,
+  useSessionNoteDialog,
+} from "@/features/sessions/session-note-dialog-store";
 
 const SAVED = "Anotado onde você parou";
 

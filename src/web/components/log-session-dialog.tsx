@@ -30,7 +30,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatMinutes } from "@/lib/format";
 import { libraryListQuery } from "@/features/library/queries";
 import { useLogSession, useUpdateSession } from "@/features/sessions/queries";
-import { useLogSessionDialog } from "@/stores/log-session-dialog";
+import { useLogSessionDialog } from "@/features/sessions/log-session-dialog-store";
 
 /** Modal global de "Registrar sessão" (e edição de sessão). Montado uma vez no layout. */
 export function LogSessionDialog() {

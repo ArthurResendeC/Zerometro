@@ -11,7 +11,7 @@ import { todayIn } from "@shared/dates";
 import { reachedStreakMilestone } from "@/features/audio/sound-events";
 import type { SoundName } from "@/features/audio/sounds";
 import { useSound } from "@/features/audio/use-sound";
-import { useSessionNoteDialog } from "@/stores/session-note-dialog";
+import { useSessionNoteDialog } from "./session-note-dialog-store";
 import {
   currentUserId,
   enqueue,

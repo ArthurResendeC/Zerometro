@@ -49,7 +49,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatDate, formatHoursFromSeconds, formatMinutes, formatPercent } from "@/lib/format";
 import { useRemoveFromLibrary, useUpdateLibraryEntry } from "@/features/library/queries";
 import { SessionsTimeline } from "./sessions-timeline";
-import { useLogSessionDialog } from "@/stores/log-session-dialog";
+import { useLogSessionDialog } from "@/features/sessions/log-session-dialog-store";
 import { CompleteDialog, CompletionsSection } from "./completions-section";
 import { ObjectivesSection } from "./objectives-section";
 import { ProgressGoalControl } from "./progress-goal";
