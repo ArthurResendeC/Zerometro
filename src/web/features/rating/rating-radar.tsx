@@ -1,6 +1,5 @@
 import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, Tooltip } from "recharts";
 import type { TooltipContentProps } from "recharts";
-import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
 import { ratingCriteria, SCORE_MAX } from "@shared/rating-criteria";
 import type { RatingScores } from "@shared/ratings";
 import { ChartContainer, ChartTooltipBox } from "@/components/ui/chart";
@@ -82,7 +81,7 @@ export function RatingRadar({
   );
 }
 
-function RadarTooltip({ active, payload }: TooltipContentProps<ValueType, NameType>) {
+function RadarTooltip({ active, payload }: TooltipContentProps) {
   const row = payload?.[0]?.payload as RadarRow | undefined;
   if (!active || !row) return null;
   return <ChartTooltipBox value={`${row.score} de ${SCORE_MAX}`} label={row.label} />;

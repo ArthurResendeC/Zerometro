@@ -2,7 +2,7 @@ import { z } from "zod";
 import { groupSectionsSchema } from "./group-sections";
 import { soundPackIds } from "./items";
 import { BLEND_WEIGHT, ratingModeSchema, ratingWeightsSchema } from "./ratings";
-import { DEFAULT_THEME, type ThemeId, themeIdSchema } from "./themes";
+import { DEFAULT_THEME, themeIdSchema } from "./themes";
 
 // Preferências do usuário (guardadas no `kv`), compartilhadas por API, frontend e MCP. O que vale
 // para todos (o mínimo da ofensiva) fica nos ajustes da instância (`instance-settings.ts`).
@@ -49,7 +49,7 @@ export const DEFAULT_SETTINGS: Settings = {
   ratingCustomWeights: null,
   shareWithGroup: true,
   groupSections: {},
-  themeId: DEFAULT_THEME as ThemeId,
+  themeId: DEFAULT_THEME,
   soundPackId: null,
   showFriendThemes: true,
   libraryHideArchived: true,

@@ -15,7 +15,7 @@ describe.each([...soundPackIds])("pacote %s", (id) => {
   test.each([...soundNames])("%s sintetiza um som curto (até 3s)", async (name) => {
     const pack = await soundPackLoaders[id]();
     const samples = sfxr.toBuffer(pack[name]);
-    const seconds = samples.length / Number(pack[name].sample_rate);
+    const seconds = samples.length / pack[name].sample_rate;
     expect(seconds).toBeGreaterThan(0.002); // o tique da roleta tem ~8ms
     expect(seconds).toBeLessThan(3);
   });

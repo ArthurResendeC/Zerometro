@@ -18,14 +18,14 @@ export class ApiError extends Error {
 }
 
 type SuccessBody<R> =
-  R extends ClientResponse<infer Body, infer Status, string>
+  R extends ClientResponse<infer Body, infer Status>
     ? Status extends SuccessStatusCode
       ? Body
       : never
     : never;
 
 /** Aguarda a resposta e devolve o corpo de sucesso, ou lança ApiError com a mensagem da API. */
-export async function unwrap<R extends ClientResponse<unknown, number, string>>(
+export async function unwrap<R extends ClientResponse<unknown, number>>(
   request: Promise<R>,
 ): Promise<SuccessBody<R>> {
   const res = await request;

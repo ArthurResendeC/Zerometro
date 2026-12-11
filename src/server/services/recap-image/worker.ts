@@ -92,7 +92,7 @@ export function createIsolatedRecapImageRenderer({
     const id = nextId++;
     return new Promise((resolve, reject) => {
       pending.set(id, { resolve, reject });
-      child!.send({ ...message, id } as RecapWorkerRequest);
+      child!.send({ ...message, id });
     });
   }
 

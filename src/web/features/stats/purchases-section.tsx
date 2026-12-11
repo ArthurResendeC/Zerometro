@@ -9,7 +9,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
 import { formatBrl } from "@shared/money";
 import {
   type CostPerHourGame,
@@ -319,7 +318,7 @@ function Unplayed({ purchases }: { purchases: PurchaseStats }) {
 
 type MonthRow = PurchaseMonth & { label: string; title: string };
 
-function MonthsTooltip({ active, payload }: TooltipContentProps<ValueType, NameType>) {
+function MonthsTooltip({ active, payload }: TooltipContentProps) {
   const row = payload?.[0]?.payload as MonthRow | undefined;
   if (!active || !row) return null;
   return (

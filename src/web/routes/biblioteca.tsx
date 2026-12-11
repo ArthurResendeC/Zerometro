@@ -119,7 +119,7 @@ function LibraryPage() {
               value={sort}
               onChange={(e) => {
                 const next = e.target.value as LibrarySort;
-                navigate({
+                void navigate({
                   search: (prev) => ({
                     ...prev,
                     ordem: next === DEFAULT_SORT ? undefined : sortParamOf[next],

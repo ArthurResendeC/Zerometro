@@ -223,7 +223,7 @@ function write(
       .set({ ...changes, unlockedAt })
       .where(and(eq(objectives.id, current.id), eq(objectives.userId, ctx.userId)))
       .returning(columns)
-      .get()!;
+      .get();
     logActivity(tx, ctx, "objective.update", {
       gameId: current.gameId,
       objectiveId: current.id,

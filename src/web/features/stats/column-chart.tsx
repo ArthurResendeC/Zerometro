@@ -8,7 +8,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
 import { ChartContainer, ChartTooltipBox, hourTicks } from "@/components/ui/chart";
 import { formatMinutes } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -49,7 +48,7 @@ function countTicks(max: number): number[] {
   return Array.from({ length: Math.max(1, Math.ceil(max / step)) + 1 }, (_, i) => i * step);
 }
 
-function ColumnTooltip({ active, payload }: TooltipContentProps<ValueType, NameType>) {
+function ColumnTooltip({ active, payload }: TooltipContentProps) {
   const column = payload?.[0]?.payload as (Column & { unit: ColumnUnit }) | undefined;
   if (!active || !column) return null;
   return (

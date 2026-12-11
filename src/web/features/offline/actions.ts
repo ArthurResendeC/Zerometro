@@ -27,7 +27,7 @@ export function setSyncTrigger(trigger: () => void) {
 }
 const requestSync = () => syncTrigger();
 
-export const isOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+export const isOffline = () => typeof navigator !== "undefined" && !navigator.onLine;
 
 export function currentUserId(queryClient: QueryClient): string | undefined {
   return queryClient.getQueryData<AuthSession | null>(["auth", "session"])?.userId;
@@ -59,7 +59,7 @@ export function serverNow(queryClient: QueryClient): Date {
 
 /** Nome, capa e link do jogo a partir do cache da biblioteca (funciona offline). */
 export function findGame(queryClient: QueryClient, gameId: number): GameRef {
-  for (const [, data] of queryClient.getQueriesData<unknown>({ queryKey: ["library"] })) {
+  for (const [, data] of queryClient.getQueriesData({ queryKey: ["library"] })) {
     const candidates: unknown[] =
       data && typeof data === "object" && "items" in data && Array.isArray(data.items)
         ? data.items

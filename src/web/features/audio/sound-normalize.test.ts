@@ -52,7 +52,7 @@ describe("normalizeSound", () => {
       p_freq_ramp: -5,
       sample_rate: 123,
       extra: 1,
-    } as Record<string, unknown>);
+    });
     expect(sound.wave_type).toBe(3);
     expect(sound.p_base_freq).toBe(0.3);
     expect(sound.p_freq_ramp).toBe(-1);

@@ -74,7 +74,7 @@ export interface EffectiveTheme {
 
 function cssFor(id: string, colors: EffectiveTheme["colors"]): { css: string; version: string } {
   const css = Object.entries(colors)
-    .map(([mode, tokens]) => renderThemeCss(id, mode as ThemeMode, tokens!))
+    .map(([mode, tokens]) => renderThemeCss(id, mode as ThemeMode, tokens))
     .join("");
   return { css, version: hashOf(css) };
 }

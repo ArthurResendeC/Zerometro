@@ -22,7 +22,14 @@ export function isColorTokenName(name: string): boolean {
 /** "#ABC" → "#aabbcc". */
 export function normalizeHex(value: string): string {
   const hex = value.slice(1).toLowerCase();
-  return `#${hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex}`;
+  return `#${
+    hex.length === 3
+      ? hex
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : hex
+  }`;
 }
 
 /**

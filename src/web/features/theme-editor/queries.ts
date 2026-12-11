@@ -84,7 +84,7 @@ export function useSaveTheme(id: string, admin: boolean) {
     mutationFn: ({ patch }: Patch) =>
       admin
         ? unwrap(api.admin.themes[":id"].$patch({ param: { id }, json: patch }))
-        : unwrap(api.themes[":id"].$patch({ param: { id }, json: patch as UpdateThemeInput })),
+        : unwrap(api.themes[":id"].$patch({ param: { id }, json: patch })),
     onSuccess: (editor) => {
       refresh(editor);
       toast.success("Tema salvo");
