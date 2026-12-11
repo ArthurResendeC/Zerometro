@@ -1,0 +1,44 @@
+# CI: formatação, lint (com tipos), typecheck, testes, knip e o build de produção.
+# A main só recebe mudanças por PR com este job verde (ruleset do repositório).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Bun, Node, oxlint e oxfmt nas versões do mise.toml (o CLI da Railway não precisa aqui).
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: bun node oxlint oxfmt
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
+      - run: bun install --frozen-lockfile
+
+      # fmt:check + lint + typecheck + testes + knip, em paralelo (ver package.json).
+      - run: bun run check
+
+      - run: bun run build
