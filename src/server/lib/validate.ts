@@ -1,15 +1,21 @@
-import { zValidator } from "@hono/zod-validator";
-import type { ValidationTargets } from "hono";
+import type { Env, MiddlewareHandler, ValidationTargets } from "hono";
+import { validator } from "hono/validator";
 import { z } from "zod";
 import { type ApiErrorBody, ValidationError } from "../errors";
 
-/** zValidator com o mesmo formato de erro do resto da API. */
+type ValidatedInput<Target extends keyof ValidationTargets, Schema extends z.ZodType> = {
+  in: { [K in Target]: z.input<Schema> };
+  out: { [K in Target]: z.output<Schema> };
+};
+
+/** Validador do Hono com o mesmo formato de erro do resto da API. */
 export function validate<Target extends keyof ValidationTargets, Schema extends z.ZodType>(
   target: Target,
   schema: Schema,
-) {
-  return zValidator(target, schema, (result, c) => {
-    if (result.success) return;
+): MiddlewareHandler<Env, string, ValidatedInput<Target, Schema>> {
+  return validator(target, (value, c) => {
+    const result = schema.safeParse(value);
+    if (result.success) return result.data;
     const body: ApiErrorBody = {
       error: {
         code: "invalid_input",
@@ -18,7 +24,7 @@ export function validate<Target extends keyof ValidationTargets, Schema extends 
       },
     };
     return c.json(body, 400);
-  });
+  }) as unknown as MiddlewareHandler<Env, string, ValidatedInput<Target, Schema>>;
 }
 
 /** Valida fora do middleware (corpo que depende de outra coisa, como o tipo do tema). */

@@ -43,7 +43,6 @@
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.0",
     "@fontsource/vt323": "^5.3.0",
-    "@hono/zod-validator": "^0.9.1",
     "@modelcontextprotocol/server": "^2.4.0",
     "@resvg/resvg-wasm": "^2.6.2",
     "@tanstack/query-async-storage-persister": "^5.108.2",
