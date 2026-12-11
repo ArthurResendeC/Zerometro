@@ -10,7 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNow } from "@/hooks/use-now";
 import { formatReleaseDate } from "@/lib/format";
-import { feedsQuery, libraryListQuery } from "@/lib/queries";
+import { feedsQuery } from "@/features/feeds/queries";
+import { libraryListQuery } from "@/features/library/queries";
 
 /**
  * Listas do IGDB no fim da home. Carrega à parte (sem suspense): a home nunca espera o IGDB.

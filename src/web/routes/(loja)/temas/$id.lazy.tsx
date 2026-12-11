@@ -4,7 +4,8 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeftIcon } from "@/components/icons";
 import { themeEditorQuery } from "@/features/theme-editor/queries";
 import { ThemeEditor } from "@/features/theme-editor/theme-editor";
-import { sessionQuery, themesQuery } from "@/lib/queries";
+import { themesQuery } from "@/features/theme/queries";
+import { sessionQuery } from "@/lib/auth";
 
 export const Route = createLazyFileRoute("/(loja)/temas/$id")({ component: EditThemePage });
 

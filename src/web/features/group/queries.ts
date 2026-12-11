@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { GroupPeriod } from "@shared/group";
 import { api, unwrap } from "@/lib/api";
-import { statsKeys } from "@/lib/queries";
+import { statsKeys } from "@/features/stats/queries";
 
 // Debaixo de "stats": registrar sessão, zerar ou desbloquear conquista já atualiza o grupo.
 const groupKey = [...statsKeys.all, "group"] as const;

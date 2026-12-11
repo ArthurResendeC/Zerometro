@@ -13,7 +13,8 @@ import { ForecastCard } from "@/features/forecast/forecast-card";
 import { ActivityHeatmap } from "@/features/stats/activity-heatmap";
 import { WeeksChart } from "@/features/stats/weeks-chart";
 import { formatMinutes } from "@/lib/format";
-import { heatmapQuery, libraryListQuery, statsQuery } from "@/lib/queries";
+import { libraryListQuery } from "@/features/library/queries";
+import { heatmapQuery, statsQuery } from "@/features/stats/queries";
 import { cn } from "@/lib/utils";
 
 const playingQuery = libraryListQuery({ status: "playing" });

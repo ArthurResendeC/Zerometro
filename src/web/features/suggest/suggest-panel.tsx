@@ -18,7 +18,7 @@ import { PlayIcon } from "@/components/icons";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
-import { libraryListQuery } from "@/lib/queries";
+import { libraryListQuery } from "@/features/library/queries";
 import { cn } from "@/lib/utils";
 import { Roulette } from "./roulette";
 import { useSuggestPrefs } from "./suggest-prefs-store";

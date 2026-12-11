@@ -12,7 +12,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { igdbSearchQuery, libraryListQuery, useAddToLibrary } from "@/lib/queries";
+import { igdbSearchQuery, libraryListQuery, useAddToLibrary } from "@/features/library/queries";
 import { cn } from "@/lib/utils";
 
 export const Route = createLazyFileRoute("/(biblioteca)/adicionar")({ component: AddGamePage });

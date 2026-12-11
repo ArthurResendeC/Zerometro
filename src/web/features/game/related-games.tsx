@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { IgdbGamePage, RelatedGame } from "@shared/game-page";
 import { GameCarousel, GameCarouselCard } from "@/components/game-row";
 import { StatusBadge } from "@/components/status-badge";
-import { libraryListQuery } from "@/lib/queries";
+import { libraryListQuery } from "@/features/library/queries";
 
 // Fileiras de jogos ligados a este: jogo base, expansões, remakes, série e parecidos.
 // Cada card abre a página do jogo, então dá para ir de jogo em jogo.

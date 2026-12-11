@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { themesQuery } from "@/lib/queries";
+import { themesQuery } from "@/features/theme/queries";
 import { toThemeRef, useTheme } from "@/lib/theme";
 import { ThemeOption } from "./theme-option";
 

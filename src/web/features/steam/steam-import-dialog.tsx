@@ -7,7 +7,7 @@ import {
   type SteamImportProgress,
   steamImportPreviewQuery,
   useImportSteamGames,
-} from "@/lib/queries";
+} from "@/features/steam/queries";
 
 /** A prévia da Steam no formato comum do diálogo. */
 function toView(preview: SteamImportPreview): ImportPreviewView {

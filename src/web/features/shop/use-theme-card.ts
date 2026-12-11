@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ShopItem } from "@shared/items";
 import type { ThemeSummary } from "@shared/themes";
-import { settingsQuery, useUpdateSettings } from "@/lib/queries";
+import { settingsQuery, useUpdateSettings } from "@/features/settings/queries";
 import { toThemeRef, useTheme } from "@/lib/theme";
 
 /** O estado de um tema na vitrine (em uso, experimentando, falta a base) e as ações dele. */

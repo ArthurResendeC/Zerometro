@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { profileQuery } from "@/lib/queries";
+import { profileQuery } from "@/features/stats/queries";
 
 /** O próprio perfil de gamer (a rota já carregou no loader). */
 export function useGamerProfile() {

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { RecapStory } from "@/features/recap/recap-story";
 import { ShareRecapDialog } from "@/features/recap/share-recap-dialog";
 import { periodLabel } from "@shared/recap-text";
-import { recapQuery } from "@/lib/queries";
+import { recapQuery } from "@/features/recap/queries";
 
 export const Route = createLazyFileRoute("/(perfil)/recap")({ component: RecapPage });
 

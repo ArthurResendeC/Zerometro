@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { shopQuery } from "@/lib/queries";
+import { shopQuery } from "@/features/shop/queries";
 import { useTheme } from "@/lib/theme";
 import { PurchaseButton } from "./purchase-button";
 

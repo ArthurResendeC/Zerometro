@@ -15,7 +15,7 @@ import {
   purchasesQuery,
   rhythmQuery,
   timelineQuery,
-} from "@/lib/queries";
+} from "@/features/stats/queries";
 
 export const Route = createLazyFileRoute("/(perfil)/estatisticas")({ component: StatsPage });
 

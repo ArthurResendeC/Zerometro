@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, formatMinutes } from "@/lib/format";
-import { sessionsQuery, useDeleteSession } from "@/lib/queries";
+import { sessionsQuery, useDeleteSession } from "@/features/sessions/queries";
 import { cn } from "@/lib/utils";
 import { useLogSessionDialog } from "@/stores/log-session-dialog";
 import {

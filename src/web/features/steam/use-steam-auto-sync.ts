@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useEffectEvent } from "react";
 import { STEAM_AUTO_SYNC_INTERVAL_MS } from "@shared/steam";
 import { useOnline } from "@/features/offline/use-online";
-import { steamProfileQuery, useAutoSyncSteam } from "@/lib/queries";
+import { steamProfileQuery, useAutoSyncSteam } from "@/features/steam/queries";
 
 /** Um pedido por vez neste aparelho (o StrictMode do dev roda o efeito duas vezes). */
 let inFlight = false;

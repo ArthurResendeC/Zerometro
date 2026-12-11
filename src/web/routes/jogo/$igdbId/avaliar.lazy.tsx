@@ -7,12 +7,9 @@ import { formatScore } from "@shared/ratings";
 import { ArrowLeftIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { RatingWizard } from "@/features/rating/rating-wizard";
-import {
-  completionsQuery,
-  libraryByIgdbQuery,
-  ratingTemplateQuery,
-  useCreateRating,
-} from "@/lib/queries";
+import { completionsQuery } from "@/features/completions/queries";
+import { libraryByIgdbQuery } from "@/features/library/queries";
+import { ratingTemplateQuery, useCreateRating } from "@/features/rating/queries";
 
 export const Route = createLazyFileRoute("/jogo/$igdbId/avaliar")({ component: RatePage });
 

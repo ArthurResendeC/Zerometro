@@ -41,7 +41,7 @@ import {
   isObjectiveWrite,
   objectivesQuery,
   useObjectiveChange,
-} from "@/lib/queries";
+} from "@/features/objectives/queries";
 import { cn } from "@/lib/utils";
 
 // Objetivos do jogo na aba "Meu jogo": checkbox (alvo 1) ou contador (−/+ e campo),

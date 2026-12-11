@@ -1,7 +1,8 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ForecastView } from "@/features/forecast/forecast-view";
-import { forecastHistoryQuery, libraryListQuery } from "@/lib/queries";
+import { forecastHistoryQuery } from "@/features/forecast/queries";
+import { libraryListQuery } from "@/features/library/queries";
 
 export const Route = createLazyFileRoute("/(biblioteca)/previsao")({ component: ForecastPage });
 

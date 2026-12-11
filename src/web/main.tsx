@@ -7,7 +7,7 @@ import { initOutboxSync } from "@/features/offline/sync";
 import { listenForInstallPrompt } from "@/features/pwa/install-prompt";
 import { registerServiceWorker } from "@/features/pwa/service-worker";
 import { ApiError } from "@/lib/api";
-import { authKeys } from "@/lib/queries";
+import { authKeys } from "@/lib/auth";
 import { routeTree } from "./routeTree.gen";
 
 /** Sessão expirou ou foi revogada (ex.: saiu da lista de convidados): volta para o login. */

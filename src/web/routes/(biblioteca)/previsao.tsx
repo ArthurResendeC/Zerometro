@@ -3,7 +3,8 @@ import { z } from "zod";
 import { isoDateSchema } from "@shared/dates";
 import { completionTypeSchema } from "@shared/domain";
 import { forecastStatusSchema, WEEKEND_WEIGHT_MAX, WEEKEND_WEIGHT_MIN } from "@shared/forecast";
-import { forecastHistoryQuery, libraryListQuery } from "@/lib/queries";
+import { forecastHistoryQuery } from "@/features/forecast/queries";
+import { libraryListQuery } from "@/features/library/queries";
 
 const searchSchema = z.object({
   /** Quais status entram na conta; sem ele, Jogando e Próximos (os Pausados entram depois da fila). */

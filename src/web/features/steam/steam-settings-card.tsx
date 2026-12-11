@@ -18,7 +18,7 @@ import {
   useLinkSteamProfile,
   useSyncSteamLibrary,
   useUnlinkSteamProfile,
-} from "@/lib/queries";
+} from "@/features/steam/queries";
 import { SteamImportDialog } from "./steam-import-dialog";
 
 /**

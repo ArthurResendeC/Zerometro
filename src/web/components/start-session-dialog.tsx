@@ -18,7 +18,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { formatDate } from "@/lib/format";
 import { SuggestPanel } from "@/features/suggest/suggest-panel";
-import { libraryListQuery, useStartTimer } from "@/lib/queries";
+import { libraryListQuery } from "@/features/library/queries";
+import { useStartTimer } from "@/features/timer/queries";
 import { cn, normalizeForSearch } from "@/lib/utils";
 
 type PickerTab = "escolher" | "sugerir";

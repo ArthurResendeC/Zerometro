@@ -3,7 +3,9 @@ import { z } from "zod";
 import { igdbIdSchema } from "@shared/igdb";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { completionsQuery, libraryByIgdbQuery, ratingTemplateQuery } from "@/lib/queries";
+import { completionsQuery } from "@/features/completions/queries";
+import { libraryByIgdbQuery } from "@/features/library/queries";
+import { ratingTemplateQuery } from "@/features/rating/queries";
 
 const searchSchema = z.object({
   rapida: z.coerce.boolean().optional().catch(undefined),

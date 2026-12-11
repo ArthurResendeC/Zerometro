@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { useNoteLastSession, useUpdateSession } from "@/lib/queries";
+import { useNoteLastSession, useUpdateSession } from "@/features/sessions/queries";
 import { type SessionNoteTarget, useSessionNoteDialog } from "@/stores/session-note-dialog";
 
 const SAVED = "Anotado onde você parou";

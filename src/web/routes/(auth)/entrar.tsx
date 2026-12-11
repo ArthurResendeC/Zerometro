@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError } from "@/lib/api";
 import { resetDeviceCache, safeRedirect, signIn } from "@/lib/auth";
-import { authKeys } from "@/lib/queries";
+import { authKeys } from "@/lib/auth";
 
 const searchSchema = z.object({
   redirect: z.string().optional().catch(undefined),

@@ -3,7 +3,10 @@ import { toast } from "sonner";
 import type { ThemeEditor } from "@shared/theme-data";
 import type { CreateThemeInput, OfficialThemePatch, UpdateThemeInput } from "@shared/theme-schema";
 import { api, unwrap } from "@/lib/api";
-import { itemsQuery, shopQuery, themeKeys, walletQuery } from "@/lib/queries";
+import { itemsQuery } from "@/features/settings/queries";
+import { shopQuery } from "@/features/shop/queries";
+import { themeKeys } from "@/features/theme/queries";
+import { walletQuery } from "@/features/wallet/queries";
 
 // Editor de temas: o modelo de um tema novo (cores da base), o editor de um tema existente (do
 // criador ou, para o admin, qualquer um) e as ações do ciclo de vida.

@@ -26,7 +26,7 @@ import { ThemeSync } from "@/features/theme/theme-sync";
 import { CoinBalance } from "@/features/wallet/coin-balance";
 import { PreviewBar } from "@/features/shop/preview-bar";
 import { SaleToasts } from "@/features/theme-editor/sale-toasts";
-import { sessionQuery } from "@/lib/queries";
+import { sessionQuery } from "@/lib/auth";
 import { useLogSessionDialog } from "@/stores/log-session-dialog";
 
 const LOGIN_PATH = "/entrar";

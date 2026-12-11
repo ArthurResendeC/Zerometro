@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { setSoundSource } from "@/features/audio/sounds";
-import { settingsQuery, themesQuery } from "@/lib/queries";
+import { settingsQuery } from "@/features/settings/queries";
+import { themesQuery } from "@/features/theme/queries";
 import { activeSoundSource, toThemeRef, useTheme } from "@/lib/theme";
 
 /**

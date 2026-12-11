@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { themeEditorQuery } from "@/features/theme-editor/queries";
-import { sessionQuery } from "@/lib/queries";
+import { sessionQuery } from "@/lib/auth";
 
 export const Route = createFileRoute("/(loja)/temas/$id")({
   loader: async ({ context, params }) => {

@@ -1,4 +1,4 @@
-import type { QueryClient } from "@tanstack/react-query";
+import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { AuthSession, LoginInput } from "@shared/auth";
 import { clearPersistedQueries } from "@/features/offline/query-persistence";
 import { api, ApiError, unwrap } from "@/lib/api";
@@ -19,7 +19,7 @@ export async function signOut(): Promise<void> {
 }
 
 /** Sessão atual: null se não entrou (401); lança em erro de rede (offline não é "deslogado"). */
-export async function getSession(): Promise<AuthSession | null> {
+async function getSession(): Promise<AuthSession | null> {
   try {
     return await unwrap(api.auth.session.$get());
   } catch (error) {
@@ -41,3 +41,16 @@ export async function resetDeviceCache(queryClient: QueryClient): Promise<void> 
 export function safeRedirect(target: string | undefined): string {
   return target && target.startsWith("/") && !target.startsWith("//") ? target : "/";
 }
+
+export const authKeys = { session: ["auth", "session"] as const };
+
+export const sessionQuery = () =>
+  queryOptions({
+    queryKey: authKeys.session,
+    // Sem rede (ou servidor fora do ar) não é "deslogado": falha e mantém a sessão do cache.
+    queryFn: getSession,
+    staleTime: 5 * 60_000,
+    // Offline sem nada guardado: falha na hora (cai no login) em vez de esperar a rede voltar.
+    networkMode: "always",
+    retry: false,
+  });

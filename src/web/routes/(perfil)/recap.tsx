@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { isoDateSchema } from "@shared/dates";
 import type { RecapPeriod } from "@shared/recap";
-import { recapQuery } from "@/lib/queries";
+import { recapQuery } from "@/features/recap/queries";
 
 /** Período na URL, em português (como os outros filtros). */
 export const periodParams = { semana: "week", mes: "month" } as const satisfies Record<

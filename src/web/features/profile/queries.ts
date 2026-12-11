@@ -9,7 +9,8 @@ import type {
 } from "@shared/auth";
 import type { UpdateInstanceSettingsInput } from "@shared/instance-settings";
 import { api, unwrap } from "@/lib/api";
-import { authKeys, sessionQuery, statsKeys } from "@/lib/queries";
+import { statsKeys } from "@/features/stats/queries";
+import { authKeys, sessionQuery } from "@/lib/auth";
 
 // A própria conta (/api/me) e a administração dos perfis (/api/admin, só o admin).
 

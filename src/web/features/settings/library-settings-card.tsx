@@ -3,7 +3,7 @@ import type { Settings } from "@shared/settings";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { useUpdateSettings } from "@/lib/queries";
+import { useUpdateSettings } from "@/features/settings/queries";
 
 /** Como a biblioteca aparece: os arquivados em "Todos" e o selo da conta ou da plataforma. */
 export function LibrarySettingsCard({ settings }: { settings: Settings }) {
