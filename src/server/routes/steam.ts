@@ -12,14 +12,14 @@ import {
   getSteamProfile,
   linkSteamProfile,
   unlinkSteamProfile,
-} from "../services/steam-account";
-import { importSteamGames, previewSteamImport } from "../services/steam-import";
+} from "../services/steam/account";
+import { importSteamGames, previewSteamImport } from "../services/steam/import";
 import {
   autoSyncSteam,
   getSteamLibrarySyncRun,
   startSteamLibrarySync,
   syncSteamLibrary,
-} from "../services/steam-sync";
+} from "../services/steam/sync";
 
 /** A conta Steam do usuário: perfil, sincronização de todos os jogos e importação da conta. */
 export function createSteamRoutes(deps: AppDeps) {

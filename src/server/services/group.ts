@@ -34,7 +34,7 @@ import {
   userAchievementSets,
 } from "../db/schema";
 import { NotFoundError } from "../errors";
-import type { ServiceContext, UserScope } from "./context";
+import type { ServiceContext, UserScope } from "./infra/context";
 import { getLibraryItem, listLibrary } from "./library";
 import { getProfile } from "./profile";
 import { getSettings } from "./settings";

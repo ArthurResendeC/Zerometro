@@ -13,7 +13,7 @@ import type { DbOrTx } from "../db/client";
 import { user, userItems } from "../db/schema";
 import { NotFoundError } from "../errors";
 import { logActivity } from "./activity";
-import type { ServiceContext, UserScope } from "./context";
+import type { ServiceContext, UserScope } from "./infra/context";
 
 // Posse de itens de personalização. O que é de graça não tem linha; quem tem um tema leva o
 // pacote de som dele junto (ganhar o tema grava os dois).

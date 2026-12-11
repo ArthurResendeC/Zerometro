@@ -28,8 +28,8 @@ import {
 } from "../src/server/db/schema";
 import type { AchievementSource } from "../src/shared/achievements";
 import { DEFAULT_TIME_ZONE, todayIn } from "../src/shared/dates";
-import { saveSet } from "../src/server/services/achievement-catalog";
-import { createContext } from "../src/server/services/context";
+import { saveSet } from "../src/server/services/achievements/catalog";
+import { createContext } from "../src/server/services/infra/context";
 import { saveGame } from "../src/server/services/games";
 import { createIgdbApi } from "../src/server/services/igdb";
 import { createIgdbClient, createKvTokenStore } from "../src/server/services/igdb/client";

@@ -1,4 +1,4 @@
-import type { Db } from "../db/client";
+import type { Db } from "../../db/client";
 import type { Clock } from "./context";
 import { getKv, setKv } from "./kv";
 

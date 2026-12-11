@@ -7,7 +7,7 @@ import {
   getStreakMinMinutes,
   updateInstanceSettings,
 } from "@server/services/instance-settings";
-import { setKv } from "@server/services/kv";
+import { setKv } from "@server/services/infra/kv";
 
 describe("ajustes da instância", () => {
   test("padrão: ofensiva a partir de 30min", () => {

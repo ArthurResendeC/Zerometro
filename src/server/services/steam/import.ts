@@ -6,16 +6,16 @@ import {
   type SteamImportResult,
   steamImportSchema,
   suggestedImportStatus,
-} from "../../shared/steam";
-import { achievementSets, games, libraryEntries, userAchievementSets } from "../db/schema";
-import { SourceRateLimitedError } from "../errors";
-import { ensureSetOrNull } from "./achievements";
-import type { ServiceContext } from "./context";
-import { saveGame } from "./games";
-import { insertLibraryEntry } from "./library";
-import { getIgnoredSteamApps, setIgnoredSteamApps } from "./steam-account";
-import { requireSteamProfile, type SteamSyncDeps } from "./steam-sync";
-import type { SteamOwnedGame } from "./steam/user";
+} from "../../../shared/steam";
+import { achievementSets, games, libraryEntries, userAchievementSets } from "../../db/schema";
+import { SourceRateLimitedError } from "../../errors";
+import { ensureSetOrNull } from "../achievements";
+import type { ServiceContext } from "../infra/context";
+import { saveGame } from "../games";
+import { insertLibraryEntry } from "../library";
+import { getIgnoredSteamApps, setIgnoredSteamApps } from "./account";
+import { requireSteamProfile, type SteamSyncDeps } from "./sync";
+import type { SteamOwnedGame } from "./user";
 
 // Importar a biblioteca da Steam: os jogos da conta que ainda não estão no Zerômetro entram com o
 // tempo da Steam como tempo jogado. Separado do "Sincronizar tudo" de propósito: quem tem centenas

@@ -4,7 +4,7 @@ import { createTestDb } from "@server/db/client";
 import { IgdbError, IgdbNotConfiguredError } from "@server/errors";
 import { createFakeIgdb, createTestClock, fakeFeedGame, TEST_NOW } from "@tests/helpers/server";
 import { createFeedsService, saveFeedSnapshot } from "@server/services/feeds";
-import { getKv, setKv } from "@server/services/kv";
+import { getKv, setKv } from "@server/services/infra/kv";
 
 const HOUR = 60 * 60 * 1000;
 

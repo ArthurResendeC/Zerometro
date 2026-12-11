@@ -1,6 +1,6 @@
-import { todayIn } from "../../shared/dates";
-import type { ActivityActor } from "../../shared/domain";
-import type { Db, DbOrTx } from "../db/client";
+import { todayIn } from "../../../shared/dates";
+import type { ActivityActor } from "../../../shared/domain";
+import type { Db, DbOrTx } from "../../db/client";
 
 /** Fonte de tempo injetável: produção usa o relógio real, testes um instante fixo. */
 export interface Clock {

@@ -10,8 +10,8 @@ import {
   userAchievementSets,
 } from "@server/db/schema";
 import { createTestContext, createTestUser, fakeRaSet, fakeSteamSet } from "@tests/helpers/server";
-import type { ServiceContext } from "@server/services/context";
-import { saveSet } from "@server/services/achievement-catalog";
+import type { ServiceContext } from "@server/services/infra/context";
+import { saveSet } from "@server/services/achievements/catalog";
 import { getWallet, reconcileWallet } from "@server/services/economy";
 
 // O dono "se cadastrou" em 10/11 (meio-dia em São Paulo); o "agora" dos testes é 19/11.

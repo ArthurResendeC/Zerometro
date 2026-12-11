@@ -1,8 +1,8 @@
 import type { Env } from "../../env";
 import { AchievementSourceError, AchievementSourceNotConfiguredError } from "../../errors";
-import type { AchievementSourceApi, FetchedAchievementSet } from "../achievement-sources";
-import { createJsonClient, type FetchFn } from "../http-json";
-import { createRequestGate, type RequestGate } from "../rate-gate";
+import type { AchievementSourceApi, FetchedAchievementSet } from "../achievements/sources";
+import { createJsonClient, type FetchFn } from "../infra/http-json";
+import { createRequestGate, type RequestGate } from "../infra/rate-gate";
 
 // Steam Web API: a lista de conquistas de um app (GetSchemaForGame, precisa de chave) e a % de
 // jogadores que desbloqueou cada uma (GetGlobalAchievementPercentagesForApp). Termos: a chave

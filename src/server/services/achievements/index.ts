@@ -16,8 +16,8 @@ import {
   parseSourceGameId,
   type SetAchievementInput,
   summarizeSets,
-} from "../../shared/achievements";
-import { zonedToInstant } from "../../shared/dates";
+} from "../../../shared/achievements";
+import { zonedToInstant } from "../../../shared/dates";
 import {
   type AchievementSet,
   achievementSets,
@@ -25,16 +25,16 @@ import {
   achievements,
   games,
   userAchievementSets,
-} from "../db/schema";
-import { AppError, ConflictError, NotFoundError, ValidationError } from "../errors";
-import type { AchievementCatalog } from "./achievement-catalog";
-import { logActivity } from "./activity";
-import type { ServiceContext, UserScope } from "./context";
-import { syncGameFromIgdb } from "./games";
-import type { IgdbApi } from "./igdb";
-import { getLibraryItem } from "./library";
-import { findRaConsole, raConsolesFor } from "../../shared/ra-consoles";
-import { matchRaGames } from "./retroachievements/match";
+} from "../../db/schema";
+import { AppError, ConflictError, NotFoundError, ValidationError } from "../../errors";
+import type { AchievementCatalog } from "./catalog";
+import { logActivity } from "../activity";
+import type { ServiceContext, UserScope } from "../infra/context";
+import { syncGameFromIgdb } from "../games";
+import type { IgdbApi } from "../igdb";
+import { getLibraryItem } from "../library";
+import { findRaConsole, raConsolesFor } from "../../../shared/ra-consoles";
+import { matchRaGames } from "../retroachievements/match";
 
 // Conquistas de um jogo na biblioteca: quais listas (Steam, RA) ele segue e o que o usuário já
 // desbloqueou. As listas são da fonte e só leitura; o usuário só liga, desliga e marca.

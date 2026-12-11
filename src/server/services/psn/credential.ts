@@ -2,8 +2,8 @@ import type { PsnCredentialStatus } from "../../../shared/psn";
 import type { DbOrTx } from "../../db/client";
 import { AchievementSourceError, AppError, PsnCredentialError } from "../../errors";
 import type { SecretBox } from "../../secret-box";
-import type { FetchFn } from "../http-json";
-import { deleteKv, getKv, setKv } from "../kv";
+import type { FetchFn } from "../infra/http-json";
+import { deleteKv, getKv, setKv } from "../infra/kv";
 
 // A credencial da PSN do servidor: o admin cola o NPSSO de uma conta da PSN dedicada ao Zerômetro
 // (o cookie de https://ca.account.sony.com/api/v1/ssocookie) e o servidor troca por tokens. Essa

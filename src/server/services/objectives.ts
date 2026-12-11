@@ -11,7 +11,7 @@ import type { DbOrTx } from "../db/client";
 import { objectives } from "../db/schema";
 import { NotFoundError, ValidationError } from "../errors";
 import { logActivity } from "./activity";
-import type { ServiceContext, UserScope } from "./context";
+import type { ServiceContext, UserScope } from "./infra/context";
 import { getLibraryItem } from "./library";
 
 // Objetivos de um jogo: checkbox (alvo 1) ou contador. Concluir todos sugere marcar o 100%,

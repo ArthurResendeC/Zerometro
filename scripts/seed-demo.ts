@@ -26,8 +26,8 @@ import {
 } from "../src/server/db/schema";
 import { presetWeights, type RatingPreset } from "../src/shared/rating-criteria";
 import { BLEND_WEIGHT, computeRating, type RatingScores } from "../src/shared/ratings";
-import type { FetchedAchievementSet } from "../src/server/services/achievement-sources";
-import { saveSet } from "../src/server/services/achievement-catalog";
+import type { FetchedAchievementSet } from "../src/server/services/achievements/sources";
+import { saveSet } from "../src/server/services/achievements/catalog";
 import {
   addDays,
   DEFAULT_TIME_ZONE,

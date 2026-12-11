@@ -7,10 +7,10 @@ import {
 import { soundPackName } from "../../shared/items";
 import { ItemNotOwnedError, NotFoundError } from "../errors";
 import { logActivity } from "./activity";
-import type { ServiceContext, UserScope } from "./context";
+import type { ServiceContext, UserScope } from "./infra/context";
 import { ownsItem } from "./items";
 import { canUseTheme, getTheme } from "./themes";
-import { getKv, setKv } from "./kv";
+import { getKv, setKv } from "./infra/kv";
 
 const settingsKey = (userId: string) => `settings:${userId}`;
 

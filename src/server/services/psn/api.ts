@@ -4,9 +4,9 @@ import {
   NotFoundError,
   PsnProfilePrivateError,
 } from "../../errors";
-import type { FetchedAchievementSet, PsnTrophySource } from "../achievement-sources";
-import type { FetchFn } from "../http-json";
-import { createRequestGate, parseRetryAfter, type RequestGate } from "../rate-gate";
+import type { FetchedAchievementSet, PsnTrophySource } from "../achievements/sources";
+import type { FetchFn } from "../infra/http-json";
+import { createRequestGate, parseRetryAfter, type RequestGate } from "../infra/rate-gate";
 import type { PsnCredential } from "./credential";
 import {
   type PsnEarnedTrophy,
@@ -17,7 +17,7 @@ import {
 } from "./map";
 
 // As chamadas à PSN que o Zerômetro usa, com a credencial do servidor (`credential.ts`). Todas
-// passam pela mesma fila e pelo mesmo disjuntor (`rate-gate.ts`): o limite da Sony não é
+// passam pela mesma fila e pelo mesmo disjuntor (`infra/rate-gate.ts`): o limite da Sony não é
 // documentado (179 listas seguidas passaram num teste), então vai sem pressa e para tudo no 429.
 
 const API_BASE = "https://m.np.playstation.com/api/";

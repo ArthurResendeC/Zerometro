@@ -1,30 +1,30 @@
 import { and, eq, inArray, like, ne } from "drizzle-orm";
-import { MAX_ACTIVE_THEMES, THEME_CREATE_FEE } from "../../shared/economy";
-import { normalizeHex } from "../../shared/theme-css";
-import { deriveColors } from "../../shared/theme-derive";
-import type { DerivedThemeData, ThemeEditor } from "../../shared/theme-data";
+import { MAX_ACTIVE_THEMES, THEME_CREATE_FEE } from "../../../shared/economy";
+import { normalizeHex } from "../../../shared/theme-css";
+import { deriveColors } from "../../../shared/theme-derive";
+import type { DerivedThemeData, ThemeEditor } from "../../../shared/theme-data";
 import {
   type CreateThemeInput,
   createThemeSchema,
   type UpdateThemeInput,
   userThemePriceProblem,
-} from "../../shared/theme-schema";
-import { colorFields } from "../../shared/theme-tokens";
-import { officialThemeIds, officialThemes, type ThemeId } from "../../shared/themes";
-import type { DbOrTx } from "../db/client";
-import { coinLedger, themeSales, themes, userItems } from "../db/schema";
+} from "../../../shared/theme-schema";
+import { colorFields } from "../../../shared/theme-tokens";
+import { officialThemeIds, officialThemes, type ThemeId } from "../../../shared/themes";
+import type { DbOrTx } from "../../db/client";
+import { coinLedger, themeSales, themes, userItems } from "../../db/schema";
 import {
   ConflictError,
   InsufficientCoinsError,
   ItemNotOwnedError,
   NotFoundError,
   ValidationError,
-} from "../errors";
-import { logActivity } from "./activity";
-import type { ServiceContext } from "./context";
-import { reconcileWallet } from "./economy";
-import { grantItemIn, ownedIds } from "./items";
-import { balanceOf } from "./shop";
+} from "../../errors";
+import { logActivity } from "../activity";
+import type { ServiceContext } from "../infra/context";
+import { reconcileWallet } from "../economy";
+import { grantItemIn, ownedIds } from "../items";
+import { balanceOf } from "../shop";
 import {
   assertReadable,
   type EffectiveTheme,
@@ -33,7 +33,7 @@ import {
   resolveDerived,
   themeRow,
   toSummary,
-} from "./themes";
+} from ".";
 
 // Temas derivados: os dos perfis (com taxa para criar e repasse nas vendas) e os da casa (do
 // admin, sem dono). Todo derivado vem de um oficial (a base): herda forma, fontes e efeitos e muda

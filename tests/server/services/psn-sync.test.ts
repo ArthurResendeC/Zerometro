@@ -9,7 +9,7 @@ import {
   TEST_NOW,
 } from "@tests/helpers/server";
 import { listGameAchievements } from "@server/services/achievements";
-import type { ServiceContext } from "@server/services/context";
+import type { ServiceContext } from "@server/services/infra/context";
 import {
   addToLibrary,
   getLibraryItem,
@@ -21,9 +21,9 @@ import {
   getPsnSyncState,
   linkPsnProfile,
   unlinkPsnProfile,
-} from "@server/services/psn-account";
-import { importPsnGames, previewPsnImport } from "@server/services/psn-import";
-import { type PsnSyncDeps, runPsnSync, runPsnSyncJob, syncPsn } from "@server/services/psn-sync";
+} from "@server/services/psn/account";
+import { importPsnGames, previewPsnImport } from "@server/services/psn/import";
+import { type PsnSyncDeps, runPsnSync, runPsnSyncJob, syncPsn } from "@server/services/psn/sync";
 import {
   createTestPsn,
   type FakePsnAccount,

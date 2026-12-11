@@ -12,7 +12,7 @@ import {
   fakeSteamSet,
   TEST_NOW,
 } from "@tests/helpers/server";
-import { SET_TTL_MS } from "@server/services/achievement-catalog";
+import { SET_TTL_MS } from "@server/services/achievements/catalog";
 
 const DAY = 24 * 60 * 60 * 1000;
 

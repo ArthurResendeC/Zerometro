@@ -8,7 +8,7 @@ import {
   TEST_TODAY,
 } from "@tests/helpers/server";
 import { markCompleted } from "@server/services/completions";
-import type { ServiceContext } from "@server/services/context";
+import type { ServiceContext } from "@server/services/infra/context";
 import { addToLibrary, updateLibraryEntry } from "@server/services/library";
 import { getProfile } from "@server/services/profile";
 import { logSession } from "@server/services/sessions";

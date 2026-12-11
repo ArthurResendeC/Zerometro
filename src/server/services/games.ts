@@ -18,7 +18,7 @@ import type { IgdbApi } from "./igdb";
 
 /**
  * Sobe quando `saveGame` passar a gravar algo novo do IGDB: o backfill busca de novo os jogos
- * gravados com uma versão menor (ver igdb-backfill-job.ts).
+ * gravados com uma versão menor (ver igdb/backfill-job.ts).
  */
 export const IGDB_META_VERSION = 2;
 

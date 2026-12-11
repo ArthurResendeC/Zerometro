@@ -2,9 +2,9 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { gameStatusSchema } from "../../../shared/domain";
 import { psnOnlineIdSchema, type PsnSyncRun } from "../../../shared/psn";
-import { linkPsnProfile } from "../../services/psn-account";
-import { importPsnGames, previewPsnImport } from "../../services/psn-import";
-import { getPsnSyncRun, startPsnSync, waitForPsnSync } from "../../services/psn-sync";
+import { linkPsnProfile } from "../../services/psn/account";
+import { importPsnGames, previewPsnImport } from "../../services/psn/import";
+import { getPsnSyncRun, startPsnSync, waitForPsnSync } from "../../services/psn/sync";
 import { minutesToHours, readOnly, run, SYNC_WAIT_MS, type ToolContext, write } from "../lib";
 
 export function registerPsnTools(

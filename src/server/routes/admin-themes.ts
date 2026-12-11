@@ -17,7 +17,7 @@ import {
   setThemeHidden,
   unpublishTheme,
   updateTheme,
-} from "../services/theme-creation";
+} from "../services/themes/creation";
 import {
   getOfficialEditor,
   listAllThemes,

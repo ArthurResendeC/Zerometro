@@ -16,8 +16,8 @@ import {
   shiftRecap,
 } from "../../shared/recap";
 import type { Records } from "../../shared/stats";
-import { listAccountPlaytimes } from "./account-playtimes";
-import type { UserScope } from "./context";
+import { listAccountPlaytimes } from "./playtime/totals";
+import type { UserScope } from "./infra/context";
 import {
   closedSessions,
   finishedInPeriod,

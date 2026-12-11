@@ -8,7 +8,7 @@ import {
   rateGut,
   TEST_TODAY,
 } from "@tests/helpers/server";
-import type { ServiceContext } from "@server/services/context";
+import type { ServiceContext } from "@server/services/infra/context";
 import {
   resolveLibraryGame,
   addToLibrary,

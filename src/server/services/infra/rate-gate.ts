@@ -1,4 +1,4 @@
-import { SourceRateLimitedError } from "../errors";
+import { SourceRateLimitedError } from "../../errors";
 import { createThrottle } from "./throttle";
 
 // Porteiro de uma API externa: o intervalo mínimo entre chamadas (uma fila só para todos os

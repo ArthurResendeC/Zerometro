@@ -7,7 +7,7 @@ import {
   sortProfileRows,
 } from "../../shared/profile";
 import { companies, gameCompanies, gameSeries, series } from "../db/schema";
-import type { UserScope } from "./context";
+import type { UserScope } from "./infra/context";
 import { listLibrary } from "./library";
 import { getPersonality, type PersonalityOptions } from "./personality";
 import { getCriteriaAverages } from "./ratings";

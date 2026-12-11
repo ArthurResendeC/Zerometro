@@ -5,19 +5,14 @@ import {
   type PsnImportPreview,
   type PsnImportResult,
   psnImportSchema,
-} from "../../shared/psn";
-import { games, libraryEntries } from "../db/schema";
-import type { ServiceContext } from "./context";
-import { saveGame } from "./games";
-import { insertLibraryEntry } from "./library";
-import { getIgnoredPsnConcepts, getTitleSets, setIgnoredPsnConcepts } from "./psn-account";
-import { type PsnAccount, type PsnSyncDeps, readPsnAccount, requirePsnProfile } from "./psn-sync";
-import {
-  normalizeName,
-  type PsnConceptGame,
-  type PsnTrophyTitle,
-  suggestedStatus,
-} from "./psn/map";
+} from "../../../shared/psn";
+import { games, libraryEntries } from "../../db/schema";
+import type { ServiceContext } from "../infra/context";
+import { saveGame } from "../games";
+import { insertLibraryEntry } from "../library";
+import { getIgnoredPsnConcepts, getTitleSets, setIgnoredPsnConcepts } from "./account";
+import { type PsnAccount, type PsnSyncDeps, readPsnAccount, requirePsnProfile } from "./sync";
+import { normalizeName, type PsnConceptGame, type PsnTrophyTitle, suggestedStatus } from "./map";
 
 // Importar os jogos da PSN: os da conta que ainda não estão no Zerômetro entram com o tempo da
 // PSN como "antes" (o jogado daqui em diante vira sessão). Quem joga há anos escolhe o que entra;

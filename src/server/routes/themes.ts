@@ -16,9 +16,9 @@ import {
   publishTheme,
   unpublishTheme,
   updateTheme,
-} from "../services/theme-creation";
+} from "../services/themes/creation";
 import { isThemeOnDisplay } from "../services/group";
-import { acknowledgeSales, pendingSales } from "../services/theme-sales";
+import { acknowledgeSales, pendingSales } from "../services/themes/sales";
 import { getThemeCss, getVisibleTheme, listThemes } from "../services/themes";
 
 const ackSchema = z.object({ ids: z.array(z.number().int().positive()).max(100) });

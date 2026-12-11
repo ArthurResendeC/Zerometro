@@ -36,10 +36,10 @@ import {
   userAchievementSets,
 } from "../db/schema";
 import { AmbiguousGameError, ConflictError, NotFoundError, ValidationError } from "../errors";
-import { listAccountPlaytimes, seedAccountTotal } from "./account-playtimes";
+import { listAccountPlaytimes, seedAccountTotal } from "./playtime/totals";
 import { logActivity } from "./activity";
 import type { DbOrTx } from "../db/client";
-import type { ServiceContext, UserScope } from "./context";
+import type { ServiceContext, UserScope } from "./infra/context";
 import { ensureGame } from "./games";
 import type { IgdbApi } from "./igdb";
 

@@ -3,8 +3,8 @@
 // Com um perfil da Steam (URL ou SteamID64), também testa a sincronização: perfil, horas do
 // Celeste e conquistas desbloqueadas.
 import { env } from "../src/server/env";
-import type { FetchedAchievementSet } from "../src/server/services/achievement-sources";
-import { createJsonClient } from "../src/server/services/http-json";
+import type { FetchedAchievementSet } from "../src/server/services/achievements/sources";
+import { createJsonClient } from "../src/server/services/infra/http-json";
 import { createRetroAchievementsFromEnv } from "../src/server/services/retroachievements";
 import { RA_CONSOLES } from "../src/shared/ra-consoles";
 import { createSteamFromEnv } from "../src/server/services/steam";

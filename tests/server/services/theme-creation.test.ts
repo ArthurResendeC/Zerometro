@@ -4,7 +4,7 @@ import { MAX_ACTIVE_THEMES, THEME_CREATE_FEE } from "@shared/economy";
 import { soundNames, type SoundPack } from "@shared/sounds";
 import { coinLedger, themeSales, user } from "@server/db/schema";
 import { createTestContext, createTestUser } from "@tests/helpers/server";
-import type { ServiceContext } from "@server/services/context";
+import type { ServiceContext } from "@server/services/infra/context";
 import { getWallet, reconcileWallet } from "@server/services/economy";
 import { grantItem, ownsItem } from "@server/services/items";
 import { updateSettings } from "@server/services/settings";
@@ -18,8 +18,8 @@ import {
   setThemeHidden,
   unpublishTheme,
   updateTheme,
-} from "@server/services/theme-creation";
-import { acknowledgeSales, pendingSales } from "@server/services/theme-sales";
+} from "@server/services/themes/creation";
+import { acknowledgeSales, pendingSales } from "@server/services/themes/sales";
 import { getTheme, getThemeCss, listThemes, updateOfficialTheme } from "@server/services/themes";
 
 /** Dá moedas (lançamento "grant", que o recálculo da carteira não toca). */

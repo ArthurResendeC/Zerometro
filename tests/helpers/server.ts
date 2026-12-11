@@ -9,7 +9,7 @@ import { createRootRoutes } from "@server/mcp/routes";
 import { createAuth, OWNER_ID, SESSION_COOKIE } from "@server/auth";
 import { user } from "@server/db/schema";
 import { createTestDb, type Db } from "@server/db/client";
-import type { Clock, ServiceContext } from "@server/services/context";
+import type { Clock, ServiceContext } from "@server/services/infra/context";
 import { createFeedsService } from "@server/services/feeds";
 import { createGamePagesService } from "@server/services/game-pages";
 import type { IgdbApi } from "@server/services/igdb";
@@ -17,9 +17,9 @@ import type {
   AchievementSourceApi,
   FetchedAchievementSet,
   PsnTrophySource,
-} from "@server/services/achievement-sources";
+} from "@server/services/achievements/sources";
 import { createServerPsn, type PsnApi } from "@server/services/psn";
-import { createAchievementCatalog } from "@server/services/achievement-catalog";
+import { createAchievementCatalog } from "@server/services/achievements/catalog";
 import type { RaGameListEntry, RetroAchievementsApi } from "@server/services/retroachievements";
 import type { SteamOwnedGame, SteamUnlock, SteamUserApi } from "@server/services/steam/user";
 import { NotFoundError, SourceRateLimitedError, SteamProfilePrivateError } from "@server/errors";

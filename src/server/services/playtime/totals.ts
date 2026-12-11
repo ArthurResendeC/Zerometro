@@ -1,11 +1,11 @@
 import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
-import { type AccountSource, sessionAccount } from "../../shared/domain";
-import type { DbOrTx } from "../db/client";
-import { accountPlaytimes, playSessions } from "../db/schema";
-import type { ServiceContext } from "./context";
+import { type AccountSource, sessionAccount } from "../../../shared/domain";
+import type { DbOrTx } from "../../db/client";
+import { accountPlaytimes, playSessions } from "../../db/schema";
+import type { ServiceContext } from "../infra/context";
 
 // O tempo de cada jogo nas contas ligadas (`account_playtimes`): ler, com o "antes" de cada conta,
-// e gravar o total visto. Transformar a diferença em sessões fica em `account-playtime.ts`.
+// e gravar o total visto. Transformar a diferença em sessões fica em `sessions.ts`.
 
 export const accountRow = (ctx: { userId: string }, source: AccountSource, gameId: number) =>
   and(

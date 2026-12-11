@@ -1,13 +1,13 @@
 import { and, desc, eq, isNotNull, isNull, notInArray, sql } from "drizzle-orm";
-import { addDays, todayIn } from "../../shared/dates";
-import { type AccountSource, accountSources, sessionAccount } from "../../shared/domain";
-import { MAX_MINUTES_PER_DAY, nextDayMinutes, sessionDays } from "../../shared/sessions";
-import type { DbOrTx } from "../db/client";
-import { accountPlaytimes, games, libraryEntries, playSessions } from "../db/schema";
-import type { ServiceContext } from "./context";
-import { accountRow } from "./account-playtimes";
-import { applySessionToEntry, minutesOnDay } from "./sessions";
-import { placeSteamChunk } from "./steam-session-chunks";
+import { addDays, todayIn } from "../../../shared/dates";
+import { type AccountSource, accountSources, sessionAccount } from "../../../shared/domain";
+import { MAX_MINUTES_PER_DAY, nextDayMinutes, sessionDays } from "../../../shared/sessions";
+import type { DbOrTx } from "../../db/client";
+import { accountPlaytimes, games, libraryEntries, playSessions } from "../../db/schema";
+import type { ServiceContext } from "../infra/context";
+import { accountRow } from "./totals";
+import { applySessionToEntry, minutesOnDay } from "../sessions";
+import { placeSteamChunk } from "../steam/session-chunks";
 
 // Horas das contas ligadas (Steam, PlayStation) viram sessões. A conta só manda o total de cada
 // jogo (sem histórico por dia), então o que já estava lá na primeira sincronização fica como "antes
@@ -22,7 +22,7 @@ import { placeSteamChunk } from "./steam-session-chunks";
 // - o timer e os registros manuais do jogo desde a base, na plataforma da conta
 //   (`sessionAccount`), são descontados (são mais precisos);
 // - sincronizações seguidas viram uma sessão só, com início e fim aproximados (regras em
-//   `steam-session-chunks.ts`);
+//   `steam/session-chunks.ts`);
 // - base antiga (mais de 3h: servidor fora do ar) ou sem espaço no dia: a sessão vai para o dia
 //   em que jogou por último (se a conta mandar e for depois da base) ou para hoje, sem horário, e
 //   o que não couber em 24h volta para os dias anteriores, até o dia da base.

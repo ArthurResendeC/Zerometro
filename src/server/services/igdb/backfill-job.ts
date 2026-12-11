@@ -1,7 +1,7 @@
-import type { Db } from "../db/client";
-import { IgdbNotConfiguredError } from "../errors";
-import { markMetaChecked, saveGame, staleMetaIgdbIds } from "./games";
-import type { IgdbApi } from "./igdb";
+import type { Db } from "../../db/client";
+import { IgdbNotConfiguredError } from "../../errors";
+import { markMetaChecked, saveGame, staleMetaIgdbIds } from "../games";
+import type { IgdbApi } from ".";
 
 // Backfill dos metadados do IGDB: quando `saveGame` passa a gravar algo novo (temas, empresas,
 // séries…), os jogos já no cache são buscados de novo, em lotes, uma vez depois do boot.

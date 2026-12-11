@@ -1,9 +1,9 @@
 import type { IgdbGamePage } from "../../shared/game-page";
 import type { Db } from "../db/client";
 import { IgdbNotConfiguredError, NotFoundError } from "../errors";
-import type { Clock } from "./context";
+import type { Clock } from "./infra/context";
 import type { IgdbApi } from "./igdb";
-import { type Cached, createKvCache, writeCached } from "./kv-cache";
+import { type Cached, createKvCache, writeCached } from "./infra/kv-cache";
 
 // Dados do IGDB da página de cada jogo, guardados no `kv` por 1 dia (iguais para todos os
 // usuários). A tabela `games` continua sendo só o cache dos jogos da biblioteca.

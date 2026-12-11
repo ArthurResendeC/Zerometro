@@ -16,7 +16,7 @@ import type {
   TopGame,
   WeekStats,
 } from "../../shared/stats";
-import type { UserScope } from "./context";
+import type { UserScope } from "./infra/context";
 import { completions, games, libraryEntries, playSessionDays, playSessions } from "../db/schema";
 import { listLibrary } from "./library";
 import { getStreakMinMinutes } from "./instance-settings";

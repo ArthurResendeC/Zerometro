@@ -11,7 +11,7 @@ import {
 import { coinLedger, themeSales, user } from "../db/schema";
 import type { DbOrTx } from "../db/client";
 import { ConflictError, InsufficientCoinsError, ItemNotOwnedError, NotFoundError } from "../errors";
-import type { ServiceContext, UserScope } from "./context";
+import type { ServiceContext, UserScope } from "./infra/context";
 import { creatorShare } from "../../shared/economy";
 import { reconcileWallet } from "./economy";
 import { grantItemIn, ownedIds } from "./items";
