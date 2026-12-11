@@ -1,9 +1,9 @@
 import { type Feed, type FeedGame, type FeedKey, feedKeys } from "../../shared/feeds";
 import type { Db } from "../db/client";
 import { IgdbNotConfiguredError } from "../errors";
-import type { Clock } from "./context";
+import type { Clock } from "./infra/context";
 import type { IgdbApi } from "./igdb";
-import { createKvCache, writeCached } from "./kv-cache";
+import { createKvCache, writeCached } from "./infra/kv-cache";
 
 // Listas do IGDB na tela inicial. Iguais para todos os usuários, guardadas no `kv` como
 // `feed:<key>` e atualizadas no máximo 1x por dia. A home nunca espera o IGDB se já houver

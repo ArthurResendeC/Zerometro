@@ -25,7 +25,7 @@ import type { DbOrTx } from "../db/client";
 import { completions, games, libraryEntries, type Rating, ratings } from "../db/schema";
 import { NotFoundError, ValidationError } from "../errors";
 import { logActivity } from "./activity";
-import type { ServiceContext, UserScope } from "./context";
+import type { ServiceContext, UserScope } from "./infra/context";
 import { getLibraryItem } from "./library";
 import { getSettings } from "./settings";
 

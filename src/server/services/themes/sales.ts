@@ -1,8 +1,8 @@
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
-import type { ThemeSaleNotice } from "../../shared/theme-data";
-import { themeSales, user } from "../db/schema";
-import type { ServiceContext } from "./context";
-import { getTheme } from "./themes";
+import type { ThemeSaleNotice } from "../../../shared/theme-data";
+import { themeSales, user } from "../../db/schema";
+import type { ServiceContext } from "../infra/context";
+import { getTheme } from ".";
 
 // Avisos de venda ao criador: cada venda de um tema dele fica pendente até ele ver (o toast).
 

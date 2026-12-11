@@ -1,7 +1,7 @@
 import type { Env } from "../../env";
 import { AchievementSourceNotConfiguredError } from "../../errors";
-import type { AchievementSourceApi, FetchedAchievementSet } from "../achievement-sources";
-import { createJsonClient, type FetchFn } from "../http-json";
+import type { AchievementSourceApi, FetchedAchievementSet } from "../achievements/sources";
+import { createJsonClient, type FetchFn } from "../infra/http-json";
 
 // API do RetroAchievements: a lista de conquistas de um jogo (API_GetGameExtended) e os jogos
 // de um console que têm conquistas (API_GetGameList, para achar o jogo pelo nome). Só

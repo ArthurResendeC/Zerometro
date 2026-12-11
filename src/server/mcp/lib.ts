@@ -16,8 +16,8 @@ import { formatBrl } from "../../shared/money";
 import { type LogSessionResult } from "../../shared/sessions";
 import type { AppDeps } from "../app";
 import { AppError, TimerActiveError } from "../errors";
-import { createContext, type ServiceContext } from "../services/context";
-import { getPsnProfile, getPsnSyncState } from "../services/psn-account";
+import { createContext, type ServiceContext } from "../services/infra/context";
+import { getPsnProfile, getPsnSyncState } from "../services/psn/account";
 
 export type McpDeps = Pick<
   AppDeps,

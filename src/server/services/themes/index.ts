@@ -1,16 +1,16 @@
 import { createHash } from "node:crypto";
 import { asc, eq, inArray, isNotNull } from "drizzle-orm";
-import type { SoundPackId } from "../../shared/items";
-import type { SoundPack } from "../../shared/sounds";
-import type { ColorTokens } from "../../shared/theme-colors";
+import type { SoundPackId } from "../../../shared/items";
+import type { SoundPack } from "../../../shared/sounds";
+import type { ColorTokens } from "../../../shared/theme-colors";
 import {
   contrastProblems,
   MIN_TEXT_CONTRAST,
   officialContrastExemptions,
-} from "../../shared/theme-contrast";
-import { normalizeHex, renderThemeCss } from "../../shared/theme-css";
-import type { OfficialThemePatch } from "../../shared/theme-schema";
-import { colorFields } from "../../shared/theme-tokens";
+} from "../../../shared/theme-contrast";
+import { normalizeHex, renderThemeCss } from "../../../shared/theme-css";
+import type { OfficialThemePatch } from "../../../shared/theme-schema";
+import { colorFields } from "../../../shared/theme-tokens";
 import type {
   DerivedThemeData,
   OfficialThemeOverrides,
@@ -18,7 +18,7 @@ import type {
   ThemeEditor,
   ThemeKind,
   ThemeStatus,
-} from "../../shared/theme-data";
+} from "../../../shared/theme-data";
 import {
   inSeason,
   type OfficialThemeId,
@@ -29,14 +29,14 @@ import {
   type ThemeMode,
   type ThemeSummary,
   type ThemeTier,
-} from "../../shared/themes";
-import type { GroupMemberTheme } from "../../shared/group";
-import type { DbOrTx } from "../db/client";
-import { themes, user } from "../db/schema";
-import { ConflictError, NotFoundError, ValidationError } from "../errors";
-import { logActivity } from "./activity";
-import type { ServiceContext, UserScope } from "./context";
-import { ownedIds } from "./items";
+} from "../../../shared/themes";
+import type { GroupMemberTheme } from "../../../shared/group";
+import type { DbOrTx } from "../../db/client";
+import { themes, user } from "../../db/schema";
+import { ConflictError, NotFoundError, ValidationError } from "../../errors";
+import { logActivity } from "../activity";
+import type { ServiceContext, UserScope } from "../infra/context";
+import { ownedIds } from "../items";
 
 // Catálogo de temas: o que vale para cada um (seed + edições do admin, ou o conteúdo do derivado)
 // e o CSS de cores, montado aqui a partir dos dados validados (src/shared/theme-css.ts).

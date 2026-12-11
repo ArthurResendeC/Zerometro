@@ -15,7 +15,7 @@ import type { DbOrTx } from "../db/client";
 import { games, libraryEntries, playSessionDays, playSessions } from "../db/schema";
 import { NotFoundError, ValidationError } from "../errors";
 import { logActivity } from "./activity";
-import type { ServiceContext, UserScope } from "./context";
+import type { ServiceContext, UserScope } from "./infra/context";
 import { currentStreak } from "./stats";
 
 /** Registrar uma sessão desses status indica que voltei a jogar. */

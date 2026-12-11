@@ -9,7 +9,7 @@ import {
 } from "../../shared/forecast";
 import { playSessionDays } from "../db/schema";
 import { ValidationError } from "../errors";
-import type { UserScope } from "./context";
+import type { UserScope } from "./infra/context";
 import { listLibrary } from "./library";
 import { firstPlayedOn } from "./stats";
 

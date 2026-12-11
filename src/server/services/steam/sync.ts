@@ -1,5 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { type LibraryItem, syncedPlaytime } from "../../shared/library";
+import { type LibraryItem, syncedPlaytime } from "../../../shared/library";
 import {
   STEAM_AUTO_SYNC_INTERVAL_MS,
   type SteamAutoSync,
@@ -7,25 +7,25 @@ import {
   type SteamLibrarySync,
   type SteamLibrarySyncRun,
   type SteamProfile,
-} from "../../shared/steam";
-import type { AchievementSet } from "../db/schema";
-import { achievementUnlocks, achievements, userAchievementSets } from "../db/schema";
+} from "../../../shared/steam";
+import type { AchievementSet } from "../../db/schema";
+import { achievementUnlocks, achievements, userAchievementSets } from "../../db/schema";
 import {
   AppError,
   SourceRateLimitedError,
   SteamNotLinkedError,
   SteamProfilePrivateError,
-} from "../errors";
-import type { AchievementCatalog } from "./achievement-catalog";
-import { ensureSetOrNull, linkedSets, steamAppIdOf } from "./achievements";
-import { logActivity } from "./activity";
-import type { ServiceContext } from "./context";
-import type { IgdbApi } from "./igdb";
-import { getLibraryItem, listLibrary } from "./library";
-import { getAutoSyncState, getSteamProfile, setAutoSyncState } from "./steam-account";
-import { countAccountPlaytime } from "./account-playtime";
-import { markAccountSynced, recordAccountTotal } from "./account-playtimes";
-import type { SteamOwnedGame, SteamUserApi } from "./steam/user";
+} from "../../errors";
+import type { AchievementCatalog } from "../achievements/catalog";
+import { ensureSetOrNull, linkedSets, steamAppIdOf } from "../achievements";
+import { logActivity } from "../activity";
+import type { ServiceContext } from "../infra/context";
+import type { IgdbApi } from "../igdb";
+import { getLibraryItem, listLibrary } from "../library";
+import { getAutoSyncState, getSteamProfile, setAutoSyncState } from "./account";
+import { countAccountPlaytime } from "../playtime/sessions";
+import { markAccountSynced, recordAccountTotal } from "../playtime/totals";
+import type { SteamOwnedGame, SteamUserApi } from "./user";
 
 /** As sessões da Steam foram jogadas no PC (o Steam Deck também é PC). */
 const STEAM_PLATFORM = "PC";
@@ -33,13 +33,13 @@ const STEAM_PLATFORM = "PC";
 // Sincronização com a conta Steam: traz as conquistas desbloqueadas (com a data real) e o tempo
 // total de cada jogo. Só adiciona desbloqueios, nunca desmarca os manuais. O tempo da Steam fica
 // guardado à parte; ele só vale como "tempo jogado" se o jogo usar a Steam como fonte, e aí o
-// que foi jogado desde a última sincronização vira sessão (ver `account-playtime.ts`).
+// que foi jogado desde a última sincronização vira sessão (ver `playtime/sessions.ts`).
 //
 // Manual: o botão no jogo (na hora) ou "Sincronizar tudo" (em segundo plano, ver
 // `startSteamLibrarySync`). Automática (ao abrir o app e o job do servidor): no máximo a cada
 // STEAM_AUTO_SYNC_INTERVAL_MS e incremental, só nos jogos que mudaram.
 //
-// Limite da Steam: as chamadas passam pela fila da chave (`rate-gate.ts`). Se a Steam pedir pausa,
+// Limite da Steam: as chamadas passam pela fila da chave (`infra/rate-gate.ts`). Se a Steam pedir pausa,
 // a rodada para na hora (SourceRateLimitedError) em vez de seguir tentando jogo a jogo.
 
 /** Erros que valem para todos os jogos: não adianta continuar a rodada. */

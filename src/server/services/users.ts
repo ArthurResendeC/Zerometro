@@ -22,7 +22,7 @@ import type { Db, DbOrTx } from "../db/client";
 import { invites, playSessions, sessionLastDay, user, type User } from "../db/schema";
 import { AppError, ConflictError, NotFoundError } from "../errors";
 import { logActivity } from "./activity";
-import type { ServiceContext } from "./context";
+import type { ServiceContext } from "./infra/context";
 
 const INVITE_TTL_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;

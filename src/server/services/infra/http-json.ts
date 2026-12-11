@@ -1,8 +1,8 @@
-import { AchievementSourceError, AppError } from "../errors";
+import { AchievementSourceError, AppError } from "../../errors";
 import { createRequestGate, parseRetryAfter, type RequestGate } from "./rate-gate";
 
 // GET de JSON para APIs públicas com chave na URL (Steam, RetroAchievements): intervalo mínimo
-// entre chamadas, timeout e o 429 tratado com calma (ver `rate-gate.ts`). As mensagens de erro
+// entre chamadas, timeout e o 429 tratado com calma (ver `infra/rate-gate.ts`). As mensagens de erro
 // citam só o caminho, nunca a URL completa, para a chave não ir parar em logs.
 
 export type FetchFn = (input: string | URL, init?: RequestInit) => Promise<Response>;

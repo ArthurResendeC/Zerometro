@@ -14,7 +14,7 @@ import {
   fakeSteamSet,
   TEST_NOW,
 } from "@tests/helpers/server";
-import type { AchievementCatalog } from "@server/services/achievement-catalog";
+import type { AchievementCatalog } from "@server/services/achievements/catalog";
 import {
   findSetCandidates,
   linkSet,
@@ -25,7 +25,7 @@ import {
   unlinkSet,
 } from "@server/services/achievements";
 import { markCompleted } from "@server/services/completions";
-import type { ServiceContext } from "@server/services/context";
+import type { ServiceContext } from "@server/services/infra/context";
 import {
   addToLibrary,
   getLibraryItem,

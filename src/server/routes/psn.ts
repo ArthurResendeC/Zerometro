@@ -4,15 +4,15 @@ import type { AppDeps } from "../app";
 import { createRouter, webContext } from "../lib/hono";
 import { validate } from "../lib/validate";
 import { logActivity } from "../services/activity";
-import type { ServiceContext } from "../services/context";
+import type { ServiceContext } from "../services/infra/context";
 import {
   getPsnProfile,
   getPsnSyncState,
   linkPsnProfile,
   unlinkPsnProfile,
-} from "../services/psn-account";
-import { importPsnGames, previewPsnImport } from "../services/psn-import";
-import { getPsnSyncRun, startPsnSync } from "../services/psn-sync";
+} from "../services/psn/account";
+import { importPsnGames, previewPsnImport } from "../services/psn/import";
+import { getPsnSyncRun, startPsnSync } from "../services/psn/sync";
 import { requireAdmin } from "./auth";
 
 /** O PSN ID de quem usa o app: ligar, sincronizar (em segundo plano) e importar. */

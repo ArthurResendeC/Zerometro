@@ -98,7 +98,7 @@ export class AchievementSourceError extends AppError {
 
 /**
  * A fonte (Steam, RetroAchievements) recusou por excesso de chamadas: a instância para de chamar
- * até `until`, para todos os perfis (ver `rate-gate.ts`).
+ * até `until`, para todos os perfis (ver `infra/rate-gate.ts`).
  */
 export class SourceRateLimitedError extends AppError {
   constructor(

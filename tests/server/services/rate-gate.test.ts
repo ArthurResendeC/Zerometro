@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { SourceRateLimitedError } from "@server/errors";
-import { createRequestGate, parseRetryAfter } from "@server/services/rate-gate";
+import { createRequestGate, parseRetryAfter } from "@server/services/infra/rate-gate";
 
 const MIN = 60_000;
 

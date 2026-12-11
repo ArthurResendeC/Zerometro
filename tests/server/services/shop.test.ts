@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { coinLedger, games, playSessions, user } from "@server/db/schema";
 import { ConflictError, InsufficientCoinsError } from "@server/errors";
 import { createTestContext } from "@tests/helpers/server";
-import type { ServiceContext } from "@server/services/context";
+import type { ServiceContext } from "@server/services/infra/context";
 import { getWallet } from "@server/services/economy";
 import { ownsItem } from "@server/services/items";
 import { getShop, purchaseItem } from "@server/services/shop";

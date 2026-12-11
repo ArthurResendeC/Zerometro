@@ -1,4 +1,4 @@
-import type { FetchedAchievement, FetchedAchievementSet } from "../achievement-sources";
+import type { FetchedAchievement, FetchedAchievementSet } from "../achievements/sources";
 
 // O formato do que a PSN devolve e como cada campo vira dado do Zerômetro. Sem rede aqui: o
 // cliente (`api.ts`) busca, isto traduz. Achados com contas reais (issue #12, `psn:smoke`):

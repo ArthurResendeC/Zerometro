@@ -2,13 +2,13 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { gameStatusSchema } from "../../../shared/domain";
 import { getLibraryItem, resolveLibraryGame } from "../../services/library";
-import { importSteamGames, previewSteamImport } from "../../services/steam-import";
+import { importSteamGames, previewSteamImport } from "../../services/steam/import";
 import {
   getSteamLibrarySyncRun,
   startSteamLibrarySync,
   syncSteamGame,
   waitForSteamLibrarySync,
-} from "../../services/steam-sync";
+} from "../../services/steam/sync";
 import type { SteamLibrarySyncRun } from "../../../shared/steam";
 import {
   gameRefSchema,

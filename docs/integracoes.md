@@ -37,16 +37,16 @@ Ficou porque funciona bem o suficiente para o grupo. Mas é um extra: se a Sony 
 
 A PlayStation obrigou a generalizar o que era só da Steam, e muito do caminho já existe:
 
-| Peça                                                                            | Onde                                         | Serve para outra loja?                                |
-| ------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------- |
-| Tempo por conta: cada uma guarda o seu "antes do Zerômetro", e o total é a soma | `account_playtimes`, `accountSources`        | Sim: é só acrescentar a fonte                         |
-| Fontes de sessão e de conquistas como texto, sem `CHECK` no banco               | `sessionSources`, `achievementSources`       | Sim, sem migration                                    |
-| Catálogo de conquistas com id externo em texto e várias listas por jogo         | `achievement_sets`, `achievement-catalog.ts` | Sim                                                   |
-| Resumo pela lista mais adiantada, não pela soma                                 | `leadingSet`                                 | Sim                                                   |
-| Diálogo de importar genérico                                                    | `features/accounts/import-games-dialog.tsx`  | Sim                                                   |
-| Busca no IGDB por id externo                                                    | `findByExternal` (`igdb/api.ts`)             | Sim, se o IGDB tiver a loja (GOG e Epic têm)          |
-| Selo da conta na biblioteca e rótulos                                           | `accountSourceLabels`, `PlatformBadges`      | Sim                                                   |
-| Credencial do servidor cifrada e renovada sozinha                               | `secret-box.ts`, `psn/credential.ts`         | Em parte: o modelo muda se cada pessoa precisar logar |
+| Peça                                                                            | Onde                                          | Serve para outra loja?                                |
+| ------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------- |
+| Tempo por conta: cada uma guarda o seu "antes do Zerômetro", e o total é a soma | `account_playtimes`, `accountSources`         | Sim: é só acrescentar a fonte                         |
+| Fontes de sessão e de conquistas como texto, sem `CHECK` no banco               | `sessionSources`, `achievementSources`        | Sim, sem migration                                    |
+| Catálogo de conquistas com id externo em texto e várias listas por jogo         | `achievement_sets`, `achievements/catalog.ts` | Sim                                                   |
+| Resumo pela lista mais adiantada, não pela soma                                 | `leadingSet`                                  | Sim                                                   |
+| Diálogo de importar genérico                                                    | `features/accounts/import-games-dialog.tsx`   | Sim                                                   |
+| Busca no IGDB por id externo                                                    | `findByExternal` (`igdb/api.ts`)              | Sim, se o IGDB tiver a loja (GOG e Epic têm)          |
+| Selo da conta na biblioteca e rótulos                                           | `accountSourceLabels`, `PlatformBadges`       | Sim                                                   |
+| Credencial do servidor cifrada e renovada sozinha                               | `secret-box.ts`, `psn/credential.ts`          | Em parte: o modelo muda se cada pessoa precisar logar |
 
 ### O que precisaria mudar
 
@@ -78,5 +78,5 @@ Um roteiro, na ordem:
 1. **Spike com dados reais:** um script em `scripts/` (como o `psn:smoke`) que lê uma conta e mostra quantos jogos casam com o IGDB, se as horas vêm, quanto vale o token e se há limite de requisições.
 2. **Sessão com conta** (o item 1 de "O que precisaria mudar"), com um teste que prova que os totais atuais não mudam.
 3. **Interface comum** extraída da Steam e da PSN, com os testes de cada uma passando antes de a loja nova entrar.
-4. **A loja nova:** valores novos em `accountSources`, `sessionSources` e `achievementSources` e rótulos; cliente em `src/server/services/<loja>/` passando pela fila (`rate-gate.ts`) e com `fetch` falso nos testes; ligação por pessoa, importação, job e tools do MCP; o cartão em Ajustes → Sincronização.
+4. **A loja nova:** valores novos em `accountSources`, `sessionSources` e `achievementSources` e rótulos; cliente em `src/server/services/<loja>/` passando pela fila (`infra/rate-gate.ts`) e com `fetch` falso nos testes; ligação por pessoa, importação, job e tools do MCP; o cartão em Ajustes → Sincronização.
 5. **Documentar a fragilidade** aqui e no README, como foi feito com a PSN.

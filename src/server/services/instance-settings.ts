@@ -6,8 +6,8 @@ import {
 } from "../../shared/instance-settings";
 import type { DbOrTx } from "../db/client";
 import { logActivity } from "./activity";
-import type { ServiceContext } from "./context";
-import { getKv, setKv } from "./kv";
+import type { ServiceContext } from "./infra/context";
+import { getKv, setKv } from "./infra/kv";
 
 const KEY = "instance-settings";
 

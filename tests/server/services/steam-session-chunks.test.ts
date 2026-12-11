@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { groupSteamChunks, placeSteamChunk } from "@server/services/steam-session-chunks";
+import { groupSteamChunks, placeSteamChunk } from "@server/services/steam/session-chunks";
 
 const at = (iso: string) => new Date(iso);
 const min = (n: number) => n * 60_000;

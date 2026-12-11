@@ -4,8 +4,8 @@ import type { PlaySessionItem } from "@shared/sessions";
 import type { Stats } from "@shared/stats";
 import type { SteamGameSync } from "@shared/steam";
 import { accountPlaytimes } from "@server/db/schema";
-import { resetAccountBaselines } from "@server/services/account-playtimes";
-import { runSteamSyncJob } from "@server/services/steam-sync-job";
+import { resetAccountBaselines } from "@server/services/playtime/totals";
+import { runSteamSyncJob } from "@server/services/steam/sync-job";
 import {
   createFakeSteamUser,
   createTestApp,

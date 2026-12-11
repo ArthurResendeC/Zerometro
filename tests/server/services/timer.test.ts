@@ -8,7 +8,7 @@ import {
   fakeIgdbGame,
   TEST_USER_ID,
 } from "@tests/helpers/server";
-import { createContext } from "@server/services/context";
+import { createContext } from "@server/services/infra/context";
 import { addToLibrary, getLibraryItem } from "@server/services/library";
 import { listSessions, logSession, updateSession } from "@server/services/sessions";
 import { getStats } from "@server/services/stats";

@@ -3,7 +3,7 @@ import { addDays } from "@shared/dates";
 import { activityLog, playSessions } from "@server/db/schema";
 import { NotFoundError, ValidationError } from "@server/errors";
 import { createFakeIgdb, createTestContext, fakeIgdbGame, TEST_TODAY } from "@tests/helpers/server";
-import type { ServiceContext } from "@server/services/context";
+import type { ServiceContext } from "@server/services/infra/context";
 import { addToLibrary, getLibraryItem, updateLibraryEntry } from "@server/services/library";
 import {
   deleteSession,

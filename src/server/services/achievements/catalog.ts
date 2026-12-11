@@ -1,18 +1,18 @@
 import { and, eq, isNull, notInArray } from "drizzle-orm";
-import type { AchievementSource } from "../../shared/achievements";
-import { achievementSourceLabels } from "../../shared/achievements";
-import type { Db } from "../db/client";
-import { type AchievementSet, achievementSets, achievements } from "../db/schema";
-import { AchievementSourceNotConfiguredError, NotFoundError } from "../errors";
+import type { AchievementSource } from "../../../shared/achievements";
+import { achievementSourceLabels } from "../../../shared/achievements";
+import type { Db } from "../../db/client";
+import { type AchievementSet, achievementSets, achievements } from "../../db/schema";
+import { AchievementSourceNotConfiguredError, NotFoundError } from "../../errors";
 import {
   type AchievementSourceApi,
   disabledPsnTrophies,
   type FetchedAchievementSet,
   type PsnTrophySource,
-} from "./achievement-sources";
-import type { Clock } from "./context";
-import { createKvCache } from "./kv-cache";
-import type { RaGameListEntry, RetroAchievementsApi } from "./retroachievements";
+} from "./sources";
+import type { Clock } from "../infra/context";
+import { createKvCache } from "../infra/kv-cache";
+import type { RaGameListEntry, RetroAchievementsApi } from "../retroachievements";
 
 // As listas de conquistas das fontes, guardadas no banco e compartilhadas entre usuários (como
 // o cache `games` do IGDB). Uma lista vence depois de 30 dias; atualizar mantém os desbloqueios

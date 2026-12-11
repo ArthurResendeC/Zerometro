@@ -21,7 +21,7 @@ import {
   userAchievementSets,
 } from "../db/schema";
 import { NotFoundError } from "../errors";
-import type { ServiceContext, UserScope } from "./context";
+import type { ServiceContext, UserScope } from "./infra/context";
 
 // Carteira de moedas. O saldo é a soma do livro-razão (`coin_ledger`, só inserção). Os ganhos de
 // horas e de conquistas são derivados dos dados: `reconcileWallet` calcula quanto cada origem

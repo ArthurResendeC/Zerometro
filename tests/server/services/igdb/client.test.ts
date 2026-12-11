@@ -7,7 +7,7 @@ import {
   createMemoryTokenStore,
   type StoredToken,
 } from "@server/services/igdb/client";
-import { createThrottle } from "@server/services/throttle";
+import { createThrottle } from "@server/services/infra/throttle";
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.parse("2026-11-19T12:00:00Z");

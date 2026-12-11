@@ -4,7 +4,7 @@ import { createTestDb, type Db } from "@server/db/client";
 import { games } from "@server/db/schema";
 import { createFakeIgdb, fakeIgdbGame } from "@tests/helpers/server";
 import { IGDB_META_VERSION, saveGame } from "@server/services/games";
-import { runIgdbBackfill } from "@server/services/igdb-backfill-job";
+import { runIgdbBackfill } from "@server/services/igdb/backfill-job";
 
 let db: Db;
 

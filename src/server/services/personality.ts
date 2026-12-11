@@ -5,7 +5,7 @@ import {
   type GamerPersonality,
   type PersonalitySignals,
 } from "../../shared/personality";
-import type { UserScope } from "./context";
+import type { UserScope } from "./infra/context";
 import { bestStreakDays, closedSessions, minutesByDay, spreadOverHours, weekdayOf } from "./stats";
 
 // Os sinais da personalidade de gamer (veja shared/personality.ts): a biblioteca inteira para o

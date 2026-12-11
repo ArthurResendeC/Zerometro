@@ -1,7 +1,7 @@
 import type { Recap, RecapImageFormat } from "../../../shared/recap";
 import { type RecapSlideId, recapSlides } from "../../../shared/recap-slides";
 import { NotFoundError } from "../../errors";
-import type { UserScope } from "../context";
+import type { UserScope } from "../infra/context";
 import { getSettings } from "../settings";
 import { canUseTheme, getTheme } from "../themes";
 import type { LookTheme } from "./look";

@@ -10,7 +10,7 @@ import {
   timelineStart,
 } from "../../shared/timeline";
 import { completions, playSessionDays } from "../db/schema";
-import type { UserScope } from "./context";
+import type { UserScope } from "./infra/context";
 import { listLibrary } from "./library";
 import { statsPeriodRange } from "./stats";
 

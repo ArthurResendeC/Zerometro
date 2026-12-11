@@ -13,7 +13,7 @@ import type {
 import { games, playSessions } from "../db/schema";
 import { NotFoundError, TimerActiveError } from "../errors";
 import { logActivity } from "./activity";
-import type { ServiceContext, UserScope } from "./context";
+import type { ServiceContext, UserScope } from "./infra/context";
 import {
   applySessionToEntry,
   assertDayCapacity,

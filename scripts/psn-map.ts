@@ -7,7 +7,7 @@ import type {
   UserPlayedGamesResponse,
   UserThinTrophy,
 } from "psn-api";
-import type { FetchedAchievement } from "../src/server/services/achievement-sources";
+import type { FetchedAchievement } from "../src/server/services/achievements/sources";
 import {
   durationToMinutes,
   isApp,
@@ -97,7 +97,7 @@ export function groupByConcept(played: PsnPlayedGame[]): PsnConceptGame[] {
   });
 }
 
-/** Definição + desbloqueio → conquistas no formato comum das fontes (`achievement-sources.ts`). */
+/** Definição + desbloqueio → conquistas no formato comum das fontes (`services/achievements/sources.ts`). */
 export function toFetchedAchievements(set: PsnCapture["trophySets"][string]): FetchedAchievement[] {
   const earned = new Map(set.earned.map((t) => [t.trophyId, t]));
   return set.definitions.map((t, index) => {

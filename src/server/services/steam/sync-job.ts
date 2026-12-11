@@ -1,13 +1,13 @@
-import type { Db } from "../db/client";
-import { type Clock, createContext } from "./context";
-import { steamLinkedUserIds } from "./steam-account";
-import { autoSyncSteam, type SteamSyncDeps } from "./steam-sync";
+import type { Db } from "../../db/client";
+import { type Clock, createContext } from "../infra/context";
+import { steamLinkedUserIds } from "./account";
+import { autoSyncSteam, type SteamSyncDeps } from "./sync";
 
 // Sincronização automática de meia em meia hora, no servidor, para todo mundo com perfil da Steam.
 // Sem ela, as horas da Steam só viram sessão quando o app é aberto, e dias jogados sem abrir o
 // Zerômetro cairiam todos num dia só (a ofensiva perderia dias). Usa a mesma rodada do "abrir o
 // app" (`autoSyncSteam`): se alguém abriu há pouco, pula. De meia em meia hora para as sessões da
-// Steam terem início e fim mais perto do real e as pausas aparecerem (ver steam-session-chunks).
+// Steam terem início e fim mais perto do real e as pausas aparecerem (ver session-chunks).
 
 const STEAM_SYNC_JOB_INTERVAL_MS = 30 * 60_000;
 /** O job pula quem sincronizou há menos disto (folga para o timer atrasar ou adiantar). */

@@ -10,7 +10,7 @@ import {
 } from "@tests/helpers/server";
 import { linkSet, setAchievementUnlocked } from "@server/services/achievements";
 import { markCompleted } from "@server/services/completions";
-import type { ServiceContext } from "@server/services/context";
+import type { ServiceContext } from "@server/services/infra/context";
 import { addToLibrary, updateLibraryEntry } from "@server/services/library";
 import { getRecap } from "@server/services/recap";
 import { logSession } from "@server/services/sessions";

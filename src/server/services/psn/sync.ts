@@ -1,14 +1,14 @@
 import { and, eq, isNull } from "drizzle-orm";
-import type { PsnGameSync, PsnProfile, PsnSync, PsnSyncRun } from "../../shared/psn";
-import type { Db, DbOrTx } from "../db/client";
-import type { AchievementSet } from "../db/schema";
+import type { PsnGameSync, PsnProfile, PsnSync, PsnSyncRun } from "../../../shared/psn";
+import type { Db, DbOrTx } from "../../db/client";
+import type { AchievementSet } from "../../db/schema";
 import {
   achievementUnlocks,
   achievements,
   games,
   libraryEntries,
   userAchievementSets,
-} from "../db/schema";
+} from "../../db/schema";
 import {
   AchievementSourceNotConfiguredError,
   AppError,
@@ -16,15 +16,15 @@ import {
   PsnNotLinkedError,
   PsnProfilePrivateError,
   SourceRateLimitedError,
-} from "../errors";
-import { countAccountPlaytime } from "./account-playtime";
-import { recordAccountTotal } from "./account-playtimes";
-import type { AchievementCatalog } from "./achievement-catalog";
-import { ensureSetOrNull, linkedSets } from "./achievements";
-import { logActivity } from "./activity";
-import { type Clock, createContext, type ServiceContext } from "./context";
-import type { IgdbApi } from "./igdb";
-import type { PsnApi } from "./psn";
+} from "../../errors";
+import { countAccountPlaytime } from "../playtime/sessions";
+import { recordAccountTotal } from "../playtime/totals";
+import type { AchievementCatalog } from "../achievements/catalog";
+import { ensureSetOrNull, linkedSets } from "../achievements";
+import { logActivity } from "../activity";
+import { type Clock, createContext, type ServiceContext } from "../infra/context";
+import type { IgdbApi } from "../igdb";
+import type { PsnApi } from ".";
 import {
   getConceptGames,
   getPsnProfile,
@@ -36,9 +36,9 @@ import {
   setPsnSyncState,
   setTitleSet,
   setTrophyCursor,
-} from "./psn-account";
-import type { PsnEarnedTrophy, PsnTrophyTitle } from "./psn/map";
-import { groupByConcept, normalizeName, type PsnConceptGame } from "./psn/map";
+} from "./account";
+import type { PsnEarnedTrophy, PsnTrophyTitle } from "./map";
+import { groupByConcept, normalizeName, type PsnConceptGame } from "./map";
 
 // Sincronização com a PSN de cada usuário. Ao contrário da Steam, a PSN entrega a conta inteira
 // em poucas chamadas: os jogos com o tempo (todas as versões, agrupadas pelo concept) e o resumo

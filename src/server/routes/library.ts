@@ -35,7 +35,7 @@ import { listCompletions, markCompleted } from "../services/completions";
 import { addObjective, listObjectives, reorderObjectives } from "../services/objectives";
 import { createRating, listRatings } from "../services/ratings";
 import { noteLastSession } from "../services/sessions";
-import { syncSteamGame } from "../services/steam-sync";
+import { syncSteamGame } from "../services/steam/sync";
 import {
   addToLibrary,
   countByStatus,

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { AchievementSourceError, SourceRateLimitedError } from "@server/errors";
-import { createJsonClient } from "@server/services/http-json";
-import { createRequestGate, type RequestGate } from "@server/services/rate-gate";
+import { createJsonClient } from "@server/services/infra/http-json";
+import { createRequestGate, type RequestGate } from "@server/services/infra/rate-gate";
 
 function setup(handler: (url: URL) => Response | Promise<Response>, gate?: RequestGate) {
   const calls: URL[] = [];

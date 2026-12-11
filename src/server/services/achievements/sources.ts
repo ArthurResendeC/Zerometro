@@ -1,4 +1,4 @@
-import type { AchievementSource } from "../../shared/achievements";
+import type { AchievementSource } from "../../../shared/achievements";
 
 // Formato comum do que os clientes da Steam, do RetroAchievements e da PlayStation devolvem: a lista de
 // conquistas de um jogo na fonte, pronta para gravar em `achievement_sets`/`achievements`.

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { PsnCredentialError } from "@server/errors";
 import { createSecretBox } from "@server/secret-box";
 import { createTestContext } from "@tests/helpers/server";
-import { getKv } from "@server/services/kv";
+import { getKv } from "@server/services/infra/kv";
 import {
   createPsnCredential,
   NPSSO_EXPIRED_MESSAGE,

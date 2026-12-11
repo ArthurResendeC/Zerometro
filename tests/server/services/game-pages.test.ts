@@ -9,7 +9,7 @@ import {
   TEST_NOW,
 } from "@tests/helpers/server";
 import { createGamePagesService, saveGamePage } from "@server/services/game-pages";
-import { getKv, setKv } from "@server/services/kv";
+import { getKv, setKv } from "@server/services/infra/kv";
 
 const HOUR = 60 * 60 * 1000;
 const ID = fakeIgdbGame().igdbId;

@@ -17,7 +17,7 @@ import {
   createVariant,
   publishTheme,
   updateTheme,
-} from "../../services/theme-creation";
+} from "../../services/themes/creation";
 import { getVisibleTheme, listThemes } from "../../services/themes";
 import { NotFoundError } from "../../errors";
 import { getWallet } from "../../services/economy";

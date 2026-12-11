@@ -3,16 +3,16 @@ import {
   type LinkSteamProfileInput,
   type SteamAutoSyncState,
   type SteamProfile,
-} from "../../shared/steam";
+} from "../../../shared/steam";
 import { like } from "drizzle-orm";
-import type { DbOrTx } from "../db/client";
-import { kv } from "../db/schema";
-import { ValidationError } from "../errors";
-import { logActivity } from "./activity";
-import type { ServiceContext, UserScope } from "./context";
-import { deleteKv, getKv, setKv } from "./kv";
-import { resetAccountBaselines } from "./account-playtimes";
-import type { SteamUserApi } from "./steam/user";
+import type { DbOrTx } from "../../db/client";
+import { kv } from "../../db/schema";
+import { ValidationError } from "../../errors";
+import { logActivity } from "../activity";
+import type { ServiceContext, UserScope } from "../infra/context";
+import { deleteKv, getKv, setKv } from "../infra/kv";
+import { resetAccountBaselines } from "../playtime/totals";
+import type { SteamUserApi } from "./user";
 
 // O perfil da Steam de cada usuário (no `kv`): de onde vêm as conquistas desbloqueadas e as
 // horas na sincronização. É público (SteamID e nome), sem token nem senha.

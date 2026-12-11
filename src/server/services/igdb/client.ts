@@ -1,7 +1,7 @@
 import type { Db } from "../../db/client";
 import { IgdbError, IgdbNotConfiguredError } from "../../errors";
-import { deleteKv, getKv, setKv } from "../kv";
-import { createThrottle } from "../throttle";
+import { deleteKv, getKv, setKv } from "../infra/kv";
+import { createThrottle } from "../infra/throttle";
 
 // Cliente HTTP de baixo nível do IGDB: token da Twitch (client credentials), rate limit e retry.
 

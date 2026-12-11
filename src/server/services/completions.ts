@@ -5,7 +5,7 @@ import type { LibraryItem } from "../../shared/library";
 import { completions, libraryEntries } from "../db/schema";
 import { NotFoundError, ValidationError } from "../errors";
 import { logActivity } from "./activity";
-import type { ServiceContext, UserScope } from "./context";
+import type { ServiceContext, UserScope } from "./infra/context";
 import { applyStatusRules, getLibraryItem } from "./library";
 
 // Conclusões de um jogo: história, história + extras ou 100%, com data (replays viram outra linha).

@@ -4,9 +4,9 @@ import type { AccountSource } from "@shared/domain";
 import type { LogSessionInput } from "@shared/sessions";
 import { playSessions } from "@server/db/schema";
 import { createFakeIgdb, createTestContext, fakeIgdbGame, TEST_NOW } from "@tests/helpers/server";
-import { countAccountPlaytime } from "@server/services/account-playtime";
-import { recordAccountTotal } from "@server/services/account-playtimes";
-import type { ServiceContext } from "@server/services/context";
+import { countAccountPlaytime } from "@server/services/playtime/sessions";
+import { recordAccountTotal } from "@server/services/playtime/totals";
+import type { ServiceContext } from "@server/services/infra/context";
 import { addToLibrary, getLibraryItem, updateLibraryEntry } from "@server/services/library";
 import { listSessions, logSession } from "@server/services/sessions";
 

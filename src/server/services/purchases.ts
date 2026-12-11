@@ -7,7 +7,7 @@ import {
   type PurchaseStats,
 } from "../../shared/purchases";
 import type { StatsPeriod } from "../../shared/stats";
-import type { UserScope } from "./context";
+import type { UserScope } from "./infra/context";
 import { listLibrary } from "./library";
 import { finishedInPeriod, nextMonth, statsPeriodRange } from "./stats";
 

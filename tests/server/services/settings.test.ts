@@ -4,7 +4,7 @@ import { activityLog } from "@server/db/schema";
 import { ItemNotOwnedError } from "@server/errors";
 import { grantItem } from "@server/services/items";
 import { createTestContext } from "@tests/helpers/server";
-import { setKv } from "@server/services/kv";
+import { setKv } from "@server/services/infra/kv";
 import { getSettings, updateSettings } from "@server/services/settings";
 
 describe("settings", () => {

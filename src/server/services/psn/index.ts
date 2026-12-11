@@ -1,6 +1,6 @@
 import type { Db } from "../../db/client";
 import { createSecretBox } from "../../secret-box";
-import type { FetchFn } from "../http-json";
+import type { FetchFn } from "../infra/http-json";
 import { createPsnApi, type PsnApi } from "./api";
 import { createPsnCredential } from "./credential";
 

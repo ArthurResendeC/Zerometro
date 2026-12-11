@@ -5,8 +5,8 @@ import {
   SteamProfilePrivateError,
 } from "../../errors";
 import type { SteamProfileRef } from "../../../shared/steam";
-import { createJsonClient, type FetchFn } from "../http-json";
-import { createRequestGate, type RequestGate } from "../rate-gate";
+import { createJsonClient, type FetchFn } from "../infra/http-json";
+import { createRequestGate, type RequestGate } from "../infra/rate-gate";
 
 // Dados da conta Steam de quem usa o app: perfil, conquistas desbloqueadas e horas por jogo.
 // Tudo público (o perfil precisa mostrar os "Detalhes dos jogos"); a chave da instância faz as

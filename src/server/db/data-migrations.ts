@@ -2,7 +2,7 @@ import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { todayIn } from "../../shared/dates";
 import { DEFAULT_WEIGHTS } from "../../shared/rating-criteria";
 import { nextDayMinutes } from "../../shared/sessions";
-import { groupSteamChunks } from "../services/steam-session-chunks";
+import { groupSteamChunks } from "../services/steam/session-chunks";
 import type { Db, Tx } from "./client";
 import { kv, libraryEntries, playSessions, ratings } from "./schema";
 
