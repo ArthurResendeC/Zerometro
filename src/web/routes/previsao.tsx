@@ -17,7 +17,6 @@ const searchSchema = z.object({
   /** Quanto vale um dia de fim de semana no plano; sem ele, o do histórico. */
   peso: z.number().min(WEEKEND_WEIGHT_MIN).max(WEEKEND_WEIGHT_MAX).optional().catch(undefined),
 });
-export type ForecastSearch = z.infer<typeof searchSchema>;
 
 export const Route = createFileRoute("/previsao")({
   validateSearch: searchSchema,

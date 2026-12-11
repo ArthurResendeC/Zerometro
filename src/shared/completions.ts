@@ -61,7 +61,7 @@ export type MarkCompletedInput = z.infer<typeof markCompletedSchema>;
 // ---------------------------------------------------------------------------
 // Progresso rumo à meta do jogo
 
-const ttbByType: Record<CompletionType, keyof TimeToBeat> = {
+export const ttbByType: Record<CompletionType, keyof TimeToBeat> = {
   main: "mainSec",
   extras: "extraSec",
   full: "completeSec",

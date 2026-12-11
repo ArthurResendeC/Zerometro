@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { completionRank, ttbByType } from "./completions";
-import { addDays, diffInDays, isoDateSchema } from "./dates";
-import { type CompletionType, completionTypeSchema, type GameStatus } from "./domain";
+import { addDays, diffInDays } from "./dates";
+import type { CompletionType, GameStatus } from "./domain";
 import { type LibraryItem, sortQueue } from "./library";
 
 // Previsão do backlog: quanto falta para zerar os jogos escolhidos (Jogando, Próximos e, se
@@ -28,15 +28,15 @@ const SHARE_DAYS = 28;
 /** Com menos que isso, o hábito vira uma média só (sem separar os dias da semana). */
 const MIN_DAYS_BY_WEEKDAY = 14;
 /** Depois disso a previsão para ("mais de 3 anos"). */
-export const MAX_FORECAST_DAYS = 3 * 365;
+const MAX_FORECAST_DAYS = 3 * 365;
 /** Quem já passou do tempo estimado sem zerar: conta ao menos isso (ou 10% da estimativa). */
 const OVERTIME_MIN_MINUTES = 60;
 const OVERTIME_SHARE = 0.1;
 /** Jogo em andamento parado nas últimas semanas: recebe ao menos essa parte da fatia média. */
 const MIN_SHARE_OF_AVERAGE = 0.25;
 /** Limites do plano: acima disso por dia, não é realista. */
-export const PLAN_MAX_WEEKDAY_MINUTES = 5 * 60;
-export const PLAN_MAX_WEEKEND_MINUTES = 10 * 60;
+const PLAN_MAX_WEEKDAY_MINUTES = 5 * 60;
+const PLAN_MAX_WEEKEND_MINUTES = 10 * 60;
 /** O peso do fim de semana (quantas vezes um dia útil), no histórico e na escolha. */
 export const WEEKEND_WEIGHT_MIN = 0.5;
 export const WEEKEND_WEIGHT_MAX = 4;
@@ -56,22 +56,6 @@ export interface ForecastHistory {
   days: { day: string; gameId: number; minutes: number }[];
 }
 
-export const forecastQuerySchema = z.object({
-  statuses: z
-    .array(forecastStatusSchema)
-    .min(1, "Escolha ao menos um status")
-    .default(DEFAULT_FORECAST_STATUSES),
-  /** "Quero zerar até": monta o plano diário. */
-  deadline: isoDateSchema.optional(),
-  /** Quantas vezes um dia útil vale um dia de fim de semana no plano; sem ele, o do histórico. */
-  weekendWeight: z.number().min(WEEKEND_WEIGHT_MIN).max(WEEKEND_WEIGHT_MAX).optional(),
-  /** Mesma meta para todos (ex.: só a história); quem tem meta em horas mantém as horas. */
-  goal: completionTypeSchema.optional(),
-  /** Jogos tirados da conta ("e se eu largar esse?"). */
-  exclude: z.array(z.number().int().positive()).optional(),
-});
-export type ForecastQuery = z.input<typeof forecastQuerySchema>;
-
 export interface ForecastOptions {
   today: string;
   statuses?: readonly ForecastStatus[];
@@ -81,7 +65,7 @@ export interface ForecastOptions {
   exclude?: readonly number[];
 }
 
-export interface Habit {
+interface Habit {
   /** Dias de histórico usados (0 sem histórico). */
   days: number;
   /** Minutos por dia, de segunda a domingo, nos jogos que não são Sem fim. */
@@ -96,7 +80,7 @@ export interface Habit {
 }
 
 /** Tempo que foi para jogos Sem fim: fica fora do ritmo do backlog. */
-export interface EndlessDrain {
+interface EndlessDrain {
   gameId: number;
   igdbId: number;
   name: string;
@@ -105,7 +89,7 @@ export interface EndlessDrain {
   minutesPerDay: number;
 }
 
-export type EstimateSource = "igdb" | "hours";
+type EstimateSource = "igdb" | "hours";
 
 export interface ForecastGame {
   gameId: number;
@@ -130,7 +114,7 @@ export interface ForecastGame {
   finishOn: string | null;
 }
 
-export interface ForecastSkipped {
+interface ForecastSkipped {
   gameId: number;
   igdbId: number;
   name: string;
@@ -139,7 +123,7 @@ export interface ForecastSkipped {
   queueRank: number | null;
 }
 
-export interface ForecastFinish {
+interface ForecastFinish {
   /** Quando termina tudo; null sem ritmo ou se passar de 3 anos. */
   on: string | null;
   /** Dias a partir de hoje (hoje = 1). */

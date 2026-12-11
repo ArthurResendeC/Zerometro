@@ -8,7 +8,7 @@ import { TabsCarousel, tabsItemClass } from "@/components/tabs-carousel";
 // volta a página para o topo (resetScroll: false), como na página do jogo.
 
 /** Parâmetros que a aba põe na URL; undefined tira o parâmetro. */
-export type QuerySearch = Record<string, unknown>;
+type QuerySearch = Record<string, unknown>;
 
 export interface QueryTab<T extends string> {
   /** Identifica a aba (a ativa é a de value igual ao value do componente). */

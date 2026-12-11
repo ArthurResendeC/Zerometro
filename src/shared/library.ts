@@ -361,4 +361,3 @@ export const queueOrderSchema = z.object({
     .max(1000)
     .refine((ids) => new Set(ids).size === ids.length, "Jogo repetido na fila"),
 });
-export type QueueOrderInput = z.infer<typeof queueOrderSchema>;

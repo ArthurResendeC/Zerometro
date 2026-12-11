@@ -18,7 +18,9 @@ const recap: Recap = {
   daily: [0, 60, 0, 60, 0, 0, 0].map((minutes, i) => ({ date: `2026-11-${9 + i}`, minutes })),
   longestRun: 1,
   gamesPlayed: 1,
-  topGames: [{ gameId: 1, igdbId: 1, name: "Celeste", coverImageId: null, minutes: 120, sessions: 2 }],
+  topGames: [
+    { gameId: 1, igdbId: 1, name: "Celeste", coverImageId: null, minutes: 120, sessions: 2 },
+  ],
   topGenres: [],
   newGames: [],
   returningGames: [],

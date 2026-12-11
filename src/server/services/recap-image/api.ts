@@ -10,8 +10,6 @@ import type { LookTheme } from "./look";
 // e os layouts só são importados no processo filho (recap-worker.ts) e nos testes. Importar o
 // index.tsx daqui custaria ~20–35 MB no processo principal sem desenhar nada.
 
-export type { LookTheme as RecapImageTheme } from "./look";
-
 export interface RecapImageRenderer {
   /** A imagem geral do recap; sem tema, a do Cartucho. */
   render(

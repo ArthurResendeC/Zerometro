@@ -4,7 +4,7 @@ import satori, { type Font } from "satori";
 import { formatMinutes } from "../../../shared/format";
 import { genreLabel } from "../../../shared/genres";
 import { coverUrl } from "../../../shared/igdb";
-import { type Recap, type RecapImageFormat, recapImageSizes } from "../../../shared/recap";
+import { type Recap, recapImageSizes } from "../../../shared/recap";
 import { periodLabel, plural, profileTitle, recapKicker } from "../../../shared/recap-text";
 import { loadRecapAssets } from "./assets";
 import { createThemeFontLoader } from "./fonts";
@@ -43,12 +43,7 @@ import type { RecapImageRenderer } from "./api";
 
 type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
 
-export {
-  type RecapImageRenderer,
-  type RecapImageTheme,
-  recapImageTheme,
-  renderRecapImage,
-} from "./api";
+export { type RecapImageRenderer, renderRecapImage } from "./api";
 
 interface RendererOptions {
   fetch?: FetchFn;
