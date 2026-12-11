@@ -1,17 +1,21 @@
-import { Progress as ProgressPrimitive } from "radix-ui";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 /** Barra contínua com moldura fina de tinta (quando a precisão importa). */
 function Progress({
   className,
-  value,
+  value = 0,
   ...props
-}: React.ComponentProps<typeof ProgressPrimitive.Root>) {
+}: Omit<React.ComponentProps<"div">, "children"> & { value?: number }) {
+  const clamped = Math.min(100, Math.max(0, value));
   return (
-    <ProgressPrimitive.Root
+    <div
       data-slot="progress"
-      value={value}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <progress> não aceita a moldura/filhos estilizados
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={clamped}
       className={cn(
         "relative m-0.5 h-4 w-[calc(100%-4px)] overflow-hidden rounded-control bg-muted p-0.5 pixel-frame-thin [--px-frame-color:var(--foreground)]",
         className,
@@ -19,12 +23,12 @@ function Progress({
       {...props}
     >
       <div className="h-full w-full overflow-hidden">
-        <ProgressPrimitive.Indicator
+        <div
           className="h-full w-full bg-primary transition-transform ease-(--ease-progress)"
-          style={{ transform: `translateX(-${100 - (value ?? 0)}%)` }}
+          style={{ transform: `translateX(-${100 - clamped}%)` }}
         />
       </div>
-    </ProgressPrimitive.Root>
+    </div>
   );
 }
 
@@ -54,9 +58,13 @@ function XpBar({
   const clamped = Math.min(100, Math.max(0, value));
   const on = Math.round((clamped / 100) * cells);
   return (
-    <ProgressPrimitive.Root
+    <div
       data-slot="xp-bar"
-      value={Math.round(clamped)}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- <progress> não aceita a moldura/filhos estilizados
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(clamped)}
       aria-label={label}
       className={cn(
         "m-0.5 grid h-4 min-w-16 flex-1 gap-(--xp-gap) overflow-hidden rounded-control bg-muted p-0.5 pixel-frame-thin [--px-frame-color:var(--foreground)]",
@@ -67,7 +75,7 @@ function XpBar({
       {Array.from({ length: cells }, (_, i) => (
         <i key={i} className={i < on ? xpTones[tone] : undefined} />
       ))}
-    </ProgressPrimitive.Root>
+    </div>
   );
 }
 

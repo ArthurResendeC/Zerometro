@@ -1,52 +1,74 @@
-import { Slider as SliderPrimitive } from "radix-ui";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
 
-interface SliderProps extends React.ComponentProps<typeof SliderPrimitive.Root> {
-  /** Nome acessível de cada cursor (o Radix põe o role="slider" no cursor, não na raiz). */
+interface SliderProps extends Omit<
+  React.ComponentProps<"input">,
+  "type" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step"
+> {
+  /** Um valor só: o app não usa slider de intervalo. Mantém o formato `[valor]` do Radix. */
+  value: number[];
+  min?: number;
+  max?: number;
+  step?: number;
+  onValueChange?: (value: number[]) => void;
+  /** Dispara ao soltar o cursor ou ao terminar um toque de teclado. */
+  onValueCommit?: (value: number[]) => void;
+  /** Nome acessível do cursor. */
   thumbLabel?: string;
 }
 
-/** Slider pixelado: trilho com moldura fina, faixa preenchida e cursor quadrado. */
+/** Slider pixelado sobre o `<input type="range">`: setas, Home/End e PageUp/PageDown já vêm do navegador. */
 function Slider({
   className,
-  defaultValue,
   value,
   min = 0,
   max = 100,
+  step = 1,
   thumbLabel,
+  onValueChange,
+  onValueCommit,
+  style,
   ...props
 }: SliderProps) {
-  const thumbs = (value ?? defaultValue ?? [min]).length;
+  const current = value[0] ?? min;
+  const pct = max > min ? ((Math.min(max, Math.max(min, current)) - min) / (max - min)) * 100 : 0;
+  const commit = (event: React.SyntheticEvent<HTMLInputElement>) =>
+    onValueCommit?.([Number(event.currentTarget.value)]);
 
   return (
-    <SliderPrimitive.Root
+    <input
+      {...props}
+      type="range"
       data-slot="slider"
-      defaultValue={defaultValue}
-      value={value}
+      aria-label={thumbLabel ?? props["aria-label"]}
       min={min}
       max={max}
-      className={cn(
-        "relative flex w-full touch-none items-center select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
-        className,
-      )}
-      {...props}
-    >
-      <SliderPrimitive.Track
-        data-slot="slider-track"
-        className="relative m-0.5 h-3 grow overflow-hidden rounded-control bg-muted pixel-frame-thin [--px-frame-color:var(--foreground)]"
-      >
-        <SliderPrimitive.Range data-slot="slider-range" className="absolute h-full bg-primary" />
-      </SliderPrimitive.Track>
-      {Array.from({ length: thumbs }, (_, index) => (
-        <SliderPrimitive.Thumb
-          data-slot="slider-thumb"
-          key={index}
-          aria-label={thumbLabel}
-          className="block size-5 shrink-0 cursor-grab rounded-control bg-background pixel-frame-thin [--px-frame-color:var(--foreground)] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:cursor-grabbing data-[disabled]:cursor-not-allowed"
-        />
-      ))}
-    </SliderPrimitive.Root>
+      step={step}
+      value={current}
+      onChange={(event) => onValueChange?.([Number(event.currentTarget.value)])}
+      onPointerUp={(event) => {
+        props.onPointerUp?.(event);
+        commit(event);
+      }}
+      onKeyUp={(event) => {
+        props.onKeyUp?.(event);
+        if (
+          [
+            "ArrowLeft",
+            "ArrowRight",
+            "ArrowUp",
+            "ArrowDown",
+            "Home",
+            "End",
+            "PageUp",
+            "PageDown",
+          ].includes(event.key)
+        )
+          commit(event);
+      }}
+      className={cn("pixel-slider", className)}
+      style={{ ...style, "--slider-pct": `${pct}%` } as React.CSSProperties}
+    />
   );
 }
 
