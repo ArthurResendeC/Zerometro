@@ -539,3 +539,89 @@
     transition: none !important;
   }
 }
+
+/* ---------- Slider nativo (<input type="range">) ----------
+   Trilho e cursor pixelados com a mesma moldura fina; a faixa preenchida vem de --slider-pct. */
+.pixel-slider {
+  appearance: none;
+  background: none;
+  width: 100%;
+  height: 1.25rem;
+  margin: 0;
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+}
+.pixel-slider:active {
+  cursor: grabbing;
+}
+.pixel-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.pixel-slider::-webkit-slider-runnable-track {
+  height: 0.75rem;
+  margin: 0 2px;
+  border-radius: var(--radius-control);
+  background: linear-gradient(
+    to right,
+    var(--primary) var(--slider-pct),
+    var(--muted) var(--slider-pct)
+  );
+  box-shadow:
+    0 calc(-1 * var(--frame-thin-offset)) 0 var(--frame-thin-spread) var(--foreground),
+    0 var(--frame-thin-offset) 0 var(--frame-thin-spread) var(--foreground),
+    calc(-1 * var(--frame-thin-offset)) 0 0 var(--frame-thin-spread) var(--foreground),
+    var(--frame-thin-offset) 0 0 var(--frame-thin-spread) var(--foreground);
+}
+.pixel-slider::-moz-range-track {
+  height: 0.75rem;
+  border-radius: var(--radius-control);
+  background: var(--muted);
+  box-shadow:
+    0 calc(-1 * var(--frame-thin-offset)) 0 var(--frame-thin-spread) var(--foreground),
+    0 var(--frame-thin-offset) 0 var(--frame-thin-spread) var(--foreground),
+    calc(-1 * var(--frame-thin-offset)) 0 0 var(--frame-thin-spread) var(--foreground),
+    var(--frame-thin-offset) 0 0 var(--frame-thin-spread) var(--foreground);
+}
+.pixel-slider::-moz-range-progress {
+  height: 0.75rem;
+  border-radius: var(--radius-control);
+  background: var(--primary);
+}
+.pixel-slider::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: -0.25rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--background);
+  box-shadow:
+    0 calc(-1 * var(--frame-thin-offset)) 0 var(--frame-thin-spread) var(--foreground),
+    0 var(--frame-thin-offset) 0 var(--frame-thin-spread) var(--foreground),
+    calc(-1 * var(--frame-thin-offset)) 0 0 var(--frame-thin-spread) var(--foreground),
+    var(--frame-thin-offset) 0 0 var(--frame-thin-spread) var(--foreground);
+}
+.pixel-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--background);
+  box-shadow:
+    0 calc(-1 * var(--frame-thin-offset)) 0 var(--frame-thin-spread) var(--foreground),
+    0 var(--frame-thin-offset) 0 var(--frame-thin-spread) var(--foreground),
+    calc(-1 * var(--frame-thin-offset)) 0 0 var(--frame-thin-spread) var(--foreground),
+    var(--frame-thin-offset) 0 0 var(--frame-thin-spread) var(--foreground);
+}
+.pixel-slider:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.pixel-slider:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
