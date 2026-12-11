@@ -24,7 +24,7 @@ const searchSchema = z.object({
   ano: z.coerce.number().int().min(2000).max(2100).optional().catch(undefined),
 });
 
-export const Route = createFileRoute("/estatisticas")({
+export const Route = createFileRoute("/(perfil)/estatisticas")({
   validateSearch: searchSchema,
   loaderDeps: ({ search }) => ({ year: search.ano }),
   loader: ({ context, deps }) =>

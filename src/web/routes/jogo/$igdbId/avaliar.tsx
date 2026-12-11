@@ -23,7 +23,7 @@ const searchSchema = z.object({
   rapida: z.coerce.boolean().optional().catch(undefined),
 });
 
-export const Route = createFileRoute("/jogo/$igdbId_/avaliar")({
+export const Route = createFileRoute("/jogo/$igdbId/avaliar")({
   params: {
     parse: (raw) => ({ igdbId: igdbIdSchema.parse(raw.igdbId) }),
     stringify: ({ igdbId }) => ({ igdbId: String(igdbId) }),

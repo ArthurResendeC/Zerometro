@@ -15,7 +15,7 @@ const searchSchema = z.object({
   redirect: z.string().optional().catch(undefined),
 });
 
-export const Route = createFileRoute("/entrar")({
+export const Route = createFileRoute("/(auth)/entrar")({
   validateSearch: searchSchema,
   component: LoginPage,
 });

@@ -25,7 +25,7 @@ const searchSchema = z.object({
   data: isoDateSchema.optional().catch(undefined),
 });
 
-export const Route = createFileRoute("/recap")({
+export const Route = createFileRoute("/(perfil)/recap")({
   validateSearch: searchSchema,
   loaderDeps: ({ search }) => ({
     period: periodParams[search.periodo ?? "semana"],

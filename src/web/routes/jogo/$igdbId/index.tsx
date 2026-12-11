@@ -42,7 +42,7 @@ const searchSchema = z.object({
   secao: z.enum(sessionSections).optional().catch(undefined),
 });
 
-export const Route = createFileRoute("/jogo/$igdbId")({
+export const Route = createFileRoute("/jogo/$igdbId/")({
   params: {
     parse: (raw) => ({ igdbId: igdbIdSchema.parse(raw.igdbId) }),
     stringify: ({ igdbId }) => ({ igdbId: String(igdbId) }),

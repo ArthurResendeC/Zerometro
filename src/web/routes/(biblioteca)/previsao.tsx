@@ -18,7 +18,7 @@ const searchSchema = z.object({
   peso: z.number().min(WEEKEND_WEIGHT_MIN).max(WEEKEND_WEIGHT_MAX).optional().catch(undefined),
 });
 
-export const Route = createFileRoute("/previsao")({
+export const Route = createFileRoute("/(biblioteca)/previsao")({
   validateSearch: searchSchema,
   loader: ({ context }) =>
     Promise.all([
