@@ -16,7 +16,7 @@ import { achievementKeys, libraryKeys, sessionKeys, statsKeys } from "@/lib/quer
 // A PlayStation: o PSN ID de quem usa o app (/api/psn) e a credencial do servidor (/api/admin/psn,
 // só o admin).
 
-export const psnKeys = {
+const psnKeys = {
   all: ["psn"] as const,
   status: ["psn", "status"] as const,
   importPreview: ["psn", "import"] as const,
@@ -28,7 +28,7 @@ const onError = (error: Error) => toast.error(error.message);
 /** Enquanto uma rodada roda no servidor, o app pergunta de tempos em tempos como vai. */
 const RUN_POLL_MS = 1500;
 
-export const psnStatusQuery = () =>
+const psnStatusQuery = () =>
   queryOptions({
     queryKey: psnKeys.status,
     queryFn: () => unwrap(api.psn.$get()),
@@ -39,7 +39,7 @@ export const psnStatusQuery = () =>
 const trophiesText = (n: number) =>
   n === 0 ? "nenhum troféu novo" : n === 1 ? "1 troféu novo" : `${n} troféus novos`;
 
-export function psnSyncMessage(sync: PsnSync): { title: string; description?: string } {
+function psnSyncMessage(sync: PsnSync): { title: string; description?: string } {
   const minutes = sync.games.reduce((sum, g) => sum + g.sessionMinutes, 0);
   const linked = sync.games.filter((g) => g.linkedSet).length;
   const failed = sync.games.filter((g) => g.error);

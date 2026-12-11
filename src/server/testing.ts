@@ -395,7 +395,7 @@ export function createTestClock(start: Date = TEST_NOW): Clock & { set: (date: D
 
 /** Usuário padrão dos testes de service (o dono). */
 export const TEST_USER_ID = "user-dono";
-export const TEST_EMAILS = { owner: "dono@zerometro.test", friend: "amigo@zerometro.test" };
+const TEST_EMAILS = { owner: "dono@zerometro.test", friend: "amigo@zerometro.test" };
 export const TEST_BASE_URL = "http://localhost:3000";
 
 /** Cria (se ainda não existir) um usuário direto no banco. */

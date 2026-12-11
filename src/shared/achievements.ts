@@ -48,7 +48,7 @@ export function achievementSourceUrl(source: AchievementSource, externalId: stri
 
 /** Desbloqueio marcado à mão (fase 1) ou vindo do perfil na fonte (fase 2). */
 export const achievementUnlockOrigins = ["manual", "sync"] as const;
-export type AchievementUnlockOrigin = (typeof achievementUnlockOrigins)[number];
+type AchievementUnlockOrigin = (typeof achievementUnlockOrigins)[number];
 
 export interface AchievementItem {
   id: number;
@@ -171,12 +171,11 @@ export const setAchievementSchema = z.object({
 });
 export type SetAchievementInput = z.infer<typeof setAchievementSchema>;
 
-export const MAX_ACHIEVEMENTS_PER_WRITE = 1000;
+const MAX_ACHIEVEMENTS_PER_WRITE = 1000;
 
 export const setManyAchievementsSchema = setAchievementSchema.extend({
   ids: z.array(z.number().int().positive()).min(1).max(MAX_ACHIEVEMENTS_PER_WRITE),
 });
-export type SetManyAchievementsInput = z.infer<typeof setManyAchievementsSchema>;
 
 export const achievementsDone = (s: AchievementsSummary | null) =>
   s !== null && s.total > 0 && s.unlocked === s.total;

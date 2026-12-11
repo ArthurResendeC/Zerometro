@@ -7,7 +7,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 export const DEFAULT_AUDIO_SETTINGS = { enabled: false, volume: 0.5 } as const;
 
 /** Cada campo inválido (ou ausente) cai no padrão; o resto do que estava salvo é mantido. */
-export const audioSettingsSchema = z
+const audioSettingsSchema = z
   .object({
     enabled: z.boolean().catch(DEFAULT_AUDIO_SETTINGS.enabled),
     volume: z.number().min(0).max(1).catch(DEFAULT_AUDIO_SETTINGS.volume),

@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 // Como a aba Sessões mostra a linha do tempo neste aparelho (estado de UI, não vai para o servidor).
 
-export const sessionsViews = ["ruler", "feed"] as const;
+const sessionsViews = ["ruler", "feed"] as const;
 export type SessionsView = (typeof sessionsViews)[number];
 
 interface SessionsViewState {

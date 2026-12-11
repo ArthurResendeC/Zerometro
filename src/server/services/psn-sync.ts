@@ -83,7 +83,7 @@ export function requirePsnProfile(ctx: ServiceContext, psn: PsnApi): PsnProfile 
 // Jogo da conta ↔ jogo do IGDB ↔ jogo da biblioteca
 
 /** O jogo do IGDB de cada concept: do cache; os novos pelo IGDB (concept, depois nome). */
-export async function resolveConcepts(
+async function resolveConcepts(
   db: Db,
   igdb: IgdbApi,
   concepts: PsnConceptGame[],
@@ -134,7 +134,7 @@ function libraryIndex(ctx: ServiceContext): LibraryIndex {
 }
 
 /** O jogo da biblioteca de um concept (ou undefined, se não está nela). */
-export function gameOfConcept(
+function gameOfConcept(
   library: LibraryIndex,
   concept: PsnConceptGame,
   igdbId: number | null | undefined,
@@ -518,7 +518,7 @@ export async function waitForPsnSync(
   return { ...record.run };
 }
 
-export const PSN_SYNC_JOB_INTERVAL_MS = 30 * 60_000;
+const PSN_SYNC_JOB_INTERVAL_MS = 30 * 60_000;
 /** O job pula quem sincronizou há menos disto (folga para o timer atrasar ou adiantar). */
 const JOB_MIN_INTERVAL_MS = PSN_SYNC_JOB_INTERVAL_MS - 5 * 60_000;
 

@@ -33,7 +33,7 @@ import { getSettings } from "./settings";
 // mistura). A final da mais recente fica em cache em `library_entries.rating`.
 
 /** Quantos jogos a calibragem mostra por critério. */
-export const CALIBRATION_LIMIT = 3;
+const CALIBRATION_LIMIT = 3;
 
 function toItem(row: Rating): RatingItem {
   return {
@@ -83,7 +83,7 @@ export function getLatestRating({ db, userId }: UserScope, gameId: number): Rati
   return row ? toItem(row) : null;
 }
 
-export function getRating({ db, userId }: UserScope, id: number): RatingItem {
+function getRating({ db, userId }: UserScope, id: number): RatingItem {
   const row = db
     .select()
     .from(ratings)
@@ -94,7 +94,7 @@ export function getRating({ db, userId }: UserScope, id: number): RatingItem {
 }
 
 /** Pesos base do usuário: os personalizados dos ajustes ou os do método. */
-export function baseWeights(settings: Settings): CriterionWeights {
+function baseWeights(settings: Settings): CriterionWeights {
   return settings.ratingCustomWeights ?? DEFAULT_WEIGHTS;
 }
 

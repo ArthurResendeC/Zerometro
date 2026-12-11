@@ -3,7 +3,7 @@ import { z } from "zod";
 // O que cada um deixa os amigos verem no /amigo dele, seção por seção. Fica nos ajustes de
 // quem é visto; o servidor só manda para os amigos o que estiver ligado.
 
-export const groupSections = [
+const groupSections = [
   // Resumo
   "totals",
   "playing",

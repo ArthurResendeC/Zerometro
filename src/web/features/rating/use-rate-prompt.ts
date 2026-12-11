@@ -5,7 +5,7 @@ import type { LibraryItem } from "@shared/library";
 // "Avaliar agora?": ao zerar (história, extras ou 100%) ou abandonar um jogo, o toast oferece
 // abrir a avaliação guiada.
 
-export interface ToastAction {
+interface ToastAction {
   label: string;
   onClick: () => void;
 }

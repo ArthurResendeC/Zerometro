@@ -12,7 +12,7 @@ import {
 // Rascunho da avaliação em andamento, por jogo, guardado neste aparelho: fechar a aba no meio
 // não perde o que já foi respondido. Estado de UI; some ao salvar ou ao recomeçar.
 
-export const ratingDraftSchema = z.object({
+const ratingDraftSchema = z.object({
   step: z.number().int().min(0),
   preset: ratingPresetSchema,
   completionId: z.number().int().positive().nullable(),

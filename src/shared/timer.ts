@@ -29,7 +29,7 @@ export interface TimerState {
 const instantSchema = z.iso.datetime({ offset: true });
 
 /** Qual timer: pelo id (começou online) ou pelo `clientId` do start (começou offline). */
-export const timerTargetSchema = z.union([
+const timerTargetSchema = z.union([
   z.object({ id: z.number().int().positive() }),
   z.object({ clientId: z.uuid() }),
 ]);

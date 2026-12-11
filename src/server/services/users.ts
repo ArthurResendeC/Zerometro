@@ -24,11 +24,11 @@ import { AppError, ConflictError, NotFoundError } from "../errors";
 import { logActivity } from "./activity";
 import type { ServiceContext } from "./context";
 
-export const INVITE_TTL_DAYS = 7;
+const INVITE_TTL_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Convite inexistente, usado, revogado ou vencido: a mesma resposta para todos. */
-export class InvalidInviteError extends AppError {
+class InvalidInviteError extends AppError {
   constructor() {
     super(410, "invalid_invite", "Este link não vale mais. Peça um novo para quem te convidou.");
   }
@@ -51,11 +51,10 @@ const authColumns = {
   disabledAt: user.disabledAt,
 };
 
-export const hashPassword = (password: string) =>
-  Bun.password.hash(password, { algorithm: "argon2id" });
+const hashPassword = (password: string) => Bun.password.hash(password, { algorithm: "argon2id" });
 
 /** sha256 do código do convite: só isso fica no banco. */
-export const inviteHash = (code: string) => createHash("sha256").update(code).digest("hex");
+const inviteHash = (code: string) => createHash("sha256").update(code).digest("hex");
 
 const isAvatar = (value: string | null): value is Avatar =>
   (avatars as readonly string[]).includes(value ?? "");
@@ -202,7 +201,7 @@ export async function acceptReset(
 }
 
 /** Grava a senha e incrementa a versão da sessão (os cookies antigos param de valer). */
-export function setPassword(db: DbOrTx, userId: string, passwordHash: string): void {
+function setPassword(db: DbOrTx, userId: string, passwordHash: string): void {
   bumpSessionVersion(db, userId, { passwordHash });
 }
 

@@ -23,7 +23,7 @@ import { cn, normalizeForSearch } from "@/lib/utils";
 // vira ignorado. Cada fonte traduz a prévia dela para o formato daqui.
 
 /** Um jogo da conta, já no formato comum. */
-export interface ImportCandidateView {
+interface ImportCandidateView {
   /** appId na Steam, concept na PSN. */
   id: number;
   name: string;
@@ -47,12 +47,12 @@ export interface ImportPreviewView {
   hidesPlaytime?: boolean;
 }
 
-export interface ImportSelection {
+interface ImportSelection {
   games: { id: number; status: GameStatus }[];
   ignore: number[];
 }
 
-export interface ImportPreviewState {
+interface ImportPreviewState {
   data: ImportPreviewView | undefined;
   error: Error | null;
   isPending: boolean;

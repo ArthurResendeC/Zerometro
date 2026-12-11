@@ -76,7 +76,7 @@ export interface LanguageSupport {
 }
 
 /** Status do IGDB diferente de "lançado" (que é o normal e não ganha selo). */
-export const gameReleaseStatuses = [
+const gameReleaseStatuses = [
   "alpha",
   "beta",
   "early_access",
@@ -87,7 +87,7 @@ export const gameReleaseStatuses = [
 ] as const;
 export type GameReleaseStatus = (typeof gameReleaseStatuses)[number];
 
-export const ageRatingOrgs = ["classind", "pegi", "esrb"] as const;
+const ageRatingOrgs = ["classind", "pegi", "esrb"] as const;
 export type AgeRatingOrg = (typeof ageRatingOrgs)[number];
 
 export interface AgeRating {
@@ -142,7 +142,7 @@ export interface IgdbGamePage extends FeedGame {
   };
 }
 
-export const PT_BR_LANGUAGE = "Portuguese (Brazil)";
+const PT_BR_LANGUAGE = "Portuguese (Brazil)";
 
 /** Suporte a português do Brasil, ou null se o jogo não tiver. */
 export function ptBrSupport(languages: LanguageSupport[]): LanguageSupport | null {

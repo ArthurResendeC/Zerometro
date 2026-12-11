@@ -29,9 +29,9 @@ const LINK_BATCH = 5;
 const PLAYED_PAGE = 200;
 const TROPHY_TITLES_PAGE = 800;
 
-export type NpServiceName = "trophy" | "trophy2";
+type NpServiceName = "trophy" | "trophy2";
 
-export interface PsnProfile {
+interface PsnProfile {
   accountId: string;
   onlineId: string;
   avatarUrl: string | null;

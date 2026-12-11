@@ -15,7 +15,7 @@ interface RadarRow {
   score: number;
 }
 
-export function radarRows(scores: RatingScores): RadarRow[] {
+function radarRows(scores: RatingScores): RadarRow[] {
   return ratingCriteria.flatMap((c) => {
     const score = scores[c.id];
     return typeof score === "number" ? [{ label: c.label, question: c.question, score }] : [];

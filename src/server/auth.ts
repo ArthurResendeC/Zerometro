@@ -15,12 +15,12 @@ import { OWNER_ID } from "../shared/auth";
 export { OWNER_ID };
 
 export const SESSION_COOKIE = "zerometro_session";
-export const SESSION_DAYS = 30;
+const SESSION_DAYS = 30;
 const SESSION_TTL_S = SESSION_DAYS * 24 * 60 * 60;
 /** O cookie é reemitido (mais 30 dias) quando tem mais que isso: um dia de uso renova. */
 const RENEW_AFTER_S = 24 * 60 * 60;
 /** Tamanho mínimo do token: com 32 caracteres aleatórios, força bruta é inviável. */
-export const MIN_TOKEN_LENGTH = 32;
+const MIN_TOKEN_LENGTH = 32;
 
 interface SessionPayload {
   /** Id do perfil. */
@@ -48,7 +48,7 @@ export interface AuthConfig {
   log?: (message: string) => void;
 }
 
-export interface CookieOptions {
+interface CookieOptions {
   httpOnly: true;
   secure: boolean;
   sameSite: "Lax";
@@ -75,7 +75,7 @@ export interface Auth {
 }
 
 /** O que o cookie identifica: o perfil e a versão da sessão dele. */
-export interface SessionUser {
+interface SessionUser {
   id: string;
   sessionVersion: number;
 }

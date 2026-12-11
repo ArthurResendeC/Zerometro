@@ -32,7 +32,7 @@ import { placeSteamChunk } from "./steam-session-chunks";
 // sessões, ou seja, o total de cada conta + o jogado fora delas, sem contar nada duas vezes.
 
 /** Até aqui desde a base, dá para estimar o início e o fim do que foi jogado. */
-export const ACCOUNT_TIMED_WINDOW_MS = 3 * 60 * 60_000;
+const ACCOUNT_TIMED_WINDOW_MS = 3 * 60 * 60_000;
 
 export interface AccountPlaytimeSessions {
   /** Minutos que viraram sessão nesta sincronização. */

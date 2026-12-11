@@ -119,7 +119,7 @@ export interface SteamAutoSync {
 // Importar a biblioteca da Steam: os jogos da conta que ainda não estão no Zerômetro.
 
 /** Jogou nesses últimos dias: a importação sugere "Jogando"; senão, "Próximos". */
-export const STEAM_IMPORT_RECENT_DAYS = 30;
+const STEAM_IMPORT_RECENT_DAYS = 30;
 
 /**
  * Status sugerido para um jogo que vem da Steam: "Jogando" se jogou nas últimas 2 semanas ou há

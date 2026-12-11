@@ -58,8 +58,8 @@ export interface SuggestResult {
   pool: Suggestion[];
 }
 
-export const SUGGESTIONS_SHOWN = 3;
-export const SUGGESTION_POOL = 8;
+const SUGGESTIONS_SHOWN = 3;
+const SUGGESTION_POOL = 8;
 
 /** "Curto" = a história do IGDB em até isto. */
 const SHORT_GAME_MINUTES = 8 * 60;

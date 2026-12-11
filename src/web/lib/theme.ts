@@ -41,7 +41,7 @@ export function toThemeRef(theme: ThemeRef): ThemeRef {
 
 /** O tema base antes de o catálogo chegar: as cores dele já estão no styles.css. */
 const baseDef = officialThemes[DEFAULT_THEME];
-export const DEFAULT_THEME_REF: ThemeRef = {
+const DEFAULT_THEME_REF: ThemeRef = {
   id: DEFAULT_THEME,
   baseId: DEFAULT_THEME,
   name: baseDef.name,
@@ -54,7 +54,7 @@ export const DEFAULT_THEME_REF: ThemeRef = {
 };
 
 /** O que o script inline do index.html lê: já resolvido, para ele não precisar do catálogo. */
-export const THEME_STORAGE_KEY = "zerometro:theme";
+const THEME_STORAGE_KEY = "zerometro:theme";
 interface StoredTheme extends ThemeRef {
   /** CSS de cores do tema (gerado pelo servidor), injetado antes da primeira pintura. */
   css: string | null;

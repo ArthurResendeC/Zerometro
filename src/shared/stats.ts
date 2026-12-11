@@ -71,7 +71,7 @@ export const statsPeriodSchema = z.object({
 });
 export type StatsPeriod = z.infer<typeof statsPeriodSchema>;
 
-export interface HeatmapDay {
+interface HeatmapDay {
   date: string;
   minutes: number;
 }
@@ -117,7 +117,7 @@ export interface PeriodBreakdown {
 // ---------------------------------------------------------------------------
 // Ritmo: quando e por quanto tempo eu jogo
 
-export interface WeekdayStat {
+interface WeekdayStat {
   /** 0 = segunda … 6 = domingo. */
   weekday: number;
   minutes: number;
@@ -125,7 +125,7 @@ export interface WeekdayStat {
   avgMinutes: number;
 }
 
-export interface HourStat {
+interface HourStat {
   /** Hora local de início da faixa (0–23). */
   hour: number;
   minutes: number;

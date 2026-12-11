@@ -55,7 +55,7 @@ export function useSignOutEverywhere() {
   });
 }
 
-export const adminKeys = {
+const adminKeys = {
   all: ["admin"] as const,
   users: ["admin", "users"] as const,
   invites: ["admin", "invites"] as const,

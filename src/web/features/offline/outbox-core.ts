@@ -58,7 +58,7 @@ export interface EffectiveTimer extends ActiveSession {
   outboxId?: string;
 }
 
-export function fromServer(active: ActiveSession): EffectiveTimer {
+function fromServer(active: ActiveSession): EffectiveTimer {
   return { ...active, pending: false, target: { id: active.id } };
 }
 
@@ -102,12 +102,12 @@ export function effectiveTimer(
 // Sincronização
 
 /** Erro HTTP da API (o `ApiError` do cliente), sem depender dele aqui. */
-export interface HttpError {
+interface HttpError {
   status: number;
   message: string;
 }
 
-export const isHttpError = (error: unknown): error is HttpError =>
+const isHttpError = (error: unknown): error is HttpError =>
   typeof error === "object" &&
   error !== null &&
   typeof (error as HttpError).status === "number" &&

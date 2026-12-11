@@ -29,7 +29,7 @@ import type { ServiceContext, UserScope } from "./context";
 // sessão vira um ajuste, e mudar uma regra em shared/economy.ts se acerta sozinho.
 
 /** Desde quando rende: o cadastro do perfil (instante e dia no fuso do usuário). */
-export function earningsSince(scope: UserScope, timeZone: string): { at: Date; day: string } {
+function earningsSince(scope: UserScope, timeZone: string): { at: Date; day: string } {
   const row = scope.db
     .select({ createdAt: user.createdAt })
     .from(user)

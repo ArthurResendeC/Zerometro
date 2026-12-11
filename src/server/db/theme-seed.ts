@@ -9,7 +9,7 @@ import { themes } from "./schema";
 // oficial é gravado no banco, e só ele: as edições do admin (`data`) nunca são tocadas. Um deploy
 // com um tema novo ou alterado chega à instância sem apagar o que o admin mudou.
 
-export function officialSeed(id: (typeof officialThemeIds)[number]): OfficialThemeSeed {
+function officialSeed(id: (typeof officialThemeIds)[number]): OfficialThemeSeed {
   return { def: officialThemes[id], colors: officialColors[id] };
 }
 

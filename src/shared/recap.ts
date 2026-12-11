@@ -15,7 +15,6 @@ export const recapQuerySchema = z.object({
   /** Qualquer dia do período; sem data, o último período já fechado. */
   date: isoDateSchema.optional(),
 });
-export type RecapQuery = z.infer<typeof recapQuerySchema>;
 
 /** Imagem para compartilhar: stories (1080×1920) ou paisagem 16:9 (1920×1080). */
 export const recapImageFormats = ["story", "wide"] as const;

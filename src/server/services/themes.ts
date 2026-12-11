@@ -227,7 +227,7 @@ function visibleThemes(scope: UserScope, owned: Set<string>): EffectiveTheme[] {
  * Preço agora: fora da temporada (no fuso do perfil), não está à venda; um derivado só está à venda
  * publicado e com o criador ativo.
  */
-export function currentPrice(
+function currentPrice(
   theme: EffectiveTheme,
   now: Date,
   timeZone?: string,

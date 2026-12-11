@@ -140,7 +140,7 @@ export interface Purchase {
   viaSubscription: boolean;
 }
 
-export interface LastSessionNote {
+interface LastSessionNote {
   sessionId: number;
   note: string;
   /** Dia da sessão (YYYY-MM-DD). */
@@ -156,7 +156,7 @@ export const librarySorts = ["last_session", "started_at", "rating"] as const;
 export type LibrarySort = (typeof librarySorts)[number];
 export const librarySortSchema = z.enum(librarySorts);
 
-export const sortDirections = ["desc", "asc"] as const;
+const sortDirections = ["desc", "asc"] as const;
 export type SortDirection = (typeof sortDirections)[number];
 export const sortDirectionSchema = z.enum(sortDirections);
 
@@ -276,13 +276,13 @@ export const addToLibrarySchema = z.object({
 });
 export type AddToLibraryInput = z.infer<typeof addToLibrarySchema>;
 
-export const pricePaidCentsSchema = z
+const pricePaidCentsSchema = z
   .number()
   .int()
   .min(0, "O preço não pode ser negativo")
   .max(MAX_PRICE_CENTS, "O preço vai até R$ 99.999,99");
 
-export const storeSchema = z.string().trim().min(1).max(50);
+const storeSchema = z.string().trim().min(1).max(50);
 
 /** Sugestões do campo de loja (o campo aceita qualquer texto). */
 export const storeSuggestions = [

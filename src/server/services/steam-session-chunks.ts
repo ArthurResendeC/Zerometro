@@ -13,7 +13,7 @@
 // Minutos = fim − início sempre, como nas sessões de timer (a edição conta com isso).
 
 /** Folga para o atraso da Steam ao atualizar o total (56 min numa janela de 60 = cheia). */
-export const STEAM_SESSION_SLACK_MS = 10 * 60_000;
+const STEAM_SESSION_SLACK_MS = 10 * 60_000;
 
 export interface SteamChunk {
   minutes: number;
@@ -77,7 +77,7 @@ export interface RecordedSteamChunk {
 }
 
 /** Sincronizações seguidas do job antigo, de hora em hora (com folga): a anterior é a base da próxima. */
-export const LEGACY_SYNC_GAP_MS = 75 * MINUTE;
+const LEGACY_SYNC_GAP_MS = 75 * MINUTE;
 
 /**
  * Reagrupa pedaços já gravados (um por sincronização, em ordem). Devolve, para cada pedaço, o

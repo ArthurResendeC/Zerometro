@@ -24,7 +24,7 @@ export interface OfficialThemeSeed {
 }
 
 /** Uma cor editada pelo admin, com o valor do repo na hora (para avisar se o repo mudou depois). */
-export interface ColorOverride {
+interface ColorOverride {
   value: string;
   seedWas: string;
 }
@@ -54,7 +54,7 @@ export interface DerivedThemeData {
 }
 
 /** Uma cor no editor, com o padrão do repo (nos oficiais) para mostrar o que foi editado. */
-export interface ThemeEditorColor {
+interface ThemeEditorColor {
   token: string;
   label: string;
   group: ColorGroup;

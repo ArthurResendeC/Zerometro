@@ -39,10 +39,10 @@ export const DIVERGENCE_THRESHOLD = 2;
 /** Peso da ponderada na mistura (o resto é a de coração): de 0,1 a 0,9. */
 export const BLEND_WEIGHT = { min: 0.1, max: 0.9, step: 0.05, default: 0.7 } as const;
 
-export const MAX_CRITERION_WEIGHT = 50;
+const MAX_CRITERION_WEIGHT = 50;
 
 /** Nota de um critério (1–7, inteira); null = "Não se aplica". */
-export const criterionScoreSchema = z
+const criterionScoreSchema = z
   .number()
   .int("A nota do critério é um número inteiro")
   .min(SCORE_MIN, `A nota do critério vai de ${SCORE_MIN} a ${SCORE_MAX}`)

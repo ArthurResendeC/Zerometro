@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 export type HeaderNavVariant = "compact" | "labeled";
 
 /** A escolha do app inteiro: troque aqui para voltar aos nomes por extenso no PC. */
-export const HEADER_NAV_VARIANT: HeaderNavVariant = "compact";
+const HEADER_NAV_VARIANT: HeaderNavVariant = "compact";
 
 type NavPath = "/biblioteca" | "/previsao" | "/estatisticas" | "/perfil" | "/grupo";
 

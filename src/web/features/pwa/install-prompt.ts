@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 /** Evento do Chrome/Edge que permite abrir o diálogo nativo de instalação quando quisermos. */
-export interface BeforeInstallPromptEvent extends Event {
+interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
   readonly userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
   prompt(): Promise<void>;

@@ -455,7 +455,7 @@ export function isOfficialThemeId(value: unknown): value is OfficialThemeId {
 export const freeThemeIds: readonly OfficialThemeId[] = [DEFAULT_THEME, "alto-contraste"];
 
 /** O mês de `now` (1 a 12) no fuso do perfil. */
-export function monthIn(now: Date, timeZone?: string): number {
+function monthIn(now: Date, timeZone?: string): number {
   return Number(new Intl.DateTimeFormat("en-US", { month: "numeric", timeZone }).format(now));
 }
 

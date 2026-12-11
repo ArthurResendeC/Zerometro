@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/web/main.tsx", "src/web/styles.css", "src/**/*.test.{ts,tsx}", "scripts/*.ts"],
+  "project": ["src/**/*.{ts,tsx,css}", "scripts/**/*.ts", ".railway/**/*.ts"],
+  "ignoreIssues": {
+    "src/web/components/ui/**": ["exports", "types"]
+  },
+  "ignoreDependencies": ["@fontsource/press-start-2p", "@fontsource/vt323"],
+  "ignoreBinaries": ["oxlint", "oxfmt", "index.js"]
+}

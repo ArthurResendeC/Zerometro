@@ -17,7 +17,7 @@ const RETRY_AFTER_MS = 10 * 60_000;
 
 const GSTATIC_TTF = /url\((https:\/\/fonts\.gstatic\.com\/[^)\s]+\.ttf)\)/;
 
-export function googleFontCssUrl({ family, weight }: ThemeFont): string {
+function googleFontCssUrl({ family, weight }: ThemeFont): string {
   const name = family.replaceAll(" ", "+");
   return `https://fonts.googleapis.com/css2?family=${name}${weight === 400 ? "" : `:wght@${weight}`}`;
 }

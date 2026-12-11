@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 // Gráfico de colunas de uma série só (Recharts): barras finas, eixo em horas ou em
 // quantidade, tooltip por coluna e uma tabela para leitores de tela.
 
-export interface Column {
+interface Column {
   key: string;
   /** Rótulo curto do eixo X. */
   label: string;
@@ -27,7 +27,7 @@ export interface Column {
   highlight?: boolean;
 }
 
-export type ColumnUnit = "minutes" | "sessions" | "games";
+type ColumnUnit = "minutes" | "sessions" | "games";
 
 interface ColumnChartProps {
   data: Column[];
@@ -37,7 +37,7 @@ interface ColumnChartProps {
   className?: string;
 }
 
-export function formatColumnValue(value: number, unit: ColumnUnit): string {
+function formatColumnValue(value: number, unit: ColumnUnit): string {
   if (unit === "minutes") return formatMinutes(value);
   if (unit === "games") return `${value} ${value === 1 ? "jogo" : "jogos"}`;
   return `${value} ${value === 1 ? "sessão" : "sessões"}`;

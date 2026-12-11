@@ -28,7 +28,7 @@ export interface SessionDay {
   untimed: PlaySessionItem[];
 }
 
-export interface SessionGap {
+interface SessionGap {
   kind: "gap";
   /** Dias seguidos sem sessão entre dois dias jogados. */
   days: number;

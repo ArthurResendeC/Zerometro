@@ -92,7 +92,7 @@ export function profileFacts(profile: RecapProfile): string[] {
   return facts;
 }
 
-export function percent(ratio: number): string {
+function percent(ratio: number): string {
   return `${Math.round(ratio * 100)}%`;
 }
 

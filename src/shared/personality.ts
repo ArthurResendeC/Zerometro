@@ -52,7 +52,7 @@ export interface PersonalitySignals {
   bestStreakDays: number;
 }
 
-export const archetypeIds = [
+const archetypeIds = [
   "hardcore",
   "completionist",
   "trophyHunter",
@@ -77,7 +77,7 @@ export const archetypeIds = [
   "bargainHunter",
   "casual",
 ] as const;
-export type ArchetypeId = (typeof archetypeIds)[number];
+type ArchetypeId = (typeof archetypeIds)[number];
 
 export interface PersonalityTrait {
   id: ArchetypeId;
@@ -97,7 +97,7 @@ export interface GamerPersonality {
   traits: PersonalityTrait[];
 }
 
-export const MAX_TRAITS = 3;
+const MAX_TRAITS = 3;
 
 interface Archetype {
   id: ArchetypeId;
@@ -130,7 +130,7 @@ const finishRate = (s: PersonalitySignals) =>
   s.gamesStarted > 0 ? s.gamesFinished / s.gamesStarted : 0;
 
 /** A ordem desempata: em força igual, ganha o que vem antes. */
-export const archetypes: Archetype[] = [
+const archetypes: Archetype[] = [
   {
     id: "hardcore",
     title: "Hardcore Gamer",

@@ -229,7 +229,7 @@ export const VolumeOffIcon = pixelIcon(
 );
 
 /** ∞: dois laços que se cruzam no meio. */
-export const InfinityIcon = pixelIcon(
+const InfinityIcon = pixelIcon(
   r(1, 2, 2) +
     r(5, 2, 2) +
     r(0, 3) +
@@ -244,7 +244,7 @@ export const InfinityIcon = pixelIcon(
 );
 
 /** Uma caixa com tampa: o que foi guardado. */
-export const ArchiveIcon = pixelIcon(
+const ArchiveIcon = pixelIcon(
   r(0, 1, 8, 2) + r(1, 3, 6, 4) + r(3, 4, 2, 1),
   "ArchiveIcon",
   "evenodd",

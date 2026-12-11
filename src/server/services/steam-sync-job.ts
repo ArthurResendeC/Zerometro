@@ -9,7 +9,7 @@ import { autoSyncSteam, type SteamSyncDeps } from "./steam-sync";
 // app" (`autoSyncSteam`): se alguém abriu há pouco, pula. De meia em meia hora para as sessões da
 // Steam terem início e fim mais perto do real e as pausas aparecerem (ver steam-session-chunks).
 
-export const STEAM_SYNC_JOB_INTERVAL_MS = 30 * 60_000;
+const STEAM_SYNC_JOB_INTERVAL_MS = 30 * 60_000;
 /** O job pula quem sincronizou há menos disto (folga para o timer atrasar ou adiantar). */
 const JOB_MIN_INTERVAL_MS = STEAM_SYNC_JOB_INTERVAL_MS - 5 * 60_000;
 

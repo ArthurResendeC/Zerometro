@@ -7,9 +7,9 @@ import type { ColorTokens } from "./theme-colors";
 export const MIN_TEXT_CONTRAST = 4.5;
 
 /** Cores de destaque que também viram texto (avisos, timer, links, saldo) no fundo e nos cards. */
-export const ACCENT_TEXT_TOKENS = ["primary", "info", "destructive", "coin"] as const;
+const ACCENT_TEXT_TOKENS = ["primary", "info", "destructive", "coin"] as const;
 
-export function luminance(hex: string): number {
+function luminance(hex: string): number {
   const n = hex.replace("#", "");
   const full = n.length === 3 ? [...n].map((c) => c + c).join("") : n;
   const [r, g, b] = [0, 2, 4].map((i) => {
@@ -25,7 +25,7 @@ export function contrast(a: string, b: string): number {
 }
 
 /** Pares texto/fundo (sem o `--`) que aparecem na interface. */
-export function textPairs(tokens: ColorTokens): [string, string][] {
+function textPairs(tokens: ColorTokens): [string, string][] {
   const pairs: [string, string][] = [
     ["foreground", "background"],
     ["muted-foreground", "background"],

@@ -163,7 +163,7 @@ const drawn = Object.fromEntries(avatars.map((id) => [id, paths(sprites[id])])) 
   { color: string; d: string }[]
 >;
 
-export const avatarLabels: Record<Avatar, string> = {
+const avatarLabels: Record<Avatar, string> = {
   flame: "Chama",
   ghost: "Fantasma",
   slime: "Slime",

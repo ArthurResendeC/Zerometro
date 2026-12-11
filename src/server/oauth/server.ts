@@ -36,7 +36,7 @@ const CLAUDE_CALLBACKS = new Set([
 ]);
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-export function allowedRedirect(uri: string): boolean {
+function allowedRedirect(uri: string): boolean {
   if (CLAUDE_CALLBACKS.has(uri)) return true;
   try {
     const url = new URL(uri);

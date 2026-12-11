@@ -4,7 +4,7 @@ import { z } from "zod";
 
 // Perfil de gamer: o "meu gosto" calculado a partir da biblioteca (devs, franquias, gêneros…). Tipos e ordenação usados pela API, pela página /perfil e pelo MCP.
 
-export const profileSorts = ["minutes", "finished", "rating"] as const;
+const profileSorts = ["minutes", "finished", "rating"] as const;
 export const profileSortSchema = z.enum(profileSorts);
 export type ProfileSort = z.infer<typeof profileSortSchema>;
 
@@ -24,12 +24,12 @@ export const MIN_RATED_GAMES = 2;
 export const MIN_CRITERION_GAMES = 3;
 
 /** Critérios mostrados como destaque. */
-export const CRITERIA_HIGHLIGHTS = 3;
+const CRITERIA_HIGHLIGHTS = 3;
 
 /** Jogos mostrados em cada linha (capas), os mais jogados primeiro. */
 export const PROFILE_ROW_GAMES = 6;
 
-export interface ProfileGameRef {
+interface ProfileGameRef {
   gameId: number;
   igdbId: number;
   name: string;

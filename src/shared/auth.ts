@@ -6,7 +6,7 @@ import { z } from "zod";
 export const OWNER_ID = "owner";
 
 export const userRoles = ["admin", "member"] as const;
-export type UserRole = (typeof userRoles)[number];
+type UserRole = (typeof userRoles)[number];
 
 /** `signup`: cria um perfil; `reset`: redefine a senha de um perfil que já existe. */
 export const inviteKinds = ["signup", "reset"] as const;
@@ -33,22 +33,18 @@ export const DEFAULT_AVATAR: Avatar = "flame";
 export const MIN_PASSWORD_LENGTH = 8;
 
 /** @apelido: o login e o endereço do perfil (minúsculo, sem acento). */
-export const handleSchema = z
+const handleSchema = z
   .string()
   .trim()
   .toLowerCase()
   .regex(/^[a-z0-9_]{3,20}$/, "Use de 3 a 20 letras sem acento, números ou _");
 
-export const passwordSchema = z
+const passwordSchema = z
   .string()
   .min(MIN_PASSWORD_LENGTH, `A senha precisa de pelo menos ${MIN_PASSWORD_LENGTH} caracteres`)
   .max(200, "Senha longa demais");
 
-export const displayNameSchema = z
-  .string()
-  .trim()
-  .min(1, "Informe um nome")
-  .max(40, "Nome longo demais");
+const displayNameSchema = z.string().trim().min(1, "Informe um nome").max(40, "Nome longo demais");
 
 /** Entrar com o @apelido e a senha, ou (o admin) com o token da instância. */
 export const loginInputSchema = z.union([

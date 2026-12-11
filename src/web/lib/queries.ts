@@ -11,14 +11,14 @@ import type {
 import { summarizeSets } from "@shared/achievements";
 import type { MarkCompletedInput } from "@shared/completions";
 import type { RecapPeriod } from "@shared/recap";
-import type { RatingInput, UpdateRatingInput } from "@shared/ratings";
+import type { RatingInput } from "@shared/ratings";
 import type {
   AddObjectiveInput,
   ObjectiveItem,
   ObjectiveWriteResult,
   UpdateObjectiveInput,
 } from "@shared/objectives";
-import { completionTypeLabels, type GameStatus, gameStatusLabels } from "@shared/domain";
+import { completionTypeLabels, gameStatusLabels } from "@shared/domain";
 import type {
   AddToLibraryInput,
   LibraryItem,
@@ -197,26 +197,6 @@ export function useUpdateLibraryEntry(gameId: number) {
         queryClient.invalidateQueries({ queryKey: libraryKeys.all }),
         queryClient.invalidateQueries({ queryKey: statsKeys.all }),
       ]);
-    },
-    onError,
-  });
-}
-
-/**
- * Muda o status de qualquer jogo (um hook para vários jogos), para o kanban da biblioteca.
- * TODO(audio): o kanban (drag-and-drop com dnd-kit) ainda não existe; ao soltar um card numa
- * coluna, chame `mutate({ gameId, status })`. O som de "zerado" já sai daqui.
- */
-export function useMoveGameStatus() {
-  const queryClient = useQueryClient();
-  const { playMostImportant } = useSound();
-  return useMutation({
-    mutationFn: ({ gameId, status }: { gameId: number; status: GameStatus }) =>
-      patchLibraryEntry(gameId, { status }),
-    onSuccess: (result) => {
-      playMostImportant(libraryChangeSounds(result));
-      setLibraryItem(queryClient, result.item);
-      return queryClient.invalidateQueries({ queryKey: libraryKeys.all });
     },
     onError,
   });
@@ -547,7 +527,7 @@ export function usePurchase() {
 // ---------------------------------------------------------------------------
 // Conclusões (zerei a história, + extras, 100%)
 
-export const completionKeys = {
+const completionKeys = {
   all: ["completions"] as const,
   list: (gameId: number) => [...completionKeys.all, gameId] as const,
 };
@@ -619,7 +599,7 @@ export function useRemoveCompletion(gameId: number) {
 // ---------------------------------------------------------------------------
 // Avaliações guiadas (só online: o formulário guarda o rascunho no aparelho)
 
-export const ratingKeys = {
+const ratingKeys = {
   all: ["ratings"] as const,
   list: (gameId: number) => [...ratingKeys.all, "list", gameId] as const,
   template: (gameId: number | null) => [...ratingKeys.all, "template", gameId] as const,
@@ -671,20 +651,6 @@ export function useCreateRating(gameId: number) {
   });
 }
 
-export function useUpdateRating() {
-  const queryClient = useQueryClient();
-  const { playMostImportant } = useSound();
-  return useMutation({
-    mutationFn: ({ id, patch }: { id: number; patch: UpdateRatingInput }) =>
-      unwrap(api.ratings[":id"].$patch({ param: { id: String(id) }, json: patch })),
-    onSuccess: ({ rating, item }) => {
-      playMostImportant(ratingSavedSounds(rating.final));
-      return invalidateRatings(queryClient, item);
-    },
-    onError,
-  });
-}
-
 export function useDeleteRating() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -697,7 +663,7 @@ export function useDeleteRating() {
   });
 }
 
-export const settingsKeys = { all: ["settings"] as const };
+const settingsKeys = { all: ["settings"] as const };
 
 export const statsQuery = () =>
   queryOptions({
@@ -796,7 +762,7 @@ export function useUpdateSettings() {
 // ---------------------------------------------------------------------------
 // Timer (o estado vive no servidor; aqui só o cache dele)
 
-export const timerKeys = { all: ["timer"] as const };
+const timerKeys = { all: ["timer"] as const };
 
 export const timerQuery = () =>
   queryOptions({
@@ -1042,7 +1008,7 @@ export const sessionQuery = () =>
 // ---------------------------------------------------------------------------
 // Objetivos (checkbox e contador)
 
-export const objectiveKeys = {
+const objectiveKeys = {
   all: ["objectives"] as const,
   list: (gameId: number) => [...objectiveKeys.all, gameId] as const,
 };
@@ -1343,7 +1309,7 @@ export function useAchievementChange(gameId: number) {
 // ---------------------------------------------------------------------------
 // Steam: o perfil de quem usa o app e a sincronização (conquistas e horas)
 
-export const steamKeys = {
+const steamKeys = {
   profile: ["steam", "profile"] as const,
   importPreview: ["steam", "import"] as const,
 };

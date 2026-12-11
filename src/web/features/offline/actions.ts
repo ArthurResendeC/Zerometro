@@ -25,7 +25,7 @@ let syncTrigger: () => void = () => {};
 export function setSyncTrigger(trigger: () => void) {
   syncTrigger = trigger;
 }
-export const requestSync = () => syncTrigger();
+const requestSync = () => syncTrigger();
 
 export const isOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
 

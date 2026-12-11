@@ -10,7 +10,7 @@ import { itemsQuery, shopQuery, themeKeys, walletQuery } from "@/lib/queries";
 
 const onError = (error: Error) => toast.error(error.message);
 
-export const themeEditorKeys = {
+const themeEditorKeys = {
   all: ["theme-editor"] as const,
   editor: (id: string, admin: boolean) => ["theme-editor", id, admin] as const,
   template: (baseId: string) => ["theme-editor", "template", baseId] as const,

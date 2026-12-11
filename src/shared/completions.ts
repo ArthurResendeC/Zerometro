@@ -61,7 +61,7 @@ export type MarkCompletedInput = z.infer<typeof markCompletedSchema>;
 // ---------------------------------------------------------------------------
 // Progresso rumo à meta do jogo
 
-export const ttbByType: Record<CompletionType, keyof TimeToBeat> = {
+const ttbByType: Record<CompletionType, keyof TimeToBeat> = {
   main: "mainSec",
   extras: "extraSec",
   full: "completeSec",
@@ -101,7 +101,7 @@ export const defaultProgressGoal = (status: GameStatus, hasAchievements: boolean
  * Sem marcar a conclusão, a barra para aqui: passar do tempo do IGDB não é zerar (cada um joga
  * num ritmo).
  */
-export const MAX_UNCONFIRMED_PROGRESS = 0.99;
+const MAX_UNCONFIRMED_PROGRESS = 0.99;
 
 export interface ProgressEstimate {
   /** 0..1; null sem barra (meta "none", sem conquistas ou sem tempo do IGDB para a meta). */

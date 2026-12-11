@@ -19,7 +19,7 @@ const PLAYER_ACHIEVEMENTS_PATH = "ISteamUserStats/GetPlayerAchievements/v1/";
 const OWNED_GAMES_PATH = "IPlayerService/GetOwnedGames/v1/";
 const MIN_INTERVAL_MS = 100;
 
-export interface SteamPlayer {
+interface SteamPlayer {
   steamId: string;
   name: string;
   avatarUrl: string | null;
@@ -188,7 +188,7 @@ const notConfigured = () =>
   Promise.reject(new AchievementSourceNotConfiguredError("Steam", "defina STEAM_WEB_API_KEY"));
 
 /** Steam desligada (sem chave). */
-export function createDisabledSteamUserApi(): SteamUserApi {
+function createDisabledSteamUserApi(): SteamUserApi {
   return {
     enabled: false,
     resolveProfile: notConfigured,

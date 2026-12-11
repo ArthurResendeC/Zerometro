@@ -341,7 +341,7 @@ export async function autoSyncSteam(
  * em que jogou por último). Quem esconde o tempo de jogo na Steam: só os jogos "jogando" e
  * "sem fim".
  */
-export function changedSinceSync(
+function changedSinceSync(
   item: Pick<LibraryItem, "status" | "accounts">,
   game: SteamOwnedGame,
   hidesPlaytime: boolean,

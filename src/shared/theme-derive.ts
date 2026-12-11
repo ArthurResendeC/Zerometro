@@ -19,7 +19,7 @@ export const seedLabels: Record<SeedName, string> = {
 };
 
 /** O token de onde cada semente sai na base. */
-export const seedTokens: Record<SeedName, string> = {
+const seedTokens: Record<SeedName, string> = {
   background: "--background",
   card: "--card",
   foreground: "--foreground",

@@ -28,7 +28,7 @@ const MULTIPLAYER_MODES = new Set([
 ]);
 
 /** Sinais que um amigo pode não compartilhar (notas, compras, ritmo): saem da conta. */
-export type HiddenSignals = ReadonlySet<"ratings" | "purchases" | "rhythm">;
+type HiddenSignals = ReadonlySet<"ratings" | "purchases" | "rhythm">;
 
 export interface PersonalityOptions {
   today: string;
@@ -56,7 +56,7 @@ function redact(signals: PersonalitySignals, hidden: HiddenSignals): Personality
   };
 }
 
-export function personalitySignals(
+function personalitySignals(
   scope: UserScope,
   library: LibraryItem[],
   { today, timeZone }: Omit<PersonalityOptions, "hidden">,

@@ -240,7 +240,7 @@ const DEFAULT_TOKENS = officialColors[DEFAULT_THEME].dark!;
 const isOfficial = (id: string): id is OfficialThemeId =>
   (officialThemeIds as readonly string[]).includes(id);
 
-export function typographyFor(baseId: string): BaseTypography {
+function typographyFor(baseId: string): BaseTypography {
   return isOfficial(baseId) ? baseTypography[baseId] : cartucho;
 }
 

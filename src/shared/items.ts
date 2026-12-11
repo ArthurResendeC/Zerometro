@@ -6,7 +6,7 @@ import { freeThemeIds, isOfficialThemeId, officialThemes } from "./themes";
 
 export const itemKinds = ["theme", "sound_pack"] as const;
 export type ItemKind = (typeof itemKinds)[number];
-export const itemKindSchema = z.enum(itemKinds);
+const itemKindSchema = z.enum(itemKinds);
 
 /**
  * Como o item chegou: comprado na loja, ganho por insígnia, presente de um amigo, bônus de
@@ -14,7 +14,6 @@ export const itemKindSchema = z.enum(itemKinds);
  */
 export const itemSources = ["purchase", "badge", "gift", "founder", "grant", "creator"] as const;
 export type ItemSource = (typeof itemSources)[number];
-export const itemSourceSchema = z.enum(itemSources);
 
 /** Pacotes de som (jsfxr): os de cada tema. O do tema base é o padrão de todo mundo. */
 export const soundPackIds = ["cartucho", "minimal", "ladrao-fantasma"] as const;
@@ -51,7 +50,7 @@ export function themeSoundPack(themeId: string): SoundPackId {
   return isOfficialThemeId(themeId) ? officialThemes[themeId].soundPack : DEFAULT_SOUND_PACK;
 }
 
-export function isItemId(kind: ItemKind, id: unknown): boolean {
+function isItemId(kind: ItemKind, id: unknown): boolean {
   return kind === "theme" ? isOfficialThemeId(id) : isSoundPackId(id);
 }
 

@@ -23,7 +23,7 @@ export interface JsonClientOptions {
   sleep?: (ms: number) => Promise<unknown>;
 }
 
-export interface JsonGetOptions {
+interface JsonGetOptions {
   /** Status de erro cujo corpo ainda interessa (ex.: a Steam explica o 403 no JSON). */
   acceptStatus?: number[];
 }

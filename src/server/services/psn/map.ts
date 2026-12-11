@@ -228,7 +228,7 @@ export function earnedOf(earned: PsnEarnedTrophy[]): { externalId: string; at: s
 }
 
 /** Sem jogar há mais que isso, a importação sugere "Arquivado" em vez de "Pausado". */
-export const PSN_ARCHIVE_AFTER_DAYS = 365;
+const PSN_ARCHIVE_AFTER_DAYS = 365;
 
 /**
  * Mesmo raciocínio do `suggestedImportStatus` da Steam, mais o 100%/platina = zerado e o

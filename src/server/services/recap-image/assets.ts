@@ -24,7 +24,7 @@ export function recapAssetSource(spec: string): string {
   return Bun.resolveSync(spec, import.meta.dir);
 }
 
-export function recapAssetPath(spec: string): string {
+function recapAssetPath(spec: string): string {
   const bundled = join(import.meta.dir, RECAP_ASSETS_DIR, basename(spec));
   return existsSync(bundled) ? bundled : recapAssetSource(spec);
 }

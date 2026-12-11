@@ -4,7 +4,7 @@ import type { SoundName } from "./sounds";
 // Regras de quando cada som toca. Puras (sem áudio), para testar com `bun test`.
 
 /** Do mais para o menos importante: quando uma ação dispara vários sons, só o primeiro toca. */
-export const soundPriority: readonly SoundName[] = [
+const soundPriority: readonly SoundName[] = [
   "goal-reached",
   "game-finished",
   "streak-milestone",
@@ -21,7 +21,7 @@ export function pickSound(
   return soundPriority.find((sound) => events.includes(sound)) ?? null;
 }
 
-export const streakMilestones = [7, 30, 100, 365] as const;
+const streakMilestones = [7, 30, 100, 365] as const;
 
 /** A ofensiva passou de abaixo para igual ou acima de algum marco (ex.: 6 → 7 sim, 7 → 8 não). */
 export function reachedStreakMilestone({ before, current }: StreakChange): boolean {
@@ -29,7 +29,7 @@ export function reachedStreakMilestone({ before, current }: StreakChange): boole
 }
 
 /** A partir dessa nota final, salvar a avaliação comemora com o som de meta batida. */
-export const RATING_CELEBRATION = 9;
+const RATING_CELEBRATION = 9;
 
 /** Salvar uma avaliação soa como "jogo salvo"; nota final alta comemora (vence pela prioridade). */
 export function ratingSavedSounds(final: number): SoundName[] {
