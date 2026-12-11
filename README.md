@@ -225,7 +225,7 @@ Outras tarefas (`bun run` lista todas):
 
 | Tarefa                                | O que faz                                                                        |
 | ------------------------------------- | -------------------------------------------------------------------------------- |
-| `bun run check`                       | formatação + lint + typecheck + testes                                           |
+| `bun run check`                       | formatação + lint + typecheck + testes + knip (código e dependências sem uso)    |
 | `bun run token`                       | gera um token de acesso novo                                                     |
 | `bun run fmt` / `bun run lint:fix`    | formata (oxfmt) e corrige lint (oxlint)                                          |
 | `bun run build` / `bun run start`     | build de produção em `dist/` e execução                                          |
