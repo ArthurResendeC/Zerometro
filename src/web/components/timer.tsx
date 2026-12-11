@@ -17,7 +17,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button, type buttonVariants } from "@/components/ui/button";
+import { Button, type ButtonVariantProps } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -40,7 +40,6 @@ import {
   useStopTimer,
 } from "@/lib/queries";
 import { cn } from "@/lib/utils";
-import type { VariantProps } from "class-variance-authority";
 
 // ---------------------------------------------------------------------------
 // Estado
@@ -273,7 +272,7 @@ function LongSessionForm({
 // ---------------------------------------------------------------------------
 // Botão "Comecei a jogar" / "Parei" de um jogo
 
-interface TimerButtonProps extends VariantProps<typeof buttonVariants> {
+interface TimerButtonProps extends Omit<ButtonVariantProps, "className"> {
   gameId: number;
   className?: string;
   /** Em colunas estreitas (cards no celular), mostra só "Jogar". */
