@@ -98,6 +98,8 @@ async function refreshShell(response) {
   if (!response.ok || !isHtml(response)) return;
   const html = await response.clone().text();
   const referenced = [...html.matchAll(/(?:src|href)="(\/[^"/][^"]*)"/g)].map((m) => m[1]);
+  // As rotas são chunks carregados sob demanda (import()): guarda todos, para o app abrir offline.
+  await addLazyChunks(referenced);
 
   const assets = await caches.open(ASSET_CACHE);
   const cachedPaths = new Set((await assets.keys()).map((r) => new URL(r.url).pathname));
@@ -110,6 +112,27 @@ async function refreshShell(response) {
   const shell = await caches.open(SHELL_CACHE);
   await shell.put(SHELL_URL, response);
   await cacheFonts(html).catch(() => {});
+}
+
+/** Acrescenta a `paths` os chunks (`/chunk-xxxxxxxx.js`) citados pelos scripts já listados, de forma recursiva. */
+async function addLazyChunks(paths) {
+  const seen = new Set(paths);
+  const queue = paths.filter((path) => path.endsWith(".js"));
+  while (queue.length > 0) {
+    const path = queue.pop();
+    // oxlint-disable-next-line no-await-in-loop -- a fila cresce conforme os chunks citam outros
+    const source = await fetch(path).then(
+      (r) => (r.ok ? r.text() : ""),
+      () => "",
+    );
+    for (const [chunk] of source.matchAll(/chunk-[a-z0-9]{8}\.js/g)) {
+      const next = `/${chunk}`;
+      if (seen.has(next)) continue;
+      seen.add(next);
+      paths.push(next);
+      queue.push(next);
+    }
+  }
 }
 
 /** Folha de fontes do Google citada no HTML e os arquivos de fonte que ela usa. */
