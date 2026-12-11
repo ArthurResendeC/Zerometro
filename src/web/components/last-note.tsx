@@ -4,7 +4,7 @@ import { PencilIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { formatDaysAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { useSessionNoteDialog } from "@/stores/session-note-dialog";
+import { useSessionNoteDialog } from "@/features/sessions/session-note-dialog-store";
 
 // "Onde parei": a nota da última sessão anotada, para lembrar de onde continuar.
 

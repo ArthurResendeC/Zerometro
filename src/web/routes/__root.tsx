@@ -27,7 +27,7 @@ import { CoinBalance } from "@/features/wallet/coin-balance";
 import { PreviewBar } from "@/features/shop/preview-bar";
 import { SaleToasts } from "@/features/theme-editor/sale-toasts";
 import { sessionQuery } from "@/lib/auth";
-import { useLogSessionDialog } from "@/stores/log-session-dialog";
+import { useLogSessionDialog } from "@/features/sessions/log-session-dialog-store";
 
 const LOGIN_PATH = "/entrar";
 /** Abrem sem login: a tela de entrar e os links de convite (ou de senha nova). */
