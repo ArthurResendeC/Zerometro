@@ -1,0 +1,32 @@
+# Liga o auto-merge (squash) em todo PR: o GitHub faz o merge sozinho quando os checks exigidos
+# pelo ruleset da main (`check` e `docker`) passam. Para segurar um PR, abra como rascunho (o
+# auto-merge só é ligado quando ele fica pronto) ou desligue com `gh pr merge --disable-auto`.
+#
+# Só PRs de branches deste repositório: o repo é público e o ruleset não exige aprovação, então um
+# PR de fork com o CI verde entraria na main sem ninguém olhar. O Dependabot também fica de fora
+# (o token dele nos workflows é só leitura).
+name: Auto-merge
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  enable:
+    name: enable
+    if: >-
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: gh pr merge "$PR" --auto --squash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
