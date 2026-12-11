@@ -1,5 +1,5 @@
-# CI: formatação, lint (com tipos), typecheck, testes, knip e o build de produção.
-# A main só recebe mudanças por PR com este job verde (ruleset do repositório).
+# CI: formatação, lint (com tipos), typecheck, testes, knip, build e a imagem Docker da Railway.
+# A main só recebe mudanças por PR com os jobs `check` e `docker` verdes (ruleset do repositório).
 name: CI
 
 on:
@@ -39,3 +39,43 @@ jobs:
       - run: bun run check
 
       - run: bun run build
+
+  # A imagem que a Railway usa: builda e sobe como lá (PORT injetada, sem segredos além do token),
+  # esperando o mesmo healthcheck do .railway/railway.ts e a SPA com os assets.
+  docker:
+    name: docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: zerometro:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Sobe o container e confere o healthcheck
+        run: |
+          docker run -d --name zerometro -p 3000:8080 -e PORT=8080 \
+            -e PUBLIC_URL=http://localhost:3000 \
+            -e ZEROMETRO_TOKEN="$(openssl rand -hex 32)" \
+            zerometro:ci
+          for _ in $(seq 1 30); do
+            curl -fsS http://localhost:3000/api/health && break
+            sleep 2
+          done
+          curl -fsS http://localhost:3000/api/health
+          html=$(curl -fsS http://localhost:3000/)
+          echo "$html" | grep -q "<title>Zerômetro</title>"
+          script=$(echo "$html" | grep -o 'src="/[^"]*\.js"' | head -1 | cut -d'"' -f2)
+          curl -fsS -o /dev/null "http://localhost:3000$script"
+          echo "OK: health, SPA e $script"
+
+      - name: Logs do container
+        if: always()
+        run: docker logs zerometro 2>&1 | tail -50 || true
