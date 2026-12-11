@@ -1,7 +1,7 @@
-import { useDebouncedValue } from "@tanstack/react-pacer";
 import { useEffect, useState } from "react";
 import { SearchIcon } from "@/components/icons";
 import { Input } from "@/components/ui/input";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { cn } from "@/lib/utils";
 
 interface SearchInputProps {
@@ -23,7 +23,7 @@ export function SearchInput({
   className,
 }: SearchInputProps) {
   const [draft, setDraft] = useState(value);
-  const [debounced] = useDebouncedValue(draft, { wait });
+  const debounced = useDebouncedValue(draft, wait);
 
   // Sincroniza quando o valor externo muda (ex.: voltar no navegador).
   useEffect(() => setDraft(value), [value]);
