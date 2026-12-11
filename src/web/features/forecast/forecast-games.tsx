@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Reorder, useDragControls } from "motion/react";
-import { type ReactNode, useRef, useState } from "react";
+import { type PointerEvent, type ReactNode, useRef, useState } from "react";
 import type { BacklogForecast, ForecastGame, ForecastStatus } from "@shared/forecast";
 import { type LibraryItem, sortQueue } from "@shared/library";
 import { GameCover } from "@/components/game-cover";
@@ -136,6 +135,9 @@ function GameSection({
   );
 }
 
+/** O espaço entre as linhas da fila (px): space-y-2. */
+const ROW_GAP = 8;
+
 /**
  * A fila arrastável. A ordem local muda durante o arraste e vai para o servidor ao soltar; os
  * botões ↑/↓ fazem o mesmo pelo teclado.
@@ -151,17 +153,12 @@ function QueueList({
   const serverOrder = queue.map((i) => i.gameId);
   const [dragging, setDragging] = useState<number[] | null>(null);
   const order = dragging ?? serverOrder;
-  // O soltar lê a ordem mais recente (o onReorder do último movimento pode não ter renderizado).
+  // O soltar lê a ordem mais recente (o último movimento pode não ter renderizado).
   const latest = useRef<number[] | null>(null);
-  const onReorder = (next: number[]) => {
-    latest.current = next;
-    setDragging(next);
-  };
-  const drop = () => {
-    const next = latest.current;
-    latest.current = null;
-    if (next) save(next);
-  };
+  // O arraste em curso: a linha, onde o ponteiro estava quando ela saiu do lugar e o deslocamento.
+  const [drag, setDrag] = useState<{ id: number; offset: number } | null>(null);
+  const grab = useRef({ startY: 0 });
+  const rows = useRef(new Map<number, HTMLElement>());
   const byId = new Map(queue.map((i) => [i.gameId, i]));
 
   const save = (next: number[]) => {
@@ -179,64 +176,118 @@ function QueueList({
     save(next);
   };
 
+  const start = (id: number, e: PointerEvent) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    grab.current.startY = e.clientY;
+    latest.current = null;
+    setDrag({ id, offset: 0 });
+  };
+  const track = (id: number, e: PointerEvent) => {
+    if (drag?.id !== id) return;
+    let offset = e.clientY - grab.current.startY;
+    const current = latest.current ?? order;
+    const index = current.indexOf(id);
+    // Passou do meio do vizinho: troca de lugar. A linha andou no layout, então o ponto de
+    // partida anda junto e o deslocamento continua a seguir o ponteiro.
+    const neighbor = current[index + (offset > 0 ? 1 : -1)];
+    const el = neighbor === undefined ? undefined : rows.current.get(neighbor);
+    if (neighbor !== undefined && el) {
+      const step = el.offsetHeight + ROW_GAP;
+      if (Math.abs(offset) > step / 2) {
+        const direction = offset > 0 ? 1 : -1;
+        const next = [...current];
+        next.splice(index, 1);
+        next.splice(index + direction, 0, id);
+        latest.current = next;
+        setDragging(next);
+        grab.current.startY += direction * step;
+        offset -= direction * step;
+      }
+    }
+    setDrag({ id, offset });
+  };
+  const drop = (id: number) => {
+    if (drag?.id !== id) return;
+    const next = latest.current;
+    latest.current = null;
+    setDrag(null);
+    if (next) save(next);
+  };
+
   return (
-    <Reorder.Group axis="y" values={order} onReorder={onReorder} className="space-y-2">
+    <ol className="space-y-2">
       {order.map((gameId, index) => {
         const item = byId.get(gameId);
         if (!item) return null;
         return (
           <QueueRow
             key={gameId}
-            gameId={gameId}
+            rowRef={(el) => {
+              if (el) rows.current.set(gameId, el);
+              else rows.current.delete(gameId);
+            }}
             rank={index + 1}
             name={item.name}
             first={index === 0}
             last={index === order.length - 1}
+            offset={drag?.id === gameId ? drag.offset : null}
             onMove={(delta) => move(index, delta)}
-            onDrop={drop}
+            onGrab={(e) => start(gameId, e)}
+            onDrag={(e) => track(gameId, e)}
+            onDrop={() => drop(gameId)}
           >
             {renderRow(item)}
           </QueueRow>
         );
       })}
-    </Reorder.Group>
+    </ol>
   );
 }
 
 function QueueRow({
-  gameId,
+  rowRef,
   rank,
   name,
   first,
   last,
+  offset,
   onMove,
+  onGrab,
+  onDrag,
   onDrop,
   children,
 }: {
-  gameId: number;
+  rowRef: (el: HTMLLIElement | null) => void;
   rank: number;
   name: string;
   first: boolean;
   last: boolean;
+  /** O deslocamento vertical enquanto a linha é arrastada (null: parada). */
+  offset: number | null;
   onMove: (delta: number) => void;
+  onGrab: (e: PointerEvent) => void;
+  onDrag: (e: PointerEvent) => void;
   onDrop: () => void;
   children: ReactNode;
 }) {
-  const controls = useDragControls();
   return (
-    <Reorder.Item
-      value={gameId}
-      dragListener={false}
-      dragControls={controls}
-      onDragEnd={onDrop}
+    <li
+      ref={rowRef}
       className="relative flex items-center gap-2 bg-background p-2"
-      whileDrag={{ scale: 1.02, zIndex: 10 }}
+      style={
+        offset === null
+          ? undefined
+          : { transform: `translateY(${offset}px) scale(1.02)`, zIndex: 10 }
+      }
     >
       <button
         type="button"
         aria-label={`Arrastar ${name}`}
         className="flex h-11 w-6 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground hover:text-foreground active:cursor-grabbing"
-        onPointerDown={(e) => controls.start(e)}
+        onPointerDown={onGrab}
+        onPointerMove={onDrag}
+        onPointerUp={onDrop}
+        onPointerCancel={onDrop}
         tabIndex={-1}
       >
         <GripIcon />
@@ -265,7 +316,7 @@ function QueueRow({
           <ArrowDownIcon className="size-3" />
         </button>
       </div>
-    </Reorder.Item>
+    </li>
   );
 }
 
