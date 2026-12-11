@@ -15,7 +15,7 @@ describe("renderThemeCss", () => {
   test("aceita as cores dos temas oficiais", () => {
     for (const [id, modes] of Object.entries(officialColors)) {
       for (const [mode, tokens] of Object.entries(modes)) {
-        expect(() => renderThemeCss(id, mode as "dark", tokens!)).not.toThrow();
+        expect(() => renderThemeCss(id, mode as "dark", tokens)).not.toThrow();
       }
     }
   });

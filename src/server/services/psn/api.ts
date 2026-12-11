@@ -316,7 +316,7 @@ export function createPsnApi(options: PsnApiOptions): PsnApi {
       return null;
     },
 
-    pausedUntil: gate.pausedUntil,
+    pausedUntil: () => gate.pausedUntil(),
   };
   return api;
 }

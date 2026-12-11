@@ -58,7 +58,7 @@ export function QueryTabs<T extends string>({
         key={tab.value}
         to="."
         // As abas servem a qualquer rota: quem passa os parâmetros garante que são da página.
-        search={(prev) => ({ ...prev, ...tab.search }) as typeof prev}
+        search={(prev) => ({ ...prev, ...tab.search })}
         replace={replace}
         resetScroll={false}
         aria-current={active ? "page" : undefined}

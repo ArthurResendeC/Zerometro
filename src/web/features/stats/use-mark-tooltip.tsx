@@ -72,12 +72,12 @@ export function useMarkTooltip<T>() {
     /** Props de uma marca. */
     mark: (key: string, item: T) => ({
       [MARK_ATTR]: "",
-      onPointerEnter: (event: ReactPointerEvent<Element>) => {
+      onPointerEnter: (event: ReactPointerEvent) => {
         // No toque o pointerenter vem junto do tap; quem decide é o pointerup.
         if (event.pointerType !== "mouse" || active?.pinned) return;
         show(event.currentTarget, key, item, false);
       },
-      onPointerUp: (event: ReactPointerEvent<Element>) => {
+      onPointerUp: (event: ReactPointerEvent) => {
         // Com mouse o hover já basta. No toque, arrastar para rolar vira pointercancel, então
         // só um tap de verdade chega aqui.
         if (event.pointerType === "mouse") return;

@@ -11,7 +11,13 @@ const ACCENT_TEXT_TOKENS = ["primary", "info", "destructive", "coin"] as const;
 
 function luminance(hex: string): number {
   const n = hex.replace("#", "");
-  const full = n.length === 3 ? [...n].map((c) => c + c).join("") : n;
+  const full =
+    n.length === 3
+      ? n
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : n;
   const [r, g, b] = [0, 2, 4].map((i) => {
     const c = Number.parseInt(full.slice(i, i + 2), 16) / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

@@ -196,7 +196,7 @@ function CompleteForm({
 
   const form = useForm({
     defaultValues: { type: initialType, date: today, unknownDate: false, note: "" },
-    onSubmitMeta: { moveToFinished: false } as SubmitMeta,
+    onSubmitMeta: { moveToFinished: false },
     onSubmit: async ({ value, meta }) => {
       await mark.mutateAsync({
         type: value.type,

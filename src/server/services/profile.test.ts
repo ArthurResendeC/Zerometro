@@ -117,14 +117,14 @@ beforeEach(async () => {
   ids.hades2 = (await addToLibrary(ctx, igdb, { igdbId: 228525, status: "playing" })).gameId;
   await addToLibrary(ctx, igdb, { igdbId: 999, status: "wishlist" });
 
-  logSession(ctx, { gameId: ids.e33!, minutes: 600, playedOn: TEST_TODAY });
-  logSession(ctx, { gameId: ids.hades!, minutes: 300, playedOn: TEST_TODAY });
-  logSession(ctx, { gameId: ids.hades2!, minutes: 200, playedOn: TEST_TODAY });
-  markCompleted(ctx, ids.hades!, { type: "main" });
-  updateLibraryEntry(ctx, ids.e33!, { platformPlayed: "PC" });
-  rateGut(ctx, ids.e33!, 10);
-  rateGut(ctx, ids.hades!, 8);
-  rateGut(ctx, ids.hades2!, 9);
+  logSession(ctx, { gameId: ids.e33, minutes: 600, playedOn: TEST_TODAY });
+  logSession(ctx, { gameId: ids.hades, minutes: 300, playedOn: TEST_TODAY });
+  logSession(ctx, { gameId: ids.hades2, minutes: 200, playedOn: TEST_TODAY });
+  markCompleted(ctx, ids.hades, { type: "main" });
+  updateLibraryEntry(ctx, ids.e33, { platformPlayed: "PC" });
+  rateGut(ctx, ids.e33, 10);
+  rateGut(ctx, ids.hades, 8);
+  rateGut(ctx, ids.hades2, 9);
 });
 
 describe("getProfile", () => {

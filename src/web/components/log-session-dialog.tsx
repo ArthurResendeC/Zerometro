@@ -124,7 +124,7 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
       platform: editing?.platform ?? "",
       startTime: localTime(editing?.startedAt),
       endTime: localTime(editing?.endedAt),
-    } satisfies FormValues as FormValues,
+    } satisfies FormValues,
     validators: { onSubmit: timerMode ? timerFormSchema : formSchema },
     onSubmit: async ({ value }) => {
       const minutes = value.hours * 60 + value.minutes;

@@ -280,7 +280,7 @@ describe("fila offline: horários e alvos explícitos", () => {
 
     const first = replay();
     expect(first).toMatchObject({ discarded: false, session: { minutes: 45, source: "timer" } });
-    expect(first.discarded === false && first.alreadySaved).toBeUndefined();
+    expect(!first.discarded && first.alreadySaved).toBeUndefined();
 
     const again = replay();
     expect(again).toMatchObject({ discarded: false, alreadySaved: true, session: { minutes: 45 } });

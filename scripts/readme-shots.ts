@@ -190,7 +190,7 @@ async function frame(images: Buffer[], scale: number): Promise<Buffer> {
     number,
   ];
   const sizes = await Promise.all(images.map((img) => sharp(img).metadata()));
-  const outer = sizes.map((s) => ({ w: s.width! + 2 * B, h: s.height! + 2 * B }));
+  const outer = sizes.map((s) => ({ w: s.width + 2 * B, h: s.height + 2 * B }));
   const height = Math.max(...outer.map((o) => o.h));
   const width = outer.reduce((sum, o) => sum + o.w, 0) + GAP * (outer.length - 1);
   const notched = (x: number, y: number, w: number, h: number, fill: string) =>
