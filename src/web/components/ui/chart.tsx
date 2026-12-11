@@ -1,37 +1,7 @@
-import type { ReactElement, ReactNode } from "react";
-import { ResponsiveContainer } from "recharts";
-import { cn } from "@/lib/utils";
+import type { ReactNode } from "react";
 
-// Base dos gráficos (Recharts), no espírito do chart do shadcn: o container dá tamanho e o
-// visual dos eixos/grade; o tooltip segue o estilo pixel do app. Cores sempre por token
-// (var(--chart-*), var(--primary)), para claro e escuro saírem do mesmo código.
-
-interface ChartContainerProps {
-  /** Altura da área do gráfico, eixo X incluso (ex.: "h-40"). */
-  className?: string;
-  /** Um gráfico do Recharts (BarChart, AreaChart…). */
-  children: ReactElement;
-}
-
-export function ChartContainer({ className, children }: ChartContainerProps) {
-  return (
-    <div
-      data-slot="chart"
-      className={cn(
-        "w-full text-xs tabular-nums",
-        // Eixos e grade recessivos: texto apagado, linhas finas e contínuas.
-        "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground",
-        "[&_.recharts-cartesian-grid_line]:stroke-muted",
-        "[&_.recharts-surface]:outline-none [&_.recharts-wrapper]:outline-none",
-        className,
-      )}
-    >
-      <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 1, height: 1 }}>
-        {children}
-      </ResponsiveContainer>
-    </div>
-  );
-}
+// Peças comuns dos gráficos feitos à mão (heatmap, linha do tempo, colunas, radar): o balão no
+// estilo pixel do app e as marcas "redondas" dos eixos.
 
 interface ChartTooltipBoxProps {
   /** O valor vem primeiro e em destaque; o rótulo (ex.: a semana) fica secundário. */

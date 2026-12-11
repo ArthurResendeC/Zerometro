@@ -1,14 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Tooltip,
-  type TooltipContentProps,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { formatBrl } from "@shared/money";
 import {
   type CostPerHourGame,
@@ -27,8 +18,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ChartContainer } from "@/components/ui/chart";
 import { formatDate, formatMinutes } from "@/lib/format";
+import { BarGrid } from "./bar-grid";
 import { BarList } from "./bar-list";
 import { StatTile } from "./stat-tile";
 
@@ -318,9 +309,7 @@ function Unplayed({ purchases }: { purchases: PurchaseStats }) {
 
 type MonthRow = PurchaseMonth & { label: string; title: string };
 
-function MonthsTooltip({ active, payload }: TooltipContentProps) {
-  const row = payload?.[0]?.payload as MonthRow | undefined;
-  if (!active || !row) return null;
+function MonthsTooltip({ row }: { row: MonthRow }) {
   return (
     <div className="m-0.5 space-y-1 bg-card px-2 py-1.5 pixel-frame-thin">
       <p className="text-xs text-muted-foreground">{row.title}</p>
@@ -357,47 +346,19 @@ function MonthsChart({ months }: { months: PurchaseMonth[] }) {
           </li>
         ))}
       </ul>
-      <ChartContainer className="h-44">
-        <BarChart
-          data={rows}
-          margin={{ top: 4, right: 4, bottom: 0, left: -12 }}
-          barGap={2}
-          barCategoryGap="20%"
-        >
-          <CartesianGrid vertical={false} />
-          <XAxis
-            dataKey="label"
-            tickLine={false}
-            axisLine={{ stroke: "var(--border)", strokeWidth: 2 }}
-            interval="preserveStartEnd"
-            minTickGap={8}
-          />
-          <YAxis
-            ticks={ticks}
-            domain={[0, ticks.at(-1) ?? 1]}
-            allowDecimals={false}
-            interval={0}
-            tickLine={false}
-            axisLine={false}
-            width={44}
-          />
-          <Tooltip
-            cursor={{ fill: "var(--muted)", opacity: 0.6 }}
-            isAnimationActive={false}
-            content={MonthsTooltip}
-          />
-          {SERIES.map((series) => (
-            <Bar
-              key={series.key}
-              dataKey={series.key}
-              name={series.label}
-              fill={series.color}
-              maxBarSize={12}
-              isAnimationActive={false}
-            />
-          ))}
-        </BarChart>
-      </ChartContainer>
+      <BarGrid
+        className="h-44"
+        groups={rows.map((row) => ({
+          key: row.month,
+          label: row.label,
+          item: row,
+          bars: SERIES.map((series) => ({ value: row[series.key], color: series.color })),
+        }))}
+        ticks={ticks}
+        formatTick={String}
+        maxBarWidth={12}
+        renderTooltip={(row) => <MonthsTooltip row={row} />}
+      />
       {/* sr-only numa div: em <table> a altura de 1px e o overflow não valem. */}
       <div className="sr-only">
         <table>
