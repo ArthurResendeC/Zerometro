@@ -10,6 +10,5 @@
   "ignoreIssues": {
     "src/web/components/ui/**": ["exports", "types"]
   },
-  "ignoreDependencies": ["@fontsource/press-start-2p", "@fontsource/vt323"],
   "ignoreBinaries": ["oxlint", "oxfmt", "index.js"]
 }

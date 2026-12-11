@@ -1,5 +1,23 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+
+/* Fontes do tema base servidas pelo app (só o subconjunto latin): nada de Google Fonts no caminho crítico. */
+@font-face {
+  font-family: "VT323";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/vt323/files/vt323-latin-400-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Press Start 2P";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2")
+    format("woff2");
+}
 /* Temas: cada um sobrescreve os tokens em :root[data-theme="<id>"] (especificidade maior que a do
    tema base, então a ordem dos arquivos não importa). Registro em src/shared/themes.ts. */
 @import "./themes/minimal.css";
