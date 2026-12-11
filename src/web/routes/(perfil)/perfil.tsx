@@ -12,7 +12,7 @@ const searchSchema = z.object({
   por: z.enum(["horas", "zerados", "nota"]).optional().catch(undefined),
 });
 
-export const Route = createFileRoute("/perfil")({
+export const Route = createFileRoute("/(perfil)/perfil")({
   validateSearch: searchSchema,
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery()),
   component: ProfilePage,

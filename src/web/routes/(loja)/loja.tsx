@@ -7,7 +7,7 @@ import { ThemeCard } from "@/features/shop/theme-card";
 import { useShopCatalog } from "@/features/shop/use-shop-catalog";
 import { shopQuery, themesQuery } from "@/lib/queries";
 
-export const Route = createFileRoute("/loja")({
+export const Route = createFileRoute("/(loja)/loja")({
   loader: ({ context }) =>
     Promise.all([
       context.queryClient.ensureQueryData(shopQuery()),

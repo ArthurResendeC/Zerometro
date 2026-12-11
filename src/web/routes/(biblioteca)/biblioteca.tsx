@@ -4,23 +4,16 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { gameStatuses, gameStatusLabels, gameStatusSchema } from "@shared/domain";
 import { DEFAULT_SETTINGS } from "@shared/settings";
-import {
-  type LibrarySort,
-  librarySortLabels,
-  librarySorts,
-  sortDirectionSchema,
-  sortLibraryItems,
-} from "@shared/library";
+import { type LibrarySort, sortDirectionSchema, sortLibraryItems } from "@shared/library";
 import { GameCard, GameGrid } from "@/components/game-card";
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon } from "@/components/icons";
+import { PlusIcon } from "@/components/icons";
 import { SearchInput } from "@/components/search-input";
 import { QueryTabs } from "@/components/query-tabs";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { NativeSelect } from "@/components/ui/native-select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { libraryListQuery, settingsQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { EmptyState, GridSkeleton } from "./-components/library-states";
+import { SortControl } from "./-components/sort-control";
 
 /** Critério de ordenação na URL, em português (como o resto dos filtros). */
 const sortParams = { ultima: "last_session", inicio: "started_at", nota: "rating" } as const;
@@ -45,7 +38,7 @@ const searchSchema = z.object({
   dir: sortDirectionSchema.optional().catch(undefined),
 });
 
-export const Route = createFileRoute("/biblioteca")({
+export const Route = createFileRoute("/(biblioteca)/biblioteca")({
   validateSearch: searchSchema,
   loaderDeps: ({ search }) => toListQuery(search),
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(libraryListQuery(deps)),
@@ -113,44 +106,23 @@ function LibraryPage() {
             placeholder="Filtrar por nome"
             className="w-full sm:w-64"
           />
-          <div className="flex flex-1 items-center gap-1 sm:flex-none">
-            <NativeSelect
-              aria-label="Ordenar por"
-              value={sort}
-              onChange={(e) => {
-                const next = e.target.value as LibrarySort;
-                void navigate({
-                  search: (prev) => ({
-                    ...prev,
-                    ordem: next === DEFAULT_SORT ? undefined : sortParamOf[next],
-                  }),
-                });
-              }}
-              className="min-w-0 flex-1 sm:w-48 sm:flex-none"
-            >
-              {librarySorts.map((option) => (
-                <option key={option} value={option}>
-                  {librarySortLabels[option]}
-                </option>
-              ))}
-            </NativeSelect>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={
-                direction === "desc" ? "Ordem decrescente (inverter)" : "Ordem crescente (inverter)"
-              }
-              title={direction === "desc" ? "Decrescente" : "Crescente"}
-              onClick={() =>
-                navigate({
-                  search: (prev) => ({ ...prev, dir: direction === "desc" ? "asc" : undefined }),
-                })
-              }
-              className="mb-2 mr-1"
-            >
-              {direction === "desc" ? <ArrowDownIcon /> : <ArrowUpIcon />}
-            </Button>
-          </div>
+          <SortControl
+            sort={sort}
+            direction={direction}
+            onSort={(next) =>
+              navigate({
+                search: (prev) => ({
+                  ...prev,
+                  ordem: next === DEFAULT_SORT ? undefined : sortParamOf[next],
+                }),
+              })
+            }
+            onFlip={() =>
+              navigate({
+                search: (prev) => ({ ...prev, dir: direction === "desc" ? "asc" : undefined }),
+              })
+            }
+          />
         </div>
       </div>
 
@@ -230,31 +202,5 @@ function LibraryPage() {
         </div>
       )}
     </section>
-  );
-}
-
-function EmptyState({ filtered }: { filtered: boolean }) {
-  return (
-    <Card className="items-start gap-3 p-6">
-      <p className="text-muted-foreground">
-        {filtered ? "Nenhum jogo com esse filtro." : "Sua biblioteca está vazia."}
-      </p>
-      <Button asChild>
-        <Link to="/adicionar">Adicionar jogo</Link>
-      </Button>
-    </Card>
-  );
-}
-
-function GridSkeleton() {
-  return (
-    <GameGrid>
-      {Array.from({ length: 10 }, (_, i) => (
-        <div key={i} className="space-y-2">
-          <Skeleton className="aspect-3/4 w-full" />
-          <Skeleton className="h-5 w-3/4" />
-        </div>
-      ))}
-    </GameGrid>
   );
 }

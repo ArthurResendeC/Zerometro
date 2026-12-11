@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/card";
 
 // "Como avaliamos": a base teórica da avaliação guiada e o que cada critério pergunta.
 
-export const Route = createFileRoute("/como-avaliamos")({ component: HowWeRatePage });
+export const Route = createFileRoute("/(info)/como-avaliamos")({ component: HowWeRatePage });
 
 const blendPercent = Math.round(BLEND_WEIGHT.default * 100);
 

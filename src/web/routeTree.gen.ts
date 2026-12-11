@@ -10,34 +10,29 @@
 
 import { Route as rootRouteImport } from "./routes/__root"
 import { Route as IndexRouteImport } from "./routes/index"
-import { Route as AdicionarRouteImport } from "./routes/adicionar"
 import { Route as AjustesRouteImport } from "./routes/ajustes"
-import { Route as BibliotecaRouteImport } from "./routes/biblioteca"
-import { Route as CarteiraRouteImport } from "./routes/carteira"
-import { Route as ComoAvaliamosRouteImport } from "./routes/como-avaliamos"
-import { Route as EntrarRouteImport } from "./routes/entrar"
-import { Route as EstatisticasRouteImport } from "./routes/estatisticas"
-import { Route as GrupoRouteImport } from "./routes/grupo"
-import { Route as LojaRouteImport } from "./routes/loja"
-import { Route as PerfilRouteImport } from "./routes/perfil"
-import { Route as PrevisaoRouteImport } from "./routes/previsao"
-import { Route as RecapRouteImport } from "./routes/recap"
-import { Route as AmigoHandleRouteImport } from "./routes/amigo.$handle"
-import { Route as ConviteCodeRouteImport } from "./routes/convite.$code"
-import { Route as JogoIgdbIdRouteImport } from "./routes/jogo.$igdbId"
-import { Route as JogosGameIdRouteImport } from "./routes/jogos.$gameId"
-import { Route as TemasIdRouteImport } from "./routes/temas.$id"
-import { Route as TemasNovoRouteImport } from "./routes/temas.novo"
-import { Route as JogoIgdbIdAvaliarRouteImport } from "./routes/jogo.$igdbId_.avaliar"
+import { Route as authEntrarRouteImport } from "./routes/(auth)/entrar"
+import { Route as bibliotecaAdicionarRouteImport } from "./routes/(biblioteca)/adicionar"
+import { Route as bibliotecaBibliotecaRouteImport } from "./routes/(biblioteca)/biblioteca"
+import { Route as bibliotecaPrevisaoRouteImport } from "./routes/(biblioteca)/previsao"
+import { Route as infoComoAvaliamosRouteImport } from "./routes/(info)/como-avaliamos"
+import { Route as lojaLojaRouteImport } from "./routes/(loja)/loja"
+import { Route as perfilCarteiraRouteImport } from "./routes/(perfil)/carteira"
+import { Route as perfilEstatisticasRouteImport } from "./routes/(perfil)/estatisticas"
+import { Route as perfilPerfilRouteImport } from "./routes/(perfil)/perfil"
+import { Route as perfilRecapRouteImport } from "./routes/(perfil)/recap"
+import { Route as socialGrupoRouteImport } from "./routes/(social)/grupo"
+import { Route as JogosGameIdRouteImport } from "./routes/jogos/$gameId"
+import { Route as authConviteCodeRouteImport } from "./routes/(auth)/convite.$code"
+import { Route as lojaTemasIdRouteImport } from "./routes/(loja)/temas/$id"
+import { Route as lojaTemasNovoRouteImport } from "./routes/(loja)/temas/novo"
+import { Route as socialAmigoHandleRouteImport } from "./routes/(social)/amigo/$handle"
+import { Route as JogoIgdbIdIndexRouteImport } from "./routes/jogo/$igdbId/index"
+import { Route as JogoIgdbIdAvaliarRouteImport } from "./routes/jogo/$igdbId/avaliar"
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
   path: "/",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdicionarRoute = AdicionarRouteImport.update({
-  id: "/adicionar",
-  path: "/adicionar",
   getParentRoute: () => rootRouteImport,
 } as any)
 const AjustesRoute = AjustesRouteImport.update({
@@ -45,69 +40,59 @@ const AjustesRoute = AjustesRouteImport.update({
   path: "/ajustes",
   getParentRoute: () => rootRouteImport,
 } as any)
-const BibliotecaRoute = BibliotecaRouteImport.update({
-  id: "/biblioteca",
-  path: "/biblioteca",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CarteiraRoute = CarteiraRouteImport.update({
-  id: "/carteira",
-  path: "/carteira",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ComoAvaliamosRoute = ComoAvaliamosRouteImport.update({
-  id: "/como-avaliamos",
-  path: "/como-avaliamos",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EntrarRoute = EntrarRouteImport.update({
-  id: "/entrar",
+const authEntrarRoute = authEntrarRouteImport.update({
+  id: "/(auth)/entrar",
   path: "/entrar",
   getParentRoute: () => rootRouteImport,
 } as any)
-const EstatisticasRoute = EstatisticasRouteImport.update({
-  id: "/estatisticas",
-  path: "/estatisticas",
+const bibliotecaAdicionarRoute = bibliotecaAdicionarRouteImport.update({
+  id: "/(biblioteca)/adicionar",
+  path: "/adicionar",
   getParentRoute: () => rootRouteImport,
 } as any)
-const GrupoRoute = GrupoRouteImport.update({
-  id: "/grupo",
-  path: "/grupo",
+const bibliotecaBibliotecaRoute = bibliotecaBibliotecaRouteImport.update({
+  id: "/(biblioteca)/biblioteca",
+  path: "/biblioteca",
   getParentRoute: () => rootRouteImport,
 } as any)
-const LojaRoute = LojaRouteImport.update({
-  id: "/loja",
-  path: "/loja",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PerfilRoute = PerfilRouteImport.update({
-  id: "/perfil",
-  path: "/perfil",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrevisaoRoute = PrevisaoRouteImport.update({
-  id: "/previsao",
+const bibliotecaPrevisaoRoute = bibliotecaPrevisaoRouteImport.update({
+  id: "/(biblioteca)/previsao",
   path: "/previsao",
   getParentRoute: () => rootRouteImport,
 } as any)
-const RecapRoute = RecapRouteImport.update({
-  id: "/recap",
+const infoComoAvaliamosRoute = infoComoAvaliamosRouteImport.update({
+  id: "/(info)/como-avaliamos",
+  path: "/como-avaliamos",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const lojaLojaRoute = lojaLojaRouteImport.update({
+  id: "/(loja)/loja",
+  path: "/loja",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const perfilCarteiraRoute = perfilCarteiraRouteImport.update({
+  id: "/(perfil)/carteira",
+  path: "/carteira",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const perfilEstatisticasRoute = perfilEstatisticasRouteImport.update({
+  id: "/(perfil)/estatisticas",
+  path: "/estatisticas",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const perfilPerfilRoute = perfilPerfilRouteImport.update({
+  id: "/(perfil)/perfil",
+  path: "/perfil",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const perfilRecapRoute = perfilRecapRouteImport.update({
+  id: "/(perfil)/recap",
   path: "/recap",
   getParentRoute: () => rootRouteImport,
 } as any)
-const AmigoHandleRoute = AmigoHandleRouteImport.update({
-  id: "/amigo/$handle",
-  path: "/amigo/$handle",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConviteCodeRoute = ConviteCodeRouteImport.update({
-  id: "/convite/$code",
-  path: "/convite/$code",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JogoIgdbIdRoute = JogoIgdbIdRouteImport.update({
-  id: "/jogo/$igdbId",
-  path: "/jogo/$igdbId",
+const socialGrupoRoute = socialGrupoRouteImport.update({
+  id: "/(social)/grupo",
+  path: "/grupo",
   getParentRoute: () => rootRouteImport,
 } as any)
 const JogosGameIdRoute = JogosGameIdRouteImport.update({
@@ -115,179 +100,194 @@ const JogosGameIdRoute = JogosGameIdRouteImport.update({
   path: "/jogos/$gameId",
   getParentRoute: () => rootRouteImport,
 } as any)
-const TemasIdRoute = TemasIdRouteImport.update({
-  id: "/temas/$id",
+const authConviteCodeRoute = authConviteCodeRouteImport.update({
+  id: "/(auth)/convite/$code",
+  path: "/convite/$code",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const lojaTemasIdRoute = lojaTemasIdRouteImport.update({
+  id: "/(loja)/temas/$id",
   path: "/temas/$id",
   getParentRoute: () => rootRouteImport,
 } as any)
-const TemasNovoRoute = TemasNovoRouteImport.update({
-  id: "/temas/novo",
+const lojaTemasNovoRoute = lojaTemasNovoRouteImport.update({
+  id: "/(loja)/temas/novo",
   path: "/temas/novo",
   getParentRoute: () => rootRouteImport,
 } as any)
+const socialAmigoHandleRoute = socialAmigoHandleRouteImport.update({
+  id: "/(social)/amigo/$handle",
+  path: "/amigo/$handle",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JogoIgdbIdIndexRoute = JogoIgdbIdIndexRouteImport.update({
+  id: "/jogo/$igdbId/",
+  path: "/jogo/$igdbId/",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JogoIgdbIdAvaliarRoute = JogoIgdbIdAvaliarRouteImport.update({
-  id: "/jogo/$igdbId_/avaliar",
+  id: "/jogo/$igdbId/avaliar",
   path: "/jogo/$igdbId/avaliar",
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
-  "/adicionar": typeof AdicionarRoute
   "/ajustes": typeof AjustesRoute
-  "/biblioteca": typeof BibliotecaRoute
-  "/carteira": typeof CarteiraRoute
-  "/como-avaliamos": typeof ComoAvaliamosRoute
-  "/entrar": typeof EntrarRoute
-  "/estatisticas": typeof EstatisticasRoute
-  "/grupo": typeof GrupoRoute
-  "/loja": typeof LojaRoute
-  "/perfil": typeof PerfilRoute
-  "/previsao": typeof PrevisaoRoute
-  "/recap": typeof RecapRoute
-  "/amigo/$handle": typeof AmigoHandleRoute
-  "/convite/$code": typeof ConviteCodeRoute
-  "/jogo/$igdbId": typeof JogoIgdbIdRoute
+  "/entrar": typeof authEntrarRoute
+  "/adicionar": typeof bibliotecaAdicionarRoute
+  "/biblioteca": typeof bibliotecaBibliotecaRoute
+  "/previsao": typeof bibliotecaPrevisaoRoute
+  "/como-avaliamos": typeof infoComoAvaliamosRoute
+  "/loja": typeof lojaLojaRoute
+  "/carteira": typeof perfilCarteiraRoute
+  "/estatisticas": typeof perfilEstatisticasRoute
+  "/perfil": typeof perfilPerfilRoute
+  "/recap": typeof perfilRecapRoute
+  "/grupo": typeof socialGrupoRoute
   "/jogos/$gameId": typeof JogosGameIdRoute
-  "/temas/$id": typeof TemasIdRoute
-  "/temas/novo": typeof TemasNovoRoute
+  "/convite/$code": typeof authConviteCodeRoute
+  "/temas/$id": typeof lojaTemasIdRoute
+  "/temas/novo": typeof lojaTemasNovoRoute
+  "/amigo/$handle": typeof socialAmigoHandleRoute
   "/jogo/$igdbId/avaliar": typeof JogoIgdbIdAvaliarRoute
+  "/jogo/$igdbId/": typeof JogoIgdbIdIndexRoute
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
-  "/adicionar": typeof AdicionarRoute
   "/ajustes": typeof AjustesRoute
-  "/biblioteca": typeof BibliotecaRoute
-  "/carteira": typeof CarteiraRoute
-  "/como-avaliamos": typeof ComoAvaliamosRoute
-  "/entrar": typeof EntrarRoute
-  "/estatisticas": typeof EstatisticasRoute
-  "/grupo": typeof GrupoRoute
-  "/loja": typeof LojaRoute
-  "/perfil": typeof PerfilRoute
-  "/previsao": typeof PrevisaoRoute
-  "/recap": typeof RecapRoute
-  "/amigo/$handle": typeof AmigoHandleRoute
-  "/convite/$code": typeof ConviteCodeRoute
-  "/jogo/$igdbId": typeof JogoIgdbIdRoute
+  "/entrar": typeof authEntrarRoute
+  "/adicionar": typeof bibliotecaAdicionarRoute
+  "/biblioteca": typeof bibliotecaBibliotecaRoute
+  "/previsao": typeof bibliotecaPrevisaoRoute
+  "/como-avaliamos": typeof infoComoAvaliamosRoute
+  "/loja": typeof lojaLojaRoute
+  "/carteira": typeof perfilCarteiraRoute
+  "/estatisticas": typeof perfilEstatisticasRoute
+  "/perfil": typeof perfilPerfilRoute
+  "/recap": typeof perfilRecapRoute
+  "/grupo": typeof socialGrupoRoute
   "/jogos/$gameId": typeof JogosGameIdRoute
-  "/temas/$id": typeof TemasIdRoute
-  "/temas/novo": typeof TemasNovoRoute
+  "/convite/$code": typeof authConviteCodeRoute
+  "/temas/$id": typeof lojaTemasIdRoute
+  "/temas/novo": typeof lojaTemasNovoRoute
+  "/amigo/$handle": typeof socialAmigoHandleRoute
   "/jogo/$igdbId/avaliar": typeof JogoIgdbIdAvaliarRoute
+  "/jogo/$igdbId": typeof JogoIgdbIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   "/": typeof IndexRoute
-  "/adicionar": typeof AdicionarRoute
   "/ajustes": typeof AjustesRoute
-  "/biblioteca": typeof BibliotecaRoute
-  "/carteira": typeof CarteiraRoute
-  "/como-avaliamos": typeof ComoAvaliamosRoute
-  "/entrar": typeof EntrarRoute
-  "/estatisticas": typeof EstatisticasRoute
-  "/grupo": typeof GrupoRoute
-  "/loja": typeof LojaRoute
-  "/perfil": typeof PerfilRoute
-  "/previsao": typeof PrevisaoRoute
-  "/recap": typeof RecapRoute
-  "/amigo/$handle": typeof AmigoHandleRoute
-  "/convite/$code": typeof ConviteCodeRoute
-  "/jogo/$igdbId": typeof JogoIgdbIdRoute
+  "/(auth)/entrar": typeof authEntrarRoute
+  "/(biblioteca)/adicionar": typeof bibliotecaAdicionarRoute
+  "/(biblioteca)/biblioteca": typeof bibliotecaBibliotecaRoute
+  "/(biblioteca)/previsao": typeof bibliotecaPrevisaoRoute
+  "/(info)/como-avaliamos": typeof infoComoAvaliamosRoute
+  "/(loja)/loja": typeof lojaLojaRoute
+  "/(perfil)/carteira": typeof perfilCarteiraRoute
+  "/(perfil)/estatisticas": typeof perfilEstatisticasRoute
+  "/(perfil)/perfil": typeof perfilPerfilRoute
+  "/(perfil)/recap": typeof perfilRecapRoute
+  "/(social)/grupo": typeof socialGrupoRoute
   "/jogos/$gameId": typeof JogosGameIdRoute
-  "/temas/$id": typeof TemasIdRoute
-  "/temas/novo": typeof TemasNovoRoute
-  "/jogo/$igdbId_/avaliar": typeof JogoIgdbIdAvaliarRoute
+  "/(auth)/convite/$code": typeof authConviteCodeRoute
+  "/(loja)/temas/$id": typeof lojaTemasIdRoute
+  "/(loja)/temas/novo": typeof lojaTemasNovoRoute
+  "/(social)/amigo/$handle": typeof socialAmigoHandleRoute
+  "/jogo/$igdbId/avaliar": typeof JogoIgdbIdAvaliarRoute
+  "/jogo/$igdbId/": typeof JogoIgdbIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | "/"
-    | "/adicionar"
     | "/ajustes"
-    | "/biblioteca"
-    | "/carteira"
-    | "/como-avaliamos"
     | "/entrar"
-    | "/estatisticas"
-    | "/grupo"
-    | "/loja"
-    | "/perfil"
+    | "/adicionar"
+    | "/biblioteca"
     | "/previsao"
+    | "/como-avaliamos"
+    | "/loja"
+    | "/carteira"
+    | "/estatisticas"
+    | "/perfil"
     | "/recap"
-    | "/amigo/$handle"
-    | "/convite/$code"
-    | "/jogo/$igdbId"
+    | "/grupo"
     | "/jogos/$gameId"
+    | "/convite/$code"
     | "/temas/$id"
     | "/temas/novo"
+    | "/amigo/$handle"
     | "/jogo/$igdbId/avaliar"
+    | "/jogo/$igdbId/"
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/"
-    | "/adicionar"
     | "/ajustes"
-    | "/biblioteca"
-    | "/carteira"
-    | "/como-avaliamos"
     | "/entrar"
-    | "/estatisticas"
-    | "/grupo"
-    | "/loja"
-    | "/perfil"
+    | "/adicionar"
+    | "/biblioteca"
     | "/previsao"
+    | "/como-avaliamos"
+    | "/loja"
+    | "/carteira"
+    | "/estatisticas"
+    | "/perfil"
     | "/recap"
-    | "/amigo/$handle"
-    | "/convite/$code"
-    | "/jogo/$igdbId"
+    | "/grupo"
     | "/jogos/$gameId"
+    | "/convite/$code"
     | "/temas/$id"
     | "/temas/novo"
+    | "/amigo/$handle"
     | "/jogo/$igdbId/avaliar"
+    | "/jogo/$igdbId"
   id:
     | "__root__"
     | "/"
-    | "/adicionar"
     | "/ajustes"
-    | "/biblioteca"
-    | "/carteira"
-    | "/como-avaliamos"
-    | "/entrar"
-    | "/estatisticas"
-    | "/grupo"
-    | "/loja"
-    | "/perfil"
-    | "/previsao"
-    | "/recap"
-    | "/amigo/$handle"
-    | "/convite/$code"
-    | "/jogo/$igdbId"
+    | "/(auth)/entrar"
+    | "/(biblioteca)/adicionar"
+    | "/(biblioteca)/biblioteca"
+    | "/(biblioteca)/previsao"
+    | "/(info)/como-avaliamos"
+    | "/(loja)/loja"
+    | "/(perfil)/carteira"
+    | "/(perfil)/estatisticas"
+    | "/(perfil)/perfil"
+    | "/(perfil)/recap"
+    | "/(social)/grupo"
     | "/jogos/$gameId"
-    | "/temas/$id"
-    | "/temas/novo"
-    | "/jogo/$igdbId_/avaliar"
+    | "/(auth)/convite/$code"
+    | "/(loja)/temas/$id"
+    | "/(loja)/temas/novo"
+    | "/(social)/amigo/$handle"
+    | "/jogo/$igdbId/avaliar"
+    | "/jogo/$igdbId/"
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdicionarRoute: typeof AdicionarRoute
   AjustesRoute: typeof AjustesRoute
-  BibliotecaRoute: typeof BibliotecaRoute
-  CarteiraRoute: typeof CarteiraRoute
-  ComoAvaliamosRoute: typeof ComoAvaliamosRoute
-  EntrarRoute: typeof EntrarRoute
-  EstatisticasRoute: typeof EstatisticasRoute
-  GrupoRoute: typeof GrupoRoute
-  LojaRoute: typeof LojaRoute
-  PerfilRoute: typeof PerfilRoute
-  PrevisaoRoute: typeof PrevisaoRoute
-  RecapRoute: typeof RecapRoute
-  AmigoHandleRoute: typeof AmigoHandleRoute
-  ConviteCodeRoute: typeof ConviteCodeRoute
-  JogoIgdbIdRoute: typeof JogoIgdbIdRoute
+  authEntrarRoute: typeof authEntrarRoute
+  bibliotecaAdicionarRoute: typeof bibliotecaAdicionarRoute
+  bibliotecaBibliotecaRoute: typeof bibliotecaBibliotecaRoute
+  bibliotecaPrevisaoRoute: typeof bibliotecaPrevisaoRoute
+  infoComoAvaliamosRoute: typeof infoComoAvaliamosRoute
+  lojaLojaRoute: typeof lojaLojaRoute
+  perfilCarteiraRoute: typeof perfilCarteiraRoute
+  perfilEstatisticasRoute: typeof perfilEstatisticasRoute
+  perfilPerfilRoute: typeof perfilPerfilRoute
+  perfilRecapRoute: typeof perfilRecapRoute
+  socialGrupoRoute: typeof socialGrupoRoute
   JogosGameIdRoute: typeof JogosGameIdRoute
-  TemasIdRoute: typeof TemasIdRoute
-  TemasNovoRoute: typeof TemasNovoRoute
+  authConviteCodeRoute: typeof authConviteCodeRoute
+  lojaTemasIdRoute: typeof lojaTemasIdRoute
+  lojaTemasNovoRoute: typeof lojaTemasNovoRoute
+  socialAmigoHandleRoute: typeof socialAmigoHandleRoute
   JogoIgdbIdAvaliarRoute: typeof JogoIgdbIdAvaliarRoute
+  JogoIgdbIdIndexRoute: typeof JogoIgdbIdIndexRoute
 }
 
 declare module "@tanstack/react-router" {
@@ -299,13 +299,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/adicionar": {
-      id: "/adicionar"
-      path: "/adicionar"
-      fullPath: "/adicionar"
-      preLoaderRoute: typeof AdicionarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     "/ajustes": {
       id: "/ajustes"
       path: "/ajustes"
@@ -313,95 +306,81 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AjustesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/biblioteca": {
-      id: "/biblioteca"
-      path: "/biblioteca"
-      fullPath: "/biblioteca"
-      preLoaderRoute: typeof BibliotecaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/carteira": {
-      id: "/carteira"
-      path: "/carteira"
-      fullPath: "/carteira"
-      preLoaderRoute: typeof CarteiraRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/como-avaliamos": {
-      id: "/como-avaliamos"
-      path: "/como-avaliamos"
-      fullPath: "/como-avaliamos"
-      preLoaderRoute: typeof ComoAvaliamosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/entrar": {
-      id: "/entrar"
+    "/(auth)/entrar": {
+      id: "/(auth)/entrar"
       path: "/entrar"
       fullPath: "/entrar"
-      preLoaderRoute: typeof EntrarRouteImport
+      preLoaderRoute: typeof authEntrarRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/estatisticas": {
-      id: "/estatisticas"
-      path: "/estatisticas"
-      fullPath: "/estatisticas"
-      preLoaderRoute: typeof EstatisticasRouteImport
+    "/(biblioteca)/adicionar": {
+      id: "/(biblioteca)/adicionar"
+      path: "/adicionar"
+      fullPath: "/adicionar"
+      preLoaderRoute: typeof bibliotecaAdicionarRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/grupo": {
-      id: "/grupo"
-      path: "/grupo"
-      fullPath: "/grupo"
-      preLoaderRoute: typeof GrupoRouteImport
+    "/(biblioteca)/biblioteca": {
+      id: "/(biblioteca)/biblioteca"
+      path: "/biblioteca"
+      fullPath: "/biblioteca"
+      preLoaderRoute: typeof bibliotecaBibliotecaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/loja": {
-      id: "/loja"
-      path: "/loja"
-      fullPath: "/loja"
-      preLoaderRoute: typeof LojaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/perfil": {
-      id: "/perfil"
-      path: "/perfil"
-      fullPath: "/perfil"
-      preLoaderRoute: typeof PerfilRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/previsao": {
-      id: "/previsao"
+    "/(biblioteca)/previsao": {
+      id: "/(biblioteca)/previsao"
       path: "/previsao"
       fullPath: "/previsao"
-      preLoaderRoute: typeof PrevisaoRouteImport
+      preLoaderRoute: typeof bibliotecaPrevisaoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/recap": {
-      id: "/recap"
+    "/(info)/como-avaliamos": {
+      id: "/(info)/como-avaliamos"
+      path: "/como-avaliamos"
+      fullPath: "/como-avaliamos"
+      preLoaderRoute: typeof infoComoAvaliamosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/(loja)/loja": {
+      id: "/(loja)/loja"
+      path: "/loja"
+      fullPath: "/loja"
+      preLoaderRoute: typeof lojaLojaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/(perfil)/carteira": {
+      id: "/(perfil)/carteira"
+      path: "/carteira"
+      fullPath: "/carteira"
+      preLoaderRoute: typeof perfilCarteiraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/(perfil)/estatisticas": {
+      id: "/(perfil)/estatisticas"
+      path: "/estatisticas"
+      fullPath: "/estatisticas"
+      preLoaderRoute: typeof perfilEstatisticasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/(perfil)/perfil": {
+      id: "/(perfil)/perfil"
+      path: "/perfil"
+      fullPath: "/perfil"
+      preLoaderRoute: typeof perfilPerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/(perfil)/recap": {
+      id: "/(perfil)/recap"
       path: "/recap"
       fullPath: "/recap"
-      preLoaderRoute: typeof RecapRouteImport
+      preLoaderRoute: typeof perfilRecapRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/amigo/$handle": {
-      id: "/amigo/$handle"
-      path: "/amigo/$handle"
-      fullPath: "/amigo/$handle"
-      preLoaderRoute: typeof AmigoHandleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/convite/$code": {
-      id: "/convite/$code"
-      path: "/convite/$code"
-      fullPath: "/convite/$code"
-      preLoaderRoute: typeof ConviteCodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/jogo/$igdbId": {
-      id: "/jogo/$igdbId"
-      path: "/jogo/$igdbId"
-      fullPath: "/jogo/$igdbId"
-      preLoaderRoute: typeof JogoIgdbIdRouteImport
+    "/(social)/grupo": {
+      id: "/(social)/grupo"
+      path: "/grupo"
+      fullPath: "/grupo"
+      preLoaderRoute: typeof socialGrupoRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/jogos/$gameId": {
@@ -411,22 +390,43 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof JogosGameIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/temas/$id": {
-      id: "/temas/$id"
+    "/(auth)/convite/$code": {
+      id: "/(auth)/convite/$code"
+      path: "/convite/$code"
+      fullPath: "/convite/$code"
+      preLoaderRoute: typeof authConviteCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/(loja)/temas/$id": {
+      id: "/(loja)/temas/$id"
       path: "/temas/$id"
       fullPath: "/temas/$id"
-      preLoaderRoute: typeof TemasIdRouteImport
+      preLoaderRoute: typeof lojaTemasIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/temas/novo": {
-      id: "/temas/novo"
+    "/(loja)/temas/novo": {
+      id: "/(loja)/temas/novo"
       path: "/temas/novo"
       fullPath: "/temas/novo"
-      preLoaderRoute: typeof TemasNovoRouteImport
+      preLoaderRoute: typeof lojaTemasNovoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/jogo/$igdbId_/avaliar": {
-      id: "/jogo/$igdbId_/avaliar"
+    "/(social)/amigo/$handle": {
+      id: "/(social)/amigo/$handle"
+      path: "/amigo/$handle"
+      fullPath: "/amigo/$handle"
+      preLoaderRoute: typeof socialAmigoHandleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/jogo/$igdbId/": {
+      id: "/jogo/$igdbId/"
+      path: "/jogo/$igdbId"
+      fullPath: "/jogo/$igdbId/"
+      preLoaderRoute: typeof JogoIgdbIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/jogo/$igdbId/avaliar": {
+      id: "/jogo/$igdbId/avaliar"
       path: "/jogo/$igdbId/avaliar"
       fullPath: "/jogo/$igdbId/avaliar"
       preLoaderRoute: typeof JogoIgdbIdAvaliarRouteImport
@@ -437,25 +437,25 @@ declare module "@tanstack/react-router" {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdicionarRoute: AdicionarRoute,
   AjustesRoute: AjustesRoute,
-  BibliotecaRoute: BibliotecaRoute,
-  CarteiraRoute: CarteiraRoute,
-  ComoAvaliamosRoute: ComoAvaliamosRoute,
-  EntrarRoute: EntrarRoute,
-  EstatisticasRoute: EstatisticasRoute,
-  GrupoRoute: GrupoRoute,
-  LojaRoute: LojaRoute,
-  PerfilRoute: PerfilRoute,
-  PrevisaoRoute: PrevisaoRoute,
-  RecapRoute: RecapRoute,
-  AmigoHandleRoute: AmigoHandleRoute,
-  ConviteCodeRoute: ConviteCodeRoute,
-  JogoIgdbIdRoute: JogoIgdbIdRoute,
+  authEntrarRoute: authEntrarRoute,
+  bibliotecaAdicionarRoute: bibliotecaAdicionarRoute,
+  bibliotecaBibliotecaRoute: bibliotecaBibliotecaRoute,
+  bibliotecaPrevisaoRoute: bibliotecaPrevisaoRoute,
+  infoComoAvaliamosRoute: infoComoAvaliamosRoute,
+  lojaLojaRoute: lojaLojaRoute,
+  perfilCarteiraRoute: perfilCarteiraRoute,
+  perfilEstatisticasRoute: perfilEstatisticasRoute,
+  perfilPerfilRoute: perfilPerfilRoute,
+  perfilRecapRoute: perfilRecapRoute,
+  socialGrupoRoute: socialGrupoRoute,
   JogosGameIdRoute: JogosGameIdRoute,
-  TemasIdRoute: TemasIdRoute,
-  TemasNovoRoute: TemasNovoRoute,
+  authConviteCodeRoute: authConviteCodeRoute,
+  lojaTemasIdRoute: lojaTemasIdRoute,
+  lojaTemasNovoRoute: lojaTemasNovoRoute,
+  socialAmigoHandleRoute: socialAmigoHandleRoute,
   JogoIgdbIdAvaliarRoute: JogoIgdbIdAvaliarRoute,
+  JogoIgdbIdIndexRoute: JogoIgdbIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

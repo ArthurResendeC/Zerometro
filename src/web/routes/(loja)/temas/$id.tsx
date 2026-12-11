@@ -8,7 +8,7 @@ import { sessionQuery, themesQuery } from "@/lib/queries";
 // Editar um tema: o criador, os dele (rascunho muda; publicado só vira variante); o admin,
 // qualquer um, inclusive os oficiais (vale para todo mundo que tem).
 
-export const Route = createFileRoute("/temas/$id")({
+export const Route = createFileRoute("/(loja)/temas/$id")({
   loader: async ({ context, params }) => {
     const session = await context.queryClient.ensureQueryData(sessionQuery());
     await context.queryClient.ensureQueryData(

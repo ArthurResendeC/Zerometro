@@ -5,7 +5,7 @@ import { WalletBalanceCard } from "@/features/wallet/wallet-balance-card";
 import { WalletHistoryCard } from "@/features/wallet/wallet-history-card";
 import { walletQuery } from "@/lib/queries";
 
-export const Route = createFileRoute("/carteira")({
+export const Route = createFileRoute("/(perfil)/carteira")({
   loader: ({ context }) => context.queryClient.ensureQueryData(walletQuery()),
   component: WalletPage,
 });

@@ -16,7 +16,7 @@ const searchSchema = z.object({
   casa: z.coerce.boolean().optional().catch(undefined),
 });
 
-export const Route = createFileRoute("/temas/novo")({
+export const Route = createFileRoute("/(loja)/temas/novo")({
   validateSearch: searchSchema,
   loaderDeps: ({ search }) => ({ base: search.base }),
   loader: ({ context, deps }) =>
