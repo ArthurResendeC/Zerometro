@@ -19,6 +19,7 @@ const result = await Bun.build({
   naming: { entry: "[name].[ext]" },
   target: "bun",
   publicPath: "/", // assets absolutos: deep links da SPA (/jogos/123) continuam funcionando
+  splitting: true, // chunks por import() dinâmico (rotas lazy do cliente)
   minify: true,
   sourcemap: "linked",
   plugins: [tailwind],
@@ -29,6 +30,21 @@ if (!result.success) {
   for (const log of result.logs) console.error(log);
   process.exit(1);
 }
+
+// Com splitting e publicPath "/", os imports estáticos entre chunks saem absolutos ("/chunk-x.js"):
+// o navegador resolve, mas o `bun index.js` do servidor (e o worker) procuraria na raiz do disco.
+// Relativos servem aos dois; os import() dinâmicos das rotas continuam absolutos.
+await Promise.all(
+  result.outputs
+    .filter((o) => (o.kind === "chunk" || o.kind === "entry-point") && o.path.endsWith(".js"))
+    .map(async (o) => {
+      const code = await Bun.file(o.path).text();
+      await Bun.write(
+        o.path,
+        code.replace(/(\bfrom|\bimport)\s*"\/(chunk-[a-z0-9]+\.js)"/g, '$1"./$2"'),
+      );
+    }),
+);
 
 // O servidor aplica as migrations no boot a partir de dist/migrations (import.meta.dir do bundle).
 cpSync("./src/server/db/migrations", "./dist/migrations", { recursive: true });

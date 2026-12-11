@@ -39,62 +39,88 @@ const AjustesRoute = AjustesRouteImport.update({
   id: "/ajustes",
   path: "/ajustes",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any).lazy(() => import("./routes/ajustes.lazy").then((d) => d.Route))
 const authEntrarRoute = authEntrarRouteImport.update({
   id: "/(auth)/entrar",
   path: "/entrar",
   getParentRoute: () => rootRouteImport,
 } as any)
-const bibliotecaAdicionarRoute = bibliotecaAdicionarRouteImport.update({
-  id: "/(biblioteca)/adicionar",
-  path: "/adicionar",
-  getParentRoute: () => rootRouteImport,
-} as any)
+const bibliotecaAdicionarRoute = bibliotecaAdicionarRouteImport
+  .update({
+    id: "/(biblioteca)/adicionar",
+    path: "/adicionar",
+    getParentRoute: () => rootRouteImport,
+  } as any)
+  .lazy(() =>
+    import("./routes/(biblioteca)/adicionar.lazy").then((d) => d.Route),
+  )
 const bibliotecaBibliotecaRoute = bibliotecaBibliotecaRouteImport.update({
   id: "/(biblioteca)/biblioteca",
   path: "/biblioteca",
   getParentRoute: () => rootRouteImport,
 } as any)
-const bibliotecaPrevisaoRoute = bibliotecaPrevisaoRouteImport.update({
-  id: "/(biblioteca)/previsao",
-  path: "/previsao",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const infoComoAvaliamosRoute = infoComoAvaliamosRouteImport.update({
-  id: "/(info)/como-avaliamos",
-  path: "/como-avaliamos",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const lojaLojaRoute = lojaLojaRouteImport.update({
-  id: "/(loja)/loja",
-  path: "/loja",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const perfilCarteiraRoute = perfilCarteiraRouteImport.update({
-  id: "/(perfil)/carteira",
-  path: "/carteira",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const perfilEstatisticasRoute = perfilEstatisticasRouteImport.update({
-  id: "/(perfil)/estatisticas",
-  path: "/estatisticas",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const perfilPerfilRoute = perfilPerfilRouteImport.update({
-  id: "/(perfil)/perfil",
-  path: "/perfil",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const perfilRecapRoute = perfilRecapRouteImport.update({
-  id: "/(perfil)/recap",
-  path: "/recap",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const socialGrupoRoute = socialGrupoRouteImport.update({
-  id: "/(social)/grupo",
-  path: "/grupo",
-  getParentRoute: () => rootRouteImport,
-} as any)
+const bibliotecaPrevisaoRoute = bibliotecaPrevisaoRouteImport
+  .update({
+    id: "/(biblioteca)/previsao",
+    path: "/previsao",
+    getParentRoute: () => rootRouteImport,
+  } as any)
+  .lazy(() =>
+    import("./routes/(biblioteca)/previsao.lazy").then((d) => d.Route),
+  )
+const infoComoAvaliamosRoute = infoComoAvaliamosRouteImport
+  .update({
+    id: "/(info)/como-avaliamos",
+    path: "/como-avaliamos",
+    getParentRoute: () => rootRouteImport,
+  } as any)
+  .lazy(() =>
+    import("./routes/(info)/como-avaliamos.lazy").then((d) => d.Route),
+  )
+const lojaLojaRoute = lojaLojaRouteImport
+  .update({
+    id: "/(loja)/loja",
+    path: "/loja",
+    getParentRoute: () => rootRouteImport,
+  } as any)
+  .lazy(() => import("./routes/(loja)/loja.lazy").then((d) => d.Route))
+const perfilCarteiraRoute = perfilCarteiraRouteImport
+  .update({
+    id: "/(perfil)/carteira",
+    path: "/carteira",
+    getParentRoute: () => rootRouteImport,
+  } as any)
+  .lazy(() => import("./routes/(perfil)/carteira.lazy").then((d) => d.Route))
+const perfilEstatisticasRoute = perfilEstatisticasRouteImport
+  .update({
+    id: "/(perfil)/estatisticas",
+    path: "/estatisticas",
+    getParentRoute: () => rootRouteImport,
+  } as any)
+  .lazy(() =>
+    import("./routes/(perfil)/estatisticas.lazy").then((d) => d.Route),
+  )
+const perfilPerfilRoute = perfilPerfilRouteImport
+  .update({
+    id: "/(perfil)/perfil",
+    path: "/perfil",
+    getParentRoute: () => rootRouteImport,
+  } as any)
+  .lazy(() => import("./routes/(perfil)/perfil.lazy").then((d) => d.Route))
+const perfilRecapRoute = perfilRecapRouteImport
+  .update({
+    id: "/(perfil)/recap",
+    path: "/recap",
+    getParentRoute: () => rootRouteImport,
+  } as any)
+  .lazy(() => import("./routes/(perfil)/recap.lazy").then((d) => d.Route))
+const socialGrupoRoute = socialGrupoRouteImport
+  .update({
+    id: "/(social)/grupo",
+    path: "/grupo",
+    getParentRoute: () => rootRouteImport,
+  } as any)
+  .lazy(() => import("./routes/(social)/grupo.lazy").then((d) => d.Route))
 const JogosGameIdRoute = JogosGameIdRouteImport.update({
   id: "/jogos/$gameId",
   path: "/jogos/$gameId",
@@ -105,21 +131,29 @@ const authConviteCodeRoute = authConviteCodeRouteImport.update({
   path: "/convite/$code",
   getParentRoute: () => rootRouteImport,
 } as any)
-const lojaTemasIdRoute = lojaTemasIdRouteImport.update({
-  id: "/(loja)/temas/$id",
-  path: "/temas/$id",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const lojaTemasNovoRoute = lojaTemasNovoRouteImport.update({
-  id: "/(loja)/temas/novo",
-  path: "/temas/novo",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const socialAmigoHandleRoute = socialAmigoHandleRouteImport.update({
-  id: "/(social)/amigo/$handle",
-  path: "/amigo/$handle",
-  getParentRoute: () => rootRouteImport,
-} as any)
+const lojaTemasIdRoute = lojaTemasIdRouteImport
+  .update({
+    id: "/(loja)/temas/$id",
+    path: "/temas/$id",
+    getParentRoute: () => rootRouteImport,
+  } as any)
+  .lazy(() => import("./routes/(loja)/temas/$id.lazy").then((d) => d.Route))
+const lojaTemasNovoRoute = lojaTemasNovoRouteImport
+  .update({
+    id: "/(loja)/temas/novo",
+    path: "/temas/novo",
+    getParentRoute: () => rootRouteImport,
+  } as any)
+  .lazy(() => import("./routes/(loja)/temas/novo.lazy").then((d) => d.Route))
+const socialAmigoHandleRoute = socialAmigoHandleRouteImport
+  .update({
+    id: "/(social)/amigo/$handle",
+    path: "/amigo/$handle",
+    getParentRoute: () => rootRouteImport,
+  } as any)
+  .lazy(() =>
+    import("./routes/(social)/amigo/$handle.lazy").then((d) => d.Route),
+  )
 const JogoIgdbIdIndexRoute = JogoIgdbIdIndexRouteImport.update({
   id: "/jogo/$igdbId/",
   path: "/jogo/$igdbId/",
@@ -129,7 +163,9 @@ const JogoIgdbIdAvaliarRoute = JogoIgdbIdAvaliarRouteImport.update({
   id: "/jogo/$igdbId/avaliar",
   path: "/jogo/$igdbId/avaliar",
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any).lazy(() =>
+  import("./routes/jogo/$igdbId/avaliar.lazy").then((d) => d.Route),
+)
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
