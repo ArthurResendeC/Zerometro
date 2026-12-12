@@ -4,6 +4,7 @@ import type {
   CompletionType,
   ForecastQuery,
   GameStatus,
+  IgdbGameSummary,
   LibraryItem,
   LibraryList,
   StartTimerResult,
@@ -40,3 +41,10 @@ export function getForecast({ statuses, goal, exclude }: ForecastQuery = {}) {
   const qs = query.toString();
   return api<BacklogForecast>(`/stats/forecast${qs ? `?${qs}` : ""}`);
 }
+
+export const searchIgdb = (q: string) =>
+  api<{ results: IgdbGameSummary[] }>(`/igdb/search?${new URLSearchParams({ q, limit: "20" })}`);
+
+/** Adiciona à biblioteca; se já estiver lá, 409 `conflict` com o status atual na mensagem. */
+export const addToLibrary = (igdbId: number, status: GameStatus) =>
+  api<{ item: LibraryItem }>("/library", { method: "POST", body: { igdbId, status } });

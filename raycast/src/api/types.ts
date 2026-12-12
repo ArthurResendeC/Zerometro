@@ -167,3 +167,15 @@ export interface ForecastQuery {
   goal?: CompletionType;
   exclude?: number[];
 }
+
+/** Resultado da busca no IGDB (GET /api/igdb/search). */
+export interface IgdbGameSummary {
+  igdbId: number;
+  name: string;
+  coverImageId: string | null;
+  platforms: string[];
+  genres: string[];
+  releaseYear: number | null;
+  /** Ex.: "Jogo", "Remaster", "Port": ajuda a escolher a versão certa. */
+  gameType: string | null;
+}
