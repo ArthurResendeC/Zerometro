@@ -63,6 +63,18 @@ aparecer. Rode de novo só quando atualizar o repositório (`git pull`), para in
 O `--include=dev` é para quem tem `NODE_ENV=production` no terminal: sem ele, o npm pula as
 ferramentas de build e o `npm run dev` falha.
 
+### No Windows
+
+Rode os comandos acima no PowerShell (ou no terminal do Windows), no clone do repositório que
+fica no Windows. O Raycast do Windows não enxerga uma extensão instalada pelo WSL. As
+dependências também não servem de um sistema para o outro: o `node_modules` que você instalou
+no WSL ou no Mac não vale aqui, então rode o `npm install --include=dev` também no Windows. Sem
+ele, o `npm run dev` falha porque não encontra o comando `ray`.
+
+O npm 11 pode avisar que bloqueou o script de instalação do `esbuild`
+(`install-scripts not yet covered by allowScripts`). Pode ignorar: a compilação funciona mesmo
+assim.
+
 ## Configurando
 
 Na primeira vez que abrir um comando, o Raycast pede as preferências da extensão (dá para mudar
