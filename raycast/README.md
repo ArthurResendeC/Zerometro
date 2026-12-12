@@ -7,6 +7,8 @@ menus.
 |---|---|
 | **Iniciar Jogatina** | Lista a biblioteca (Jogando, Sem fim, Próximos e Pausado primeiro) e liga o timer do jogo escolhido. Se outro jogo estiver rodando, pergunta antes de trocar. |
 | **Parar Jogatina** | Para o timer e mostra quanto foi registrado, o total do dia e a ofensiva. |
+| **Biblioteca** | Os jogos por status (abre em Jogando, e lembra o último filtro), com um painel de detalhes: tempo jogado, progresso, tempo para zerar, conquistas, "onde parei". Ações: iniciar o timer, mudar o status (⌘S), marcar como zerado e abrir no site. |
+| **Prever Backlog** | Quando você termina o que está jogando e a fila de Próximos no ritmo das últimas 8 semanas, com a faixa otimista–pessimista e a data de cada jogo. O filtro inclui os Pausados ou mira só a história; "Tirar da conta" mostra o "e se eu largar esse?". |
 | **Jogatina Atual** | Barra de menus: o jogo e o tempo, atualizados a cada minuto, com Parar e Trocar de jogo. |
 
 ## Rodando
@@ -60,4 +62,7 @@ O CI roda o lint e o typecheck no job `raycast`. O oxlint e o oxfmt da raiz igno
   isso).
 - `src/api/`: o client (`/api` com o token do admin ou o do login), o OAuth (`auth.ts`) e os tipos. Os tipos são um recorte de
   `src/shared` copiado para cá, e não importado, para a extensão continuar autossuficiente.
-- `src/lib/`: formatação e utilitários dos comandos.
+- `src/lib/`: formatação e utilitários dos comandos (`start-game.ts` liga o timer, perguntando
+  antes de trocar de jogo).
+- A previsão vem calculada do servidor (`GET /api/stats/forecast`, a mesma conta do
+  `forecast_backlog` do MCP): a extensão só mostra.

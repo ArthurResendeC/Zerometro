@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { completionRank, ttbByType } from "./completions";
-import { addDays, diffInDays } from "./dates";
-import type { CompletionType, GameStatus } from "./domain";
+import { addDays, diffInDays, isoDateSchema } from "./dates";
+import { type CompletionType, completionTypeSchema, type GameStatus } from "./domain";
 import { type LibraryItem, sortQueue } from "./library";
 
 // Previsão do backlog: quanto falta para zerar os jogos escolhidos (Jogando, Próximos e, se
@@ -64,6 +64,31 @@ export interface ForecastOptions {
   goal?: CompletionType;
   exclude?: readonly number[];
 }
+
+/** Lista separada por vírgulas na query string (`?statuses=playing,paused`). */
+const csvSchema = <T extends z.ZodType>(item: T) =>
+  z.preprocess(
+    (value) =>
+      typeof value === "string"
+        ? value
+            .split(",")
+            .map((part) => part.trim())
+            .filter(Boolean)
+        : value,
+    z.array(item).min(1),
+  );
+
+/**
+ * `GET /api/stats/forecast`: a previsão já calculada no servidor, para clientes que não rodam a
+ * conta (a extensão do Raycast). As mesmas opções do `forecast_backlog` do MCP.
+ */
+export const forecastQuerySchema = z.object({
+  statuses: csvSchema(forecastStatusSchema).optional(),
+  goal: completionTypeSchema.optional(),
+  deadline: isoDateSchema.optional(),
+  weekendWeight: z.coerce.number().min(WEEKEND_WEIGHT_MIN).max(WEEKEND_WEIGHT_MAX).optional(),
+  exclude: csvSchema(z.coerce.number().int().positive()).optional(),
+});
 
 interface Habit {
   /** Dias de histórico usados (0 sem histórico). */

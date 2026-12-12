@@ -6,7 +6,8 @@ import { statsPeriodSchema } from "../../shared/stats";
 import { validate } from "../lib/validate";
 import { getRecap } from "../services/recap";
 import { getTimeline } from "../services/timeline";
-import { getForecastHistory } from "../services/forecast";
+import { getBacklogForecast, getForecastHistory } from "../services/forecast";
+import { DEFAULT_FORECAST_STATUSES, forecastQuerySchema } from "../../shared/forecast";
 import { getPurchaseStats } from "../services/purchases";
 import { recapImageTheme, renderRecapImage } from "../services/recap-image/api";
 import { getHeatmap, getPeriodBreakdown, getRecords, getRhythm, getStats } from "../services/stats";
@@ -24,6 +25,18 @@ export function createStatsRoutes(deps: AppDeps) {
       .get("/forecast-history", (c) => {
         const ctx = webContext(deps, c);
         return c.json(getForecastHistory(ctx, ctx.today));
+      })
+      // A previsão calculada aqui (a extensão do Raycast não roda a conta).
+      .get("/forecast", validate("query", forecastQuerySchema), (c) => {
+        const ctx = webContext(deps, c);
+        const { statuses, ...options } = c.req.valid("query");
+        return c.json(
+          getBacklogForecast(ctx, {
+            ...options,
+            today: ctx.today,
+            statuses: statuses ?? DEFAULT_FORECAST_STATUSES,
+          }),
+        );
       })
       .get("/heatmap", validate("query", statsPeriodSchema), (c) => {
         const ctx = webContext(deps, c);

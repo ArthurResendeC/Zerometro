@@ -30,10 +30,32 @@ export function stoppedMessage(result: StopTimerResult): string {
   return parts.join(" · ");
 }
 
-export function coverUrl(imageId: string | null): string | undefined {
-  return imageId ? `https://images.igdb.com/igdb/image/upload/t_cover_small/${imageId}.jpg` : undefined;
+export function coverUrl(
+  imageId: string | null,
+  size: "cover_small" | "cover_big" = "cover_small",
+): string | undefined {
+  return imageId ? `https://images.igdb.com/igdb/image/upload/t_${size}/${imageId}.jpg` : undefined;
+}
+
+/** Uma página do site (ex.: "/previsao"). */
+export function siteUrl(path: string): string {
+  return `${serverUrl()}${path}`;
 }
 
 export function gameUrl(igdbId: number): string {
-  return `${serverUrl()}/jogo/${igdbId}`;
+  return siteUrl(`/jogo/${igdbId}`);
+}
+
+/** Segundos do IGDB em horas ("12h", "1h30"); undefined sem tempo. */
+export function formatSeconds(seconds: number | null | undefined): string | undefined {
+  return seconds ? formatMinutes(Math.round(seconds / 60)) : undefined;
+}
+
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+/** "2027-03-14" → "14 mar 2027" (sem o ano, se for o de `today`). */
+export function formatDate(iso: string, today?: string): string {
+  const [year, month, day] = iso.split("-");
+  const label = `${Number(day)} ${MONTHS[Number(month) - 1]}`;
+  return today && today.slice(0, 4) === year ? label : `${label} ${year}`;
 }
