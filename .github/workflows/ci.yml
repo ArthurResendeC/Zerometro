@@ -40,6 +40,35 @@ jobs:
 
       - run: bun run build
 
+  # A extensão do Raycast (raycast/): pacote npm à parte, com o lint e o typecheck dela.
+  raycast:
+    name: raycast
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    defaults:
+      run:
+        working-directory: raycast
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: node
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('raycast/package-lock.json') }}
+          restore-keys: npm-${{ runner.os }}-
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run typecheck
+
   # A imagem que a Railway usa: builda e sobe como lá (PORT injetada, sem segredos além do token),
   # esperando o mesmo healthcheck do .railway/railway.ts e a SPA com os assets.
   docker:
