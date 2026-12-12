@@ -22,7 +22,7 @@
     "builtin": true,
     "browser": true
   },
-  "ignorePatterns": ["dist/**", "src/web/routeTree.gen.ts"],
+  "ignorePatterns": ["dist/**", "src/web/routeTree.gen.ts", "raycast/**"],
   "overrides": [
     {
       "files": ["tests/**"],
