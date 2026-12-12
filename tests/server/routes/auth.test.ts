@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { createAuth, SESSION_COOKIE } from "@server/auth";
@@ -8,6 +9,7 @@ import {
   createTestApp,
   createTestClock,
   sessionCookie,
+  TEST_BASE_URL,
   TEST_PASSWORD,
   TEST_TOKEN,
 } from "@tests/helpers/server";
@@ -394,5 +396,113 @@ describe("SESSION_SECRET", () => {
     const b = createAuth({ ...base, token: "token-b".repeat(6) });
     const cookie = a.issueSession({ id: "owner", sessionVersion: 0 });
     expect(b.checkSession(cookie)?.id).toBe("owner");
+  });
+});
+
+const bearer = (token: string) => ({ headers: { authorization: `Bearer ${token}` } });
+
+describe("OAuth no /api (extensão do Raycast)", () => {
+  const verifier = `${"r".repeat(43)}aycast-verifier`;
+  const RAYCAST = "https://raycast.com/redirect?packageName=Extension";
+
+  /** Registra como o Raycast, aprova com o perfil e troca o código por tokens do recurso pedido. */
+  async function connect(
+    fetchRoot: Awaited<ReturnType<typeof createTestApp>>["fetchRoot"],
+    as: { handle: string; password: string },
+    resource: string,
+  ) {
+    const registered = await fetchRoot("/register", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        client_name: "Zerômetro para Raycast",
+        redirect_uris: [RAYCAST],
+        token_endpoint_auth_method: "none",
+      }),
+    });
+    expect(registered.status).toBe(201);
+    const clientId = ((await registered.json()) as { client_id: string }).client_id;
+    const params = {
+      response_type: "code",
+      client_id: clientId,
+      redirect_uri: RAYCAST,
+      code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+      code_challenge_method: "S256",
+      state: "st",
+      resource,
+    };
+    const approved = await fetchRoot("/authorize", {
+      method: "POST",
+      redirect: "manual",
+      body: new URLSearchParams({ ...params, decision: "allow", ...as }),
+    });
+    expect(approved.status).toBe(303);
+    const back = new URL(approved.headers.get("location") ?? "");
+    expect(back.origin + back.pathname).toBe("https://raycast.com/redirect");
+    expect(back.searchParams.get("packageName")).toBe("Extension");
+    const exchanged = await fetchRoot("/token", {
+      method: "POST",
+      body: new URLSearchParams({
+        grant_type: "authorization_code",
+        code: back.searchParams.get("code") ?? "",
+        code_verifier: verifier,
+        client_id: clientId,
+        redirect_uri: RAYCAST,
+        resource,
+      }),
+    });
+    expect(exchanged.status).toBe(200);
+    return {
+      clientId,
+      ...((await exchanged.json()) as { access_token: string; refresh_token: string }),
+    };
+  }
+
+  test("o token do recurso /api abre a API no perfil que aprovou, e o refresh continua no /api", async () => {
+    const { app, fetchRoot, createMember } = await createTestApp();
+    const joao = await createMember("joao");
+    const { clientId, access_token, refresh_token } = await connect(
+      fetchRoot,
+      { handle: "joao", password: joao.password },
+      `${TEST_BASE_URL}/api`,
+    );
+    const session = await app.request("/api/auth/session", bearer(access_token));
+    expect(session.status).toBe(200);
+    expect(((await session.json()) as { userId: string }).userId).toBe(joao.userId);
+    // Não vale no /mcp: cada token é de um recurso só.
+    expect((await fetchRoot("/mcp", { method: "POST", ...bearer(access_token) })).status).toBe(401);
+
+    const refreshed = await fetchRoot("/token", {
+      method: "POST",
+      body: new URLSearchParams({
+        grant_type: "refresh_token",
+        refresh_token,
+        client_id: clientId,
+      }),
+    });
+    const next = (await refreshed.json()) as { access_token: string };
+    expect((await app.request("/api/library", bearer(next.access_token))).status).toBe(200);
+  });
+
+  test("o token do /mcp não abre a API", async () => {
+    const { app, fetchRoot } = await createTestApp();
+    const { access_token } = await connect(
+      fetchRoot,
+      { handle: "", password: TEST_TOKEN },
+      `${TEST_BASE_URL}/mcp`,
+    );
+    expect((await app.request("/api/library", bearer(access_token))).status).toBe(401);
+  });
+
+  test("trocar a senha (versão nova da sessão) derruba o token do /api", async () => {
+    const { app, db, fetchRoot, createMember } = await createTestApp();
+    const joao = await createMember("joao");
+    const { access_token } = await connect(
+      fetchRoot,
+      { handle: "joao", password: joao.password },
+      `${TEST_BASE_URL}/api`,
+    );
+    bumpSessionVersion(db, joao.userId);
+    expect((await app.request("/api/library", bearer(access_token))).status).toBe(401);
   });
 });

@@ -115,9 +115,9 @@ export function createAuthRoutes(deps: Pick<AppDeps, "auth" | "db" | "clock">) {
 }
 
 /**
- * Daqui para baixo, só com o cookie de sessão de um perfil ativo (na versão atual dele) ou o token
- * como Bearer (o admin). Um cookie com mais de um dia é reemitido (mais 30 dias), então quem usa
- * o site não precisa entrar de novo.
+ * Daqui para baixo, só com o cookie de sessão de um perfil ativo (na versão atual dele), o token
+ * como Bearer (o admin) ou um access token do OAuth para o /api (o perfil que aprovou). Um cookie
+ * com mais de um dia é reemitido (mais 30 dias), então quem usa o site não precisa entrar de novo.
  */
 export function requireAuth(deps: { auth: Auth; db: Db }): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
@@ -125,6 +125,10 @@ export function requireAuth(deps: { auth: Auth; db: Db }): MiddlewareHandler<App
     let who: AuthUser | undefined;
     if (token && deps.auth.isToken(token)) {
       who = getOwner(deps.db);
+    } else if (token) {
+      // Access token do OAuth para o /api (a extensão do Raycast), no perfil que aprovou.
+      const userId = deps.auth.oauth.apiUser(token);
+      who = userId ? getActiveUser(deps.db, userId) : undefined;
     } else {
       const session = deps.auth.checkSession(getCookie(c, SESSION_COOKIE));
       const row = session && getActiveUser(deps.db, session.id);

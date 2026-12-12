@@ -25,10 +25,10 @@
     },
     {
       "name": "token",
-      "title": "Token",
-      "description": "O ZEROMETRO_TOKEN da instância (entra como o admin).",
+      "title": "Token do admin",
+      "description": "Opcional: o ZEROMETRO_TOKEN da instância, para entrar como o admin sem o login. Sem ele, a extensão pede o seu @apelido e a senha no navegador.",
       "type": "password",
-      "required": true
+      "required": false
     }
   ],
   "commands": [

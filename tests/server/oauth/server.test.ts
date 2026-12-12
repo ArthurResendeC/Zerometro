@@ -7,7 +7,13 @@ import {
   type OAuthClientProvider,
   type OAuthTokens,
 } from "@modelcontextprotocol/client";
-import { createOAuthServer, MCP_PATH, type OAuthUsers } from "@server/oauth/server";
+import {
+  API_PATH,
+  createOAuthServer,
+  MCP_PATH,
+  type OAuthUsers,
+  RAYCAST_CALLBACK,
+} from "@server/oauth/server";
 import { ACCESS_TTL_S, fingerprint as fingerprintOf, makeSigner, s256 } from "@server/oauth/tokens";
 
 // O servidor OAuth como o claude.ai o alcança: por HTTP de verdade, na frente de um /mcp que só
@@ -26,6 +32,8 @@ const resetProfiles = () => {
   profiles.clear();
   profiles.set("owner", { ver: 0 });
   profiles.set("joao", { password: "senha-do-joao", ver: 0 });
+  // Só nos testes do Raycast: o teste do limite de tentativas deixa o joao bloqueado.
+  profiles.set("ana", { password: "senha-da-ana", ver: 0 });
 };
 resetProfiles();
 const users: OAuthUsers = {
@@ -47,6 +55,7 @@ const users: OAuthUsers = {
 };
 let base: string;
 let server: ReturnType<typeof Bun.serve>;
+let oauth: ReturnType<typeof createOAuthServer>;
 
 beforeAll(() => {
   // O emissor precisa ser conhecido antes do servidor escutar: a porta vem primeiro.
@@ -54,7 +63,7 @@ beforeAll(() => {
   const port = probe.port;
   void probe.stop(true);
   base = `http://127.0.0.1:${port}`;
-  const oauth = createOAuthServer({
+  oauth = createOAuthServer({
     publicUrl: base,
     secret: TOKEN,
     adminToken: TOKEN,
@@ -252,19 +261,22 @@ describe("fluxo completo com o cliente do SDK", () => {
 });
 
 describe("registro", () => {
-  test("só os callbacks do claude.ai e endereços de loopback recebem código", async () => {
+  test("só os callbacks do claude.ai e do Raycast e endereços de loopback recebem código", async () => {
     const allowed = await Promise.all(
       [
         CALLBACK,
         "https://claude.com/api/mcp/auth_callback",
+        RAYCAST_CALLBACK,
         "http://localhost:6274/oauth/callback",
         "http://127.0.0.1:33418/callback",
       ].map((uri) => register({ redirect_uris: [uri] })),
     );
-    expect(allowed.map((res) => res.status)).toEqual([201, 201, 201, 201]);
+    expect(allowed.map((res) => res.status)).toEqual([201, 201, 201, 201, 201]);
     const refused = await Promise.all(
       [
         "https://evil.example/callback",
+        "https://raycast.com/redirect?packageName=Extension&x=1",
+        "raycast://oauth?package_name=Extension",
         "https://claude.ai.evil.example/api/mcp/auth_callback",
         "https://localhost/callback",
         "cursor://anysphere.cursor-retrieval/oauth/callback",
@@ -497,15 +509,15 @@ describe("/mcp", () => {
   });
 
   test("rotas desconhecidas e métodos errados", async () => {
-    const oauth = createOAuthServer({
+    const isolated = createOAuthServer({
       publicUrl: base,
       secret: TOKEN,
       adminToken: TOKEN,
       users,
       log: () => {},
     });
-    expect((await oauth.fetch(new Request(`${base}/nada`))).status).toBe(404);
-    expect((await oauth.fetch(new Request(`${base}/token`))).status).toBe(405);
+    expect((await isolated.fetch(new Request(`${base}/nada`))).status).toBe(404);
+    expect((await isolated.fetch(new Request(`${base}/token`))).status).toBe(405);
   });
 });
 
@@ -592,5 +604,104 @@ describe("perfis", () => {
     );
     const blocked = await answer(authorizeQuery(clientId), "allow", joao.password, "joao");
     expect(blocked.status).toBe(429);
+  });
+});
+
+const apiResource = () => `${base}${API_PATH}`;
+const raycastClient = async () =>
+  (
+    await register({
+      client_name: "Zerômetro para Raycast",
+      redirect_uris: [RAYCAST_CALLBACK],
+      token_endpoint_auth_method: "none",
+    })
+  ).body.client_id as string;
+
+// Função: o `base` só existe depois do beforeAll.
+const raycastQuery = () => ({ redirect_uri: RAYCAST_CALLBACK, resource: apiResource() });
+
+describe("recurso /api (extensão do Raycast)", () => {
+  const ana = { handle: "ana", password: "senha-da-ana" };
+  const exchange = async (clientId: string, resource: string) =>
+    tokenRequest({
+      grant_type: "authorization_code",
+      code: await codeFor(clientId, raycastQuery(), ana),
+      code_verifier: verifier,
+      client_id: clientId,
+      redirect_uri: RAYCAST_CALLBACK,
+      resource,
+    });
+
+  test("o form pode ir para o Raycast e para o www dele, aonde o redirect leva", async () => {
+    const clientId = await raycastClient();
+    const res = await fetch(`${base}/authorize?${authorizeQuery(clientId, raycastQuery())}`, {
+      redirect: "manual",
+    });
+    expect(res.headers.get("location")).toBeNull();
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-security-policy")).toContain(
+      "form-action 'self' https://raycast.com https://www.raycast.com",
+    );
+  });
+
+  test("o código volta ao Raycast mantendo o packageName, e o token é do /api, não do /mcp", async () => {
+    const clientId = await raycastClient();
+    const back = location(
+      await answer(authorizeQuery(clientId, raycastQuery()), "allow", ana.password, "ana"),
+    );
+    expect(back.searchParams.get("packageName")).toBe("Extension");
+    expect(back.searchParams.get("code")).toBeString();
+
+    const res = await exchange(clientId, apiResource());
+    expect(res.status).toBe(200);
+    const { access_token, refresh_token } = (await res.json()) as OAuthTokens;
+    expect(oauth.apiUser(access_token)).toBe("ana");
+    expect((await postMcp({ authorization: `Bearer ${access_token}` })).status).toBe(401);
+    // O refresh token não vale como access token, e o refresh mantém o recurso.
+    expect(oauth.apiUser(refresh_token ?? "")).toBeUndefined();
+    const refreshed = await tokenRequest({
+      grant_type: "refresh_token",
+      refresh_token: refresh_token ?? "",
+      client_id: clientId,
+    });
+    expect(oauth.apiUser(((await refreshed.json()) as OAuthTokens).access_token)).toBe("ana");
+  });
+
+  test("o token do /mcp não vale no /api", async () => {
+    const { access_token } = await tokensFor(await publicClient());
+    expect(oauth.apiUser(access_token)).toBeUndefined();
+  });
+
+  test("trocar de recurso no caminho dá invalid_target", async () => {
+    const clientId = await raycastClient();
+    const switched = await exchange(clientId, `${base}${MCP_PATH}`);
+    expect(switched.status).toBe(400);
+    expect(((await switched.json()) as { error: string }).error).toBe("invalid_target");
+
+    const { refresh_token } = (await (
+      await exchange(clientId, apiResource())
+    ).json()) as OAuthTokens;
+    const refreshed = await tokenRequest({
+      grant_type: "refresh_token",
+      refresh_token: refresh_token ?? "",
+      client_id: clientId,
+      resource: `${base}${MCP_PATH}`,
+    });
+    expect(((await refreshed.json()) as { error: string }).error).toBe("invalid_target");
+  });
+
+  test("access token do /api vencido ou de perfil com a senha trocada não vale", async () => {
+    const clientId = await raycastClient();
+    const { access_token } = (await (
+      await exchange(clientId, apiResource())
+    ).json()) as OAuthTokens;
+    const start = nowMs;
+    nowMs += (ACCESS_TTL_S + 1) * 1000;
+    expect(oauth.apiUser(access_token)).toBeUndefined();
+    nowMs = start;
+    expect(oauth.apiUser(access_token)).toBe("ana");
+    profiles.get("ana")!.ver += 1;
+    expect(oauth.apiUser(access_token)).toBeUndefined();
+    resetProfiles();
   });
 });

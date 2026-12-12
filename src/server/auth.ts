@@ -4,6 +4,7 @@
 //   versão da sessão dele (trocar a senha ou "sair de todos" incrementa e derruba os cookies).
 //   A chave sai do SESSION_SECRET (ou, sem ele, do token): trocá-la desloga todo mundo.
 // - API por script: `Authorization: Bearer <token>` (vale como o admin).
+// - Extensão do Raycast: o mesmo OAuth do MCP, com o recurso /api, no perfil que aprovou.
 // - MCP: OAuth próprio (src/server/oauth), aprovado com o perfil, ou o token como Bearer.
 import { createHmac } from "node:crypto";
 import type { Db } from "./db/client";
