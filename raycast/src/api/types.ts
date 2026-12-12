@@ -58,17 +58,112 @@ export interface StartTimerResult {
   alreadySaved?: boolean;
 }
 
+export type CompletionType = "main" | "extras" | "full";
+
+export const completionTypeLabels: Record<CompletionType, string> = {
+  main: "História",
+  extras: "História + extras",
+  full: "100%",
+};
+
+export type ProgressGoal = "achievements" | CompletionType | "hours" | "none";
+
+export const progressGoalLabels: Record<ProgressGoal, string> = {
+  achievements: "Conquistas",
+  ...completionTypeLabels,
+  hours: "Horas",
+  none: "Sem barra",
+};
+
 export interface LibraryItem {
   gameId: number;
   igdbId: number;
   name: string;
   coverImageId: string | null;
   status: GameStatus;
+  /** O status, ou "postgame" quando está jogando um jogo já zerado. */
+  displayState: GameStatus | "postgame";
   platformPlayed: string | null;
   releaseYear: number | null;
+  genres: string[];
+  /** Em segundos, do IGDB. */
+  timeToBeat: { mainSec: number | null; extraSec: number | null; completeSec: number | null } | null;
+  completion: { best: CompletionType; count: number; lastCompletedOn: string | null } | null;
+  objectives: { total: number; unlocked: number } | null;
+  achievements: { total: number; unlocked: number } | null;
+  rating: number | null;
+  minutesPlayed: number;
+  sessionsCount: number;
+  lastPlayedOn: string | null;
+  lastNote: { note: string; playedOn: string } | null;
+  /** 0..1 rumo a `progressGoal`; null sem barra. */
+  progress: number | null;
+  progressGoal: ProgressGoal;
+  progressDone: boolean;
+  queuePosition: number | null;
   updatedAt: string;
 }
 
 export interface LibraryList {
   items: LibraryItem[];
+}
+
+// Previsão do backlog (GET /api/stats/forecast; o contrato completo fica em src/shared/forecast.ts).
+
+export type ForecastStatus = "playing" | "backlog" | "paused";
+
+export interface ForecastGame {
+  gameId: number;
+  igdbId: number;
+  name: string;
+  coverImageId: string | null;
+  status: ForecastStatus;
+  /** Posição na fila de Próximos (1 = o próximo); null fora da fila. */
+  queueRank: number | null;
+  minutesPlayed: number;
+  targetMinutes: number;
+  remainingMinutes: number;
+  source: "igdb" | "hours";
+  /** Já passou do tempo estimado sem zerar: conta um resto mínimo. */
+  overtime: boolean;
+  /** Quando um jogo da fila entra no lugar de um que terminou; null nos em andamento. */
+  startOn: string | null;
+  /** Quando termina no ritmo atual; null se passar de 3 anos ou sem ritmo. */
+  finishOn: string | null;
+}
+
+export interface ForecastSkipped {
+  gameId: number;
+  igdbId: number;
+  name: string;
+  coverImageId: string | null;
+  status: ForecastStatus;
+  queueRank: number | null;
+}
+
+export interface ForecastFinish {
+  /** null sem ritmo ou se passar de 3 anos. */
+  on: string | null;
+  days: number | null;
+}
+
+export interface BacklogForecast {
+  today: string;
+  games: ForecastGame[];
+  unknown: ForecastSkipped[];
+  excluded: ForecastSkipped[];
+  totalRemainingMinutes: number;
+  habit: { days: number; dailyAverage: number; sparse: boolean };
+  endless: { gameId: number; igdbId: number; name: string; coverImageId: string | null; minutesPerDay: number }[];
+  endlessMinutesPerDay: number;
+  finish: ForecastFinish;
+  optimistic: ForecastFinish;
+  pessimistic: ForecastFinish;
+  withoutEndless: ForecastFinish | null;
+}
+
+export interface ForecastQuery {
+  statuses?: ForecastStatus[];
+  goal?: CompletionType;
+  exclude?: number[];
 }

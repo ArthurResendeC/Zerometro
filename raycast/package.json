@@ -45,6 +45,18 @@
       "mode": "no-view"
     },
     {
+      "name": "biblioteca",
+      "title": "Biblioteca",
+      "description": "Os jogos por status (abre em Jogando), com detalhes, mudança de status e conclusão.",
+      "mode": "view"
+    },
+    {
+      "name": "previsao-backlog",
+      "title": "Prever Backlog",
+      "description": "Quando você termina o que está jogando e a fila de Próximos, no seu ritmo.",
+      "mode": "view"
+    },
+    {
       "name": "timer",
       "title": "Jogatina Atual",
       "description": "Mostra na barra de menus o jogo e há quanto tempo o timer está rodando.",

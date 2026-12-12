@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { ForecastHistory } from "@shared/forecast";
+import type { BacklogForecast, ForecastHistory } from "@shared/forecast";
 import { type LibraryItem, sortQueue } from "@shared/library";
 import { createFakeIgdb, createTestApp, fakeIgdbGame, TEST_TODAY } from "@tests/helpers/server";
 
@@ -96,5 +96,48 @@ describe("/api/stats/forecast-history", () => {
         { day: TEST_TODAY, gameId: t.persona, minutes: 60 },
       ],
     });
+  });
+});
+
+const getForecast = async (t: Awaited<ReturnType<typeof setup>>, query = "") => {
+  const res = await t.request(`/api/stats/forecast${query}`);
+  return { status: res.status, body: (await res.json()) as BacklogForecast };
+};
+
+describe("/api/stats/forecast", () => {
+  test("sem opções: Jogando e a fila de Próximos, na ordem da previsão", async () => {
+    const t = await setup();
+    await t.request("/api/sessions", json({ gameId: t.persona, minutes: 90 }));
+    const { status, body } = await getForecast(t);
+    expect(status).toBe(200);
+    expect(body.today).toBe(TEST_TODAY);
+    expect(body.statuses).toEqual(["playing", "backlog"]);
+    expect(body.goal).toBeNull();
+    expect([...body.games, ...body.unknown].map((g) => g.gameId).toSorted((a, b) => a - b)).toEqual(
+      [t.persona, t.celeste, t.hollow, t.hades].toSorted((a, b) => a - b),
+    );
+    expect(body.plan).toBeNull();
+  });
+
+  test("as opções do MCP pela query: status, meta, prazo e jogos de fora", async () => {
+    const t = await setup();
+    const { status, body } = await getForecast(
+      t,
+      `?statuses=playing,backlog&goal=main&deadline=2026-12-31&exclude=${t.hollow},${t.hades}`,
+    );
+    expect(status).toBe(200);
+    expect(body.goal).toBe("main");
+    expect(body.excluded.map((g) => g.gameId)).toEqual([t.hollow, t.hades]);
+    expect(body.plan?.deadline).toBe("2026-12-31");
+  });
+
+  test("status desconhecido, lista vazia ou prazo no passado: 400", async () => {
+    const t = await setup();
+    const statuses = await Promise.all(
+      ["?statuses=finished", "?statuses=", "?deadline=2020-01-01", "?exclude=x"].map(
+        async (query) => (await t.request(`/api/stats/forecast${query}`)).status,
+      ),
+    );
+    expect(statuses).toEqual([400, 400, 400, 400]);
   });
 });

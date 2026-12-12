@@ -1,5 +1,15 @@
 import { api, type ApiOptions } from "./client";
-import type { LibraryList, StartTimerResult, StopTimerResult, TimerState } from "./types";
+import type {
+  BacklogForecast,
+  CompletionType,
+  ForecastQuery,
+  GameStatus,
+  LibraryItem,
+  LibraryList,
+  StartTimerResult,
+  StopTimerResult,
+  TimerState,
+} from "./types";
 
 type Options = Pick<ApiOptions, "interactive">;
 
@@ -10,4 +20,23 @@ export const startTimer = (gameId: number, replaceActive = false) =>
 
 export const stopTimer = () => api<StopTimerResult>("/timer/stop", { method: "POST", body: {} });
 
-export const listLibrary = () => api<LibraryList>("/library");
+export const listLibrary = (status?: GameStatus) => api<LibraryList>(status ? `/library?status=${status}` : "/library");
+
+export const setStatus = (gameId: number, status: GameStatus) =>
+  api<{ item: LibraryItem }>(`/library/${gameId}`, { method: "PATCH", body: { status } });
+
+/** Registra a conclusão (hoje) e move o jogo para Zerados. */
+export const markCompleted = (gameId: number, type: CompletionType) =>
+  api<unknown>(`/library/${gameId}/completions`, {
+    method: "POST",
+    body: { type, moveToFinished: true },
+  });
+
+export function getForecast({ statuses, goal, exclude }: ForecastQuery = {}) {
+  const query = new URLSearchParams();
+  if (statuses?.length) query.set("statuses", statuses.join(","));
+  if (goal) query.set("goal", goal);
+  if (exclude?.length) query.set("exclude", exclude.join(","));
+  const qs = query.toString();
+  return api<BacklogForecast>(`/stats/forecast${qs ? `?${qs}` : ""}`);
+}
