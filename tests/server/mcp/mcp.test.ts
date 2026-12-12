@@ -1133,7 +1133,7 @@ describe("avaliação guiada", () => {
 
     const current = await callJson(client, "get_rating", { game: "persona" });
     expect(current.data.latest).toMatchObject({ final: 8, mode: "gut" });
-    expect(current.data.previous).toHaveLength(1);
+    expect(current.data.previous).toBeUndefined();
 
     const game = await callJson(client, "get_game", { game: "persona" });
     expect(game.data).toMatchObject({ rating: 8, latestRating: { final: 8 } });

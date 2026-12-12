@@ -26,8 +26,8 @@ import { formatCompletion, formatDate } from "@/lib/format";
 import { completionsQuery } from "@/features/completions/queries";
 import { gameRatingsQuery, useDeleteRating } from "@/features/rating/queries";
 
-// Seção "Avaliação" da página do jogo: a avaliação atual (radar, as três notas, review), o
-// histórico (uma por playthrough ou reavaliação) e o botão para avaliar.
+// Seção "Avaliação" da página do jogo: a avaliação atual (radar, as três notas, review) e o
+// botão para avaliar.
 
 /** Dia (no fuso do usuário) de um instante ISO. */
 const dateOf = (iso: string) => formatDate(todayIn(DEFAULT_TIME_ZONE, new Date(iso)));
@@ -36,7 +36,7 @@ export function RatingSection({ item }: { item: LibraryItem }) {
   const ratings = useQuery(gameRatingsQuery(item.gameId));
   const completions = useQuery(completionsQuery(item.gameId)).data ?? [];
   const hasDraft = useRatingDrafts((s) => s.drafts[item.gameId] !== undefined);
-  const [latest, ...previous] = ratings.data ?? [];
+  const [latest] = ratings.data ?? [];
   const completionLabel = (id: number | null) => {
     const found = id === null ? undefined : completions.find((c) => c.id === id);
     return found ? formatCompletion(completionTypeLabels[found.type], found.completedOn) : null;
@@ -76,29 +76,7 @@ export function RatingSection({ item }: { item: LibraryItem }) {
           </Link>
         </p>
       ) : (
-        <>
-          <CurrentRating rating={latest} playthrough={completionLabel(latest.completionId)} />
-          {previous.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="display-xs">Avaliações anteriores</h3>
-              <ul className="space-y-1">
-                {previous.map((r) => (
-                  <li key={r.id} className="flex items-center justify-between gap-2 text-sm">
-                    <span>
-                      <span className="tabular-nums">{formatScore(r.final)}</span>
-                      <span className="text-muted-foreground">
-                        {" "}
-                        · {dateOf(r.createdAt)}
-                        {completionLabel(r.completionId) && ` · ${completionLabel(r.completionId)}`}
-                      </span>
-                    </span>
-                    <DeleteRatingButton rating={r} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </>
+        <CurrentRating rating={latest} playthrough={completionLabel(latest.completionId)} />
       )}
     </section>
   );

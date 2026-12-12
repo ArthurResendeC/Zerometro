@@ -19,13 +19,12 @@ import {
   criterionNotesSchema,
 } from "../../../shared/ratings";
 import { resolveLibraryGame } from "../../services/library";
-import { createRating, getRatingTemplate, listRatings } from "../../services/ratings";
+import { createRating, getLatestRating, getRatingTemplate } from "../../services/ratings";
 import {
   gameRefSchema,
   gameSummary,
   ratingSummary,
   readOnly,
-  round1,
   run,
   type ToolContext,
   write,
@@ -145,7 +144,7 @@ export function registerRatingsTools(server: McpServer, { ctx }: ToolContext) {
     {
       title: "Avaliação de um jogo",
       description:
-        "A avaliação atual (a mais recente) de um jogo, com as notas por critério, os pesos, a ponderada, a de coração, a final e a review, e o histórico de avaliações anteriores (uma por playthrough ou reavaliação).",
+        "A avaliação atual (a mais recente) de um jogo, com as notas por critério, os pesos, a ponderada, a de coração, a final e a review.",
       inputSchema: z.object({ game: gameRefSchema }),
       annotations: readOnly,
     },
@@ -153,16 +152,9 @@ export function registerRatingsTools(server: McpServer, { ctx }: ToolContext) {
       run(() => {
         const scope = ctx();
         const item = resolveLibraryGame(scope, game);
-        const [latest, ...previous] = listRatings(scope, item.gameId);
         return {
           game: { gameId: item.gameId, name: item.name },
-          latest: ratingSummary(latest ?? null),
-          previous: previous.map((r) => ({
-            id: r.id,
-            final: round1(r.final),
-            createdAt: r.createdAt,
-            completionId: r.completionId,
-          })),
+          latest: ratingSummary(getLatestRating(scope, item.gameId)),
         };
       }),
   );
