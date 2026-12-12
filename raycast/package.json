@@ -45,6 +45,12 @@
       "mode": "no-view"
     },
     {
+      "name": "adicionar-jogo",
+      "title": "Adicionar Jogo",
+      "description": "Busca no IGDB e adiciona o jogo à biblioteca (em Próximos, Jogando ou outro status).",
+      "mode": "view"
+    },
+    {
       "name": "biblioteca",
       "title": "Biblioteca",
       "description": "Os jogos por status (abre em Jogando), com detalhes, mudança de status e conclusão.",
