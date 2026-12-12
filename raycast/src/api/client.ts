@@ -12,14 +12,24 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * As preferências do package.json. O Raycast gera um tipo `Preferences` igual no
+ * raycast-env.d.ts, mas o arquivo é gerado e fica fora do git: com ele aqui, o `tsc` roda em
+ * qualquer lugar (no CI, inclusive).
+ */
+interface ExtensionPreferences {
+  serverUrl: string;
+  token: string;
+}
+
 /** Endereço da instância, sem a barra do fim. */
 export function serverUrl(): string {
-  return getPreferenceValues<Preferences>().serverUrl.trim().replace(/\/+$/, "");
+  return getPreferenceValues<ExtensionPreferences>().serverUrl.trim().replace(/\/+$/, "");
 }
 
 /** Chama `/api{path}` com o token das preferências e devolve o JSON. */
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  const { token } = getPreferenceValues<Preferences>();
+  const { token } = getPreferenceValues<ExtensionPreferences>();
   let response: Response;
   try {
     response = await fetch(`${serverUrl()}/api${path}`, {
