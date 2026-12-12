@@ -1,7 +1,8 @@
 // O servidor de autorização OAuth 2.1 na frente do /mcp, como a especificação de autorização do
 // MCP pede a um servidor remoto: metadados do recurso protegido (RFC 9728) e do servidor
 // (RFC 8414), registro dinâmico de clientes (RFC 7591), authorization code só com PKCE S256,
-// refresh tokens girados a cada uso e access tokens presos ao /mcp desta instância (RFC 8707).
+// refresh tokens girados a cada uso e access tokens presos a um recurso desta instância (RFC 8707):
+// o /mcp (o padrão, para os conectores) ou o /api (a extensão do Raycast).
 // Os erros são os do OAuth (`{ error, error_description }`), não os da API: é o que os clientes leem.
 //
 // O "login" do fluxo é o @apelido e a senha do perfil (ou, para o admin, o ZEROMETRO_TOKEN),
@@ -26,18 +27,23 @@ import {
 } from "./tokens";
 
 export const MCP_PATH = "/mcp";
+export const API_PATH = "/api";
 
-// Para onde o claude.ai (web, desktop e celular) devolve a pessoa. Endereços de loopback são como
-// um cliente na própria máquina (Claude Code, MCP Inspector) recebe o código; uma página em
-// qualquer outro lugar nunca recebe um, nem com uma aprovação conseguida por phishing.
-const CLAUDE_CALLBACKS = new Set([
+// Para onde o claude.ai (web, desktop e celular) e o Raycast devolvem a pessoa. Endereços de
+// loopback são como um cliente na própria máquina (Claude Code, MCP Inspector) recebe o código; uma
+// página em qualquer outro lugar nunca recebe um, nem com uma aprovação conseguida por phishing.
+// O endereço do Raycast é o mesmo para todas as extensões (ele reabre a que pediu): quem pega o
+// código nele não tem o verifier do PKCE, que fica só com a extensão.
+export const RAYCAST_CALLBACK = "https://raycast.com/redirect?packageName=Extension";
+const KNOWN_CALLBACKS = new Set([
   "https://claude.ai/api/mcp/auth_callback",
   "https://claude.com/api/mcp/auth_callback",
+  RAYCAST_CALLBACK,
 ]);
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 function allowedRedirect(uri: string): boolean {
-  if (CLAUDE_CALLBACKS.has(uri)) return true;
+  if (KNOWN_CALLBACKS.has(uri)) return true;
   try {
     const url = new URL(uri);
     return url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname) && !url.hash;
@@ -59,6 +65,8 @@ interface Code {
   ver: number;
   redirectUri: string;
   challenge: string;
+  /** O recurso pedido na autorização: é a audiência dos tokens que o código vira. */
+  aud: string;
   expiresAt: number;
 }
 
@@ -133,7 +141,7 @@ export interface OAuthUsers {
 export type ProtectedHandler = (request: Request, userId: string) => Promise<Response>;
 
 export interface OAuthConfig {
-  /** Origem pública desta instância: é o emissor, e o recurso é o `/mcp` nela. */
+  /** Origem pública desta instância: é o emissor, e os recursos são o `/mcp` e o `/api` nela. */
   publicUrl: string;
   /** De onde sai a chave que assina clientes e tokens (SESSION_SECRET ou o ZEROMETRO_TOKEN). */
   secret: string;
@@ -157,23 +165,31 @@ export function createOAuthServer({
   const signer = makeSigner(secret);
   const attempts = createAttemptLimiter({ now });
   const resource = `${publicUrl}${MCP_PATH}`;
+  const apiResource = `${publicUrl}${API_PATH}`;
   const resourceMetadataUrl = `${publicUrl}/.well-known/oauth-protected-resource${MCP_PATH}`;
   // Códigos vivem poucos minutos e valem uma vez, então memória basta (uma réplica só): um
   // redeploy no meio custa uma nova aprovação.
   const codes = new Map<string, Code>();
 
   // Um cliente nomeia o recurso como recebeu; barra no fim ou a origem pura continuam sendo daqui.
-  const isThisResource = (value: string | null) =>
-    value === null || [resource, publicUrl].includes(value.replace(/\/+$/, ""));
+  // Sem recurso (ou com a origem), é o /mcp: o que os conectores sempre receberam.
+  const resourceOf = (value: string | null): string | undefined => {
+    if (value === null) return resource;
+    const named = value.replace(/\/+$/, "");
+    if (named === resource || named === publicUrl) return resource;
+    return named === apiResource ? apiResource : undefined;
+  };
+  const wrongTarget = `This server only grants access to ${resource} and ${apiResource}`;
 
-  const protectedResource = async () =>
+  const protectedResourceFor = (which: string) => async () =>
     Response.json({
-      resource,
+      resource: which,
       authorization_servers: [publicUrl],
       scopes_supported: [SCOPE],
       bearer_methods_supported: ["header"],
       resource_name: "Zerômetro",
     });
+  const protectedResource = protectedResourceFor(resource);
 
   const authorizationServer = async () =>
     Response.json({
@@ -219,7 +235,7 @@ export function createOAuthServer({
       return oauthError(
         400,
         "invalid_redirect_uri",
-        `${refused} is not allowed: this server sends codes only to claude.ai and to loopback addresses`,
+        `${refused} is not allowed: this server sends codes only to claude.ai, Raycast and loopback addresses`,
       );
     }
     // O padrão da RFC 7591 é client_secret_basic.
@@ -272,6 +288,7 @@ export function createOAuthServer({
         client: ClientInfo;
         redirectUri: string;
         challenge: string;
+        aud: string;
         state?: string;
         /** O pedido como o form de consentimento leva até o POST. */
         params: Record<string, string>;
@@ -313,9 +330,8 @@ export function createOAuthServer({
     if (q.get("code_challenge_method") !== "S256" || !PKCE.test(challenge)) {
       return back("invalid_request", "PKCE with code_challenge_method S256 is required");
     }
-    if (!isThisResource(q.get("resource"))) {
-      return back("invalid_target", `This server only grants access to ${resource}`);
-    }
+    const aud = resourceOf(q.get("resource"));
+    if (!aud) return back("invalid_target", wrongTarget);
     const params: Record<string, string> = {
       response_type: "code",
       client_id: clientId,
@@ -332,6 +348,7 @@ export function createOAuthServer({
       client,
       redirectUri,
       challenge,
+      aud,
       params,
       ...(state !== undefined && { state }),
     };
@@ -421,6 +438,7 @@ export function createOAuthServer({
       ver: approved.sessionVersion,
       redirectUri: checked.redirectUri,
       challenge: checked.challenge,
+      aud: checked.aud,
       expiresAt: at + CODE_TTL_MS,
     });
     log(`acesso autorizado: ${who} → ${new URL(checked.redirectUri).host}`);
@@ -438,13 +456,13 @@ export function createOAuthServer({
     return ver !== undefined && ver === grant.ver ? { sub: grant.sub, ver } : undefined;
   };
 
-  const tokens = (cid: string, who: { sub: string; ver: number }, at: number) => {
+  const tokens = (cid: string, who: { sub: string; ver: number }, aud: string, at: number) => {
     const seconds = Math.floor(at / 1000);
     const grant = (ttl: number): Grant => ({
       cid,
       sub: who.sub,
       ver: who.ver,
-      aud: resource,
+      aud,
       scope: SCOPE,
       exp: seconds + ttl,
       jti: randomToken(16),
@@ -481,9 +499,11 @@ export function createOAuthServer({
     }
     const cid = fingerprint(clientId);
     const at = now();
-    if (!isThisResource(form.get("resource"))) {
-      return oauthError(400, "invalid_target", `This server only grants access to ${resource}`);
-    }
+    // O recurso, se vier, tem que ser o da concessão: o token não troca de audiência no caminho.
+    const asked = form.get("resource");
+    const askedAud = asked === null ? undefined : resourceOf(asked);
+    if (asked !== null && !askedAud) return oauthError(400, "invalid_target", wrongTarget);
+    const sameTarget = (aud: string) => askedAud === undefined || askedAud === aud;
 
     switch (form.get("grant_type")) {
       case "authorization_code": {
@@ -506,7 +526,10 @@ export function createOAuthServer({
         if (users.sessionVersion(entry.sub) !== entry.ver) {
           return oauthError(400, "invalid_grant", "The account that approved this is gone");
         }
-        return tokens(cid, entry, at);
+        if (!sameTarget(entry.aud)) {
+          return oauthError(400, "invalid_target", "The resource differs from the authorization");
+        }
+        return tokens(cid, entry, entry.aud, at);
       }
       case "refresh_token": {
         const grant = signer.verify("refresh", form.get("refresh_token") ?? "");
@@ -516,7 +539,7 @@ export function createOAuthServer({
           !who ||
           grant.exp * 1000 <= at ||
           grant.cid !== cid ||
-          grant.aud !== resource
+          (grant.aud !== resource && grant.aud !== apiResource)
         ) {
           return oauthError(
             400,
@@ -524,7 +547,10 @@ export function createOAuthServer({
             "The refresh token is unknown, expired or not yours",
           );
         }
-        return tokens(cid, who, at);
+        if (!sameTarget(grant.aud)) {
+          return oauthError(400, "invalid_target", "The resource differs from the authorization");
+        }
+        return tokens(cid, who, grant.aud, at);
       }
       default:
         return oauthError(
@@ -539,6 +565,9 @@ export function createOAuthServer({
   const routes: Record<string, MethodRoutes> = {
     "/.well-known/oauth-protected-resource": { GET: protectedResource },
     [`/.well-known/oauth-protected-resource${MCP_PATH}`]: { GET: protectedResource },
+    [`/.well-known/oauth-protected-resource${API_PATH}`]: {
+      GET: protectedResourceFor(apiResource),
+    },
     "/.well-known/oauth-authorization-server": { GET: authorizationServer },
     "/register": { POST: guarded(register) },
     "/authorize": { GET: guarded(authorizePage), POST: guarded(authorizeAnswer) },
@@ -577,6 +606,16 @@ export function createOAuthServer({
       return handler(request, who.sub);
     };
 
+  /**
+   * De quem é um access token do /api (a extensão do Raycast), se ele vale: assinado aqui, no
+   * prazo, para o /api e de um perfil ativo na mesma versão da sessão. Os do /mcp não valem.
+   */
+  const apiUser = (presented: string): string | undefined => {
+    const grant = signer.verify("access", presented);
+    if (!grant || grant.exp * 1000 <= now() || grant.aud !== apiResource) return undefined;
+    return ownerOf(grant)?.sub;
+  };
+
   /** Despacha uma requisição para as rotas acima (testes e servidores sem roteador por método). */
   const fetch: Handler = async (request) => {
     const route = routes[new URL(request.url).pathname];
@@ -591,7 +630,7 @@ export function createOAuthServer({
     return handler(request);
   };
 
-  return { routes, protect, fetch, resource };
+  return { routes, protect, apiUser, fetch, resource };
 }
 
 export type OAuthServer = ReturnType<typeof createOAuthServer>;

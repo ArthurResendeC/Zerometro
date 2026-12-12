@@ -1,4 +1,5 @@
 import { getPreferenceValues } from "@raycast/api";
+import { accessToken, forgetTokens, NotLoggedInError } from "./auth";
 
 /** Erro devolvido pela API (`{ error: { code, message } }`) ou pela rede. */
 export class ApiError extends Error {
@@ -19,7 +20,8 @@ export class ApiError extends Error {
  */
 interface ExtensionPreferences {
   serverUrl: string;
-  token: string;
+  /** Opcional: o ZEROMETRO_TOKEN (entra como o admin, sem o login do OAuth). */
+  token?: string;
 }
 
 /** Endereço da instância, sem a barra do fim. */
@@ -27,18 +29,30 @@ export function serverUrl(): string {
   return getPreferenceValues<ExtensionPreferences>().serverUrl.trim().replace(/\/+$/, "");
 }
 
-/** Chama `/api{path}` com o token das preferências e devolve o JSON. */
-export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  const { token } = getPreferenceValues<ExtensionPreferences>();
+export interface ApiOptions {
+  method?: string;
+  body?: unknown;
+  /**
+   * Pode abrir o login no navegador se ainda não entrou (padrão: sim). A barra de menus, que
+   * roda em segundo plano, passa `false` e recebe `NotLoggedInError`.
+   */
+  interactive?: boolean;
+}
+
+/** Chama `/api{path}` com o token do admin (se configurado) ou o do login, e devolve o JSON. */
+export async function api<T>(path: string, { method, body, interactive = true }: ApiOptions = {}): Promise<T> {
+  const server = serverUrl();
+  const adminToken = getPreferenceValues<ExtensionPreferences>().token?.trim();
+  const bearer = adminToken || (await accessToken(server, { interactive }));
   let response: Response;
   try {
-    response = await fetch(`${serverUrl()}/api${path}`, {
-      method: init.method ?? "GET",
+    response = await fetch(`${server}/api${path}`, {
+      method: method ?? "GET",
       headers: {
-        authorization: `Bearer ${token.trim()}`,
-        ...(init.body === undefined ? {} : { "content-type": "application/json" }),
+        authorization: `Bearer ${bearer}`,
+        ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
-      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (cause) {
     throw new ApiError(0, "network_error", `Não deu para falar com o Zerômetro (${(cause as Error).message})`);
@@ -47,10 +61,15 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   const text = await response.text();
   const data: unknown = text ? safeJson(text) : undefined;
   if (!response.ok) {
-    const error = (data as { error?: { code?: string; message?: string } } | undefined)?.error;
     if (response.status === 401) {
-      throw new ApiError(401, "unauthorized", "Token recusado: confira as preferências da extensão");
+      if (adminToken) {
+        throw new ApiError(401, "unauthorized", "Token recusado: confira as preferências da extensão");
+      }
+      // Senha trocada ou sessão encerrada: o próximo comando pede o login de novo.
+      await forgetTokens();
+      throw new NotLoggedInError();
     }
+    const error = (data as { error?: { code?: string; message?: string } } | undefined)?.error;
     throw new ApiError(
       response.status,
       error?.code ?? "http_error",

@@ -11,6 +11,17 @@ const escapeHtml = (text: string) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c,
   );
 
+// Callbacks que redirecionam de novo antes de chegar ao destino: o navegador confere o form-action
+// em cada salto, então a origem seguinte também entra.
+const NEXT_HOPS: Record<string, string[]> = {
+  "https://raycast.com": ["https://www.raycast.com"],
+};
+
+const formTargets = (redirectUri: string) => {
+  const origin = new URL(redirectUri).origin;
+  return [origin, ...(NEXT_HOPS[origin] ?? [])].join(" ");
+};
+
 /** Cabeçalhos da página: nada carrega, nada a enquadra, o form só posta aqui e para o cliente. */
 export const consentHeaders = (redirectUri: string): Record<string, string> => ({
   "content-type": "text/html; charset=utf-8",
@@ -18,7 +29,7 @@ export const consentHeaders = (redirectUri: string): Record<string, string> => (
     "default-src 'none'",
     "style-src 'unsafe-inline'",
     // O navegador confere o form-action também contra o redirect que responde ao form.
-    `form-action 'self' ${new URL(redirectUri).origin}`,
+    `form-action 'self' ${formTargets(redirectUri)}`,
     "frame-ancestors 'none'",
     "base-uri 'none'",
   ].join("; "),
