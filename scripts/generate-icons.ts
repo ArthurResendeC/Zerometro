@@ -1,4 +1,4 @@
-// Gera os ícones PNG do app (manifest do PWA e tela inicial do iOS) a partir da chama em pixel art.
+// Gera os ícones PNG do app (manifest do PWA, tela inicial do iOS e extensão do Raycast) a partir da chama em pixel art.
 // Rodar só quando o desenho mudar (`bun run icons`); os PNGs ficam versionados.
 import { mkdirSync } from "node:fs";
 import sharp from "sharp";
@@ -39,6 +39,8 @@ const icons: IconSpec[] = [
   // Área segura do maskable: círculo de raio 40% (205px); a chama (196×280) cabe com folga.
   { file: "src/web/public/icons/icon-maskable-512.png", size: 512, cell: 28, radius: 0 },
   { file: "src/web/apple-touch-icon.png", size: 180, cell: 12, radius: 0 },
+  // O Raycast pede 512×512 e mostra o PNG como está, então leva os cantos arredondados.
+  { file: "raycast/assets/extension-icon.png", size: 512, cell: 32, radius: 79 },
 ];
 
 function iconSvg({ size, cell, radius }: IconSpec) {
