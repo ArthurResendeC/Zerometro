@@ -1,7 +1,8 @@
 # Zerômetro para Raycast
 
 Liga e para o timer de jogatina do Zerômetro sem abrir o site, com o tempo rodando na barra de
-menus.
+menus. Como configurar e usar (preferências, login, atalhos e problemas comuns):
+[docs/raycast.md](../docs/raycast.md). Este README é para quem mexe no código.
 
 | Comando | O que faz |
 |---|---|
@@ -61,8 +62,9 @@ O CI roda o lint e o typecheck no job `raycast`. O oxlint e o oxfmt da raiz igno
 
 - `src/<comando>.tsx`: um arquivo por comando, com o mesmo `name` do `package.json` (o Raycast exige
   isso).
-- `src/api/`: o client (`/api` com o token do admin ou o do login), o OAuth (`auth.ts`) e os tipos. Os tipos são um recorte de
-  `src/shared` copiado para cá, e não importado, para a extensão continuar autossuficiente.
+- `src/api/`: o client (`/api` com o token do admin ou o do login), o OAuth (`auth.ts`) e os
+  tipos. Os tipos são um recorte de `src/shared` copiado para cá, e não importado, para a extensão
+  continuar autossuficiente.
 - `src/lib/`: formatação e utilitários dos comandos (`start-game.ts` liga o timer, perguntando
   antes de trocar de jogo).
 - A previsão vem calculada do servidor (`GET /api/stats/forecast`, a mesma conta do

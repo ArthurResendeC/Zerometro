@@ -135,6 +135,7 @@ Tracker pessoal de jogos: backlog, tempo jogado por dia, ofensiva e estimativa d
 - **Funciona sem internet:** o app abre offline com os dados já vistos neste aparelho (só leitura), e registrar sessão, "Comecei", "Parei" e trocar de jogo vão para uma fila no aparelho com o horário real. Quando a conexão volta, a fila é enviada em ordem e sem duplicar (mesmo com várias abas); o cabeçalho mostra o que está pendente e, se o servidor recusar algo (ex.: o timer já tinha começado em outro aparelho), o motivo, com a opção de descartar
 - **Efeitos sonoros 8 bits** (desligados por padrão): ao começar e parar sessões, zerar jogos e bater marcos da ofensiva, com volume nos ajustes
 - **Servidor MCP** em `/mcp` com OAuth próprio (conector do claude.ai, Claude Code): cada amigo aprova com o próprio @apelido e senha e a IA só vê os dados dele, com tools de leitura e de escrita (timer, sessões, adicionar jogo, status, conclusões e objetivos) e do grupo ("quem jogou mais este mês?")
+- **Extensão do Raycast:** ligar e parar o timer pelo teclado, com o tempo rodando na barra de menus, adicionar jogos pelo IGDB, a biblioteca por status e a previsão do backlog. Cada amigo entra com o próprio @apelido e senha. Veja [docs/raycast.md](docs/raycast.md)
 - **Deploy na Railway** como código (`.railway/railway.ts`) + imagem Docker
 
 ### Ainda falta
@@ -287,7 +288,7 @@ claude mcp add --transport http zerometro https://<seu-domínio>/mcp \
   --header "Authorization: Bearer $ZEROMETRO_TOKEN"
 ```
 
-Por segurança, o OAuth só devolve a pessoa para o claude.ai e para endereços locais (`localhost`, usado pelo Claude Code e pelo MCP Inspector). Trocar a senha ou "sair dos outros aparelhos" desconecta os conectores daquele perfil; sem `SESSION_SECRET`, trocar o `ZEROMETRO_TOKEN` desconecta os de todo mundo.
+Por segurança, o OAuth só devolve a pessoa para o claude.ai, para endereços locais (`localhost`, usado pelo Claude Code e pelo MCP Inspector) e para o endereço fixo do Raycast, usado pela [extensão](docs/raycast.md). Trocar a senha ou "sair dos outros aparelhos" desconecta os conectores daquele perfil; sem `SESSION_SECRET`, trocar o `ZEROMETRO_TOKEN` desconecta os de todo mundo.
 
 **Tools disponíveis (leitura):** `search_igdb`, `get_feeds` (as listas da tela inicial: bem avaliados, em alta e próximos), `list_library` (com filtro de pós-jogo e ordenação por última sessão, início ou nota), `get_game` (com conclusões, objetivos e conquistas), `list_objectives`, `list_achievements` (secretas sem spoiler, a menos que peça), `get_stats`, `get_wallet` (o saldo de moedas e os últimos lançamentos), `get_period_stats` (um ano ou os últimos 12 meses: gêneros, horários, recordes, zerados e comprei × zerei), `get_timeline` ("quando eu larguei o Persona?": os trechos jogados, as pausas e as conclusões de cada jogo), `get_profile` (o perfil de gamer e a personalidade: "que tipo de jogador eu sou?", "que franquia eu mais joguei?"), `get_rating_template` e `get_rating` (os critérios da avaliação guiada e a avaliação de um jogo), `suggest_next` ("tenho meia hora, o que eu jogo?", com sorteio opcional), `forecast_backlog` ("quando eu termino meu backlog?", "quero zerar tudo em 15 dias, quanto preciso jogar?": a data no seu ritmo, com a faixa e a de cada jogo, e o plano por dia útil e fim de semana), `get_queue` (a fila de Próximos), `get_recap` (a semana ou o mês, e a imagem para compartilhar com `image: true`: a geral ou, com `slide`, a de um slide), `list_sessions`, `get_active_session`, `list_steam_import` e `list_psn_import` (os jogos das contas que ainda não estão na biblioteca), e as do grupo: `get_group_leaderboard` ("quem jogou mais este mês?", "quem zerou mais este ano?") e `get_friend_profile` (o perfil de um amigo pelo @apelido, sem preços nem notas das sessões). O jogo pode ser passado pelo id ou pelo nome (sem diferenciar acentos); se o nome for ambíguo, a tool devolve as opções.
 
@@ -296,6 +297,25 @@ Por segurança, o OAuth só devolve a pessoa para o claude.ai e para endereços 
 **Planejadas:** `update_session`, `update_game_entry`, `remove_game`, `delete_session`. As destrutivas só vão executar com confirmação explícita.
 
 Para inspecionar localmente: `bun run mcp:inspect` e aponte para `http://localhost:3000/mcp`.
+
+---
+
+## ⚡ Raycast
+
+A extensão do [Raycast](https://www.raycast.com) (em [`raycast/`](raycast)) leva o dia a dia para o teclado:
+
+- **Iniciar Jogatina**, **Parar Jogatina** e o timer na barra de menus (**Jogatina Atual**);
+- **Adicionar Jogo** pelo IGDB;
+- a **Biblioteca** por status, com detalhes, mudança de status e conclusão;
+- **Prever Backlog**, a mesma previsão do site.
+
+Ela usa a API do site, então tudo aparece na hora nos outros aparelhos. Cada amigo entra com o próprio @apelido e senha, pela mesma página de aprovação do MCP.
+
+```sh
+cd raycast && npm install --include=dev && npm run dev
+```
+
+Depois, no Raycast, preencha o endereço da instância. O passo a passo, os atalhos e os problemas comuns estão em [docs/raycast.md](docs/raycast.md).
 
 ---
 
