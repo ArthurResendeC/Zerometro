@@ -45,19 +45,20 @@ jobs:
   docker:
     name: docker
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v7
 
       - uses: docker/setup-buildx-action@v4
 
+      # Sem cache da gha de propósito: o build do zero leva ~20s, e exportar o cache levava ~1 min
+      # (e às vezes travava subindo as camadas), além de lotar o cache do repositório.
       - uses: docker/build-push-action@v7
+        timeout-minutes: 4
         with:
           context: .
           load: true
           tags: zerometro:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
 
       - name: Sobe o container e confere o healthcheck
         run: |
