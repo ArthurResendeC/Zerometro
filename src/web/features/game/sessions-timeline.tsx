@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { type CSSProperties, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { addDays, DEFAULT_TIME_ZONE, todayIn, zonedParts } from "@shared/dates";
 import { isAccountSession } from "@shared/domain";
 import { type PlaySessionItem, sessionDays } from "@shared/sessions";
@@ -23,6 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, formatMinutes } from "@/lib/format";
 import { sessionsQuery, useDeleteSession } from "@/features/sessions/queries";
 import { cn } from "@/lib/utils";
+import { currentLocale } from "@/lib/i18n";
 import { useLogSessionDialog } from "@/features/sessions/log-session-dialog-store";
 import {
   buildSessionTimeline,
@@ -44,29 +47,26 @@ const TZ = DEFAULT_TIME_ZONE;
 const ROWS_SHOWN = 21;
 const RULER_HOURS = [0, 6, 12, 18, 24];
 
-const SOURCE_LABELS: Record<PlaySessionItem["source"], string> = {
-  manual: "Manual",
-  timer: "Timer",
-  mcp: "IA",
-  steam: "Steam",
-  psn: "PlayStation",
-};
+type GameT = TFunction<"game">;
 
 /** "Timer · PS5": a origem e, quando não é óbvia pela conta, onde jogou. */
-function sourceLabel(session: PlaySessionItem) {
-  const source = SOURCE_LABELS[session.source];
+function sourceLabel(session: PlaySessionItem, t: GameT) {
+  const source = t(`sess.source.${session.source}`);
   return session.platform && !isAccountSession(session.source)
     ? `${source} · ${session.platform}`
     : source;
 }
 
-const weekdayShort = new Intl.DateTimeFormat("pt-BR", { weekday: "short", timeZone: "UTC" });
-const weekdayLong = new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" });
-
-/** "sáb, 28/11" (com o ano quando não é o atual). */
+/** "sáb, 28/11" (com o ano quando não é o atual), no idioma do site. */
 function dayLabel(day: string, today: string, long = false) {
   const date = new Date(`${day}T12:00:00Z`);
-  const name = (long ? weekdayLong : weekdayShort).format(date).replace(".", "");
+  const intlLocale = currentLocale() === "en" ? "en-US" : "pt-BR";
+  const name = new Intl.DateTimeFormat(intlLocale, {
+    weekday: long ? "long" : "short",
+    timeZone: "UTC",
+  })
+    .format(date)
+    .replace(".", "");
   const weekday = name.charAt(0).toUpperCase() + name.slice(1);
   const [y, m, d] = day.split("-");
   return `${weekday}, ${d}/${m}${y === today.slice(0, 4) ? "" : `/${y}`}`;
@@ -82,23 +82,33 @@ function timeRange(session: PlaySessionItem) {
 }
 
 /** "10min em 28/11 · 2h em 29/11", só para a sessão que passou da meia-noite. */
-function splitText(session: PlaySessionItem) {
+function splitText(session: PlaySessionItem, t: GameT) {
   if (session.nextDayMinutes === 0) return null;
   return sessionDays(session)
-    .map((part) => `${formatMinutes(part.minutes)} em ${formatDate(part.day).slice(0, 5)}`)
+    .map((part) =>
+      t("sess.splitPart", {
+        time: formatMinutes(part.minutes),
+        day: formatDate(part.day).slice(0, 5),
+      }),
+    )
     .join(" · ");
 }
 
 const segmentColor = (session: PlaySessionItem) =>
   isAccountSession(session.source) ? "bg-chart-4" : "bg-chart-2";
 
-const VIEW_OPTIONS = [
-  { value: "ruler", label: "Régua do dia", short: "Régua", Icon: ChartIcon },
-  { value: "feed", label: "Feed", Icon: ListIcon },
-] as const satisfies readonly SegmentedOption<SessionsView>[];
-
 /** Histórico de sessões de um jogo, como linha do tempo. */
 export function SessionsTimeline({ gameId }: { gameId: number }) {
+  const { t } = useTranslation("game");
+  const viewOptions = [
+    {
+      value: "ruler",
+      label: t("sess.view.ruler"),
+      short: t("sess.view.rulerShort"),
+      Icon: ChartIcon,
+    },
+    { value: "feed", label: t("sess.view.feed"), Icon: ListIcon },
+  ] as const satisfies readonly SegmentedOption<SessionsView>[];
   const { data, isPending } = useQuery(sessionsQuery({ gameId }));
   const { view, setView } = useSessionsView();
   const [showAll, setShowAll] = useState(false);
@@ -107,7 +117,7 @@ export function SessionsTimeline({ gameId }: { gameId: number }) {
 
   if (isPending) return <Skeleton className="h-40 w-full" />;
   if (!data?.length) {
-    return <p className="text-sm text-muted-foreground">Nenhuma sessão registrada ainda.</p>;
+    return <p className="text-sm text-muted-foreground">{t("sess.none")}</p>;
   }
 
   const cut = rows.slice(0, ROWS_SHOWN);
@@ -117,8 +127,8 @@ export function SessionsTimeline({ gameId }: { gameId: number }) {
   return (
     <div className="space-y-4">
       <SegmentedToggle
-        legend="Jeito de ver as sessões"
-        options={VIEW_OPTIONS}
+        legend={t("sess.viewLegend")}
+        options={viewOptions}
         value={view}
         onChange={setView}
       />
@@ -129,7 +139,7 @@ export function SessionsTimeline({ gameId }: { gameId: number }) {
       )}
       {rows.length > ROWS_SHOWN && (
         <Button variant="outline" size="sm" onClick={() => setShowAll((value) => !value)}>
-          {showAll ? "Ver menos" : "Ver dias mais antigos"}
+          {showAll ? t("sess.lessDays") : t("sess.olderDays")}
         </Button>
       )}
     </div>
@@ -140,6 +150,7 @@ export function SessionsTimeline({ gameId }: { gameId: number }) {
 // Régua
 
 function RulerView({ rows, today }: { rows: SessionTimelineRow[]; today: string }) {
+  const { t } = useTranslation("game");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [hoveredId, setHoveredId] = useState<number | null>(null);
   const selected = useMemo(() => {
@@ -208,9 +219,7 @@ function RulerView({ rows, today }: { rows: SessionTimelineRow[]; today: string 
       {selected ? (
         <SessionDetail session={selected} today={today} onClose={() => setSelectedId(null)} />
       ) : (
-        <p className="text-xs text-muted-foreground">
-          Toque numa sessão para ver a nota e as opções de editar ou apagar.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("sess.touchHint")}</p>
       )}
     </div>
   );
@@ -242,6 +251,7 @@ function RulerTrack({
   onHover: (id: number | null) => void;
   onSelect: (id: number) => void;
 }) {
+  const { t } = useTranslation("game");
   const untimedMinutes = day.untimed.reduce((sum, s) => sum + s.minutes, 0);
   return (
     <div className="flex items-center gap-2">
@@ -266,10 +276,13 @@ function RulerTrack({
               key={`${session.id}-${segment.start}`}
               type="button"
               aria-pressed={session.id === selectedId}
-              aria-label={`${range ?? ""}, ${formatMinutes(session.minutes)}${
-                segment.intoNextDay ? ", continua no dia seguinte" : ""
-              }${segment.fromPreviousDay ? ", começou na véspera" : ""}`}
-              title={[range, formatMinutes(session.minutes), splitText(session)]
+              aria-label={`${t("sess.segment", {
+                range: range ?? "",
+                time: formatMinutes(session.minutes),
+              })}${segment.intoNextDay ? t("sess.clipEnd") : ""}${
+                segment.fromPreviousDay ? t("sess.clipStart") : ""
+              }`}
+              title={[range, formatMinutes(session.minutes), splitText(session, t)]
                 .filter(Boolean)
                 .join(" · ")}
               onPointerEnter={(event) => event.pointerType === "mouse" && onHover(session.id)}
@@ -303,7 +316,7 @@ function RulerTrack({
           type="button"
           onClick={() => onSelect(day.untimed[0]!.id)}
           aria-pressed={day.untimed.some((s) => s.id === selectedId)}
-          title="Registrada sem horário"
+          title={t("sess.untimed")}
           className={cn(
             "h-7 shrink-0 cursor-pointer border-(length:--rule) border-dashed border-muted-foreground/60 px-1.5 text-xs text-muted-foreground tabular-nums hover:text-foreground",
             day.untimed.some((s) => s.id === selectedId) && "border-foreground text-foreground",
@@ -317,13 +330,14 @@ function RulerTrack({
 }
 
 function GapRow({ days }: { days: number }) {
+  const { t } = useTranslation("game");
   return (
     <li className="flex items-center gap-3 py-1 text-xs text-muted-foreground">
       <span
         aria-hidden
         className="w-6 border-t-(length:--rule) border-dashed border-muted-foreground/50"
       />
-      {days === 1 ? "1 dia sem jogar" : `${days} dias sem jogar`}
+      {t("sess.gap", { count: days })}
       <span
         aria-hidden
         className="flex-1 border-t-(length:--rule) border-dashed border-muted-foreground/50"
@@ -333,15 +347,16 @@ function GapRow({ days }: { days: number }) {
 }
 
 function RulerLegend() {
+  const { t } = useTranslation("game");
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-2 text-xs text-muted-foreground">
       <li className="flex items-center gap-1.5">
         <span aria-hidden className="h-2.5 w-4 bg-chart-2" />
-        Timer
+        {t("sess.legend.timer")}
       </li>
       <li className="flex items-center gap-1.5">
         <span aria-hidden className="h-2.5 w-4 bg-chart-4" />
-        Steam (horário aproximado)
+        {t("sess.legend.steam")}
       </li>
       <li className="flex items-center gap-1.5">
         <span
@@ -349,14 +364,14 @@ function RulerLegend() {
           className="h-2.5 w-4 bg-chart-2"
           style={{ clipPath: "polygon(0 0, 60% 0, 100% 50%, 60% 100%, 0 100%)" }}
         />
-        Passou da meia-noite
+        {t("sess.legend.crossed")}
       </li>
       <li className="flex items-center gap-1.5">
         <span
           aria-hidden
           className="h-2.5 w-4 border-(length:--rule) border-dashed border-muted-foreground/60"
         />
-        Sem horário
+        {t("sess.legend.noTime")}
       </li>
     </ul>
   );
@@ -371,8 +386,9 @@ function SessionDetail({
   today: string;
   onClose: () => void;
 }) {
+  const { t } = useTranslation("game");
   const range = timeRange(session);
-  const split = splitText(session);
+  const split = splitText(session, t);
   return (
     <Card className="gap-2">
       <div className="flex items-start justify-between gap-2">
@@ -382,13 +398,13 @@ function SessionDetail({
             {range && <span className="text-muted-foreground tabular-nums"> · {range}</span>}
             {session.nextDayMinutes > 0 && (
               <Badge variant="outline" className="ml-2">
-                +1 dia
+                {t("sess.nextDay")}
               </Badge>
             )}
           </p>
           <p className="flex flex-wrap items-center gap-2 text-sm">
             <span className="display-xs tabular-nums">{formatMinutes(session.minutes)}</span>
-            <Badge variant="outline">{sourceLabel(session)}</Badge>
+            <Badge variant="outline">{sourceLabel(session, t)}</Badge>
             {split && <span className="text-xs text-muted-foreground">{split}</span>}
           </p>
         </div>
@@ -398,7 +414,7 @@ function SessionDetail({
             variant="ghost"
             size="icon"
             className="size-9"
-            aria-label="Fechar detalhes"
+            aria-label={t("sess.closeDetails")}
             onClick={onClose}
           >
             <CloseIcon />
@@ -408,7 +424,7 @@ function SessionDetail({
       {session.note ? (
         <p className="text-sm text-muted-foreground">“{session.note}”</p>
       ) : (
-        <p className="text-xs text-muted-foreground">Sem nota.</p>
+        <p className="text-xs text-muted-foreground">{t("sess.noNote")}</p>
       )}
     </Card>
   );
@@ -418,6 +434,7 @@ function SessionDetail({
 // Feed
 
 function FeedView({ rows, today }: { rows: SessionTimelineRow[]; today: string }) {
+  const { t } = useTranslation("game");
   /** A barra de duração é relativa à sessão mais longa à vista. */
   const longest = Math.max(
     60,
@@ -439,7 +456,7 @@ function FeedView({ rows, today }: { rows: SessionTimelineRow[]; today: string }
               aria-hidden
               className="absolute top-1/2 -left-6 h-px w-3 -translate-y-1/2 bg-muted-foreground/50"
             />
-            {row.days === 1 ? "1 dia sem jogar" : `${row.days} dias sem jogar`}
+            {t("sess.gap", { count: row.days })}
           </li>
         ) : (
           <FeedDay key={row.day} day={row} today={today} longest={longest} />
@@ -457,6 +474,7 @@ type FeedEntry =
   | { kind: "continuation"; segment: DaySegment; at: number };
 
 function FeedDay({ day, today, longest }: { day: SessionDay; today: string; longest: number }) {
+  const { t } = useTranslation("game");
   // Do mais tarde ao mais cedo, como os dias; as sem horário no fim.
   const entries: FeedEntry[] = [
     ...day.segments.map((segment): FeedEntry =>
@@ -476,7 +494,7 @@ function FeedDay({ day, today, longest }: { day: SessionDay; today: string; long
       <h3 className="flex flex-wrap items-baseline gap-x-2 text-sm">
         <span className="display-xs">{dayLabel(day.day, today, true)}</span>
         <span className="text-xs text-muted-foreground tabular-nums">
-          {formatMinutes(day.minutes)} no dia
+          {t("sess.perDay", { time: formatMinutes(day.minutes) })}
         </span>
       </h3>
       <ul className="space-y-2">
@@ -493,16 +511,17 @@ function FeedDay({ day, today, longest }: { day: SessionDay; today: string; long
 }
 
 function SessionEntry({ session, longest }: { session: PlaySessionItem; longest: number }) {
+  const { t } = useTranslation("game");
   const range = timeRange(session);
-  const split = splitText(session);
+  const split = splitText(session, t);
   return (
     <li className="frame-space bg-card p-3 pixel-frame">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1 space-y-1.5">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-            <span className="tabular-nums">{range ?? "Sem horário"}</span>
-            {session.nextDayMinutes > 0 && <Badge variant="outline">+1 dia</Badge>}
-            <Badge variant="outline">{sourceLabel(session)}</Badge>
+            <span className="tabular-nums">{range ?? t("sess.noTime")}</span>
+            {session.nextDayMinutes > 0 && <Badge variant="outline">{t("sess.nextDay")}</Badge>}
+            <Badge variant="outline">{sourceLabel(session, t)}</Badge>
           </p>
           <div className="flex items-center gap-2">
             <span
@@ -526,6 +545,7 @@ function SessionEntry({ session, longest }: { session: PlaySessionItem; longest:
 
 /** O começo do dia de uma sessão que veio da véspera: só o lembrete, as ações ficam na original. */
 function ContinuationEntry({ segment }: { segment: DaySegment }) {
+  const { t } = useTranslation("game");
   const { session } = segment;
   return (
     <li className="flex items-center gap-2 border-l-(length:--rule) border-dashed border-muted-foreground/60 py-1 pl-3 text-xs text-muted-foreground">
@@ -533,8 +553,10 @@ function ContinuationEntry({ segment }: { segment: DaySegment }) {
         {clockTime(segment.start)}–{clockTime(segment.end)}
       </span>
       <span>
-        {formatMinutes(segment.end - segment.start)} da sessão que começou em{" "}
-        {formatDate(session.playedOn).slice(0, 5)} (passou da meia-noite)
+        {t("sess.continuation", {
+          time: formatMinutes(segment.end - segment.start),
+          date: formatDate(session.playedOn).slice(0, 5),
+        })}
       </span>
     </li>
   );
@@ -544,6 +566,7 @@ function ContinuationEntry({ segment }: { segment: DaySegment }) {
 // Ações
 
 function SessionActions({ session }: { session: PlaySessionItem }) {
+  const { t } = useTranslation("game");
   const openEdit = useLogSessionDialog((s) => s.openEdit);
   const remove = useDeleteSession();
   const day = formatDate(session.playedOn);
@@ -554,7 +577,7 @@ function SessionActions({ session }: { session: PlaySessionItem }) {
         variant="ghost"
         size="icon"
         className="size-9"
-        aria-label={`Editar sessão de ${day}`}
+        aria-label={t("sess.editOf", { day })}
         onClick={() => openEdit(session)}
       >
         <PencilIcon />
@@ -565,24 +588,30 @@ function SessionActions({ session }: { session: PlaySessionItem }) {
             variant="ghost"
             size="icon"
             className="size-9 text-muted-foreground hover:text-destructive"
-            aria-label={`Apagar sessão de ${day}`}
+            aria-label={t("sess.deleteOf", { day })}
           >
             <TrashIcon />
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Apagar sessão?</AlertDialogTitle>
+            <AlertDialogTitle>{t("sess.deleteTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {formatMinutes(session.minutes)} em {day}
-              {session.nextDayMinutes > 0 &&
-                ` (passando para ${formatDate(addDays(session.playedOn, 1))})`}
-              . Não dá para desfazer.
+              {t("sess.deleteBody", {
+                time: formatMinutes(session.minutes),
+                day,
+                next:
+                  session.nextDayMinutes > 0
+                    ? t("sess.passingTo", { date: formatDate(addDays(session.playedOn, 1)) })
+                    : "",
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={() => remove.mutate(session.id)}>Apagar</AlertDialogAction>
+            <AlertDialogCancel>{t("meu.cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => remove.mutate(session.id)}>
+              {t("sess.deleteButton")}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
