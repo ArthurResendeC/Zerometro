@@ -1,8 +1,10 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { addDays, diffInDays, startOfWeek } from "@shared/dates";
 import type { Heatmap } from "@shared/stats";
 import { Card } from "@/components/ui/card";
 import { ChartTooltipBox } from "@/components/ui/chart";
+import { currentLocale } from "@/lib/i18n";
 import { formatMinutes } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { type HeatLevel, heatColors, heatLevel, heatThresholds } from "./heat-levels";
@@ -12,24 +14,30 @@ import { useMarkTooltip } from "./use-mark-tooltip";
 // No celular a grade rola de lado e começa mostrando as semanas mais recentes.
 // Com mouse o dia aparece no hover; no toque, tocar num dia fixa o balão (useMarkTooltip).
 
-const WEEKDAY_LABELS = [
-  ["mon", "seg"],
+const WEEKDAY_ROWS = [
+  ["mon", "st.wd.mon"],
   ["tue", ""],
-  ["wed", "qua"],
+  ["wed", "st.wd.wed"],
   ["thu", ""],
-  ["fri", "sex"],
+  ["fri", "st.wd.fri"],
   ["sat", ""],
-  ["sun", "dom"],
+  ["sun", "st.wd.sun"],
 ] as const;
 
-const monthFormat = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
-const dayFormat = new Intl.DateTimeFormat("pt-BR", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
+/** Formatadores no idioma do site (criados a cada uso: são poucos e o idioma pode mudar). */
+const intlLocale = () => (currentLocale() === "en" ? "en-US" : "pt-BR");
+const monthText = (date: string) =>
+  new Intl.DateTimeFormat(intlLocale(), { month: "short", timeZone: "UTC" })
+    .format(utc(date))
+    .replace(".", "");
+const dayText = (date: string) =>
+  new Intl.DateTimeFormat(intlLocale(), {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(utc(date));
 
 const utc = (date: string) => new Date(`${date}T00:00:00Z`);
 
@@ -70,11 +78,11 @@ function monthLabels(
     const first = week.find(
       (cell) => cell.date >= from && cell.date <= to && cell.date.endsWith("-01"),
     );
-    if (first) labels.push({ column, label: monthFormat.format(utc(first.date)).replace(".", "") });
+    if (first) labels.push({ column, label: monthText(first.date) });
   });
   // Período que não começa no dia 1: rotula a primeira coluna se o próximo mês estiver longe.
   if (!from.endsWith("-01") && (labels[0]?.column ?? Infinity) >= 3) {
-    labels.unshift({ column: 0, label: monthFormat.format(utc(from)).replace(".", "") });
+    labels.unshift({ column: 0, label: monthText(from) });
   }
   return labels;
 }
@@ -88,11 +96,12 @@ interface ActivityHeatmapProps {
 }
 
 export function ActivityHeatmap({ heatmap, actions, stale = false }: ActivityHeatmapProps) {
+  const { t } = useTranslation("library");
   const weeks = buildWeeks(heatmap);
   const months = monthLabels(weeks, heatmap.from, heatmap.to);
   const tooltip = useMarkTooltip<HeatCell>();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const period = heatmap.year ? `em ${heatmap.year}` : "nos últimos 12 meses";
+  const period = heatmap.year ? t("st.periodYear", { year: heatmap.year }) : t("st.periodRolling");
 
   // Quando a grade não cabe, começa mostrando hoje na borda direita (ou o fim de um ano que
   // já passou). Para outro período, quem usa troca a `key` e o componente remonta.
@@ -109,11 +118,16 @@ export function ActivityHeatmap({ heatmap, actions, stale = false }: ActivityHea
     <Card className={cn("gap-3", stale && "opacity-60")}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="display-xs text-muted-foreground">Atividade</p>
+          <p className="display-xs text-muted-foreground">{t("st.heat.title")}</p>
           <p className="mt-1 text-xs text-muted-foreground">
             {heatmap.playedDays > 0
-              ? `${formatMinutes(heatmap.totalMinutes)} em ${heatmap.playedDays} ${heatmap.playedDays === 1 ? "dia" : "dias"} ${period}`
-              : `Nenhuma sessão ${period}`}
+              ? t("st.heat.summary", {
+                  count: heatmap.playedDays,
+                  n: heatmap.playedDays,
+                  time: formatMinutes(heatmap.totalMinutes),
+                  period,
+                })
+              : t("st.heat.none", { period })}
           </p>
         </div>
         {actions}
@@ -126,9 +140,9 @@ export function ActivityHeatmap({ heatmap, actions, stale = false }: ActivityHea
           className="grid shrink-0 grid-rows-[1.25rem_repeat(7,var(--cell))] gap-0.5 text-xs leading-none text-muted-foreground"
         >
           <span />
-          {WEEKDAY_LABELS.map(([key, label]) => (
+          {WEEKDAY_ROWS.map(([key, labelKey]) => (
             <span key={key} className="flex items-center">
-              {label}
+              {labelKey ? t(labelKey) : ""}
             </span>
           ))}
         </div>
@@ -184,19 +198,19 @@ export function ActivityHeatmap({ heatmap, actions, stale = false }: ActivityHea
 
       {tooltip.tooltip((cell) => (
         <ChartTooltipBox
-          value={cell.minutes > 0 ? formatMinutes(cell.minutes) : "Não jogou"}
-          label={dayFormat.format(utc(cell.date))}
+          value={cell.minutes > 0 ? formatMinutes(cell.minutes) : t("st.heat.notPlayed")}
+          label={dayText(cell.date)}
         />
       ))}
 
       {/* sr-only numa div: em <table> a altura de 1px e o overflow não valem. */}
       <div className="sr-only">
         <table>
-          <caption>Dias jogados {period}</caption>
+          <caption>{t("st.heat.tableCaption", { period })}</caption>
           <tbody>
             {heatmap.days.map((day) => (
               <tr key={day.date}>
-                <th scope="row">{dayFormat.format(utc(day.date))}</th>
+                <th scope="row">{dayText(day.date)}</th>
                 <td>{formatMinutes(day.minutes)}</td>
               </tr>
             ))}
@@ -209,13 +223,14 @@ export function ActivityHeatmap({ heatmap, actions, stale = false }: ActivityHea
 
 /** Legenda com o significado de cada degrau (o primeiro corte é o mínimo da ofensiva). */
 function HeatLegend({ streakMinMinutes }: { streakMinMinutes: number }) {
+  const { t } = useTranslation("library");
   const [counts, more, most] = heatThresholds(streakMinMinutes);
   const items: [HeatLevel, string][] = [
-    [0, "Não jogou"],
-    [1, `Menos de ${formatMinutes(counts)}`],
-    [2, `${formatMinutes(counts)} a ${formatMinutes(more)}`],
-    [3, `${formatMinutes(more)} a ${formatMinutes(most)}`],
-    [4, `${formatMinutes(most)} ou mais`],
+    [0, t("st.heat.notPlayed")],
+    [1, t("st.heat.lessThan", { time: formatMinutes(counts) })],
+    [2, t("st.heat.range", { from: formatMinutes(counts), to: formatMinutes(more) })],
+    [3, t("st.heat.range", { from: formatMinutes(more), to: formatMinutes(most) })],
+    [4, t("st.heat.orMore", { time: formatMinutes(most) })],
   ];
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
