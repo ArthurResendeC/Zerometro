@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 
 // Ajustes da instância (um só, no `kv`): valem para todos os perfis e só o admin muda.
@@ -9,8 +10,8 @@ export const instanceSettingsSchema = z.object({
   streakMinMinutes: z
     .number()
     .int()
-    .min(STREAK_MIN_MINUTES.min, "O mínimo da ofensiva é de pelo menos 10min")
-    .max(STREAK_MIN_MINUTES.max, "O mínimo da ofensiva vai até 12h"),
+    .min(STREAK_MIN_MINUTES.min, vmsg("streak.min"))
+    .max(STREAK_MIN_MINUTES.max, vmsg("streak.max")),
 });
 export type InstanceSettings = z.infer<typeof instanceSettingsSchema>;
 
@@ -20,5 +21,5 @@ export const DEFAULT_INSTANCE_SETTINGS: InstanceSettings = {
 
 export const updateInstanceSettingsSchema = instanceSettingsSchema
   .partial()
-  .refine((patch) => Object.keys(patch).length > 0, "Nada para atualizar");
+  .refine((patch) => Object.keys(patch).length > 0, vmsg("common.nothingToUpdate"));
 export type UpdateInstanceSettingsInput = z.infer<typeof updateInstanceSettingsSchema>;

@@ -1,3 +1,5 @@
+import { localizeMessage } from "@shared/i18n";
+import { currentLocale } from "@/lib/i18n";
 import { type FormEvent, useState } from "react";
 import { linkPsnSchema, type PsnStatus } from "@shared/psn";
 import { DownloadIcon, PlusIcon } from "@/components/icons";
@@ -67,7 +69,9 @@ function LinkForm({ status }: { status: PsnStatus }) {
     e.preventDefault();
     const parsed = linkPsnSchema.safeParse({ onlineId: value });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "PSN ID inválido");
+      setError(
+        localizeMessage(currentLocale(), parsed.error.issues[0]?.message ?? "PSN ID inválido"),
+      );
       return;
     }
     setError(null);

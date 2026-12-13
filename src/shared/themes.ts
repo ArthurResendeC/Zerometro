@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 // Temas do Zerômetro. Os oficiais nascem aqui (o seed): o servidor grava cada um no banco no
 // boot (`syncOfficialThemes`), e o admin pode sobrescrever preço, textos e cores sem deploy. Os
 // temas dos perfis são derivados de um oficial (a base) e moram só no banco. O que vale para cada
@@ -43,7 +44,7 @@ export type OfficialThemeId = (typeof officialThemeIds)[number];
 /** Id de qualquer tema: o slug de um oficial ou `u-<n>` (dos perfis e da casa). */
 export type ThemeId = string;
 export const THEME_ID_PATTERN = /^[a-z0-9-]{1,40}$/;
-export const themeIdSchema = z.string().regex(THEME_ID_PATTERN, "Tema inválido");
+export const themeIdSchema = z.string().regex(THEME_ID_PATTERN, vmsg("theme.invalid"));
 
 export const DEFAULT_THEME: OfficialThemeId = "cartucho";
 

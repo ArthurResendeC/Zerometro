@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 
 // Datas de calendário ("YYYY-MM-DD") sempre no fuso do usuário, nunca em UTC.
@@ -10,8 +11,8 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** Data de calendário válida no formato YYYY-MM-DD (rejeita 2026-02-30 etc.). */
 export const isoDateSchema = z
   .string()
-  .regex(ISO_DATE, { error: "Use o formato AAAA-MM-DD", abort: true })
-  .refine(isRealDate, "Data inexistente");
+  .regex(ISO_DATE, { error: vmsg("date.format"), abort: true })
+  .refine(isRealDate, vmsg("date.missing"));
 
 /** Ex.: 2026-02-30 vira 2026-03-02 no Date; comparar de volta detecta a data inexistente. */
 function isRealDate(value: string): boolean {
@@ -67,7 +68,7 @@ export function startOfWeek(isoDate: string): string {
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** Horário local "HH:MM" (00:00 a 23:59). */
-export const localTimeSchema = z.string().regex(TIME, "Use o formato HH:MM");
+export const localTimeSchema = z.string().regex(TIME, vmsg("time.format"));
 
 /** Data (YYYY-MM-DD) e horário (HH:MM) de um instante, no fuso informado. */
 export function zonedParts(instant: Date, timeZone: string): { date: string; time: string } {

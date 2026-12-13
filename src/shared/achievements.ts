@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import { isoDateSchema } from "./dates";
 
@@ -140,7 +141,7 @@ export type AchievementCandidatesQuery = z.infer<typeof achievementCandidatesQue
 export const linkAchievementSetSchema = z.object({
   source: achievementSourceSchema,
   /** O id do jogo na fonte ou a URL dele (loja da Steam, página do RA). */
-  id: z.string().trim().min(1, "Informe o id ou a URL").max(300),
+  id: z.string().trim().min(1, vmsg("achievement.idRequired")).max(300),
 });
 export type LinkAchievementSetInput = z.infer<typeof linkAchievementSetSchema>;
 

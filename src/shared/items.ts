@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import { freeThemeIds, isOfficialThemeId, officialThemes } from "./themes";
 
@@ -73,7 +74,7 @@ export interface OwnedItem {
 export const grantItemSchema = z
   .object({ kind: itemKindSchema, itemId: z.string().min(1).max(64) })
   .refine(({ kind, itemId }) => isItemId(kind, itemId), {
-    message: "Item desconhecido",
+    message: vmsg("item.unknown"),
     path: ["itemId"],
   });
 export type GrantItemInput = z.infer<typeof grantItemSchema>;

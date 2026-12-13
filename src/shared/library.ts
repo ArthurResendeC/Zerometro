@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import {
   type CompletionSummary,
@@ -258,8 +259,8 @@ export const MAX_PRIOR_MINUTES = 9999 * 60;
 export const priorMinutesSchema = z
   .number()
   .int()
-  .min(0, "O tempo anterior não pode ser negativo")
-  .max(MAX_PRIOR_MINUTES, "O tempo anterior vai até 9999h");
+  .min(0, vmsg("library.priorNegative"))
+  .max(MAX_PRIOR_MINUTES, vmsg("library.priorMax"));
 
 export const addToLibrarySchema = z.object({
   igdbId: z.number().int().positive(),
@@ -273,8 +274,8 @@ export type AddToLibraryInput = z.infer<typeof addToLibrarySchema>;
 const pricePaidCentsSchema = z
   .number()
   .int()
-  .min(0, "O preço não pode ser negativo")
-  .max(MAX_PRICE_CENTS, "O preço vai até R$ 99.999,99");
+  .min(0, vmsg("library.priceNegative"))
+  .max(MAX_PRICE_CENTS, vmsg("library.priceMax"));
 
 const storeSchema = z.string().trim().min(1).max(50);
 
@@ -320,7 +321,7 @@ export const updateLibraryEntrySchema = z
     progressGoalMinutes: progressGoalMinutesSchema,
   })
   .partial()
-  .refine((patch) => Object.keys(patch).length > 0, "Nada para atualizar");
+  .refine((patch) => Object.keys(patch).length > 0, vmsg("common.nothingToUpdate"));
 export type UpdateLibraryEntryInput = z.infer<typeof updateLibraryEntrySchema>;
 
 // ---------------------------------------------------------------------------
@@ -351,7 +352,7 @@ export function sortQueue<T extends LibraryItem>(items: readonly T[]): T[] {
 export const queueOrderSchema = z.object({
   gameIds: z
     .array(z.number().int().positive())
-    .min(1, "A fila está vazia")
+    .min(1, vmsg("library.queueEmpty"))
     .max(1000)
-    .refine((ids) => new Set(ids).size === ids.length, "Jogo repetido na fila"),
+    .refine((ids) => new Set(ids).size === ids.length, vmsg("library.queueRepeated")),
 });

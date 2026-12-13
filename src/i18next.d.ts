@@ -1,4 +1,5 @@
 import type { server } from "./shared/i18n/locales/pt-BR/server";
+import type { validation } from "./shared/i18n/locales/pt-BR/validation";
 import type { ptBR } from "./web/locales";
 
 // Tipos das chaves de tradução (de API e site): `t("nav.library")` só compila se a chave existir
@@ -8,6 +9,6 @@ declare module "i18next" {
     defaultNS: "common";
     keySeparator: false;
     nsSeparator: false;
-    resources: { server: typeof server } & typeof ptBR;
+    resources: { server: typeof server; validation: typeof validation } & typeof ptBR;
   }
 }

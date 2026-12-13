@@ -1,6 +1,10 @@
 import { createInstance } from "i18next";
 import { server as enServer } from "./locales/en/server";
+import { validation as enValidation } from "./locales/en/validation";
 import { server as ptServer } from "./locales/pt-BR/server";
+import { validation as ptValidation } from "./locales/pt-BR/validation";
+import { matchValidationMessage } from "./validation";
+import { z } from "zod";
 
 // Idiomas do Zerômetro. O português é a fonte da verdade (e o padrão de quem não pede outro); o
 // inglês é tipado a partir dele. Aqui ficam as mensagens da API; as do site, em `src/web/locales`.
@@ -28,10 +32,13 @@ export const msg = (key: ServerMessageKey, params?: Message["params"]): Message 
 
 const i18n = createInstance();
 void i18n.init({
-  resources: { "pt-BR": { server: ptServer }, en: { server: enServer } },
+  resources: {
+    "pt-BR": { server: ptServer, validation: ptValidation },
+    en: { server: enServer, validation: enValidation },
+  },
   lng: DEFAULT_LOCALE,
   fallbackLng: DEFAULT_LOCALE,
-  ns: ["server"],
+  ns: ["server", "validation"],
   defaultNS: "server",
   // Chaves planas ("theme.notFound"), sem aninhar nem separar namespace por ":".
   keySeparator: false,
@@ -71,4 +78,22 @@ export function resolveLocale(acceptLanguage: string | null | undefined): Locale
     if (tag === "en" || tag.startsWith("en-")) return "en";
   }
   return DEFAULT_LOCALE;
+}
+
+/**
+ * O texto de uma mensagem de validação (de `vmsg`) no idioma pedido; um texto que não é do catálogo volta igual.
+ * Quem mostra o erro de um schema do shared passa a mensagem por aqui.
+ */
+export function localizeMessage(locale: Locale, message: string): string {
+  const matched = matchValidationMessage(message);
+  if (!matched) return message;
+  const t = i18n.getFixedT(locale, "validation") as (key: string, values: object) => string;
+  return t(matched.key, matched.params);
+}
+
+/** O mesmo erro do Zod com as mensagens no idioma pedido (para o `prettifyError` e as `issues`). */
+export function localizeZodError(locale: Locale, error: z.ZodError): z.ZodError {
+  return new z.ZodError(
+    error.issues.map((issue) => ({ ...issue, message: localizeMessage(locale, issue.message) })),
+  );
 }

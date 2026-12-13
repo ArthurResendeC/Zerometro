@@ -1,3 +1,5 @@
+import { localizeMessage } from "@shared/i18n";
+import { currentLocale } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { psnNpssoSchema, type PsnCredentialStatus } from "@shared/psn";
@@ -82,7 +84,9 @@ function NpssoForm({ configured }: { configured: boolean }) {
     e.preventDefault();
     const parsed = psnNpssoSchema.safeParse(value);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "NPSSO inválido");
+      setError(
+        localizeMessage(currentLocale(), parsed.error.issues[0]?.message ?? "NPSSO inválido"),
+      );
       return;
     }
     setError(null);
