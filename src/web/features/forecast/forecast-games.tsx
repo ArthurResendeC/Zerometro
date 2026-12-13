@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { type PointerEvent, type ReactNode, useRef, useState } from "react";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import type { BacklogForecast, ForecastGame, ForecastStatus } from "@shared/forecast";
 import { type LibraryItem, sortQueue } from "@shared/library";
 import { GameCover } from "@/components/game-cover";
@@ -29,7 +31,10 @@ interface ForecastGamesProps {
   onToggleExclude: (gameId: number) => void;
 }
 
+type LibT = TFunction<"library">;
+
 export function ForecastGames({ items, forecast, statuses, onToggleExclude }: ForecastGamesProps) {
+  const { t } = useTranslation("library");
   const counts = (status: ForecastStatus) => statuses.includes(status);
   const states = new Map<number, GameState>([
     ...forecast.games.map((game) => [game.gameId, { kind: "counted", game }] as const),
@@ -56,7 +61,7 @@ export function ForecastGames({ items, forecast, statuses, onToggleExclude }: Fo
         .filter((i) => i.status === "playing")
         .toSorted((a, b) => (b.lastPlayedOn ?? "").localeCompare(a.lastPlayedOn ?? ""));
   const paused = counts("paused") ? byForecast("paused") : [];
-  const offHint = "Fora da conta: ligue o status lá em cima para incluir.";
+  const offHint = t("fc.offHint");
   const queue = sortQueue(items);
   const row = (item: LibraryItem) => (
     <GameRowContent
@@ -70,9 +75,9 @@ export function ForecastGames({ items, forecast, statuses, onToggleExclude }: Fo
   return (
     <div className="space-y-8">
       <GameSection
-        title="Jogando"
+        title={t("fc.sec.playing")}
         hint={counts("playing") ? undefined : offHint}
-        empty="Nenhum jogo em andamento."
+        empty={t("fc.emptyPlaying")}
       >
         {playing.length > 0 && (
           <ol className="space-y-2">
@@ -86,18 +91,19 @@ export function ForecastGames({ items, forecast, statuses, onToggleExclude }: Fo
       </GameSection>
 
       <GameSection
-        title="Fila de Próximos"
-        hint={
-          (counts("backlog") ? "" : `${offHint} `) +
-          "Arraste para mudar a ordem: quando um jogo em andamento termina, o primeiro da fila entra no lugar dele."
-        }
-        empty="Nenhum jogo em Próximos."
+        title={t("fc.sec.queue")}
+        hint={(counts("backlog") ? "" : `${offHint} `) + t("fc.queueHint")}
+        empty={t("fc.emptyQueue")}
       >
         {queue.length > 0 && <QueueList queue={queue} renderRow={row} />}
       </GameSection>
 
       {counts("paused") && (
-        <GameSection title="Pausados" hint="Entram depois da fila." empty="Nenhum jogo pausado.">
+        <GameSection
+          title={t("fc.sec.paused")}
+          hint={t("fc.pausedHint")}
+          empty={t("fc.emptyPaused")}
+        >
           {paused.length > 0 && (
             <ol className="space-y-2">
               {paused.map((item) => (
@@ -270,6 +276,7 @@ function QueueRow({
   onDrop: () => void;
   children: ReactNode;
 }) {
+  const { t } = useTranslation("library");
   return (
     <li
       ref={rowRef}
@@ -282,7 +289,7 @@ function QueueRow({
     >
       <button
         type="button"
-        aria-label={`Arrastar ${name}`}
+        aria-label={t("fc.dragAria", { name })}
         className="flex h-11 w-6 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground hover:text-foreground active:cursor-grabbing"
         onPointerDown={onGrab}
         onPointerMove={onDrag}
@@ -299,7 +306,7 @@ function QueueRow({
       <div className="flex shrink-0 flex-col">
         <button
           type="button"
-          aria-label={`Subir ${name} na fila`}
+          aria-label={t("fc.upAria", { name })}
           disabled={first}
           onClick={() => onMove(-1)}
           className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
@@ -308,7 +315,7 @@ function QueueRow({
         </button>
         <button
           type="button"
-          aria-label={`Descer ${name} na fila`}
+          aria-label={t("fc.downAria", { name })}
           disabled={last}
           onClick={() => onMove(1)}
           className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
@@ -331,6 +338,7 @@ function GameRowContent({
   today: string;
   onToggleExclude: (gameId: number) => void;
 }) {
+  const { t } = useTranslation("library");
   const muted = state.kind !== "counted";
   return (
     <>
@@ -351,7 +359,7 @@ function GameRowContent({
         />
         <div className="min-w-0">
           <p className="truncate">{item.name}</p>
-          <p className="text-xs text-muted-foreground">{describe(state, today)}</p>
+          <p className="text-xs text-muted-foreground">{describe(state, today, t)}</p>
         </div>
       </Link>
       {(state.kind === "counted" || state.kind === "excluded") && (
@@ -370,7 +378,7 @@ function GameRowContent({
           )}
           {/* No celular, só o ícone: o texto fica para leitores de tela. */}
           <span className="max-sm:sr-only">
-            {state.kind === "excluded" ? "Voltar pra conta" : "Tirar da conta"}
+            {state.kind === "excluded" ? t("fc.backToAccount") : t("fc.removeFromAccount")}
           </span>
         </Button>
       )}
@@ -378,26 +386,32 @@ function GameRowContent({
   );
 }
 
-function describe(state: GameState, today: string): string {
+function describe(state: GameState, today: string, t: LibT): string {
   switch (state.kind) {
     case "unknown":
-      return "Sem estimativa: defina uma meta em horas na página do jogo";
+      return t("fc.unknown");
     case "excluded":
     case "off":
-      return "Fora da conta";
+      return t("fc.outOfAccount");
     case "done":
-      return "Meta já cumprida";
+      return t("fc.goalDone");
     case "counted": {
       const { game } = state;
       const left = game.overtime
-        ? `Passou do tempo estimado: contando ~${formatMinutes(Math.round(game.remainingMinutes))}`
-        : `Faltam ${formatMinutes(Math.round(game.remainingMinutes))}${game.source === "hours" ? " da sua meta" : ""}`;
-      const on = (date: string) => (date === today ? "hoje" : `em ${formatLongDate(date, today)}`);
+        ? t("fc.overtime", { time: formatMinutes(Math.round(game.remainingMinutes)) })
+        : t("fc.leftTime", {
+            time:
+              formatMinutes(Math.round(game.remainingMinutes)) +
+              (game.source === "hours" ? t("fc.ofYourGoal") : ""),
+          });
+      const on = (date: string) =>
+        date === today ? t("fc.today") : t("fc.onDate", { date: formatLongDate(date, today) });
       const when = game.finishOn
-        ? (game.startOn && game.startOn !== today ? `começa ${on(game.startOn)}, ` : "") +
-          `termina ${on(game.finishOn)}`
-        : "sem data no ritmo atual";
-      return `${left} · ${when}`;
+        ? (game.startOn && game.startOn !== today
+            ? t("fc.startsOn", { when: on(game.startOn) })
+            : "") + t("fc.endsOn", { when: on(game.finishOn) })
+        : t("fc.noDate");
+      return t("fc.counted", { left, when });
     }
   }
 }
