@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { shopQuery } from "@/features/shop/queries";
 import { useTheme } from "@/lib/theme";
@@ -9,6 +10,7 @@ import { PurchaseButton } from "./purchase-button";
  * mesmo, comprar ou voltar ao tema da conta.
  */
 export function PreviewBar() {
+  const { t } = useTranslation("library");
   const { preview, previewCss, endPreview } = useTheme();
   const { data: shop } = useQuery({ ...shopQuery(), enabled: preview !== null });
   // Um rascunho do editor de temas: o editor tem os próprios controles.
@@ -19,14 +21,14 @@ export function PreviewBar() {
     <output className="sticky bottom-0 z-40 block border-t-(length:--rule-thick) border-border bg-background">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
         <p className="mr-auto">
-          <span className="text-muted-foreground">Prévia: </span>
+          <span className="text-muted-foreground">{t("sp.previewLabel")} </span>
           {preview.name}
         </p>
         {item && !item.owned && item.price !== null && shop && (
           <PurchaseButton item={{ ...item, price: item.price }} balance={shop.balance} />
         )}
         <Button size="sm" variant="outline" onClick={endPreview}>
-          Voltar ao meu tema
+          {t("sp.backToMine")}
         </Button>
       </div>
     </output>
