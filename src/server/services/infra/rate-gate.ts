@@ -1,3 +1,4 @@
+import type { AchievementSource } from "../../../shared/achievements";
 import { SourceRateLimitedError } from "../../errors";
 import { createThrottle } from "./throttle";
 
@@ -18,8 +19,8 @@ export interface RequestGate {
 }
 
 export interface RequestGateOptions {
-  /** Nome da fonte na mensagem (ex.: "a Steam"). */
-  label: string;
+  /** A fonte, para o nome dela na mensagem. */
+  source: AchievementSource;
   minIntervalMs: number;
   now?: () => number;
   sleep?: (ms: number) => Promise<unknown>;
@@ -43,7 +44,7 @@ export function createRequestGate(options: RequestGateOptions): RequestGate {
   const pausedUntil = () => (now() < pausedUntilMs ? new Date(pausedUntilMs) : null);
   const failIfPaused = () => {
     const until = pausedUntil();
-    if (until) throw new SourceRateLimitedError(options.label, until);
+    if (until) throw new SourceRateLimitedError(options.source, until);
   };
 
   return {
@@ -57,7 +58,7 @@ export function createRequestGate(options: RequestGateOptions): RequestGate {
       strikes++;
       const backoff = Math.min(maxPauseMs, basePauseMs * 2 ** (strikes - 1));
       pausedUntilMs = Math.max(pausedUntilMs, now() + Math.max(backoff, retryAfterMs ?? 0));
-      return new SourceRateLimitedError(options.label, new Date(pausedUntilMs));
+      return new SourceRateLimitedError(options.source, new Date(pausedUntilMs));
     },
     succeeded() {
       strikes = 0;

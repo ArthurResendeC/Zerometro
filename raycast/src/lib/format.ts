@@ -22,11 +22,11 @@ export function elapsedMinutes(state: TimerState, fetchedAt: number, now = Date.
 
 /** Frase curta para o HUD depois de parar o timer. */
 export function stoppedMessage(result: StopTimerResult): string {
-  if (result.discarded) return `${result.gameName}: menos de 1 min, sessão descartada`;
+  if (result.discarded) return `${result.gameName}: under 1 min, session discarded`;
   const { session, dayTotalMinutes, streak } = result;
-  const parts = [`${session.gameName} · ${formatMinutes(session.minutes)} registrados`];
-  parts.push(`hoje ${formatMinutes(dayTotalMinutes)}`);
-  if (streak.current > streak.before) parts.push(`ofensiva ${streak.current} 🔥`);
+  const parts = [`${session.gameName} · ${formatMinutes(session.minutes)} logged`];
+  parts.push(`today ${formatMinutes(dayTotalMinutes)}`);
+  if (streak.current > streak.before) parts.push(`streak ${streak.current} 🔥`);
   return parts.join(" · ");
 }
 
@@ -51,11 +51,11 @@ export function formatSeconds(seconds: number | null | undefined): string | unde
   return seconds ? formatMinutes(Math.round(seconds / 60)) : undefined;
 }
 
-const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** "2027-03-14" → "14 mar 2027" (sem o ano, se for o de `today`). */
+/** "2027-03-14" → "Mar 14, 2027" (sem o ano, se for o de `today`). */
 export function formatDate(iso: string, today?: string): string {
   const [year, month, day] = iso.split("-");
-  const label = `${Number(day)} ${MONTHS[Number(month) - 1]}`;
-  return today && today.slice(0, 4) === year ? label : `${label} ${year}`;
+  const label = `${MONTHS[Number(month) - 1]} ${Number(day)}`;
+  return today && today.slice(0, 4) === year ? label : `${label}, ${year}`;
 }

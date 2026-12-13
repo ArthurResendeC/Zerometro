@@ -7,6 +7,7 @@ import {
 import type { SteamProfileRef } from "../../../shared/steam";
 import { createJsonClient, type FetchFn } from "../infra/http-json";
 import { createRequestGate, type RequestGate } from "../infra/rate-gate";
+import { msg } from "../../../shared/i18n";
 
 // Dados da conta Steam de quem usa o app: perfil, conquistas desbloqueadas e horas por jogo.
 // Tudo público (o perfil precisa mostrar os "Detalhes dos jogos"); a chave da instância faz as
@@ -107,13 +108,13 @@ export function createSteamUserApi(options: SteamUserApiOptions): SteamUserApi {
   const gate =
     options.gate ??
     createRequestGate({
-      label: "a Steam",
+      source: "steam",
       minIntervalMs: options.minIntervalMs ?? MIN_INTERVAL_MS,
       now: options.now,
       sleep: options.sleep,
     });
   const client = createJsonClient({
-    label: "a Steam",
+    source: "steam",
     baseUrl: BASE_URL,
     defaultParams: { key: options.apiKey },
     gate,
@@ -125,7 +126,7 @@ export function createSteamUserApi(options: SteamUserApiOptions): SteamUserApi {
   async function summary(steamId: string): Promise<SteamPlayer> {
     const raw = await client.get<RawSummaries>(SUMMARIES_PATH, { steamids: steamId });
     const player = raw.response?.players?.find((p) => p.steamid === steamId);
-    if (!player) throw new NotFoundError(`Perfil da Steam ${steamId} não encontrado`);
+    if (!player) throw new NotFoundError(msg("steam.profileNotFound", { steamId }));
     return {
       steamId,
       name: player.personaname?.trim() || steamId,
@@ -142,7 +143,7 @@ export function createSteamUserApi(options: SteamUserApiOptions): SteamUserApi {
       if ("steamId" in ref) return summary(ref.steamId);
       const raw = await client.get<RawVanity>(VANITY_PATH, { vanityurl: ref.vanity });
       const steamId = raw.response?.success === 1 ? raw.response.steamid : undefined;
-      if (!steamId) throw new NotFoundError(`Nenhum perfil da Steam em /id/${ref.vanity}`);
+      if (!steamId) throw new NotFoundError(msg("steam.vanityNotFound", { vanity: ref.vanity }));
       return summary(steamId);
     },
 
@@ -185,7 +186,12 @@ export function createSteamUserApi(options: SteamUserApiOptions): SteamUserApi {
 }
 
 const notConfigured = () =>
-  Promise.reject(new AchievementSourceNotConfiguredError("Steam", "defina STEAM_WEB_API_KEY"));
+  Promise.reject(
+    new AchievementSourceNotConfiguredError(
+      "Steam",
+      msg("source.fix.setEnv", { name: "STEAM_WEB_API_KEY" }),
+    ),
+  );
 
 /** Steam desligada (sem chave). */
 function createDisabledSteamUserApi(): SteamUserApi {

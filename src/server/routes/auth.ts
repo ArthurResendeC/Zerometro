@@ -10,6 +10,7 @@ import type { AppDeps } from "../app";
 import { type Auth, SESSION_COOKIE } from "../auth";
 import type { Db } from "../db/client";
 import type { ApiErrorBody } from "../errors";
+import { msg, translate } from "../../shared/i18n";
 import { clientIp, createAttemptLimiter } from "../lib/attempts";
 import { createRouter, type AppEnv } from "../lib/hono";
 import { validate } from "../lib/validate";
@@ -28,12 +29,12 @@ import {
 
 const bearer = (header: string | undefined) => /^Bearer\s+(\S+)$/i.exec(header ?? "")?.[1];
 
-const tooMany = (c: Context) =>
+const tooMany = (c: Context<AppEnv>) =>
   c.json<ApiErrorBody, 429>(
     {
       error: {
         code: "too_many_attempts",
-        message: "Muitas tentativas erradas. Espere alguns minutos e tente de novo.",
+        message: translate(c.get("locale"), msg("auth.tooManyAttempts")),
       },
     },
     429,
@@ -66,7 +67,10 @@ export function createAuthRoutes(deps: Pick<AppDeps, "auth" | "db" | "clock">) {
       if (!who) {
         attempts.fail(ip);
         if (account) attempts.fail(account);
-        const message = "token" in input ? "Token incorreto" : "@apelido ou senha incorretos";
+        const message = translate(
+          c.get("locale"),
+          msg("token" in input ? "auth.wrongToken" : "auth.wrongCredentials"),
+        );
         const code = "token" in input ? "invalid_token" : "invalid_credentials";
         return c.json<ApiErrorBody, 401>({ error: { code, message } }, 401);
       }
@@ -141,7 +145,12 @@ export function requireAuth(deps: { auth: Auth; db: Db }): MiddlewareHandler<App
     }
     if (!who) {
       return c.json<ApiErrorBody>(
-        { error: { code: "unauthorized", message: "Entre de novo para continuar" } },
+        {
+          error: {
+            code: "unauthorized",
+            message: translate(c.get("locale"), msg("auth.signInAgain")),
+          },
+        },
         401,
       );
     }
@@ -155,7 +164,9 @@ export function requireAuth(deps: { auth: Auth; db: Db }): MiddlewareHandler<App
 export const requireAdmin: MiddlewareHandler<AppEnv> = async (c, next) => {
   if (c.get("user").role !== "admin") {
     return c.json<ApiErrorBody>(
-      { error: { code: "forbidden", message: "Só o admin da instância pode fazer isso" } },
+      {
+        error: { code: "forbidden", message: translate(c.get("locale"), msg("auth.adminOnly")) },
+      },
       403,
     );
   }

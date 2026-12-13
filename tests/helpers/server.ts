@@ -340,7 +340,7 @@ export function createFakeSteamUser(
       }
       if (options.rateLimitedUntil) {
         pausedUntil = options.rateLimitedUntil;
-        throw new SourceRateLimitedError("a Steam", options.rateLimitedUntil);
+        throw new SourceRateLimitedError("steam", options.rateLimitedUntil);
       }
       return options.unlocked?.[appId] ?? null;
     },
@@ -413,6 +413,7 @@ export function createTestContext(overrides: Partial<ServiceContext> = {}): Serv
     timeZone: DEFAULT_TIME_ZONE,
     today: TEST_TODAY,
     actor: "web",
+    locale: "pt-BR",
     ...overrides,
     db,
     userId,

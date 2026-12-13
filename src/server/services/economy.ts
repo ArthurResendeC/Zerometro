@@ -22,6 +22,7 @@ import {
 } from "../db/schema";
 import { NotFoundError } from "../errors";
 import type { ServiceContext, UserScope } from "./infra/context";
+import { msg } from "../../shared/i18n";
 
 // Carteira de moedas. O saldo é a soma do livro-razão (`coin_ledger`, só inserção). Os ganhos de
 // horas e de conquistas são derivados dos dados: `reconcileWallet` calcula quanto cada origem
@@ -35,7 +36,7 @@ function earningsSince(scope: UserScope, timeZone: string): { at: Date; day: str
     .from(user)
     .where(eq(user.id, scope.userId))
     .get();
-  if (!row) throw new NotFoundError("Perfil não encontrado");
+  if (!row) throw new NotFoundError(msg("profile.notFound"));
   return { at: row.createdAt, day: todayIn(timeZone, row.createdAt) };
 }
 

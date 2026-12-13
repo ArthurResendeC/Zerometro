@@ -22,29 +22,29 @@ export default function Command() {
     <MenuBarExtra
       icon={Icon.GameController}
       title={active ? `${truncate(active.gameName)} · ${elapsed}` : undefined}
-      tooltip={active ? `${active.gameName}: ${elapsed}` : loggedOut ? "Entre no Zerômetro" : "Nenhum timer rodando"}
+      tooltip={active ? `${active.gameName}: ${elapsed}` : loggedOut ? "Sign in to Zerômetro" : "No timer running"}
       isLoading={isLoading}
     >
       {loggedOut ? (
         <MenuBarExtra.Item
-          title="Entrar no Zerômetro…"
+          title="Sign in to Zerômetro…"
           icon={Icon.Person}
           onAction={async () => {
             try {
               await getTimer();
               revalidate();
             } catch (loginError) {
-              await showFailureToast(loginError, { title: "Não deu para entrar" });
+              await showFailureToast(loginError, { title: "Couldn't sign in" });
             }
           }}
         />
       ) : error ? (
-        <MenuBarExtra.Item title="Não deu para falar com o Zerômetro" icon={Icon.Warning} />
+        <MenuBarExtra.Item title="Couldn't reach Zerômetro" icon={Icon.Warning} />
       ) : active ? (
         <>
           <MenuBarExtra.Section title={`${active.gameName} · ${elapsed}`}>
             <MenuBarExtra.Item
-              title="Parar Jogatina"
+              title="Stop Session"
               icon={Icon.Stop}
               onAction={async () => {
                 try {
@@ -52,23 +52,23 @@ export default function Command() {
                   await showHUD(`■ ${stoppedMessage(result)}`);
                   revalidate();
                 } catch (stopError) {
-                  await showFailureToast(stopError, { title: "Não deu para parar o timer" });
+                  await showFailureToast(stopError, { title: "Couldn't stop the timer" });
                 }
               }}
             />
             <MenuBarExtra.Item
-              title="Abrir no Zerômetro"
+              title="Open in Zerômetro"
               icon={Icon.Globe}
               onAction={() => open(gameUrl(active.igdbId))}
             />
           </MenuBarExtra.Section>
           <MenuBarExtra.Section>
-            <MenuBarExtra.Item title="Trocar de Jogo…" icon={Icon.Switch} onAction={openStart} />
+            <MenuBarExtra.Item title="Switch Game…" icon={Icon.Switch} onAction={openStart} />
           </MenuBarExtra.Section>
         </>
       ) : (
-        <MenuBarExtra.Section title="Nenhum timer rodando">
-          <MenuBarExtra.Item title="Iniciar Jogatina…" icon={Icon.Play} onAction={openStart} />
+        <MenuBarExtra.Section title="No timer running">
+          <MenuBarExtra.Item title="Start Session…" icon={Icon.Play} onAction={openStart} />
         </MenuBarExtra.Section>
       )}
     </MenuBarExtra>

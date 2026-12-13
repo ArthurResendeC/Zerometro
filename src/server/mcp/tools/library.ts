@@ -60,6 +60,7 @@ import {
   type ToolContext,
   write,
 } from "../lib";
+import { msg } from "../../../shared/i18n";
 
 export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolContext) {
   server.registerTool(
@@ -238,7 +239,7 @@ export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolConte
     ({ statuses, deadline, days, weekendWeight, goal, exclude }) =>
       run(() => {
         const scope = ctx();
-        if (deadline && days) throw new ValidationError("Passe deadline ou days, não os dois");
+        if (deadline && days) throw new ValidationError(msg("forecast.deadlineOrDays"));
         const forecast = getBacklogForecast(scope, {
           today: scope.today,
           statuses: statuses ?? DEFAULT_FORECAST_STATUSES,
@@ -500,7 +501,7 @@ export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolConte
         const scope = ctx();
         const { gameId } = resolveLibraryGame(scope, game);
         if (goalHours !== undefined && goal !== "hours") {
-          throw new ValidationError('hours só vale com goal "hours"');
+          throw new ValidationError(msg("library.hoursNeedsHoursGoal"));
         }
         const { item } = updateLibraryEntry(scope, gameId, {
           progressGoal: goal === "default" ? null : goal,

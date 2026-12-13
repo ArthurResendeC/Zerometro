@@ -7,7 +7,7 @@ function setup(handler: (url: URL) => Response | Promise<Response>, gate?: Reque
   const calls: URL[] = [];
   const sleeps: number[] = [];
   const client = createJsonClient({
-    label: "a Fonte",
+    source: "steam",
     baseUrl: "https://api.exemplo.com/v1/",
     defaultParams: { key: "segredo" },
     minIntervalMs: 0,
@@ -53,7 +53,7 @@ describe("createJsonClient", () => {
 
     const error = await client.get("jogos", { id: 1 }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(AchievementSourceError);
-    expect((error as Error).message).toBe("a Fonte respondeu HTTP 403 em jogos");
+    expect((error as Error).message).toBe("A Steam respondeu HTTP 403 em jogos");
     expect((error as Error).message).not.toContain("segredo");
   });
 
@@ -68,7 +68,7 @@ describe("createJsonClient", () => {
 
   test("falha de rede e JSON inválido também viram AchievementSourceError", async () => {
     const offline = setup(() => Promise.reject(new TypeError("fetch failed")));
-    await expect(offline.client.get("x")).rejects.toThrow("Falha de rede ao chamar a Fonte (x)");
+    await expect(offline.client.get("x")).rejects.toThrow("Falha de rede ao chamar a Steam (x)");
 
     const html = setup(() => new Response("<html>", { status: 200 }));
     await expect(html.client.get("x")).rejects.toBeInstanceOf(AchievementSourceError);
@@ -102,7 +102,7 @@ describe("createJsonClient", () => {
   test("429 duas vezes: pausa, e a pausa vale para todos os clientes do mesmo porteiro", async () => {
     let now = 0;
     const gate = createRequestGate({
-      label: "a Fonte",
+      source: "steam",
       minIntervalMs: 0,
       now: () => now,
       sleep: async () => {},
@@ -110,7 +110,7 @@ describe("createJsonClient", () => {
     const limited = setup(() => new Response(null, { status: 429 }), gate);
     const other = setup(() => Response.json({ ok: true }), gate);
 
-    await expect(limited.client.get("x")).rejects.toThrow("A Fonte pediu uma pausa nas consultas");
+    await expect(limited.client.get("x")).rejects.toThrow("A Steam pediu uma pausa nas consultas");
     expect(limited.calls).toHaveLength(2);
     await expect(other.client.get("y")).rejects.toBeInstanceOf(SourceRateLimitedError);
     expect(other.calls).toHaveLength(0);

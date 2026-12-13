@@ -12,8 +12,8 @@ O código fica em [`raycast/`](../raycast), como um pacote à parte do app.
 | Comando              | Para quê                                                                                                                                                                                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Start Session**    | Escolher um jogo da biblioteca e ligar o timer. Jogando, Sem fim, Próximos e Pausado aparecem primeiro, e o jogo que está rodando vem marcado. Se outro jogo estiver rodando, pergunta antes de trocar (a sessão anterior é encerrada e registrada).   |
-| **Stop Session**     | Parar o timer sem abrir nada. Um aviso rápido mostra o que foi registrado, o total do dia e a ofensiva ("Elden Ring · 47min registrados · hoje 2h · ofensiva 13 🔥"). Sessões de menos de 1 minuto são descartadas.                                    |
-| **Current Session**  | O timer na barra de menus: o jogo e há quanto tempo está rodando, atualizado a cada minuto. O menu tem Parar Jogatina, Trocar de Jogo e Abrir no Zerômetro.                                                                                            |
+| **Stop Session**     | Parar o timer sem abrir nada. Um aviso rápido mostra o que foi registrado, o total do dia e a ofensiva ("Elden Ring · 47min logged · today 2h · streak 13 🔥"). Sessões de menos de 1 minuto são descartadas.                                          |
+| **Current Session**  | O timer na barra de menus: o jogo e há quanto tempo está rodando, atualizado a cada minuto. O menu tem Stop Session, Switch Game e Open in Zerômetro.                                                                                                  |
 | **Add Game**         | Buscar no IGDB e pôr na biblioteca. Mostra capa, ano, plataformas e o tipo (Remaster, Port…), para escolher a versão certa. O que já está na biblioteca vem marcado com o status.                                                                      |
 | **Search Library**   | Os jogos por status, abrindo em Jogando (o filtro fica lembrado), com um painel de detalhes: tempo jogado e sessões, última sessão, progresso rumo à meta, tempo para zerar do IGDB, conquistas, objetivos, conclusão, nota e "onde parei".            |
 | **Forecast Backlog** | Quando você termina o que está jogando e a fila de Próximos, no ritmo das últimas 8 semanas: a data final com a faixa otimista–pessimista, as horas que faltam, o seu ritmo por dia e a data de cada jogo. É a mesma conta da página Previsão do site. |
@@ -22,17 +22,17 @@ O código fica em [`raycast/`](../raycast), como um pacote à parte do app.
 
 No Raycast, Enter faz a ação principal e ⌘K abre todas as ações do item.
 
-| Onde             | Atalho | O que faz                                                                                                 |
-| ---------------- | ------ | --------------------------------------------------------------------------------------------------------- |
-| Add Game         | Enter  | Adiciona em Próximos                                                                                      |
-| Add Game         | ⌘↵     | **Começar Agora**: adiciona em Jogando e liga o timer                                                     |
-| Add Game         | ⌘S     | **Adicionar Como…**: escolhe outro status                                                                 |
-| Search Library   | Enter  | Inicia a jogatina                                                                                         |
-| Search Library   | ⌘D     | Mostra ou esconde o painel de detalhes                                                                    |
-| Search Library   | ⌘S     | Muda o status                                                                                             |
-| Search Library   | ⌘K     | Marcar como zerado (história, + extras ou 100%, e o jogo vai para Zerados), abrir a página, copiar o nome |
-| Forecast Backlog | Enter  | **Tirar da conta**: recalcula sem o jogo ("e se eu largar esse?"); de novo, volta para a conta            |
-| Todas as listas  | ⌘R     | **Sincronizar com a Steam**: traz as horas e as conquistas do jogo; o tempo novo vira sessões             |
+| Onde             | Atalho | O que faz                                                                                             |
+| ---------------- | ------ | ----------------------------------------------------------------------------------------------------- |
+| Add Game         | Enter  | **Add to Backlog**: adiciona em Próximos                                                              |
+| Add Game         | ⌘↵     | **Start Now**: adiciona em Jogando e liga o timer                                                     |
+| Add Game         | ⌘S     | **Add as…**: escolhe outro status                                                                     |
+| Search Library   | Enter  | **Start Session**: inicia a jogatina                                                                  |
+| Search Library   | ⌘D     | **Show/Hide Details**: o painel de detalhes                                                           |
+| Search Library   | ⌘S     | **Change Status**                                                                                     |
+| Search Library   | ⌘K     | **Mark as Finished** (história, + extras ou 100%), **Open Page**, **Copy Name**                       |
+| Forecast Backlog | Enter  | **Exclude from Forecast**: recalcula sem o jogo ("e se eu largar esse?"); de novo, volta para a conta |
+| Todas as listas  | ⌘R     | **Sync with Steam**: traz as horas e as conquistas do jogo; o tempo novo vira sessões                 |
 
 O filtro no canto da busca muda o que cada lista mostra: o status na Search Library e, na
 Forecast Backlog, se os Pausados entram e se a meta é só a história. Os jogos tirados da conta voltam
@@ -100,7 +100,7 @@ você para o Raycast, e o comando continua.
   extensão. O próximo comando pede o login de novo.
 - Para sair: Settings → Extensions → Zerômetro → **Logout**.
 - A barra de menus roda em segundo plano e não abre o navegador. Se você ainda não entrou (ou foi
-  desconectado), ela mostra **Entrar no Zerômetro…**: clique para fazer o login.
+  desconectado), ela mostra **Sign in to Zerômetro…**: clique para fazer o login.
 
 ### Entrando como admin, com o token
 
@@ -110,15 +110,15 @@ preenchido, a extensão ignora o login com o perfil.
 
 ## Problemas comuns
 
-| O que aparece                                                               | O que fazer                                                                                                                                                                                                                                  |
-| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Token recusado: confira as preferências da extensão**                     | O **Admin Token** não confere com o `ZEROMETRO_TOKEN` do servidor. Corrija ou apague o campo para usar o login com o perfil.                                                                                                                 |
-| **O login no Zerômetro falhou**, ou o login volta para o Raycast sem entrar | O **Server URL** tem que ser o `PUBLIC_URL` do servidor, com `https://` e sem nada no fim. É para esse endereço que o login pede os tokens: um apelido do mesmo site (ou `localhost` numa instância cujo `PUBLIC_URL` é outro) não funciona. |
-| **Entre no Zerômetro para continuar**                                       | A sessão acabou (senha trocada, "sair dos outros aparelhos"). Abra qualquer comando de novo para entrar.                                                                                                                                     |
-| **Não deu para falar com o Zerômetro**                                      | O endereço está errado ou o site está fora do ar. Confira abrindo o endereço no navegador.                                                                                                                                                   |
-| **Não deu para calcular a previsão**                                        | A instância é anterior à previsão pela extensão. Atualize o servidor.                                                                                                                                                                        |
-| A barra de menus não aparece                                                | Em Settings → Extensions → Zerômetro, confira se o comando **Current Session** está ativado.                                                                                                                                                 |
-| O `npm run dev` diz que falta o TypeScript ou o ESLint                      | Rode `npm install --include=dev`.                                                                                                                                                                                                            |
+| O que aparece                                                                  | O que fazer                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Token rejected: check the extension preferences**                            | O **Admin Token** não confere com o `ZEROMETRO_TOKEN` do servidor. Corrija ou apague o campo para usar o login com o perfil.                                                                                                                 |
+| **Signing in to Zerômetro failed**, ou o login volta para o Raycast sem entrar | O **Server URL** tem que ser o `PUBLIC_URL` do servidor, com `https://` e sem nada no fim. É para esse endereço que o login pede os tokens: um apelido do mesmo site (ou `localhost` numa instância cujo `PUBLIC_URL` é outro) não funciona. |
+| **Sign in to Zerômetro to continue**                                           | A sessão acabou (senha trocada, "sair dos outros aparelhos"). Abra qualquer comando de novo para entrar.                                                                                                                                     |
+| **Couldn't reach Zerômetro**                                                   | O endereço está errado ou o site está fora do ar. Confira abrindo o endereço no navegador.                                                                                                                                                   |
+| **Couldn't calculate the forecast**                                            | A instância é anterior à previsão pela extensão. Atualize o servidor.                                                                                                                                                                        |
+| A barra de menus não aparece                                                   | Em Settings → Extensions → Zerômetro, confira se o comando **Current Session** está ativado.                                                                                                                                                 |
+| O `npm run dev` diz que falta o TypeScript ou o ESLint                         | Rode `npm install --include=dev`.                                                                                                                                                                                                            |
 
 ## Como funciona
 
@@ -135,5 +135,32 @@ Para quem cuida da instância ou quer mexer na extensão:
   locais e para o endereço fixo do Raycast (`https://raycast.com/redirect?packageName=Extension`),
   que é o mesmo para todas as extensões. Quem pegar o código ali não consegue usá-lo: falta o
   verifier do PKCE, que fica só com a extensão que começou o login.
-- **Desenvolvimento:** estrutura, checagens (`npm run lint`, `npm run typecheck`) e o CI estão no
-  [README da extensão](../raycast/README.md).
+- **Idioma:** a extensão é só em inglês, porque a Raycast Store não aceita extensões traduzidas.
+  Ela manda `Accept-Language: en`, e a API devolve as mensagens de erro em inglês.
+
+## Desenvolvimento
+
+A extensão é um pacote à parte do app (npm, não bun): o `ray` espera o próprio `node_modules`.
+O [README da extensão](../raycast/README.md), em inglês, é o que aparece na Raycast Store.
+
+```sh
+cd raycast
+npm install --include=dev   # --include=dev: com NODE_ENV=production o npm pula as devDependencies
+npm run dev                 # instala no Raycast e recarrega a cada mudança
+npm run lint                # ray lint: ESLint, Prettier e o package.json
+npm run typecheck           # tsc --noEmit
+npm run build               # ray build
+```
+
+O CI roda o lint e o typecheck no job `raycast`. O oxlint e o oxfmt da raiz ignoram esta pasta.
+
+- `src/<comando>.tsx`: um arquivo por comando, com o mesmo `name` do `package.json` (o Raycast
+  exige isso).
+- `src/api/`: o client (`/api` com o token do admin ou o do login), o OAuth (`auth.ts`) e os
+  tipos. Os tipos são um recorte de `src/shared` copiado para cá, e não importado, para a extensão
+  continuar autossuficiente.
+- `src/lib/`: formatação e utilitários dos comandos (`start-game.ts` liga o timer, perguntando
+  antes de trocar de jogo).
+- Os textos que o usuário vê ficam em inglês (US English), com os títulos das ações em Title Case
+  (o `ray lint` confere). O `CHANGELOG.md` segue o formato da Store
+  (`## [Título] - {PR_MERGE_DATE}`).

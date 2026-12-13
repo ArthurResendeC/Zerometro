@@ -12,6 +12,7 @@ import {
 import {
   AchievementSourceNotConfiguredError,
   AppError,
+  errorMessage,
   PsnCredentialError,
   PsnNotLinkedError,
   PsnProfilePrivateError,
@@ -39,6 +40,7 @@ import {
 } from "./account";
 import type { PsnEarnedTrophy, PsnTrophyTitle } from "./map";
 import { groupByConcept, normalizeName, type PsnConceptGame } from "./map";
+import { msg } from "../../../shared/i18n";
 
 // Sincronização com a PSN de cada usuário. Ao contrário da Steam, a PSN entrega a conta inteira
 // em poucas chamadas: os jogos com o tempo (todas as versões, agrupadas pelo concept) e o resumo
@@ -69,10 +71,7 @@ const stopsTheRound = (error: unknown) =>
 
 export function requirePsnProfile(ctx: ServiceContext, psn: PsnApi): PsnProfile {
   if (!psn.enabled) {
-    throw new AchievementSourceNotConfiguredError(
-      "PlayStation",
-      "o admin precisa ligar a conta da PlayStation do servidor",
-    );
+    throw new AchievementSourceNotConfiguredError("PlayStation", msg("source.fix.psnServer"));
   }
   const profile = getPsnProfile(ctx);
   if (!profile) throw new PsnNotLinkedError();
@@ -203,7 +202,11 @@ export async function syncPsn(
       }
       results.push({
         ...emptyResult(plan.gameId, library),
-        error: (error as AppError).message,
+        error: errorMessage(
+          error,
+          ctx.locale,
+          msg("source.unreachable", { source: msg("sourceName.psn") }),
+        ),
       });
     }
     options.onProgress?.(index + 1, plans.length);
@@ -459,7 +462,7 @@ function start(ctx: ServiceContext, deps: PsnSyncDeps): RunRecord {
   if (current?.run.status === "running") return current;
   requirePsnProfile(ctx, deps.psn);
   const until = deps.psn.pausedUntil();
-  if (until) throw new SourceRateLimitedError("a PlayStation", until);
+  if (until) throw new SourceRateLimitedError("psn", until);
 
   const run: PsnSyncRun = {
     status: "running",
@@ -484,8 +487,11 @@ function start(ctx: ServiceContext, deps: PsnSyncDeps): RunRecord {
       setPsnSyncState(ctx, { lastRunAt, lastError: null });
     } catch (error) {
       run.status = "failed";
-      run.error =
-        error instanceof AppError ? error.message : "Não foi possível falar com a PlayStation";
+      run.error = errorMessage(
+        error,
+        ctx.locale,
+        msg("source.unreachable", { source: msg("sourceName.psn") }),
+      );
       if (!(error instanceof AppError)) console.error("Sincronização da PSN:", error);
       setPsnSyncState(ctx, {
         lastRunAt,

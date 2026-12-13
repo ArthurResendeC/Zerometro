@@ -22,6 +22,7 @@ import { getVisibleTheme, listThemes } from "../../services/themes";
 import { NotFoundError } from "../../errors";
 import { getWallet } from "../../services/economy";
 import { readOnly, run, type ToolContext, write } from "../lib";
+import { msg } from "../../../shared/i18n";
 
 export function registerThemesTools(server: McpServer, { ctx }: ToolContext) {
   // -------------------------------------------------------------------------------------------
@@ -88,7 +89,7 @@ export function registerThemesTools(server: McpServer, { ctx }: ToolContext) {
       run(() => {
         const scope = ctx();
         const theme = getVisibleTheme(scope, themeId);
-        if (!theme) throw new NotFoundError("Tema não encontrado");
+        if (!theme) throw new NotFoundError(msg("theme.notFound"));
         const summary = listThemes(scope).find((t) => t.id === themeId);
         const fxLabels = isOfficialThemeId(theme.baseId)
           ? officialThemes[theme.baseId].fxLabels

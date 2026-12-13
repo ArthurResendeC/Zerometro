@@ -28,6 +28,7 @@ import { logActivity } from "./activity";
 import type { ServiceContext, UserScope } from "./infra/context";
 import { getLibraryItem } from "./library";
 import { getSettings } from "./settings";
+import { msg } from "../../shared/i18n";
 
 // Avaliações guiadas: notas por critério, nota de coração e a final (média ponderada, coração ou
 // mistura). A final da mais recente fica em cache em `library_entries.rating`.
@@ -89,7 +90,7 @@ function getRating({ db, userId }: UserScope, id: number): RatingItem {
     .from(ratings)
     .where(and(eq(ratings.id, id), eq(ratings.userId, userId)))
     .get();
-  if (!row) throw new NotFoundError(`Avaliação ${id} não encontrada`);
+  if (!row) throw new NotFoundError(msg("rating.notFound", { id }));
   return toItem(row);
 }
 
@@ -114,7 +115,7 @@ function assertCompletion(db: DbOrTx, userId: string, gameId: number, completion
     .where(and(eq(completions.id, completionId), eq(completions.userId, userId)))
     .get();
   if (!row || row.gameId !== gameId)
-    throw new ValidationError(`Conclusão ${completionId} não é deste jogo`);
+    throw new ValidationError(msg("rating.completionNotThisGame", { id: completionId }));
 }
 
 /** Copia a final da avaliação mais recente para `library_entries.rating` (null sem avaliação). */

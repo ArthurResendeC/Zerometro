@@ -6,14 +6,14 @@ export type GameStatus =
   "playing" | "endless" | "finished" | "backlog" | "wishlist" | "paused" | "dropped" | "archived";
 
 export const gameStatusLabels: Record<GameStatus, string> = {
-  playing: "Jogando",
-  endless: "Sem fim",
-  finished: "Zerado",
-  backlog: "Próximos",
-  wishlist: "Desejos",
-  paused: "Pausado",
-  dropped: "Abandonado",
-  archived: "Arquivado",
+  playing: "Playing",
+  endless: "Endless",
+  finished: "Finished",
+  backlog: "Backlog",
+  wishlist: "Wishlist",
+  paused: "Paused",
+  dropped: "Dropped",
+  archived: "Archived",
 };
 
 export interface ActiveSession {
@@ -61,18 +61,18 @@ export interface StartTimerResult {
 export type CompletionType = "main" | "extras" | "full";
 
 export const completionTypeLabels: Record<CompletionType, string> = {
-  main: "História",
-  extras: "História + extras",
+  main: "Main Story",
+  extras: "Main + Extras",
   full: "100%",
 };
 
 export type ProgressGoal = "achievements" | CompletionType | "hours" | "none";
 
 export const progressGoalLabels: Record<ProgressGoal, string> = {
-  achievements: "Conquistas",
+  achievements: "Achievements",
   ...completionTypeLabels,
-  hours: "Horas",
-  none: "Sem barra",
+  hours: "Hours",
+  none: "No Bar",
 };
 
 export interface LibraryItem {

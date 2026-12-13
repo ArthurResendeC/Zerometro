@@ -15,6 +15,7 @@ import {
   type PsnTrophyTitle,
   toFetchedSet,
 } from "./map";
+import { msg } from "../../../shared/i18n";
 
 // As chamadas à PSN que o Zerômetro usa, com a credencial do servidor (`credential.ts`). Todas
 // passam pela mesma fila e pelo mesmo disjuntor (`infra/rate-gate.ts`): o limite da Sony não é
@@ -99,8 +100,14 @@ interface Reply<T> {
 
 const fail = (reply: Reply<unknown>, path: string) =>
   new AchievementSourceError(
-    `A PlayStation respondeu HTTP ${reply.status} em ${path}` +
-      (reply.body.error?.message ? `: ${reply.body.error.message}` : ""),
+    reply.body.error?.message
+      ? msg("source.httpDetail", {
+          source: msg("sourceNameStart.psn"),
+          status: reply.status,
+          path,
+          detail: reply.body.error.message,
+        })
+      : msg("source.http", { source: msg("sourceNameStart.psn"), status: reply.status, path }),
   );
 
 export function createPsnApi(options: PsnApiOptions): PsnApi {
@@ -110,7 +117,7 @@ export function createPsnApi(options: PsnApiOptions): PsnApi {
   const gate =
     options.gate ??
     createRequestGate({
-      label: "a PlayStation",
+      source: "psn",
       minIntervalMs: options.minIntervalMs ?? MIN_INTERVAL_MS,
       now,
       sleep: options.sleep,
@@ -134,9 +141,12 @@ export function createPsnApi(options: PsnApiOptions): PsnApi {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
     } catch (error) {
-      throw new AchievementSourceError(`Falha de rede ao chamar a PlayStation (${path})`, {
-        cause: error,
-      });
+      throw new AchievementSourceError(
+        msg("source.network", { source: msg("sourceName.psn"), path }),
+        {
+          cause: error,
+        },
+      );
     }
     if (res.status === 429)
       throw gate.rateLimited(parseRetryAfter(res.headers.get("retry-after"), now()));
@@ -146,14 +156,19 @@ export function createPsnApi(options: PsnApiOptions): PsnApi {
       return get<T>(url, path, true);
     }
     if (res.status >= 500 || res.status === 401) {
-      throw new AchievementSourceError(`A PlayStation respondeu HTTP ${res.status} em ${path}`);
+      throw new AchievementSourceError(
+        msg("source.http", { source: msg("sourceNameStart.psn"), status: res.status, path }),
+      );
     }
     try {
       return { status: res.status, body: (await res.json()) as T & RawError };
     } catch (error) {
-      throw new AchievementSourceError(`A PlayStation devolveu uma resposta inválida em ${path}`, {
-        cause: error,
-      });
+      throw new AchievementSourceError(
+        msg("source.invalidResponse", { source: msg("sourceNameStart.psn"), path }),
+        {
+          cause: error,
+        },
+      );
     }
   }
 
@@ -229,7 +244,7 @@ export function createPsnApi(options: PsnApiOptions): PsnApi {
       const url = `${PROFILE_BASE}${path}?fields=onlineId,accountId,avatarUrls`;
       const reply = await get<RawProfile2>(url, "profile2");
       if (reply.status === 404 || (reply.status < 400 && !reply.body.profile)) {
-        throw new NotFoundError(`PSN ID não encontrado: ${onlineId}`);
+        throw new NotFoundError(msg("psn.idNotFound", { onlineId }));
       }
       if (reply.status >= 400) throw fail(reply, "profile2");
       const profile = reply.body.profile!;

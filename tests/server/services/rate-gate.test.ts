@@ -8,7 +8,7 @@ function setup() {
   let now = 0;
   const sleeps: number[] = [];
   const gate = createRequestGate({
-    label: "a Steam",
+    source: "steam",
     minIntervalMs: 100,
     now: () => now,
     sleep: async (ms) => {
@@ -59,7 +59,7 @@ describe("createRequestGate", () => {
   test("quem estava na fila quando a pausa começou também desiste", async () => {
     let now = 0;
     const gate = createRequestGate({
-      label: "a Steam",
+      source: "steam",
       minIntervalMs: 100,
       now: () => now,
       // Enquanto o segundo espera a vez, chega uma recusa.

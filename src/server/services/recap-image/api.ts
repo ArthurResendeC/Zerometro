@@ -5,6 +5,7 @@ import type { UserScope } from "../infra/context";
 import { getSettings } from "../settings";
 import { canUseTheme, getTheme } from "../themes";
 import type { LookTheme } from "./look";
+import { msg } from "../../../shared/i18n";
 
 // O que o servidor usa das imagens do recap, sem carregar o desenho: o Satori (com o yoga em wasm)
 // e os layouts só são importados no processo filho (recap-worker.ts) e nos testes. Importar o
@@ -43,7 +44,7 @@ export function renderRecapImage(
   if (!slide) return renderer.render(recap, format, theme);
   // Um slide sem dados no período não aparece no recap: também não vira imagem.
   if (!recapSlides(recap).includes(slide)) {
-    throw new NotFoundError(`O slide "${slide}" não existe no recap desse período`);
+    throw new NotFoundError(msg("recap.slideNotFound", { slide }));
   }
   return renderer.renderSlide(recap, slide, theme);
 }

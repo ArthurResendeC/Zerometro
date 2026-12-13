@@ -50,12 +50,14 @@ export async function api<T>(path: string, { method, body, interactive = true }:
       method: method ?? "GET",
       headers: {
         authorization: `Bearer ${bearer}`,
+        // A extensão é só em inglês (a Raycast Store não aceita outros idiomas): os erros também.
+        "accept-language": "en",
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (cause) {
-    throw new ApiError(0, "network_error", `Não deu para falar com o Zerômetro (${(cause as Error).message})`);
+    throw new ApiError(0, "network_error", `Couldn't reach Zerômetro (${(cause as Error).message})`);
   }
 
   const text = await response.text();
@@ -63,7 +65,7 @@ export async function api<T>(path: string, { method, body, interactive = true }:
   if (!response.ok) {
     if (response.status === 401) {
       if (adminToken) {
-        throw new ApiError(401, "unauthorized", "Token recusado: confira as preferências da extensão");
+        throw new ApiError(401, "unauthorized", "Token rejected: check the extension preferences");
       }
       // Senha trocada ou sessão encerrada: o próximo comando pede o login de novo.
       await forgetTokens();
@@ -73,7 +75,7 @@ export async function api<T>(path: string, { method, body, interactive = true }:
     throw new ApiError(
       response.status,
       error?.code ?? "http_error",
-      error?.message ?? `O Zerômetro respondeu ${response.status}`,
+      error?.message ?? `Zerômetro answered ${response.status}`,
     );
   }
   return data as T;

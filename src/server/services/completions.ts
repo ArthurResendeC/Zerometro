@@ -7,6 +7,7 @@ import { NotFoundError, ValidationError } from "../errors";
 import { logActivity } from "./activity";
 import type { ServiceContext, UserScope } from "./infra/context";
 import { applyStatusRules, getLibraryItem } from "./library";
+import { msg } from "../../shared/i18n";
 
 // Conclusões de um jogo: história, história + extras ou 100%, com data (replays viram outra linha).
 
@@ -49,7 +50,7 @@ export function markCompleted(
   // null = não lembra quando (fica sem data, fora das contas por período).
   const completedOn = input.date === undefined ? ctx.today : input.date;
   if (completedOn !== null && completedOn > ctx.today)
-    throw new ValidationError("A data da conclusão não pode ser no futuro");
+    throw new ValidationError(msg("completion.dateFuture"));
 
   const moving = input.moveToFinished === true && current.status !== "finished";
   // Zerou antes do "começou em" (ex.: adicionou como jogando depois de já ter zerado): o início
@@ -121,6 +122,6 @@ export function getCompletion({ db, userId }: UserScope, id: number): Completion
     .from(completions)
     .where(and(eq(completions.id, id), eq(completions.userId, userId)))
     .get();
-  if (!completion) throw new NotFoundError(`Conclusão ${id} não encontrada`);
+  if (!completion) throw new NotFoundError(msg("completion.notFound", { id }));
   return completion;
 }

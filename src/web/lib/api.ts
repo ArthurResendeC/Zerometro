@@ -3,8 +3,9 @@ import type { SuccessStatusCode } from "hono/utils/http-status";
 import type { ApiErrorBody } from "@server/errors";
 import type { AppType } from "@server/app";
 
-// Cliente RPC tipado de ponta a ponta: api.health.$get(), api.library.$get(), etc.
-export const { api } = hc<AppType>("/");
+// Cliente RPC tipado de ponta a ponta: api.health.$get(), api.library.$get(), etc. O site ainda é
+// só em português: pede as mensagens da API nele, mesmo com o navegador em outro idioma.
+export const { api } = hc<AppType>("/", { headers: { "Accept-Language": "pt-BR" } });
 
 export class ApiError extends Error {
   constructor(

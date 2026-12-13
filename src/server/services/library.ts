@@ -7,7 +7,6 @@ import {
   type GameStatus,
   gameStatuses,
   type PlaytimeSource,
-  gameStatusLabels,
 } from "../../shared/domain";
 import {
   type AccountPlaytime,
@@ -42,6 +41,7 @@ import type { DbOrTx } from "../db/client";
 import type { ServiceContext, UserScope } from "./infra/context";
 import { ensureGame } from "./games";
 import type { IgdbApi } from "./igdb";
+import { msg } from "../../shared/i18n";
 
 // ---------------------------------------------------------------------------
 // Leitura
@@ -61,7 +61,7 @@ function isPostgame(userId: string): SQL {
 
 export function getLibraryItem(scope: UserScope, gameId: number): LibraryItem {
   const [item] = selectItems(scope, [eq(games.id, gameId)]);
-  if (!item) throw new NotFoundError(`Jogo ${gameId} não está na biblioteca`);
+  if (!item) throw new NotFoundError(msg("library.notInLibrary", { gameId }));
   return item;
 }
 
@@ -93,7 +93,7 @@ export function resolveLibraryGame(scope: UserScope, ref: string | number): Libr
   }
 
   const term = normalizeName(ref);
-  if (!term) throw new ValidationError("Informe o nome ou o id do jogo");
+  if (!term) throw new ValidationError(msg("library.nameOrIdRequired"));
   const items = listLibrary(scope);
   const exact = items.filter((item) => normalizeName(item.name) === term);
   const candidates =
@@ -102,10 +102,14 @@ export function resolveLibraryGame(scope: UserScope, ref: string | number): Libr
   const [only] = candidates;
   if (candidates.length === 1 && only) return only;
   if (candidates.length === 0) {
-    throw new NotFoundError(`Nenhum jogo da biblioteca com "${ref}" no nome`);
+    throw new NotFoundError(msg("library.noMatch", { ref }));
   }
   throw new AmbiguousGameError(
-    `"${ref}" bate com ${candidates.length} jogos: ${candidates.map((c) => `${c.name} (id ${c.gameId})`).join(", ")}. Use o id.`,
+    msg("library.ambiguous", {
+      ref,
+      total: candidates.length,
+      list: candidates.map((c) => `${c.name} (id ${c.gameId})`).join(", "),
+    }),
     candidates.map(({ gameId, name }) => ({ gameId, name })),
   );
 }
@@ -440,7 +444,7 @@ export async function addToLibrary(
     .get();
   if (existing) {
     throw new ConflictError(
-      `"${game.name}" já está na biblioteca (${gameStatusLabels[existing.status]})`,
+      msg("library.alreadyIn", { name: game.name, status: msg(`status.${existing.status}`) }),
     );
   }
 
@@ -521,19 +525,15 @@ export function updateLibraryEntry(
     patch.playtimeSource === "accounts" &&
     !current.accounts.some((a) => a.beforeMinutes !== null || a.syncedAt !== null)
   ) {
-    throw new ValidationError(
-      `Sincronize "${current.name}" com a Steam ou a PlayStation antes de usar o tempo de lá`,
-    );
+    throw new ValidationError(msg("library.syncBeforeAccountTime", { name: current.name }));
   }
   const dates = applyStatusRules(current, patch, ctx.today);
   if (patch.acquiredOn && patch.acquiredOn > ctx.today) {
-    throw new ValidationError("A data da compra não pode ser no futuro");
+    throw new ValidationError(msg("purchase.dateFuture"));
   }
   const viaSubscription = patch.viaSubscription ?? current.purchase?.viaSubscription ?? false;
   if (viaSubscription && patch.pricePaidCents != null) {
-    throw new ValidationError(
-      "Jogo de assinatura não tem preço pago: desmarque a assinatura para informar o preço",
-    );
+    throw new ValidationError(msg("purchase.subscriptionNoPrice"));
   }
 
   const goal =
@@ -548,10 +548,10 @@ export function updateLibraryEntry(
       : (patch.progressGoalMinutes ??
         (current.progressGoal === "hours" ? current.progressTargetMinutes : null));
   if (goal === "hours" && goalMinutes === null) {
-    throw new ValidationError("Informe quantas horas tem a meta");
+    throw new ValidationError(msg("goal.hoursRequired"));
   }
   if (patch.progressGoalMinutes !== undefined && goal !== "hours") {
-    throw new ValidationError("Horas da meta só valem com a meta em horas");
+    throw new ValidationError(msg("goal.hoursOnlyWithHours"));
   }
   const goalChanged = patch.progressGoal !== undefined || patch.progressGoalMinutes !== undefined;
 
@@ -616,9 +616,7 @@ export function reorderQueue(ctx: ServiceContext, gameIds: readonly number[]): L
   const outside = gameIds.filter((id) => !byId.has(id));
   if (outside.length > 0) {
     throw new ValidationError(
-      outside.length === 1
-        ? "Esse jogo não está em Próximos: só os Próximos entram na fila"
-        : "Alguns jogos não estão em Próximos: só os Próximos entram na fila",
+      msg(outside.length === 1 ? "queue.notBacklogOne" : "queue.notBacklogMany"),
     );
   }
   const listed = new Set(gameIds);
@@ -644,7 +642,7 @@ export function moveInQueue(ctx: ServiceContext, gameId: number, position: numbe
   if (!ids.includes(gameId)) {
     const item = getLibraryItem(ctx, gameId);
     throw new ValidationError(
-      `"${item.name}" está em ${gameStatusLabels[item.status]}: só os Próximos entram na fila`,
+      msg("queue.wrongStatus", { name: item.name, status: msg(`status.${item.status}`) }),
     );
   }
   const rest = ids.filter((id) => id !== gameId);
@@ -779,15 +777,14 @@ export function applyStatusRules(
     if (current?.status !== "finished" && patch.finishedAt === undefined) finishedAt ??= today;
   } else finishedAt = null;
 
-  for (const [label, date] of [
-    ["início", startedAt],
-    ["término", finishedAt],
+  for (const [key, date] of [
+    ["library.startFuture", startedAt],
+    ["library.finishFuture", finishedAt],
   ] as const) {
-    if (date && date > today)
-      throw new ValidationError(`A data de ${label} não pode ser no futuro`);
+    if (date && date > today) throw new ValidationError(msg(key));
   }
   if (startedAt && finishedAt && finishedAt < startedAt) {
-    throw new ValidationError("A data de término não pode ser antes da data de início");
+    throw new ValidationError(msg("library.finishBeforeStart"));
   }
 
   const result: { startedAt?: string | null; finishedAt?: string | null } = {};

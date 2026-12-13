@@ -4,6 +4,7 @@ import { IgdbNotConfiguredError, NotFoundError } from "../errors";
 import type { Clock } from "./infra/context";
 import type { IgdbApi } from "./igdb";
 import { type Cached, createKvCache, writeCached } from "./infra/kv-cache";
+import { msg } from "../../shared/i18n";
 
 // Dados do IGDB da página de cada jogo, guardados no `kv` por 1 dia (iguais para todos os
 // usuários). A tabela `games` continua sendo só o cache dos jogos da biblioteca.
@@ -40,7 +41,7 @@ export function createGamePagesService({
     kvKey: gamePageKvKey,
     async load(igdbId) {
       const page = await igdb.getGamePage(igdbId);
-      if (!page) throw new NotFoundError(`Jogo ${igdbId} não encontrado no IGDB`);
+      if (!page) throw new NotFoundError(msg("game.notFoundInIgdb", { igdbId }));
       return page;
     },
     isValid: isGamePage,

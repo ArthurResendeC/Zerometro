@@ -34,6 +34,7 @@ import {
   themeRow,
   toSummary,
 } from ".";
+import { msg } from "../../../shared/i18n";
 
 // Temas derivados: os dos perfis (com taxa para criar e repasse nas vendas) e os da casa (do
 // admin, sem dono). Todo derivado vem de um oficial (a base): herda forma, fontes e efeitos e muda
@@ -60,7 +61,7 @@ function assertNameFree(db: DbOrTx, name: string, exceptId?: ThemeId): void {
         exceptId ? and(eq(themes.nameKey, key), ne(themes.id, exceptId)) : eq(themes.nameKey, key),
       )
       .get() !== undefined;
-  if (taken) throw new ConflictError(`Já existe um tema chamado ${name}`);
+  if (taken) throw new ConflictError(msg("theme.nameTaken", { name }));
 }
 
 /** Próximo id de derivado: `u-1`, `u-2`… */
@@ -78,9 +79,8 @@ function nextThemeId(db: DbOrTx): ThemeId {
 /** A base de um derivado: sempre um oficial. */
 function baseTheme(db: DbOrTx, baseId: ThemeId): EffectiveTheme {
   const base = getTheme(db, baseId);
-  if (!base) throw new NotFoundError("Tema base não encontrado");
-  if (base.kind !== "official")
-    throw new ValidationError("A base de um tema precisa ser um oficial");
+  if (!base) throw new NotFoundError(msg("theme.baseNotFound"));
+  if (base.kind !== "official") throw new ValidationError(msg("theme.baseMustBeOfficial"));
   return base;
 }
 
@@ -93,7 +93,8 @@ function mergeColors(
   const baseTokens = base.colors[base.mode] ?? {};
   const next = { ...current };
   for (const [token, value] of Object.entries(patch)) {
-    if (!(token in baseTokens)) throw new ValidationError(`${token} não é uma cor de ${base.name}`);
+    if (!(token in baseTokens))
+      throw new ValidationError(msg("theme.notAColorOf", { token, base: base.name }));
     next[token] = normalizeHex(value);
   }
   return next;
@@ -101,14 +102,14 @@ function mergeColors(
 
 function derivedRow(db: DbOrTx, id: ThemeId): ThemeRow & { data: DerivedThemeData } {
   const row = themeRow(db, id);
-  if (!row || row.kind === "official") throw new NotFoundError("Tema não encontrado");
+  if (!row || row.kind === "official") throw new NotFoundError(msg("theme.notFound"));
   return row as ThemeRow & { data: DerivedThemeData };
 }
 
 /** O tema é do perfil (criador); o admin passa em `asAdmin`. */
 function assertCanManage(ctx: ServiceContext, row: ThemeRow, asAdmin: boolean): void {
   if (asAdmin) return;
-  if (row.ownerId !== ctx.userId) throw new NotFoundError("Tema não encontrado");
+  if (row.ownerId !== ctx.userId) throw new NotFoundError(msg("theme.notFound"));
 }
 
 function debitFee(tx: DbOrTx, ctx: ServiceContext, themeId: ThemeId, name: string): void {
@@ -133,9 +134,7 @@ function assertUnderLimit(db: DbOrTx, ownerId: string): void {
     .where(and(eq(themes.ownerId, ownerId), inArray(themes.status, ["draft", "published"])))
     .all().length;
   if (active >= MAX_ACTIVE_THEMES) {
-    throw new ConflictError(
-      `Você já tem ${MAX_ACTIVE_THEMES} temas em rascunho ou à venda: despublique ou exclua um antes`,
-    );
+    throw new ConflictError(msg("theme.tooMany", { max: MAX_ACTIVE_THEMES }));
   }
 }
 
@@ -182,9 +181,7 @@ export function createTheme(
     const base = baseTheme(tx, input.baseId);
     if (!house) {
       if (!ownedIds({ db: tx, userId: ctx.userId }, "theme").has(base.id)) {
-        throw new ItemNotOwnedError(
-          `Para criar a partir de ${base.name}, você precisa ter esse tema`,
-        );
+        throw new ItemNotOwnedError(msg("theme.needsBaseToCreate", { base: base.name }));
       }
       if (input.price !== null) {
         const problem = userThemePriceProblem(input.price);
@@ -229,7 +226,7 @@ export function updateTheme(
     const row = derivedRow(tx, id);
     assertCanManage(ctx, row, asAdmin);
     if (!asAdmin && row.status !== "draft") {
-      throw new ConflictError("Tema publicado não muda: crie uma variante para mudar");
+      throw new ConflictError(msg("theme.publishedImmutable"));
     }
     const base = baseTheme(tx, row.baseThemeId);
     const data: DerivedThemeData = { ...row.data };
@@ -244,7 +241,7 @@ export function updateTheme(
         if (problem) throw new ValidationError(problem);
       }
       if (row.status === "published" && patch.price === null) {
-        throw new ValidationError("Um tema à venda precisa de preço");
+        throw new ValidationError(msg("theme.forSaleNeedsPrice"));
       }
       data.price = patch.price;
     }
@@ -280,13 +277,13 @@ export function publishTheme(
   ctx.db.transaction((tx) => {
     const row = derivedRow(tx, id);
     assertCanManage(ctx, row, asAdmin);
-    if (row.status === "hidden") throw new ConflictError("O admin tirou este tema da loja");
+    if (row.status === "hidden") throw new ConflictError(msg("theme.hiddenByAdmin"));
     if (row.status === "published") return;
     const problem =
       row.kind === "user"
         ? userThemePriceProblem(row.data.price)
         : row.data.price === null
-          ? "Defina um preço para publicar"
+          ? msg("theme.setPriceToPublish")
           : null;
     if (problem) throw new ValidationError(problem);
     tx.update(themes)
@@ -307,7 +304,7 @@ export function unpublishTheme(
   ctx.db.transaction((tx) => {
     const row = derivedRow(tx, id);
     assertCanManage(ctx, row, asAdmin);
-    if (row.status !== "published") throw new ConflictError("Este tema não está à venda");
+    if (row.status !== "published") throw new ConflictError(msg("theme.notForSale"));
     tx.update(themes).set({ status: "unpublished" }).where(eq(themes.id, id)).run();
     logActivity(tx, ctx, "theme.unpublish", { themeId: id });
   });
@@ -337,16 +334,14 @@ export function deleteDraft(
     const row = derivedRow(tx, id);
     assertCanManage(ctx, row, asAdmin);
     if (row.status !== "draft") {
-      throw new ConflictError(
-        "Só dá para excluir um rascunho; despublique o tema para tirar da loja",
-      );
+      throw new ConflictError(msg("theme.onlyDraftDelete"));
     }
     const sold = tx
       .select({ id: themeSales.id })
       .from(themeSales)
       .where(eq(themeSales.themeId, id))
       .get();
-    if (sold) throw new ConflictError("Este tema já foi vendido: despublique em vez de excluir");
+    if (sold) throw new ConflictError(msg("theme.alreadySold"));
     tx.delete(userItems)
       .where(and(eq(userItems.kind, "theme"), eq(userItems.itemId, id)))
       .run();
@@ -363,7 +358,7 @@ export function createVariant(ctx: ServiceContext, id: ThemeId): ThemeEditor {
   const source = derivedRow(ctx.db, id);
   assertCanManage(ctx, source, false);
   if (source.status === "draft") {
-    throw new ConflictError("Um rascunho ainda pode ser editado: não precisa de variante");
+    throw new ConflictError(msg("theme.draftNoVariant"));
   }
   reconcileWallet(ctx);
   const variantId = ctx.db.transaction((tx) => {

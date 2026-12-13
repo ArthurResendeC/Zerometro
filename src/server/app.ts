@@ -6,6 +6,7 @@ import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
 import type { Db } from "./db/client";
 import type { AuthSession } from "../shared/auth";
+import { msg, resolveLocale, translate } from "../shared/i18n";
 import { AppError, type ApiErrorBody } from "./errors";
 import { createAuthRoutes, requireAuth } from "./routes/auth";
 import { createCompletionRoutes } from "./routes/completions";
@@ -63,6 +64,13 @@ export interface AppDeps {
 export function createApp(deps: AppDeps) {
   const app = new Hono<AppEnv>().basePath("/api");
   if (deps.logRequests ?? true) app.use(logger());
+  // Idioma das mensagens: o do Accept-Language (o site manda pt-BR, a extensão do Raycast, en).
+  app.use(async (c, next) => {
+    const locale = resolveLocale(c.req.header("Accept-Language"));
+    c.set("locale", locale);
+    c.header("Content-Language", locale);
+    await next();
+  });
 
   // Rotas encadeadas para o cliente RPC (`hc<AppType>`) inferir os tipos.
   return (
@@ -72,13 +80,15 @@ export function createApp(deps: AppDeps) {
         if (error instanceof AppError) {
           if (error.status >= 500) console.error(error);
           return c.json<ApiErrorBody>(
-            { error: { code: error.code, message: error.message } },
+            { error: { code: error.code, message: error.messageIn(c.get("locale")) } },
             error.status,
           );
         }
         console.error(error);
         return c.json<ApiErrorBody>(
-          { error: { code: "internal_error", message: "Erro interno" } },
+          {
+            error: { code: "internal_error", message: translate(c.get("locale"), msg("internal")) },
+          },
           500,
         );
       })

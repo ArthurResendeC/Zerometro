@@ -23,6 +23,7 @@ import { invites, playSessions, sessionLastDay, user, type User } from "../db/sc
 import { AppError, ConflictError, NotFoundError } from "../errors";
 import { logActivity } from "./activity";
 import type { ServiceContext } from "./infra/context";
+import { msg } from "../../shared/i18n";
 
 const INVITE_TTL_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -30,7 +31,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Convite inexistente, usado, revogado ou vencido: a mesma resposta para todos. */
 class InvalidInviteError extends AppError {
   constructor() {
-    super(410, "invalid_invite", "Este link não vale mais. Peça um novo para quem te convidou.");
+    super(410, "invalid_invite", msg("invite.invalid"));
   }
 }
 
@@ -100,7 +101,7 @@ export function createInvite(
   input: { kind?: InviteKind; note?: string | null; targetUserId?: string },
 ): { id: number; code: string; expiresAt: string } {
   const kind = input.kind ?? "signup";
-  if (kind === "reset" && !input.targetUserId) throw new NotFoundError("Perfil não encontrado");
+  if (kind === "reset" && !input.targetUserId) throw new NotFoundError(msg("profile.notFound"));
   const code = randomBytes(24).toString("base64url");
   const expiresAt = new Date(who.now.getTime() + INVITE_TTL_DAYS * DAY_MS).toISOString();
   const row = db
@@ -154,7 +155,8 @@ export async function acceptSignup(
   return db.transaction((tx) => {
     const invite = openInvite(tx, code, now);
     if (invite.kind !== "signup") throw new InvalidInviteError();
-    if (handleTaken(tx, input.handle)) throw new ConflictError(`@${input.handle} já está em uso`);
+    if (handleTaken(tx, input.handle))
+      throw new ConflictError(msg("user.handleTaken", { handle: input.handle }));
     const id = crypto.randomUUID();
     tx.insert(user)
       .values({
@@ -211,7 +213,7 @@ export function bumpSessionVersion(
   extra: Partial<Pick<User, "passwordHash">> = {},
 ): void {
   const row = db.select({ v: user.sessionVersion }).from(user).where(eq(user.id, userId)).get();
-  if (!row) throw new NotFoundError("Perfil não encontrado");
+  if (!row) throw new NotFoundError(msg("profile.notFound"));
   db.update(user)
     .set({ ...extra, sessionVersion: row.v + 1 })
     .where(eq(user.id, userId))
@@ -221,7 +223,7 @@ export function bumpSessionVersion(
 /** O admin (dono dos dados de antes dos perfis), com quem o ZEROMETRO_TOKEN entra. */
 export function getOwner(db: DbOrTx): AuthUser {
   const owner = getActiveUser(db, OWNER_ID);
-  if (!owner) throw new NotFoundError("O admin da instância não existe");
+  if (!owner) throw new NotFoundError(msg("user.noOwner"));
   return owner;
 }
 
@@ -241,10 +243,10 @@ export async function changePassword(
   input: ChangePasswordInput,
 ): Promise<AuthUser> {
   const me = getActiveUser(ctx.db, ctx.userId);
-  if (!me) throw new NotFoundError("Perfil não encontrado");
+  if (!me) throw new NotFoundError(msg("profile.notFound"));
   if (me.passwordHash) {
     const ok = await Bun.password.verify(input.current ?? "", me.passwordHash);
-    if (!ok) throw new AppError(403, "wrong_password", "A senha atual não confere");
+    if (!ok) throw new AppError(403, "wrong_password", msg("auth.wrongPassword"));
   }
   setPassword(ctx.db, ctx.userId, await hashPassword(input.password));
   logActivity(ctx.db, ctx, "user.password_change", {});
@@ -321,8 +323,8 @@ export function listInvites({ db, now }: Pick<ServiceContext, "db" | "now">): In
 /** Revoga um convite ainda não usado. */
 export function revokeInvite(ctx: ServiceContext, id: number): void {
   const row = ctx.db.select().from(invites).where(eq(invites.id, id)).get();
-  if (!row) throw new NotFoundError("Convite não encontrado");
-  if (row.usedAt) throw new ConflictError("Este convite já foi usado");
+  if (!row) throw new NotFoundError(msg("invite.notFound"));
+  if (row.usedAt) throw new ConflictError(msg("invite.used"));
   if (row.revokedAt) return;
   ctx.db.update(invites).set({ revokedAt: ctx.now.toISOString() }).where(eq(invites.id, id)).run();
   logActivity(ctx.db, ctx, "invite.revoke", { inviteId: id });
@@ -334,8 +336,8 @@ export function revokeInvite(ctx: ServiceContext, id: number): void {
  */
 export function setUserDisabled(ctx: ServiceContext, userId: string, disabled: boolean): void {
   const row = ctx.db.select({ role: user.role }).from(user).where(eq(user.id, userId)).get();
-  if (!row) throw new NotFoundError("Perfil não encontrado");
-  if (row.role === "admin") throw new ConflictError("Não dá para suspender o admin");
+  if (!row) throw new NotFoundError(msg("profile.notFound"));
+  if (row.role === "admin") throw new ConflictError(msg("user.cantDisableAdmin"));
   ctx.db
     .update(user)
     .set({ disabledAt: disabled ? ctx.now.toISOString() : null })
@@ -346,7 +348,7 @@ export function setUserDisabled(ctx: ServiceContext, userId: string, disabled: b
 
 /** Link de redefinição de senha para um perfil ativo (o admin manda para a pessoa). */
 export function createResetLink(ctx: ServiceContext, userId: string) {
-  if (!getActiveUser(ctx.db, userId)) throw new NotFoundError("Perfil não encontrado");
+  if (!getActiveUser(ctx.db, userId)) throw new NotFoundError(msg("profile.notFound"));
   const created = createInvite(ctx.db, ctx, { kind: "reset", targetUserId: userId });
   logActivity(ctx.db, ctx, "invite.create", { inviteId: created.id, kind: "reset", userId });
   return created;

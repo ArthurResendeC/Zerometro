@@ -1,5 +1,6 @@
 import { todayIn } from "../../../shared/dates";
 import type { ActivityActor } from "../../../shared/domain";
+import { DEFAULT_LOCALE, type Locale } from "../../../shared/i18n";
 import type { Db, DbOrTx } from "../../db/client";
 
 /** Fonte de tempo injetável: produção usa o relógio real, testes um instante fixo. */
@@ -26,6 +27,8 @@ export interface ServiceContext extends UserScope {
   /** YYYY-MM-DD no fuso do usuário. */
   today: string;
   actor: ActivityActor;
+  /** Idioma das mensagens que voltam para quem pediu (o padrão fora da API: MCP e jobs). */
+  locale: Locale;
 }
 
 export function createContext(
@@ -33,7 +36,9 @@ export function createContext(
   clock: Clock,
   actor: ActivityActor,
   userId: string,
+  locale: Locale = DEFAULT_LOCALE,
 ): ServiceContext {
   const now = clock.now();
-  return { db, userId, now, timeZone: clock.timeZone, today: todayIn(clock.timeZone, now), actor };
+  const today = todayIn(clock.timeZone, now);
+  return { db, userId, now, timeZone: clock.timeZone, today, actor, locale };
 }

@@ -8,13 +8,13 @@ export default async function Command() {
   try {
     const { active } = await getTimer();
     if (!active) {
-      await showHUD("Nenhum timer rodando");
+      await showHUD("No timer running");
       return;
     }
     const result = await stopTimer();
     await refreshMenuBar();
     await showHUD(`■ ${stoppedMessage(result)}`);
   } catch (error) {
-    await showFailureToast(error, { title: "Não deu para parar o timer" });
+    await showFailureToast(error, { title: "Couldn't stop the timer" });
   }
 }

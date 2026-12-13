@@ -17,6 +17,7 @@ import { NotFoundError, ValidationError } from "../errors";
 import { logActivity } from "./activity";
 import type { ServiceContext, UserScope } from "./infra/context";
 import { currentStreak } from "./stats";
+import { msg } from "../../shared/i18n";
 
 /** Registrar uma sessão desses status indica que voltei a jogar. */
 const RESUMES_PLAYING: ReadonlySet<GameStatus> = new Set([
@@ -58,7 +59,7 @@ export function getSession({ db, userId }: UserScope, id: number): PlaySessionIt
   const session = selectSessions(db)
     .where(and(eq(playSessions.id, id), eq(playSessions.userId, userId), isClosed))
     .get();
-  if (!session) throw new NotFoundError(`Sessão ${id} não encontrada`);
+  if (!session) throw new NotFoundError(msg("session.notFound", { id }));
   return session;
 }
 
@@ -141,7 +142,7 @@ export function findLibraryEntry({ db, userId }: UserScope, gameId: number): Lib
     .innerJoin(games, eq(games.id, libraryEntries.gameId))
     .where(and(eq(libraryEntries.userId, userId), eq(libraryEntries.gameId, gameId)))
     .get();
-  if (!entry) throw new NotFoundError(`Jogo ${gameId} não está na biblioteca`);
+  if (!entry) throw new NotFoundError(msg("library.notInLibrary", { gameId }));
   return entry;
 }
 
@@ -310,7 +311,7 @@ export function noteLastSession(
   note: string,
 ): PlaySessionItem {
   const [last] = listSessions(ctx, { gameId, limit: 1 });
-  if (!last) throw new NotFoundError("Esse jogo ainda não tem sessão para anotar");
+  if (!last) throw new NotFoundError(msg("session.nothingToNote"));
   return updateSession(ctx, last.id, { note });
 }
 
@@ -327,9 +328,7 @@ function manualSessionChanges(
   patch: UpdateSessionInput,
 ): SessionTimeChanges {
   if (patch.startTime !== undefined || patch.endTime !== undefined) {
-    throw new ValidationError(
-      `A sessão ${current.id} foi registrada manualmente e não tem horário de início/fim`,
-    );
+    throw new ValidationError(msg("session.manualNoTimes", { id: current.id }));
   }
   return {
     ...(patch.playedOn !== undefined && { playedOn: patch.playedOn }),
@@ -409,9 +408,9 @@ export function applySessionToEntry(
 /** Duração em minutos inteiros; valida 1min a 24h. */
 export function sessionMinutes(start: Date, end: Date): number {
   const minutes = Math.round((end.getTime() - start.getTime()) / 60_000);
-  if (minutes < 1) throw new ValidationError("A sessão precisa ter pelo menos 1 minuto");
+  if (minutes < 1) throw new ValidationError(msg("session.minOneMinute"));
   if (minutes > MAX_MINUTES_PER_DAY) {
-    throw new ValidationError("Uma sessão vai até 24h: ajuste o horário de fim");
+    throw new ValidationError(msg("session.max24h"));
   }
   return minutes;
 }
@@ -419,12 +418,12 @@ export function sessionMinutes(start: Date, end: Date): number {
 /** Tolerância de 1 minuto para diferença de relógio. */
 export function assertNotAfterNow(instant: Date, now: Date) {
   if (instant.getTime() > now.getTime() + 60_000) {
-    throw new ValidationError("O fim da sessão não pode ser no futuro");
+    throw new ValidationError(msg("session.endFuture"));
   }
 }
 
 function assertNotFuture(playedOn: string, today: string) {
-  if (playedOn > today) throw new ValidationError("A data da sessão não pode ser no futuro");
+  if (playedOn > today) throw new ValidationError(msg("session.dateFuture"));
 }
 
 /**
@@ -440,7 +439,7 @@ export function assertDayCapacity(
     const total = minutesOnDay(scope, day, excludeId) + minutes;
     if (total > MAX_MINUTES_PER_DAY) {
       throw new ValidationError(
-        `Isso daria ${Math.round(total / 6) / 10}h jogadas em ${day}, mais que 24h no dia`,
+        msg("session.dayOver24h", { hours: Math.round(total / 6) / 10, day }),
       );
     }
   }

@@ -4,6 +4,7 @@ import { AchievementSourceError, AppError, PsnCredentialError } from "../../erro
 import type { SecretBox } from "../../secret-box";
 import type { FetchFn } from "../infra/http-json";
 import { deleteKv, getKv, setKv } from "../infra/kv";
+import { msg } from "../../../shared/i18n";
 
 // A credencial da PSN do servidor: o admin cola o NPSSO de uma conta da PSN dedicada ao Zerômetro
 // (o cookie de https://ca.account.sony.com/api/v1/ssocookie) e o servidor troca por tokens. Essa
@@ -122,7 +123,7 @@ export function createPsnCredential(options: PsnCredentialOptions): PsnCredentia
     try {
       return await fetchFn(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
     } catch (error) {
-      throw new AchievementSourceError("Falha de rede ao autenticar na PlayStation", {
+      throw new AchievementSourceError(msg("psn.authNetwork"), {
         cause: error,
       });
     }
@@ -139,9 +140,7 @@ export function createPsnCredential(options: PsnCredentialOptions): PsnCredentia
     });
     const raw = (await res.json().catch(() => ({}))) as RawTokens;
     if (res.status >= 500) {
-      throw new AchievementSourceError(
-        `A PlayStation respondeu HTTP ${res.status} na autenticação`,
-      );
+      throw new AchievementSourceError(msg("psn.authHttp", { status: res.status }));
     }
     if (!res.ok || !raw.access_token || !raw.refresh_token) throw new RejectedError();
     const at = now();
@@ -169,9 +168,7 @@ export function createPsnCredential(options: PsnCredentialOptions): PsnCredentia
     const code = new URL(location, "https://x/").searchParams.get("code");
     if (!code) {
       if (res.status >= 500) {
-        throw new AchievementSourceError(
-          `A PlayStation respondeu HTTP ${res.status} na autenticação`,
-        );
+        throw new AchievementSourceError(msg("psn.authHttp", { status: res.status }));
       }
       throw new RejectedError();
     }
@@ -208,9 +205,7 @@ export function createPsnCredential(options: PsnCredentialOptions): PsnCredentia
   async function renew({ skipRefresh = false } = {}): Promise<string> {
     const stored = load();
     if (!stored) {
-      throw new PsnCredentialError(
-        "A PlayStation não está ligada no servidor: o admin precisa colar o NPSSO nos Ajustes",
-      );
+      throw new PsnCredentialError(msg("psn.serverNotLinked"));
     }
     const secrets = secretsOf(stored);
     if (!skipRefresh && Date.parse(stored.refreshExpiresAt) > now() + 60_000) {
@@ -258,11 +253,7 @@ export function createPsnCredential(options: PsnCredentialOptions): PsnCredentia
         tokens = await fromNpsso(npsso);
       } catch (error) {
         if (error instanceof RejectedError) {
-          throw new PsnCredentialError(
-            "A Sony recusou esse NPSSO. Entre no playstation.com com a conta do Zerômetro, abra " +
-              "https://ca.account.sony.com/api/v1/ssocookie e copie o valor de novo",
-            422,
-          );
+          throw new PsnCredentialError(msg("psn.npssoRejected"), 422);
         }
         throw error;
       }
