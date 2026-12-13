@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { coverUrl } from "@shared/igdb";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 // (na tela e no teclado) para passar.
 
 export function Gallery({ imageIds, gameName }: { imageIds: string[]; gameName: string }) {
+  const { t } = useTranslation("game");
   const [open, setOpen] = useState<number | null>(null);
   const count = imageIds.length;
   const go = (delta: number) => setOpen((i) => (i === null ? i : (i + delta + count) % count));
@@ -22,7 +24,7 @@ export function Gallery({ imageIds, gameName }: { imageIds: string[]; gameName: 
               type="button"
               onClick={() => setOpen(i)}
               className="group m-0.5 block w-[calc(100%-4px)] cursor-pointer pixel-frame-thin hover:[--px-frame-color:var(--primary)]"
-              aria-label={`Ampliar imagem ${i + 1} de ${count}`}
+              aria-label={t("media.enlarge", { i: i + 1, count })}
             >
               <img
                 src={coverUrl(id, "screenshot_med")}
@@ -43,28 +45,26 @@ export function Gallery({ imageIds, gameName }: { imageIds: string[]; gameName: 
             if (e.key === "ArrowLeft") go(-1);
           }}
         >
-          <DialogTitle className="sr-only">Imagens de {gameName}</DialogTitle>
-          <DialogDescription className="sr-only">
-            Use as setas para passar as imagens.
-          </DialogDescription>
+          <DialogTitle className="sr-only">{t("media.imagesOf", { game: gameName })}</DialogTitle>
+          <DialogDescription className="sr-only">{t("media.useArrows")}</DialogDescription>
           {current && (
             <img
               key={current}
               src={coverUrl(current, "1080p")}
-              alt={`Imagem ${(open ?? 0) + 1} de ${count} de ${gameName}`}
+              alt={t("media.imageAlt", { i: (open ?? 0) + 1, count, game: gameName })}
               className="aspect-video w-full bg-black object-contain"
             />
           )}
           {count > 1 && (
             <div className="flex items-center justify-between">
               <Button variant="outline" size="sm" onClick={() => go(-1)}>
-                <ArrowLeftIcon /> Anterior
+                <ArrowLeftIcon /> {t("media.previous")}
               </Button>
               <span className="display-xs text-muted-foreground tabular-nums">
                 {(open ?? 0) + 1} / {count}
               </span>
               <Button variant="outline" size="sm" onClick={() => go(1)}>
-                Próxima <ArrowRightIcon />
+                {t("media.next")} <ArrowRightIcon />
               </Button>
             </div>
           )}
