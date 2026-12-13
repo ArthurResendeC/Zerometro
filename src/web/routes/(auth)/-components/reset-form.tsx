@@ -1,3 +1,5 @@
+import { localizeMessage } from "@shared/i18n";
+import { currentLocale } from "@/lib/i18n";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { acceptResetSchema, type InvitePreview } from "@shared/auth";
@@ -34,7 +36,9 @@ export function ResetForm({
     }
     const parsed = acceptResetSchema.safeParse({ password });
     if (!parsed.success) {
-      setProblem(parsed.error.issues[0]?.message ?? "Senha inválida");
+      setProblem(
+        localizeMessage(currentLocale(), parsed.error.issues[0]?.message ?? "Senha inválida"),
+      );
       return;
     }
     setProblem(null);

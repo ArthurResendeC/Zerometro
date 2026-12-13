@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 
 // Tipos e helpers do IGDB usados pela API, frontend e MCP.
@@ -61,7 +62,7 @@ export function toGameSummary(details: IgdbGameDetails): IgdbGameSummary {
 }
 
 export const igdbSearchQuerySchema = z.object({
-  q: z.string().trim().min(2, "Digite pelo menos 2 caracteres").max(100),
+  q: z.string().trim().min(2, vmsg("igdb.minQuery")).max(100),
   limit: z.coerce.number().int().min(1).max(20).default(10),
 });
 

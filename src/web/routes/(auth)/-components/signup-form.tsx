@@ -1,3 +1,5 @@
+import { localizeMessage } from "@shared/i18n";
+import { currentLocale } from "@/lib/i18n";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import {
@@ -51,7 +53,9 @@ export function SignupForm({
       password,
     });
     if (!parsed.success) {
-      setProblem(parsed.error.issues[0]?.message ?? "Confira os campos");
+      setProblem(
+        localizeMessage(currentLocale(), parsed.error.issues[0]?.message ?? "Confira os campos"),
+      );
       return;
     }
     setProblem(null);

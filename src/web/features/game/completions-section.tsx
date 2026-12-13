@@ -1,3 +1,5 @@
+import { localizeMessage } from "@shared/i18n";
+import { currentLocale } from "@/lib/i18n";
 import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -291,7 +293,10 @@ function CompleteForm({
                 onSubmit: ({ value, fieldApi }) =>
                   fieldApi.form.getFieldValue("unknownDate")
                     ? undefined
-                    : dateField({ max: today }).safeParse(value).error?.issues[0]?.message,
+                    : localizeMessage(
+                        currentLocale(),
+                        dateField({ max: today }).safeParse(value).error?.issues[0]?.message ?? "",
+                      ) || undefined,
               }}
             >
               {(field) =>

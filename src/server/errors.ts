@@ -1,7 +1,14 @@
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
 import type { AchievementSource } from "../shared/achievements";
-import { DEFAULT_LOCALE, type Locale, type Message, msg, translate } from "../shared/i18n";
+import {
+  DEFAULT_LOCALE,
+  type Locale,
+  localizeZodError,
+  type Message,
+  msg,
+  translate,
+} from "../shared/i18n";
 
 /**
  * O texto de um erro: uma mensagem do catálogo (traduzida para o idioma de quem pediu) ou um
@@ -211,7 +218,7 @@ export class SchemaValidationError extends ValidationError {
 /** O resumo dos problemas de `input` contra `schema`, no idioma pedido. */
 function validationMessage(schema: z.ZodType, input: unknown, locale: Locale): string {
   const result = schema.safeParse(input, { error: zodErrors[locale] });
-  return result.success ? "" : z.prettifyError(result.error);
+  return result.success ? "" : z.prettifyError(localizeZodError(locale, result.error));
 }
 
 /** O mesmo, a partir de um erro do Zod já pronto (sem precisar validar de novo). */

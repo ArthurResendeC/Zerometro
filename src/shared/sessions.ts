@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import { addDays, isoDateSchema, localTimeSchema, zonedParts, zonedToInstant } from "./dates";
 import { type GameStatus, platformNameSchema, type SessionSource } from "./domain";
@@ -77,9 +78,9 @@ export interface LogSessionResult {
 
 const minutesSchema = z
   .number()
-  .int("Use minutos inteiros")
-  .min(1, "Mínimo de 1 minuto")
-  .max(MAX_MINUTES_PER_DAY, "Máximo de 24h por sessão");
+  .int(vmsg("session.wholeMinutes"))
+  .min(1, vmsg("session.min"))
+  .max(MAX_MINUTES_PER_DAY, vmsg("session.max"));
 
 export const noteSchema = z.string().trim().max(500);
 
@@ -112,7 +113,7 @@ export const updateSessionSchema = z
     endTime: localTimeSchema,
   })
   .partial()
-  .refine((patch) => Object.keys(patch).length > 0, "Nada para atualizar");
+  .refine((patch) => Object.keys(patch).length > 0, vmsg("common.nothingToUpdate"));
 export type UpdateSessionInput = z.infer<typeof updateSessionSchema>;
 
 export const listSessionsQuerySchema = z.object({

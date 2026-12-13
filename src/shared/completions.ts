@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import { isoDateSchema } from "./dates";
 import {
@@ -87,8 +88,8 @@ export const MAX_GOAL_MINUTES = 9999 * 60;
 export const progressGoalMinutesSchema = z
   .number()
   .int()
-  .min(60, "A meta precisa ter pelo menos 1h")
-  .max(MAX_GOAL_MINUTES, "A meta pode ter até 9999h");
+  .min(60, vmsg("goal.min"))
+  .max(MAX_GOAL_MINUTES, vmsg("goal.max"));
 
 /**
  * Sem meta escolhida: as conquistas, se o jogo segue uma lista; senão a história (jogo sem fim,

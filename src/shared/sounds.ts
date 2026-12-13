@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 
 // Sons do app (sintetizados no navegador pelo jsfxr): os nomes de cada momento e o formato de um
@@ -73,7 +74,7 @@ const sfxrSoundShape = z
 export const sfxrSoundSchema = sfxrSoundShape.refine(
   (sound) => soundSeconds(sound) <= SOUND_SECONDS_MAX,
   {
-    message: `Um som vai até ${SOUND_SECONDS_MAX}s (ataque + sustentação + queda)`,
+    message: vmsg("sound.maxSeconds", { max: SOUND_SECONDS_MAX }),
   },
 );
 export type SfxrSound = z.infer<typeof sfxrSoundSchema>;

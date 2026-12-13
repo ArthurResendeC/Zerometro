@@ -1,3 +1,5 @@
+import { localizeMessage } from "@shared/i18n";
+import { currentLocale } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import {
@@ -53,7 +55,9 @@ function LinkForm() {
     e.preventDefault();
     const parsed = linkSteamProfileSchema.safeParse({ profile: value });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Perfil inválido");
+      setError(
+        localizeMessage(currentLocale(), parsed.error.issues[0]?.message ?? "Perfil inválido"),
+      );
       return;
     }
     setError(null);

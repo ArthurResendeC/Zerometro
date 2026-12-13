@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import { localTimeSchema } from "./dates";
 import { type GameStatus, platformNameSchema } from "./domain";
@@ -64,7 +65,7 @@ export const stopTimerSchema = z
     target: timerTargetSchema.optional(),
     note: noteSchema.optional(),
   })
-  .refine((v) => !(v.endTime && v.endedAt), "Use endTime ou endedAt, não os dois");
+  .refine((v) => !(v.endTime && v.endedAt), vmsg("timer.bothEnds"));
 export type StopTimerInput = z.infer<typeof stopTimerSchema>;
 
 export type StopTimerResult =
