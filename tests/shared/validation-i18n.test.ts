@@ -14,7 +14,7 @@ const paramsOf = (text: string) =>
 
 describe("mensagens de validação do shared", () => {
   test("toda chave do catálogo tem o texto em inglês", () => {
-    expect(Object.keys(en).sort()).toEqual(Object.keys(ptBR).sort());
+    expect(Object.keys(en).toSorted()).toEqual(Object.keys(ptBR).toSorted());
   });
 
   test("o português passa sem mudar", () => {
