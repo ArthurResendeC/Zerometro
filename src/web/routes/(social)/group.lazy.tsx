@@ -2,11 +2,12 @@ import { metricParamOf, metricParams } from "./group";
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { type GroupMetric, type GroupPeriod, groupPeriodLabels, groupPeriods } from "@shared/group";
+import { useTranslation } from "react-i18next";
+import { type GroupMetric, type GroupPeriod, groupPeriods } from "@shared/group";
 import { QueryTabs } from "@/components/query-tabs";
 import { Card } from "@/components/ui/card";
 import { leaderboardQuery } from "@/features/group/queries";
-import { metricLabels, metricShort } from "./-components/group-metrics";
+import { metricKeys, metricShortKeys } from "./-components/group-metrics";
 import { Highlights } from "./-components/highlights";
 import { MemberRow } from "./-components/member-row";
 
@@ -15,6 +16,7 @@ export const Route = createLazyFileRoute("/(social)/group")({ component: GroupPa
 const medals = ["🥇", "🥈", "🥉"];
 
 function GroupPage() {
+  const { t } = useTranslation("library");
   const search = Route.useSearch();
   const period: GroupPeriod = search.period ?? "month";
   const metric: GroupMetric = metricParams[search.by ?? "hours"];
@@ -26,19 +28,17 @@ function GroupPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="display-lg">Grupo</h1>
-        <p className="mt-2 text-muted-foreground">
-          Quem mais jogou, zerou e conquistou entre os amigos desta instância.
-        </p>
+        <h1 className="display-lg">{t("gp.title")}</h1>
+        <p className="mt-2 text-muted-foreground">{t("gp.sub")}</p>
       </div>
 
       {board.meHidden && (
         <Card className="text-sm">
-          Você está fora do ranking.{" "}
+          {t("gp.outOfRank")}{" "}
           <Link to="/settings" search={{ section: "social" }} className="text-info underline">
-            Ligue "Aparecer no grupo" nos ajustes
-          </Link>{" "}
-          para entrar.
+            {t("gp.turnOn")}
+          </Link>
+          {t("gp.toJoin")}
         </Card>
       )}
 
@@ -46,30 +46,28 @@ function GroupPage() {
 
       <div className="flex flex-wrap items-start gap-x-2">
         <QueryTabs
-          label="Período"
+          label={t("gp.period")}
           value={period}
           tabs={groupPeriods.map((value) => ({
             value,
             search: { period: value === "month" ? undefined : value },
-            label: groupPeriodLabels[value],
+            label: t(`gp.period.${value}`),
           }))}
         />
         <QueryTabs
-          label="Ordenar por"
+          label={t("gp.sortBy")}
           value={metric}
-          tabs={(Object.keys(metricLabels) as GroupMetric[]).map((value) => ({
+          tabs={metricKeys.map((value) => ({
             value,
             search: { by: value === "minutes" ? undefined : metricParamOf[value] },
-            label: metricLabels[value],
-            short: metricShort[value],
+            label: t(`gp.metric.${value}`),
+            short: metricShortKeys[value] ? t(metricShortKeys[value]) : undefined,
           }))}
         />
       </div>
 
       {ranked.length === 0 ? (
-        <Card className="text-muted-foreground">
-          Ninguém no grupo ainda. O admin convida amigos nos ajustes.
-        </Card>
+        <Card className="text-muted-foreground">{t("gp.empty")}</Card>
       ) : (
         <ol className="space-y-3">
           {ranked.map((member, index) => (
@@ -86,14 +84,9 @@ function GroupPage() {
         </ol>
       )}
       {metric === "streak" ? (
-        <p className="text-xs text-muted-foreground">
-          A ofensiva é a de agora (não depende do período), com o mínimo diário de cada um.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("gp.streakNote")}</p>
       ) : metric === "minutes" && period === "all" ? (
-        <p className="text-xs text-muted-foreground">
-          Em "Sempre", as horas são o total da biblioteca, com o tempo de antes do Zerômetro e o da
-          Steam.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("gp.allNote")}</p>
       ) : null}
     </div>
   );

@@ -1,11 +1,13 @@
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import type { GroupMemberStats, GroupMetric } from "@shared/group";
 import { GameCover } from "@/components/game-cover";
 import { PlayIcon, TrophyIcon } from "@/components/icons";
 import { Card } from "@/components/ui/card";
 import { ProfileAvatar } from "@/features/profile/avatars";
 import { formatMinutes } from "@/lib/format";
-import { metricValue, plural } from "./group-metrics";
+import { currentLocale } from "@/lib/i18n";
+import { metricValue } from "./group-metrics";
 
 /** Uma linha do ranking do grupo. */
 export function MemberRow({
@@ -21,21 +23,27 @@ export function MemberRow({
   ratio: number;
   medal?: string;
 }) {
+  const { t } = useTranslation("library");
   const details = [
-    member.playedDays > 0 && plural(member.playedDays, "dia jogado", "dias jogados"),
-    metric !== "finished" && member.finished > 0 && plural(member.finished, "zerado", "zerados"),
-    member.fullCompletions > 0 && `${member.fullCompletions}× 100%`,
+    member.playedDays > 0 && t("gp.det.played", { count: member.playedDays, n: member.playedDays }),
+    metric !== "finished" &&
+      member.finished > 0 &&
+      t("gp.val.finished", { count: member.finished, n: member.finished }),
+    member.fullCompletions > 0 && t("gp.det.full", { n: member.fullCompletions }),
     metric !== "achievements" &&
       member.achievements > 0 &&
-      plural(member.achievements, "conquista", "conquistas"),
+      t("gp.val.achievements", { count: member.achievements, n: member.achievements }),
     metric !== "streak" && member.streak > 0 && `🔥 ${member.streak}`,
   ].filter(Boolean);
 
   return (
     <Card className={member.isMe ? "[--px-frame-color:var(--primary)]" : undefined}>
       <div className="flex items-center gap-3">
-        <span className="w-8 shrink-0 text-center font-pixel text-sm" aria-label={`${position}º`}>
-          {medal ?? `${position}º`}
+        <span
+          className="w-8 shrink-0 text-center font-pixel text-sm"
+          aria-label={t("gp.rank", { n: position })}
+        >
+          {medal ?? t("gp.rank", { n: position })}
         </span>
         <ProfileAvatar avatar={member.avatar} className="size-10" />
         <div className="min-w-0 flex-1">
@@ -47,14 +55,14 @@ export function MemberRow({
             {member.name}{" "}
             <span className="text-sm text-muted-foreground">
               @{member.handle}
-              {member.isMe && " (você)"}
+              {member.isMe && t("gp.you")}
             </span>
           </Link>
           {details.length > 0 && (
             <p className="truncate text-xs text-muted-foreground">{details.join(" · ")}</p>
           )}
         </div>
-        <p className="shrink-0 text-right display-xs">{metricValue(member, metric)}</p>
+        <p className="shrink-0 text-right display-xs">{metricValue(member, metric, t)}</p>
       </div>
       <div className="h-2 bg-muted" aria-hidden>
         <div className="h-full bg-primary" style={{ width: `${Math.round(ratio * 100)}%` }} />
@@ -64,14 +72,14 @@ export function MemberRow({
           {member.playingNow ? (
             <GameChip
               game={member.playingNow}
-              prefix="Jogando agora"
+              prefix={t("gp.now")}
               icon={<PlayIcon className="text-primary" />}
             />
           ) : (
             member.topGame && (
               <GameChip
                 game={member.topGame}
-                prefix={`Mais jogado (${formatMinutes(member.topGame.minutes)})`}
+                prefix={t("gp.top", { time: formatMinutes(member.topGame.minutes) })}
               />
             )
           )}
@@ -79,7 +87,10 @@ export function MemberRow({
             <span className="flex items-center gap-1">
               <TrophyIcon className="text-primary" />
               {member.rarestAchievement.title} (
-              {member.rarestAchievement.rarity.toLocaleString("pt-BR")}%)
+              {member.rarestAchievement.rarity.toLocaleString(
+                currentLocale() === "en" ? "en-US" : "pt-BR",
+              )}
+              %)
             </span>
           )}
         </div>

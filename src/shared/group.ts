@@ -16,13 +16,6 @@ import type { Timeline } from "./timeline";
 
 export const groupPeriods = ["week", "month", "year", "all"] as const;
 export type GroupPeriod = (typeof groupPeriods)[number];
-export const groupPeriodLabels: Record<GroupPeriod, string> = {
-  week: "Semana",
-  month: "Mês",
-  year: "Ano",
-  all: "Sempre",
-};
-
 export const leaderboardQuerySchema = z.object({
   period: z.enum(groupPeriods).default("month"),
 });
