@@ -1,0 +1,39 @@
+// Textos gerais do site (formatação de datas e prazos, campos de data, botões comuns), em
+// português: a fonte da verdade. O inglês fica em `../en/common.ts`, com as mesmas chaves.
+
+export const common = {
+  save: "Salvar",
+  saving: "Salvando…",
+
+  "date.placeholder": "dd/mm/aaaa",
+  "date.openCalendar": "Abrir calendário",
+  "date.required": "Informe a data",
+  "date.invalid": "Data inválida: use dd/mm/aaaa",
+  "date.afterMax": "A data não pode passar de {{max}}",
+  "date.on": "{{label}} em {{date}}",
+  "date.undated": "{{label}} (sem data)",
+  "date.quarter": "{{quarter}}º tri. {{year}}",
+
+  "countdown.today": "Sai hoje",
+  "countdown.tomorrow": "Sai amanhã",
+  "countdown.days": "Faltam {{days}} dias",
+
+  "ago.today": "hoje",
+  "ago.yesterday": "ontem",
+  "ago.days": "há {{count}} dias",
+  "ago.weeks": "há {{count}} semanas",
+  "ago.months": "há {{count}} meses",
+  "ago.years_one": "há 1 ano",
+  "ago.years_other": "há {{count}} anos",
+
+  "dayCount.days_one": "1 dia",
+  "dayCount.days_other": "{{days}} dias",
+  "dayCount.months": "~{{count}} meses",
+  "dayCount.years": "~{{years}} anos",
+
+  "duration.min": "Mínimo de {{value}}",
+  "duration.max": "Máximo de {{value}}",
+  "duration.hours": "horas",
+  "duration.minutes": "min",
+  "duration.range": "{{description}} De {{min}} a {{max}}.",
+} as const;

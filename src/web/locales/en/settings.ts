@@ -1,0 +1,45 @@
+import type { Messages } from "@shared/i18n/types";
+import type { settings as ptBR } from "../pt-BR/settings";
+
+export const settings = {
+  title: "Settings",
+  subtitle: "Your account and Zerômetro preferences.",
+  navLabel: "Settings categories",
+  saved: "Settings saved",
+
+  "category.account": "Account",
+  "category.account.description": "Name, avatar, password and connected devices.",
+  "category.social": "Social",
+  "category.social.description": "Showing up in the group and what friends see of your profile.",
+  "category.appearance": "Appearance",
+  "category.appearance.description": "The language, the interface theme and the sounds.",
+  "category.game": "Game",
+  "category.game.description":
+    "Long session warning, how the library looks and how ratings are calculated.",
+  "category.sync": "Sync",
+  "category.sync.description":
+    "Your Steam and PlayStation accounts: hours, achievements, trophies and game imports.",
+  "category.admin": "Admin",
+  "category.admin.description":
+    "Invites, profiles, the streak minimum, the server's PlayStation and the official themes.",
+
+  "language.title": "🌐 Language",
+  "language.description": "The site's language on this and the other devices you sign in to.",
+  "language.auto": "Browser default ({{name}})",
+  "language.beta": "English is still being translated: some screens are in Portuguese for now.",
+
+  "library.title": "📚 Library",
+  "library.hideArchived": 'Hide archived games in "All"',
+  "library.hideArchivedHint":
+    '"Archived" is for what has sat untouched for years (not paused, not dropped), like the games from an old account. They stay in their own tab and show up when you search by name. Playing an archived game again brings it back to "Playing".',
+  "library.badges": "Show where each game comes from",
+  "library.badgesHint":
+    "A badge on the corner of the cover with the linked account (Steam, PSN) or, without one, the platform you play on (Switch, PC…).",
+
+  "streak.title": "🔥 Daily minimum for the streak",
+  "streak.description":
+    "Applies to every profile on the instance: a day only counts toward someone's streak if they play at least this much (adding up all games).",
+  "longSession.title": "⏱️ Long session warning",
+  "longSession.description":
+    'When you stop a timer that has been running longer than this, Zerômetro asks "did you really play all that?" and lets you fix the time you stopped.',
+} as const satisfies Messages<typeof ptBR>;

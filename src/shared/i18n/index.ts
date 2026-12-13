@@ -3,10 +3,14 @@ import { server as enServer } from "./locales/en/server";
 import { server as ptServer } from "./locales/pt-BR/server";
 
 // Idiomas do Zerômetro. O português é a fonte da verdade (e o padrão de quem não pede outro); o
-// inglês é tipado a partir dele. Por enquanto só a API usa (mensagens de erro); o site entra depois.
+// inglês é tipado a partir dele. Aqui ficam as mensagens da API; as do site, em `src/web/locales`.
 
-export type Locale = "pt-BR" | "en";
+export const locales = ["pt-BR", "en"] as const;
+export type Locale = (typeof locales)[number];
 export const DEFAULT_LOCALE: Locale = "pt-BR";
+
+/** O nome de cada idioma nele mesmo (o seletor dos ajustes). */
+export const localeNames: Record<Locale, string> = { "pt-BR": "Português (Brasil)", en: "English" };
 
 export type ServerMessageKey = keyof typeof ptServer;
 type Param = string | number | Message;
@@ -35,7 +39,6 @@ void i18n.init({
   // O texto vai em JSON, não em HTML.
   interpolation: { escapeValue: false },
   initAsync: false,
-  showSupportNotice: false,
 });
 
 /** O texto da mensagem no idioma pedido. */
@@ -44,7 +47,9 @@ export function translate(locale: Locale, message: Message): string {
   for (const [name, value] of Object.entries(message.params ?? {})) {
     params[name] = typeof value === "object" ? translate(locale, value) : value;
   }
-  return i18n.getFixedT(locale)(message.key, params);
+  // A chave vem de uma mensagem montada em outro lugar: os parâmetros não dá para conferir aqui.
+  const t = i18n.getFixedT(locale, "server") as (key: string, values: object) => string;
+  return t(message.key, params);
 }
 
 /**

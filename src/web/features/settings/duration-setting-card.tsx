@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { DurationInput } from "@/components/duration-input";
 import { FieldErrors } from "@/components/field-errors";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ export function DurationSettingCard({
   title,
   description,
 }: DurationSettingCardProps) {
+  const { t } = useTranslation();
   const { form, setTotal } = useDurationSettingForm(value, bounds, onSave);
 
   return (
@@ -39,7 +41,11 @@ export function DurationSettingCard({
         <div className="space-y-1">
           <Label>{title}</Label>
           <p className="text-sm text-muted-foreground">
-            {description} De {formatMinutes(bounds.min)} a {formatMinutes(bounds.max)}.
+            {t("duration.range", {
+              description,
+              min: formatMinutes(bounds.min),
+              max: formatMinutes(bounds.max),
+            })}
           </p>
         </div>
 
@@ -47,7 +53,7 @@ export function DurationSettingCard({
           <form.Field name="hours">
             {(f) => (
               <DurationInput
-                label="horas"
+                label={t("duration.hours")}
                 max={Math.floor(bounds.max / 60)}
                 value={f.state.value}
                 onChange={f.handleChange}
@@ -58,7 +64,7 @@ export function DurationSettingCard({
           <form.Field name="minutes">
             {(f) => (
               <DurationInput
-                label="min"
+                label={t("duration.minutes")}
                 max={59}
                 value={f.state.value}
                 onChange={f.handleChange}
@@ -92,7 +98,7 @@ export function DurationSettingCard({
         <form.Subscribe selector={(s) => s.isSubmitting}>
           {(isSubmitting) => (
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Salvando…" : "Salvar"}
+              {isSubmitting ? t("saving") : t("save")}
             </Button>
           )}
         </form.Subscribe>

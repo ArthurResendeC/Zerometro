@@ -2,10 +2,13 @@ import { hc, type ClientResponse } from "hono/client";
 import type { SuccessStatusCode } from "hono/utils/http-status";
 import type { ApiErrorBody } from "@server/errors";
 import type { AppType } from "@server/app";
+import { currentLocale } from "./i18n";
 
-// Cliente RPC tipado de ponta a ponta: api.health.$get(), api.library.$get(), etc. O site ainda é
-// só em português: pede as mensagens da API nele, mesmo com o navegador em outro idioma.
-export const { api } = hc<AppType>("/", { headers: { "Accept-Language": "pt-BR" } });
+// Cliente RPC tipado de ponta a ponta: api.health.$get(), api.library.$get(), etc. As mensagens da
+// API vêm no idioma do site (o dos ajustes), que pode não ser o do navegador.
+export const { api } = hc<AppType>("/", {
+  headers: () => ({ "Accept-Language": currentLocale() }),
+});
 
 export class ApiError extends Error {
   constructor(

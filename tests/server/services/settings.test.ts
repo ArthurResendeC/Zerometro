@@ -21,6 +21,7 @@ describe("settings", () => {
       showFriendThemes: true,
       libraryHideArchived: true,
       libraryPlatformBadges: false,
+      locale: null,
     });
   });
 

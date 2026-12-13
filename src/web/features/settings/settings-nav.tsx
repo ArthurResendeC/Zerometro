@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import {
   DEFAULT_SETTINGS_CATEGORY,
@@ -14,11 +15,12 @@ interface SettingsNavProps {
 
 /** O menu das categorias: em grade no celular, em lista ao lado do conteúdo no PC. */
 export function SettingsNav({ categories, current, className }: SettingsNavProps) {
+  const { t } = useTranslation("settings");
   return (
-    <nav aria-label="Categorias dos ajustes" className={className}>
+    <nav aria-label={t("navLabel")} className={className}>
       <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
         {categories.map((category) => {
-          const { label, Icon } = settingsCategoryInfo[category];
+          const { Icon } = settingsCategoryInfo[category];
           return (
             <li key={category}>
               <Link
@@ -37,7 +39,7 @@ export function SettingsNav({ categories, current, className }: SettingsNavProps
                 )}
               >
                 <Icon />
-                {label}
+                {t(`category.${category}`)}
               </Link>
             </li>
           );

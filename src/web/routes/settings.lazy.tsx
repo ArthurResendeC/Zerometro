@@ -1,4 +1,5 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { SettingsCategoryContent } from "@/features/settings/settings-category-content";
 import { SettingsNav } from "@/features/settings/settings-nav";
 import { useSettingsCategories } from "@/features/settings/use-settings-categories";
@@ -7,14 +8,15 @@ import { CoinBalance } from "@/features/wallet/coin-balance";
 export const Route = createLazyFileRoute("/settings")({ component: SettingsPage });
 
 function SettingsPage() {
+  const { t } = useTranslation("settings");
   const { section } = Route.useSearch();
   const { categories, current } = useSettingsCategories(section);
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="display-lg">Ajustes</h1>
-        <p className="mt-2 text-muted-foreground">A sua conta e as preferências do Zerômetro.</p>
+        <h1 className="display-lg">{t("title")}</h1>
+        <p className="mt-2 text-muted-foreground">{t("subtitle")}</p>
       </div>
       {/* No celular o saldo não cabe no menu: a carteira fica aqui (o avatar do menu traz para cá). */}
       <CoinBalance className="-my-2 w-fit sm:hidden" />

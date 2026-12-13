@@ -1,0 +1,39 @@
+import type { Messages } from "@shared/i18n/types";
+import type { common as ptBR } from "../pt-BR/common";
+
+export const common = {
+  save: "Save",
+  saving: "Saving…",
+
+  "date.placeholder": "mm/dd/yyyy",
+  "date.openCalendar": "Open calendar",
+  "date.required": "Enter the date",
+  "date.invalid": "Invalid date: use mm/dd/yyyy",
+  "date.afterMax": "The date can't be after {{max}}",
+  "date.on": "{{label}} on {{date}}",
+  "date.undated": "{{label}} (no date)",
+  "date.quarter": "Q{{quarter}} {{year}}",
+
+  "countdown.today": "Out today",
+  "countdown.tomorrow": "Out tomorrow",
+  "countdown.days": "{{days}} days to go",
+
+  "ago.today": "today",
+  "ago.yesterday": "yesterday",
+  "ago.days": "{{count}} days ago",
+  "ago.weeks": "{{count}} weeks ago",
+  "ago.months": "{{count}} months ago",
+  "ago.years_one": "1 year ago",
+  "ago.years_other": "{{count}} years ago",
+
+  "dayCount.days_one": "1 day",
+  "dayCount.days_other": "{{days}} days",
+  "dayCount.months": "~{{count}} months",
+  "dayCount.years": "~{{years}} years",
+
+  "duration.min": "At least {{value}}",
+  "duration.max": "At most {{value}}",
+  "duration.hours": "hours",
+  "duration.minutes": "min",
+  "duration.range": "{{description}} From {{min}} to {{max}}.",
+} as const satisfies Messages<typeof ptBR>;
