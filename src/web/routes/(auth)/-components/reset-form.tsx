@@ -2,6 +2,7 @@ import { localizeMessage } from "@shared/i18n";
 import { currentLocale } from "@/lib/i18n";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { acceptResetSchema, type InvitePreview } from "@shared/auth";
 import { Button } from "@/components/ui/button";
 import { api, unwrap } from "@/lib/api";
@@ -16,6 +17,7 @@ export function ResetForm({
   code: string;
   preview: Extract<InvitePreview, { kind: "reset" }>;
 }) {
+  const { t } = useTranslation("auth");
   const enter = useEnter();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -31,13 +33,13 @@ export function ResetForm({
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (password !== confirm) {
-      setProblem("As duas senhas não são iguais");
+      setProblem(t("signup.passwordsDiffer"));
       return;
     }
     const parsed = acceptResetSchema.safeParse({ password });
     if (!parsed.success) {
       setProblem(
-        localizeMessage(currentLocale(), parsed.error.issues[0]?.message ?? "Senha inválida"),
+        localizeMessage(currentLocale(), parsed.error.issues[0]?.message ?? t("reset.invalid")),
       );
       return;
     }
@@ -49,11 +51,9 @@ export function ResetForm({
     <form onSubmit={submit} className="flex flex-col gap-5">
       <div className="space-y-1 text-center">
         <p className="text-lg">
-          Senha nova para <strong>{preview.name}</strong> (@{preview.handle})
+          {t("reset.newFor")} <strong>{preview.name}</strong> (@{preview.handle})
         </p>
-        <p className="text-sm text-muted-foreground">
-          Os aparelhos e conectores que estavam conectados vão pedir para entrar de novo.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("reset.devices")}</p>
       </div>
       <PasswordFields
         password={password}
@@ -68,7 +68,7 @@ export function ResetForm({
         </p>
       )}
       <Button type="submit" size="lg" disabled={accept.isPending}>
-        {accept.isPending ? "Salvando…" : "Salvar senha e entrar"}
+        {accept.isPending ? t("reset.saving") : t("reset.submit")}
       </Button>
     </form>
   );

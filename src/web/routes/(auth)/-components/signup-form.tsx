@@ -2,6 +2,7 @@ import { localizeMessage } from "@shared/i18n";
 import { currentLocale } from "@/lib/i18n";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   type AcceptSignupInput,
   acceptSignupSchema,
@@ -25,6 +26,7 @@ export function SignupForm({
   code: string;
   preview: Extract<InvitePreview, { kind: "signup" }>;
 }) {
+  const { t } = useTranslation("auth");
   const enter = useEnter();
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
@@ -43,7 +45,7 @@ export function SignupForm({
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (password !== confirm) {
-      setProblem("As duas senhas não são iguais");
+      setProblem(t("signup.passwordsDiffer"));
       return;
     }
     const parsed = acceptSignupSchema.safeParse({
@@ -54,7 +56,10 @@ export function SignupForm({
     });
     if (!parsed.success) {
       setProblem(
-        localizeMessage(currentLocale(), parsed.error.issues[0]?.message ?? "Confira os campos"),
+        localizeMessage(
+          currentLocale(),
+          parsed.error.issues[0]?.message ?? t("signup.checkFields"),
+        ),
       );
       return;
     }
@@ -66,16 +71,14 @@ export function SignupForm({
     <form onSubmit={submit} className="flex flex-col gap-5">
       <div className="space-y-1 text-center">
         <p className="text-lg">
-          <strong>{preview.invitedBy}</strong> te convidou!
+          <strong>{preview.invitedBy}</strong> {t("signup.invited")}
         </p>
-        <p className="text-sm text-muted-foreground">
-          Crie o seu perfil para registrar o que você joga e comparar com o grupo.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("signup.help")}</p>
       </div>
       <div className="flex items-center gap-3">
         <ProfileAvatar avatar={avatar} className="size-16" />
         <div className="min-w-0 flex-1 space-y-2">
-          <Label htmlFor="name">Nome</Label>
+          <Label htmlFor="name">{t("signup.name")}</Label>
           <Input
             id="name"
             autoComplete="nickname"
@@ -85,11 +88,11 @@ export function SignupForm({
         </div>
       </div>
       <div className="space-y-2">
-        <Label>Avatar</Label>
+        <Label>{t("signup.avatar")}</Label>
         <AvatarPicker value={avatar} onChange={setAvatar} />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="handle">@apelido</Label>
+        <Label htmlFor="handle">{t("login.handle")}</Label>
         <Input
           id="handle"
           autoComplete="username"
@@ -100,8 +103,7 @@ export function SignupForm({
           aria-describedby="handle-help"
         />
         <p id="handle-help" className="text-xs text-muted-foreground">
-          É com ele que você entra e que os amigos te acham. De 3 a 20 letras sem acento, números ou
-          _.
+          {t("signup.handleHelp")}
         </p>
       </div>
       <PasswordFields
@@ -117,7 +119,7 @@ export function SignupForm({
         </p>
       )}
       <Button type="submit" size="lg" disabled={accept.isPending}>
-        {accept.isPending ? "Criando…" : "Criar perfil"}
+        {accept.isPending ? t("signup.creating") : t("signup.submit")}
       </Button>
     </form>
   );
