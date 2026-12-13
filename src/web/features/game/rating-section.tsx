@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { DEFAULT_TIME_ZONE, todayIn } from "@shared/dates";
-import { completionTypeLabels } from "@shared/domain";
 import type { LibraryItem } from "@shared/library";
 import { criteriaById, type CriterionId, presetDefs } from "@shared/rating-criteria";
 import { formatScore, type RatingItem, ratingModeLabels } from "@shared/ratings";
@@ -33,23 +33,25 @@ import { gameRatingsQuery, useDeleteRating } from "@/features/rating/queries";
 const dateOf = (iso: string) => formatDate(todayIn(DEFAULT_TIME_ZONE, new Date(iso)));
 
 export function RatingSection({ item }: { item: LibraryItem }) {
+  const { t } = useTranslation("game");
   const ratings = useQuery(gameRatingsQuery(item.gameId));
   const completions = useQuery(completionsQuery(item.gameId)).data ?? [];
   const hasDraft = useRatingDrafts((s) => s.drafts[item.gameId] !== undefined);
   const [latest] = ratings.data ?? [];
   const completionLabel = (id: number | null) => {
     const found = id === null ? undefined : completions.find((c) => c.id === id);
-    return found ? formatCompletion(completionTypeLabels[found.type], found.completedOn) : null;
+    return found ? formatCompletion(t(`done.${found.type}`), found.completedOn) : null;
   };
 
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="display-md">Avaliação</h2>
+        <h2 className="display-md">{t("review.title")}</h2>
         <div className="flex flex-wrap justify-end">
           <Button asChild size="sm" variant={latest ? "outline" : "default"}>
             <Link to="/game/$igdbId/rate" params={{ igdbId: item.igdbId }}>
-              <StarIcon /> {hasDraft ? "Continuar avaliação" : latest ? "Reavaliar" : "Avaliar"}
+              <StarIcon />{" "}
+              {hasDraft ? t("review.continue") : latest ? t("review.reevaluate") : t("review.rate")}
             </Link>
           </Button>
           {!latest && !hasDraft && (
@@ -59,7 +61,7 @@ export function RatingSection({ item }: { item: LibraryItem }) {
                 params={{ igdbId: item.igdbId }}
                 search={{ quick: true }}
               >
-                Só dar uma nota
+                {t("review.quick")}
               </Link>
             </Button>
           )}
@@ -70,9 +72,9 @@ export function RatingSection({ item }: { item: LibraryItem }) {
         <Skeleton className="h-32 w-full" />
       ) : !latest ? (
         <p className="text-sm text-muted-foreground">
-          Ainda sem nota. A avaliação guiada leva uns 2 minutos, um critério por vez.{" "}
+          {t("review.empty")}{" "}
           <Link to="/how-we-rate" className="text-info underline">
-            Como avaliamos
+            {t("review.howWeRate")}
           </Link>
         </p>
       ) : (
@@ -89,23 +91,24 @@ function CurrentRating({
   rating: RatingItem;
   playthrough: string | null;
 }) {
+  const { t } = useTranslation("game");
   const notes = Object.entries(rating.criterionNotes ?? {}) as [CriterionId, string][];
   return (
     <Card className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs text-muted-foreground">Nota final</p>
+          <p className="text-xs text-muted-foreground">{t("review.final")}</p>
           <p className="display-xl tabular-nums">{formatScore(rating.final)}</p>
         </div>
         <dl className="flex gap-4 text-sm">
           <div>
-            <dt className="text-xs text-muted-foreground">Calculada</dt>
+            <dt className="text-xs text-muted-foreground">{t("review.weighted")}</dt>
             <dd className="tabular-nums">
               {rating.weighted === null ? "—" : formatScore(rating.weighted)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">Coração</dt>
+            <dt className="text-xs text-muted-foreground">{t("review.heart")}</dt>
             <dd className="tabular-nums">{formatScore(rating.enjoyment)}</dd>
           </div>
         </dl>
@@ -116,10 +119,7 @@ function CurrentRating({
         {playthrough && ` · ${playthrough}`}
       </p>
 
-      <RatingRadar
-        scores={rating.scores}
-        caption="Notas por critério da avaliação atual, de 1 a 7"
-      />
+      <RatingRadar scores={rating.scores} caption={t("review.radarCaption")} />
 
       {rating.review && <p className="whitespace-pre-line">{rating.review}</p>}
       {notes.length > 0 && (
@@ -140,25 +140,30 @@ function CurrentRating({
 }
 
 function DeleteRatingButton({ rating }: { rating: RatingItem }) {
+  const { t } = useTranslation("game");
   const remove = useDeleteRating();
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button size="sm" variant="ghost" aria-label="Apagar avaliação">
+        <Button size="sm" variant="ghost" aria-label={t("review.delete")}>
           <TrashIcon />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Apagar esta avaliação?</AlertDialogTitle>
+          <AlertDialogTitle>{t("review.deleteTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
-            Nota {formatScore(rating.final)}, de {dateOf(rating.createdAt)}. A nota do jogo passa a
-            ser a da avaliação anterior (se houver).
+            {t("review.deleteBody", {
+              score: formatScore(rating.final),
+              date: dateOf(rating.createdAt),
+            })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={() => remove.mutate(rating.id)}>Apagar</AlertDialogAction>
+          <AlertDialogCancel>{t("meu.cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={() => remove.mutate(rating.id)}>
+            {t("review.deleteButton")}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

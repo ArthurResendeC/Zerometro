@@ -1,9 +1,9 @@
 import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   defaultProgressGoal,
   MAX_GOAL_MINUTES,
   type ProgressGoal,
-  progressGoalLabels,
   progressGoals,
 } from "@shared/completions";
 import type { LibraryItem } from "@shared/library";
@@ -13,11 +13,6 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { useUpdateLibraryEntry } from "@/features/library/queries";
 
 type Choice = ProgressGoal | "default";
-
-const choiceLabels: Record<ProgressGoal, string> = {
-  ...progressGoalLabels,
-  hours: "Em horas",
-};
 
 /** "40" → 2400; "12,5" → 750. null se não for um alvo válido (1h a 9999h). */
 function parseHours(text: string): number | null {
@@ -32,6 +27,8 @@ function parseHours(text: string): number | null {
  * nenhum. Salva ao escolher (as horas, ao confirmar). Remonte com `key={item.updatedAt}`.
  */
 export function ProgressGoalControl({ item }: { item: LibraryItem }) {
+  const { t } = useTranslation("game");
+  const { t: tc } = useTranslation("common");
   const update = useUpdateLibraryEntry(item.gameId);
   const id = useId();
   const [choice, setChoice] = useState<Choice>(
@@ -62,7 +59,7 @@ export function ProgressGoalControl({ item }: { item: LibraryItem }) {
     <form className="space-y-2" onSubmit={saveHours}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <label htmlFor={id} className="display-xs text-muted-foreground">
-          Meta da barra
+          {t("goal.bar")}
         </label>
         <NativeSelect
           id={id}
@@ -71,10 +68,12 @@ export function ProgressGoalControl({ item }: { item: LibraryItem }) {
           disabled={update.isPending}
           onChange={(e) => choose(e.target.value as Choice)}
         >
-          <option value="default">Padrão ({progressGoalLabels[defaultGoal]})</option>
+          <option value="default">
+            {t("goal.default", { goal: t(`goalName.${defaultGoal}`) })}
+          </option>
           {progressGoals.map((goal) => (
             <option key={goal} value={goal}>
-              {choiceLabels[goal]}
+              {goal === "hours" ? t("goal.byHours") : t(`goalName.${goal}`)}
             </option>
           ))}
         </NativeSelect>
@@ -85,7 +84,7 @@ export function ProgressGoalControl({ item }: { item: LibraryItem }) {
                 className="w-24"
                 inputMode="decimal"
                 autoComplete="off"
-                aria-label="Horas da meta"
+                aria-label={t("goal.hoursAria")}
                 aria-invalid={hours.trim() !== "" && minutes === null}
                 placeholder="500"
                 value={hours}
@@ -98,21 +97,14 @@ export function ProgressGoalControl({ item }: { item: LibraryItem }) {
               size="sm"
               disabled={minutes === null || minutes === savedMinutes || update.isPending}
             >
-              Salvar
+              {tc("save")}
             </Button>
           </>
         )}
       </div>
-      {noTime && (
-        <p className="text-xs text-muted-foreground">
-          O IGDB não tem tempo para essa meta: escolha uma meta em horas para ver a barra.
-        </p>
-      )}
+      {noTime && <p className="text-xs text-muted-foreground">{t("goal.noTime")}</p>}
       {noAchievements && (
-        <p className="text-xs text-muted-foreground">
-          O jogo não segue nenhuma lista de conquistas: vincule uma na aba Conquistas para ver a
-          barra.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("goal.noAchievements")}</p>
       )}
     </form>
   );
