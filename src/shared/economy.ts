@@ -35,11 +35,11 @@ export function playtimeCoins(minutes: number): number {
 
 /** Faixas de raridade (% global de quem desbloqueou), da mais rara para a mais comum. */
 export const achievementTiers = [
-  { maxRarity: 5, coins: 50, label: "Ultra rara (até 5%)" },
-  { maxRarity: 10, coins: 30, label: "Muito rara (até 10%)" },
-  { maxRarity: 25, coins: 15, label: "Rara (até 25%)" },
-  { maxRarity: 50, coins: 10, label: "Incomum (até 50%)" },
-  { maxRarity: 100, coins: 5, label: "Comum" },
+  { maxRarity: 5, coins: 50 },
+  { maxRarity: 10, coins: 30 },
+  { maxRarity: 25, coins: 15 },
+  { maxRarity: 50, coins: 10 },
+  { maxRarity: 100, coins: 5 },
 ] as const;
 
 /** Moedas de uma conquista pela raridade; sem raridade conhecida, vale como comum. */
