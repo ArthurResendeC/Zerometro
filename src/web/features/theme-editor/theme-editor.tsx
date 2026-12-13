@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import {
   MAX_ACTIVE_THEMES,
   THEME_CREATE_FEE,
@@ -31,13 +33,27 @@ import { ColorInput } from "./color-input";
 import { ConfirmButton } from "./confirm-button";
 import { SoundsEditor } from "./sounds-editor";
 import { useCreateTheme, useDeleteDraft, useSaveTheme, useThemeAction } from "./queries";
-import { themeStatusLabels } from "./status";
 
 // Editor de temas, o mesmo para três casos: um tema novo (a partir das cores de um oficial), um
 // derivado (do criador, ou de qualquer perfil para o admin) e um oficial (só o admin). As cores
 // mudam a tela inteira ao vivo (uma prévia com o CSS do rascunho) até sair do editor.
 
-const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+/** Os meses da temporada, de janeiro a dezembro (chaves fixas, para o tipo de `t`). */
+const MONTH_KEYS = [
+  "te.m.jan",
+  "te.m.feb",
+  "te.m.mar",
+  "te.m.apr",
+  "te.m.may",
+  "te.m.jun",
+  "te.m.jul",
+  "te.m.aug",
+  "te.m.sep",
+  "te.m.oct",
+  "te.m.nov",
+  "te.m.dec",
+] as const;
+type ThemeT = TFunction<"library">;
 /** Id do tema novo na prévia (ainda não existe no servidor). */
 const DRAFT_ID = "rascunho";
 
@@ -73,6 +89,7 @@ export function ThemeEditor(props: ThemeEditorProps) {
 }
 
 function ThemeEditorForm({ editor, mode, admin, house = false }: ThemeEditorProps) {
+  const { t } = useTranslation("library");
   const { theme } = editor;
   const isNew = mode === "new";
   const official = !isNew && theme.kind === "official";
@@ -98,7 +115,7 @@ function ThemeEditorForm({ editor, mode, admin, house = false }: ThemeEditorProp
   const [live, setLive] = useState(true);
   const [sounds, setSounds] = useState<SoundPack | null>(editor.sounds);
   const { data: catalog } = useQuery(themesQuery());
-  const baseName = catalog?.find((t) => t.id === theme.baseId)?.name ?? theme.baseId;
+  const baseName = catalog?.find((c) => c.id === theme.baseId)?.name ?? theme.baseId;
 
   // Prévia ao vivo: o app inteiro com as cores do rascunho, até sair do editor.
   const { startPreview, endPreview } = useTheme();
@@ -137,8 +154,8 @@ function ThemeEditorForm({ editor, mode, admin, house = false }: ThemeEditorProp
   );
 
   const priceNumber = price.trim() === "" ? null : Number(price);
-  const priceProblem = priceError(priceNumber, userTheme);
-  const nameProblem = name.trim().length < 2 ? "Dê um nome ao tema" : null;
+  const priceProblem = priceError(priceNumber, userTheme, t);
+  const nameProblem = name.trim().length < 2 ? t("te.nameMissing") : null;
   const dirty =
     isNew ||
     name !== theme.name ||
@@ -162,39 +179,43 @@ function ThemeEditorForm({ editor, mode, admin, house = false }: ThemeEditorProp
     <div className="flex flex-col gap-6">
       <Card className="gap-4">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <Label className="mr-auto">Nome e loja</Label>
+          <Label className="mr-auto">{t("te.nameShop")}</Label>
           {!isNew && (
             <span className="text-sm text-muted-foreground">
-              {official ? "Tema oficial" : themeStatusLabels[editor.status]}
+              {official ? t("te.official") : t(`te.status.${editor.status}`)}
             </span>
           )}
         </div>
-        <Field label="Nome" hint={`Até ${THEME_NAME_MAX} letras, único no grupo.`}>
+        <Field label={t("te.name")} hint={t("te.nameHint", { max: THEME_NAME_MAX })}>
           <Input
             value={name}
             maxLength={THEME_NAME_MAX}
             disabled={!editable}
             aria-invalid={nameProblem !== null && name !== ""}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ex.: Caderno de Outono"
+            placeholder={t("te.namePlaceholder")}
           />
         </Field>
-        <Field label="Descrição" hint={`${description.length}/${THEME_DESCRIPTION_MAX}`}>
+        <Field label={t("te.description")} hint={`${description.length}/${THEME_DESCRIPTION_MAX}`}>
           <Textarea
             value={description}
             maxLength={THEME_DESCRIPTION_MAX}
             disabled={!editable}
             rows={2}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Uma frase sobre o clima do tema"
+            placeholder={t("te.descriptionPlaceholder")}
           />
         </Field>
         <Field
-          label="Preço"
+          label={t("te.price")}
           hint={
             userTheme
-              ? `De ${THEME_PRICE.min} a ${THEME_PRICE.max} moedas. Cada venda rende ${Math.round(THEME_CREATOR_SHARE * 100)}% para você.`
-              : "Em branco: não está à venda."
+              ? t("te.priceUser", {
+                  min: THEME_PRICE.min,
+                  max: THEME_PRICE.max,
+                  share: Math.round(THEME_CREATOR_SHARE * 100),
+                })
+              : t("te.priceOff")
           }
         >
           <div className="flex items-center gap-2">
@@ -213,27 +234,27 @@ function ThemeEditorForm({ editor, mode, admin, house = false }: ThemeEditorProp
           </div>
           {priceProblem && <p className="text-sm text-destructive">{priceProblem}</p>}
         </Field>
-        {official && <SeasonField value={season} onChange={setSeason} disabled={!editable} />}
+        {official && <SeasonField value={season} onChange={setSeason} disabled={!editable} t={t} />}
       </Card>
 
       <Card className="gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <Label className="mr-auto">Cores</Label>
+          <Label className="mr-auto">{t("te.colors")}</Label>
           <div className="flex items-center gap-2 text-sm">
             <Switch id="theme-live-preview" checked={live} onCheckedChange={setLive} />
-            <label htmlFor="theme-live-preview">Ver no app enquanto edito</label>
+            <label htmlFor="theme-live-preview">{t("te.livePreview")}</label>
           </div>
         </div>
         <p className="text-sm text-muted-foreground">
-          A forma, as fontes e os efeitos são os de {baseName}; aqui mudam as cores.
-          {editable && " As mudanças valem na tela na hora; para guardar, salve."}
+          {t("te.baseNote", { base: baseName })}
+          {editable && t("te.liveNote")}
         </p>
         {editable && (
           <SegmentedToggle
-            legend="Modo de edição"
+            legend={t("te.editMode")}
             options={[
-              { value: "seeds", label: "Fácil: 5 cores" },
-              { value: "advanced", label: "Todas as cores" },
+              { value: "seeds", label: t("te.easy") },
+              { value: "advanced", label: t("te.allColors") },
             ]}
             value={tab}
             onChange={setTab}
@@ -242,10 +263,7 @@ function ThemeEditorForm({ editor, mode, admin, house = false }: ThemeEditorProp
         )}
         {tab === "seeds" && editable ? (
           <div className="grid gap-3">
-            <p className="text-sm text-muted-foreground">
-              O resto das cores acompanha estas, mantendo as relações da base. Mexer aqui refaz as
-              cores avulsas que você mudou em "Todas as cores".
-            </p>
+            <p className="text-sm text-muted-foreground">{t("te.seedsNote")}</p>
             {seedNames.map((seed) => (
               <ColorInput
                 key={seed}
@@ -262,20 +280,19 @@ function ThemeEditorForm({ editor, mode, admin, house = false }: ThemeEditorProp
             base={base}
             editable={editable}
             onChange={setColor}
+            t={t}
           />
         )}
         {problems.length > 0 && (
           <div className="space-y-1 text-sm" role="alert">
-            <p className="text-destructive">
-              Texto difícil de ler (mínimo {MIN_TEXT_CONTRAST}:1). Ajuste antes de salvar:
-            </p>
+            <p className="text-destructive">{t("te.contrast", { min: MIN_TEXT_CONTRAST })}</p>
             <ul className="list-inside list-disc text-muted-foreground">
               {problems.slice(0, 6).map((p) => (
                 <li key={p.pair}>
-                  {pairLabel(p.pair)}: {p.ratio}:1
+                  {t("te.contrastItem", { pair: pairLabel(p.pair, t), ratio: p.ratio })}
                 </li>
               ))}
-              {problems.length > 6 && <li>e mais {problems.length - 6}</li>}
+              {problems.length > 6 && <li>{t("te.contrastMore", { n: problems.length - 6 })}</li>}
             </ul>
           </div>
         )}
@@ -283,7 +300,7 @@ function ThemeEditorForm({ editor, mode, admin, house = false }: ThemeEditorProp
 
       {!official && (
         <Card className="gap-4">
-          <Label>Sons</Label>
+          <Label>{t("te.sounds")}</Label>
           <SoundsEditor
             sounds={sounds}
             basePack={theme.soundPack}
@@ -324,22 +341,22 @@ function changedSeeds(
   );
 }
 
-function priceError(price: number | null, userTheme: boolean): string | null {
+function priceError(price: number | null, userTheme: boolean, t: ThemeT): string | null {
   if (price === null) return null;
-  if (!Number.isInteger(price) || price < 0) return "Use um número inteiro de moedas";
+  if (!Number.isInteger(price) || price < 0) return t("te.priceInt");
   if (userTheme && (price < THEME_PRICE.min || price > THEME_PRICE.max)) {
-    return `O preço vai de ${THEME_PRICE.min} a ${THEME_PRICE.max} moedas`;
+    return t("te.priceRange", { min: THEME_PRICE.min, max: THEME_PRICE.max });
   }
-  if (price > OFFICIAL_PRICE_MAX) return `Até ${formatCount(OFFICIAL_PRICE_MAX)} moedas`;
+  if (price > OFFICIAL_PRICE_MAX) return t("te.priceMax", { max: formatCount(OFFICIAL_PRICE_MAX) });
   return null;
 }
 
 /** "texto apagado / fundo" a partir de "muted-foreground / background". */
-function pairLabel(pair: string): string {
+function pairLabel(pair: string, t: ThemeT): string {
   return pair
     .split(" / ")
     .map((token) => colorTokenInfo[`--${token}`]?.label.toLowerCase() ?? token)
-    .join(" sobre ");
+    .join(` ${t("te.on")} `);
 }
 
 function Field({
@@ -366,10 +383,12 @@ function SeasonField({
   value,
   onChange,
   disabled,
+  t,
 }: {
   value: number[] | null;
   onChange: (months: number[] | null) => void;
   disabled: boolean;
+  t: ThemeT;
 }) {
   const toggle = (month: number) => {
     const current = value ?? [];
@@ -379,11 +398,11 @@ function SeasonField({
     onChange(next.length === 0 ? null : next);
   };
   return (
-    <Field label="Temporada" hint="Meses em que fica à venda; nenhum marcado = o ano todo.">
+    <Field label={t("te.season")} hint={t("te.seasonHint")}>
       <div className="flex flex-wrap gap-1">
-        {MONTHS.map((label, i) => (
+        {MONTH_KEYS.map((key, i) => (
           <Button
-            key={label}
+            key={key}
             type="button"
             size="sm"
             variant={value?.includes(i + 1) ? "default" : "outline"}
@@ -391,7 +410,7 @@ function SeasonField({
             disabled={disabled}
             onClick={() => toggle(i + 1)}
           >
-            {label}
+            {t(key)}
           </Button>
         ))}
       </div>
@@ -405,12 +424,14 @@ function AdvancedColors({
   base,
   editable,
   onChange,
+  t,
 }: {
   editor: ThemeEditorData;
   colors: Record<string, string>;
   base: Record<string, string>;
   editable: boolean;
   onChange: (token: string, value: string) => void;
+  t: ThemeT;
 }) {
   return (
     <div className="flex flex-col gap-5">
@@ -441,12 +462,12 @@ function AdvancedColors({
                           className="underline"
                           onClick={() => onChange(field.token, original)}
                         >
-                          voltar a {original}
+                          {t("te.revert", { value: original })}
                         </button>
                       )}
                       {field.defaultChanged && (
                         <span className="ml-2 text-destructive">
-                          o padrão do repo mudou para {field.defaultValue}
+                          {t("te.repoChanged", { value: field.defaultValue })}
                         </span>
                       )}
                     </>
@@ -489,6 +510,8 @@ function Actions({
   blocked: boolean;
   payload: Payload;
 }) {
+  const { t } = useTranslation("library");
+  const { t: tc } = useTranslation("common");
   const { theme, status } = editor;
   const navigate = useNavigate();
   const { data: shop } = useQuery(shopQuery());
@@ -524,27 +547,34 @@ function Actions({
       <Card className="gap-3">
         <p className="text-sm text-muted-foreground">
           {house
-            ? "Tema da casa: sem taxa e sem criador; as vendas não repassam moedas."
-            : `Criar custa ${THEME_CREATE_FEE} moedas (você tem ${formatCount(balance)}). O tema nasce em rascunho: já dá para usar, e você ainda pode mudar até pôr à venda. Cada perfil tem até ${MAX_ACTIVE_THEMES} temas em rascunho ou à venda.`}
+            ? t("te.houseNote")
+            : t("te.createNote", {
+                fee: THEME_CREATE_FEE,
+                balance: formatCount(balance),
+                max: MAX_ACTIVE_THEMES,
+              })}
         </p>
         <div className="flex flex-wrap gap-2">
           {missing > 0 ? (
             <Button variant="secondary" disabled>
-              Faltam {formatCount(missing)} <CoinIcon />
+              {t("te.missing", { n: formatCount(missing) })} <CoinIcon />
             </Button>
           ) : house ? (
             <Button disabled={busy || blocked} onClick={submit}>
-              Criar tema da casa
+              {t("te.createHouse")}
             </Button>
           ) : (
             <ConfirmButton
               disabled={busy || blocked}
-              title={`Criar ${payload.name || "o tema"}?`}
-              description={`Custa ${THEME_CREATE_FEE} moedas, que não voltam. Você fica com ${formatCount(balance - THEME_CREATE_FEE)}.`}
-              confirm="Criar"
+              title={t("te.createTitle", { name: payload.name || t("te.theTheme") })}
+              description={t("te.createDesc", {
+                fee: THEME_CREATE_FEE,
+                left: formatCount(balance - THEME_CREATE_FEE),
+              })}
+              confirm={t("te.create")}
               onConfirm={submit}
             >
-              Criar tema · {THEME_CREATE_FEE} <CoinIcon />
+              {t("te.createBtn", { fee: THEME_CREATE_FEE })} <CoinIcon />
             </ConfirmButton>
           )}
         </div>
@@ -581,7 +611,7 @@ function Actions({
         )
       }
     >
-      {save.isPending ? "Salvando…" : "Salvar"}
+      {save.isPending ? tc("saving") : tc("save")}
     </Button>
   );
 
@@ -592,21 +622,17 @@ function Actions({
   return (
     <Card className="gap-3">
       {!official && status === "published" && !admin && (
-        <p className="text-sm text-muted-foreground">
-          À venda: o tema não muda mais. Para mudar, crie uma variante (um tema novo, vendido à
-          parte; quem comprou este fica com ele).
-        </p>
+        <p className="text-sm text-muted-foreground">{t("te.noteSale")}</p>
       )}
       {!official && status !== "draft" && admin && (
         <p className="text-sm text-muted-foreground">
-          Mudar um tema {status === "published" ? "à venda" : "publicado"} vale para todo mundo que
-          já tem.
+          {t("te.noteChange", {
+            status: status === "published" ? t("te.statusSale") : t("te.statusPublished"),
+          })}
         </p>
       )}
       {status === "hidden" && !admin && (
-        <p className="text-sm text-muted-foreground">
-          O admin tirou este tema da loja. Quem comprou continua com ele.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("te.noteHidden")}</p>
       )}
       <div className="flex flex-wrap gap-2">
         {saveButton}
@@ -614,42 +640,41 @@ function Actions({
           <ConfirmButton
             variant="outline"
             disabled={busy}
-            title="Voltar ao padrão do repo?"
-            description="Desfaz todas as edições deste tema (nome, preço, temporada e cores)."
-            confirm="Restaurar"
+            title={t("te.restoreTitle")}
+            description={t("te.restoreDesc")}
+            confirm={t("te.restore")}
             onConfirm={() => action.mutate("reset")}
           >
-            Restaurar padrão
+            {t("te.restoreBtn")}
           </ConfirmButton>
         )}
         {!official && (status === "draft" || status === "unpublished") && (mine || admin) && (
           <ConfirmButton
             variant={dirty ? "outline" : "default"}
             disabled={busy || dirty || payload.price === null}
-            title={`Pôr ${theme.name} à venda?`}
-            description={
-              theme.kind === "user"
-                ? "Depois de publicado, o tema não muda mais: para mudar, só criando uma variante (com nova taxa)."
-                : "O tema entra na loja do grupo."
-            }
-            confirm="Publicar"
+            title={t("te.publishTitle", { name: theme.name })}
+            description={theme.kind === "user" ? t("te.publishUser") : t("te.publishOther")}
+            confirm={t("te.publish")}
             onConfirm={() => action.mutate("publish")}
           >
-            {dirty ? "Salve antes de publicar" : "Pôr à venda"}
+            {dirty ? t("te.saveFirst") : t("te.sell")}
           </ConfirmButton>
         )}
         {!official && status === "published" && (mine || admin) && (
           <Button variant="outline" disabled={busy} onClick={() => action.mutate("unpublish")}>
-            Tirar da loja
+            {t("te.unpublish")}
           </Button>
         )}
         {mine && !admin && status !== "draft" && status !== "hidden" && (
           <ConfirmButton
             variant="outline"
             disabled={busy || variantMissing > 0}
-            title="Criar uma variante?"
-            description={`Copia este tema num rascunho novo para você mudar. Custa ${THEME_CREATE_FEE} moedas; você fica com ${formatCount(balance - THEME_CREATE_FEE)}.`}
-            confirm="Criar variante"
+            title={t("te.variantTitle")}
+            description={t("te.variantDesc", {
+              fee: THEME_CREATE_FEE,
+              left: formatCount(balance - THEME_CREATE_FEE),
+            })}
+            confirm={t("te.variant")}
             onConfirm={() =>
               action.mutate("variant", {
                 onSuccess: (created) =>
@@ -658,8 +683,8 @@ function Actions({
             }
           >
             {variantMissing > 0
-              ? `Variante: faltam ${formatCount(variantMissing)}`
-              : `Criar variante · ${THEME_CREATE_FEE}`}{" "}
+              ? t("te.variantMissing", { n: formatCount(variantMissing) })
+              : t("te.variantBtn", { fee: THEME_CREATE_FEE })}{" "}
             <CoinIcon />
           </ConfirmButton>
         )}
@@ -669,7 +694,7 @@ function Actions({
             disabled={busy}
             onClick={() => action.mutate(status === "hidden" ? "unhide" : "hide")}
           >
-            {status === "hidden" ? "Mostrar de novo" : "Ocultar da loja"}
+            {status === "hidden" ? t("te.showAgain") : t("te.hide")}
           </Button>
         )}
         {canUse && (
@@ -678,23 +703,23 @@ function Actions({
             disabled={busy || use.isPending}
             onClick={() => use.mutate({ themeId: theme.id })}
           >
-            Usar este tema
+            {t("te.useThis")}
           </Button>
         )}
         {!official && status === "draft" && (mine || admin) && (
           <ConfirmButton
             variant="ghost"
             disabled={busy}
-            title={`Excluir ${theme.name}?`}
-            description="O rascunho some e a taxa de criação não volta."
-            confirm="Excluir"
+            title={t("te.deleteTitle", { name: theme.name })}
+            description={t("te.deleteDesc")}
+            confirm={t("te.delete")}
             onConfirm={() =>
               remove.mutate(undefined, {
                 onSuccess: () => void navigate({ to: "/shop" }),
               })
             }
           >
-            Excluir rascunho
+            {t("te.deleteBtn")}
           </ConfirmButton>
         )}
       </div>
