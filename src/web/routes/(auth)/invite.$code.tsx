@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { invitePreviewQuery } from "@/features/profile/queries";
 import { ApiError } from "@/lib/api";
@@ -14,6 +16,7 @@ export const Route = createFileRoute("/(auth)/invite/$code")({
 });
 
 function InvitePage() {
+  const { t } = useTranslation("auth");
   const { code } = Route.useParams();
   const preview = useQuery(invitePreviewQuery(code));
 
@@ -24,9 +27,9 @@ function InvitePage() {
           Zer<span className="text-primary">ô</span>metro
         </h1>
         {preview.isPending ? (
-          <p className="text-center text-muted-foreground">Abrindo o convite…</p>
+          <p className="text-center text-muted-foreground">{t("invite.opening")}</p>
         ) : preview.isError ? (
-          <InvalidInvite error={preview.error} />
+          <InvalidInvite error={preview.error} t={t} />
         ) : preview.data.kind === "signup" ? (
           <SignupForm code={code} preview={preview.data} />
         ) : (
@@ -37,15 +40,13 @@ function InvitePage() {
   );
 }
 
-function InvalidInvite({ error }: { error: Error }) {
+function InvalidInvite({ error, t }: { error: Error; t: TFunction<"auth"> }) {
   const gone = error instanceof ApiError && error.status === 410;
   return (
     <div className="space-y-4 text-center">
-      <p role="alert">
-        {gone ? error.message : "Não deu para abrir o convite. Confira a conexão e tente de novo."}
-      </p>
+      <p role="alert">{gone ? error.message : t("invite.failed")}</p>
       <Link to="/login" className="text-sm underline underline-offset-4">
-        Já tenho perfil: entrar
+        {t("invite.haveProfile")}
       </Link>
     </div>
   );

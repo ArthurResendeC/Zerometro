@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import type { LoginInput } from "@shared/auth";
 import { Button } from "@/components/ui/button";
@@ -22,20 +24,17 @@ export const Route = createFileRoute("/(auth)/login")({
 
 type Mode = "password" | "token";
 
-function failureMessage(error: unknown, mode: Mode): string {
+function failureMessage(error: unknown, mode: Mode, t: TFunction<"auth">): string {
   if (error instanceof ApiError && error.status === 401) {
-    return mode === "token"
-      ? "Token incorreto. Ele fica no .env da instância (ZEROMETRO_TOKEN)."
-      : "@apelido ou senha incorretos. Esqueceu a senha? Peça um link novo para quem te convidou.";
+    return mode === "token" ? t("login.tokenWrong") : t("login.credentialsWrong");
   }
   if (error instanceof ApiError && error.status === 429) return error.message;
-  if (error instanceof ApiError) {
-    return `O servidor recusou o login (erro ${error.status}). Tente de novo mais tarde.`;
-  }
-  return "Não deu para falar com o servidor. Confira a conexão e tente de novo.";
+  if (error instanceof ApiError) return t("login.refused", { status: error.status });
+  return t("login.network");
 }
 
 function LoginPage() {
+  const { t } = useTranslation("auth");
   const { redirect } = Route.useSearch();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -85,13 +84,13 @@ function LoginPage() {
           <h1 className="display-lg">
             Zer<span className="text-primary">ô</span>metro
           </h1>
-          <p className="text-muted-foreground">Seu backlog de jogos e o tempo que você joga.</p>
+          <p className="text-muted-foreground">{t("login.tagline")}</p>
         </div>
         <form onSubmit={submit} className="flex w-full flex-col gap-5 text-left">
           {mode === "password" ? (
             <>
               <div className="space-y-3">
-                <Label htmlFor="handle">@apelido</Label>
+                <Label htmlFor="handle">{t("login.handle")}</Label>
                 <Input
                   id="handle"
                   autoComplete="username"
@@ -103,7 +102,7 @@ function LoginPage() {
                 />
               </div>
               <div className="space-y-3">
-                <Label htmlFor="password">Senha</Label>
+                <Label htmlFor="password">{t("login.password")}</Label>
                 <Input
                   id="password"
                   type="password"
@@ -116,7 +115,7 @@ function LoginPage() {
             </>
           ) : (
             <div className="space-y-3">
-              <Label htmlFor="token">Token da instância</Label>
+              <Label htmlFor="token">{t("login.token")}</Label>
               <Input
                 id="token"
                 type="password"
@@ -130,26 +129,21 @@ function LoginPage() {
           {login.isError && (
             <p id="login-error" role="alert" className="text-sm text-destructive">
               <span aria-hidden>✕ </span>
-              {failureMessage(login.error, mode)}
+              {failureMessage(login.error, mode, t)}
             </p>
           )}
           <Button type="submit" size="lg" className="w-full" disabled={login.isPending || !input}>
-            {login.isPending ? "Entrando…" : "Entrar"}
+            {login.isPending ? t("login.signingIn") : t("login.submit")}
           </Button>
         </form>
         <div className="space-y-2 text-xs text-muted-foreground">
-          <p>
-            Ainda não tem perfil? Peça um convite para quem cuida desta instância. O acesso vale 30
-            dias neste aparelho.
-          </p>
+          <p>{t("login.noProfile")}</p>
           <button
             type="button"
             className="underline underline-offset-4 hover:text-foreground"
             onClick={() => switchMode(mode === "password" ? "token" : "password")}
           >
-            {mode === "password"
-              ? "Sou o admin: entrar com o token"
-              : "Entrar com @apelido e senha"}
+            {mode === "password" ? t("login.toToken") : t("login.toPassword")}
           </button>
         </div>
       </Card>
