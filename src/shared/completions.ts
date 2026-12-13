@@ -179,11 +179,3 @@ export const completionBadgeLabels: Record<CompletionType, string> = {
 };
 
 /** "30% das conquistas", "45% da história", "60% rumo à história + extras", "50% da meta"… */
-export const progressTargetLabels: Record<ProgressGoal, string> = {
-  achievements: "das conquistas",
-  main: "da história",
-  extras: "rumo à história + extras",
-  full: "rumo ao 100%",
-  hours: "da meta",
-  none: "",
-};
