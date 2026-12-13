@@ -304,10 +304,10 @@ Para inspecionar localmente: `bun run mcp:inspect` e aponte para `http://localho
 
 A extensão do [Raycast](https://www.raycast.com) (em [`raycast/`](raycast)) leva o dia a dia para o teclado:
 
-- **Iniciar Jogatina**, **Parar Jogatina** e o timer na barra de menus (**Jogatina Atual**);
-- **Adicionar Jogo** pelo IGDB;
-- a **Biblioteca** por status, com detalhes, mudança de status e conclusão;
-- **Prever Backlog**, a mesma previsão do site.
+- **Start Session**, **Stop Session** e o timer na barra de menus (**Current Session**);
+- **Add Game** pelo IGDB;
+- a **Search Library**, a biblioteca por status, com detalhes, mudança de status e conclusão;
+- **Forecast Backlog**, a mesma previsão do site.
 
 Ela usa a API do site, então tudo aparece na hora nos outros aparelhos. Cada amigo entra com o próprio @apelido e senha, pela mesma página de aprovação do MCP.
 
