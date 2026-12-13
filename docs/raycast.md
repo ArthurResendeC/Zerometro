@@ -32,6 +32,7 @@ No Raycast, Enter faz a ação principal e ⌘K abre todas as ações do item.
 | Search Library   | ⌘S     | Muda o status                                                                                             |
 | Search Library   | ⌘K     | Marcar como zerado (história, + extras ou 100%, e o jogo vai para Zerados), abrir a página, copiar o nome |
 | Forecast Backlog | Enter  | **Tirar da conta**: recalcula sem o jogo ("e se eu largar esse?"); de novo, volta para a conta            |
+| Todas as listas  | ⌘R     | **Sincronizar com a Steam**: traz as horas e as conquistas do jogo; o tempo novo vira sessões             |
 
 O filtro no canto da busca muda o que cada lista mostra: o status na Search Library e, na
 Forecast Backlog, se os Pausados entram e se a meta é só a história. Os jogos tirados da conta voltam

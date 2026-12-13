@@ -4,6 +4,7 @@ import { type GameStatus, type LibraryItem, gameStatusLabels } from "./api/types
 import { getTimer, listLibrary } from "./api/zerometro";
 import { coverUrl, gameUrl } from "./lib/format";
 import { startGame } from "./lib/start-game";
+import { SyncSteamAction } from "./lib/sync-steam";
 
 /** Seções na ordem em que aparecem; o resto (zerados, abandonados…) vai para "Outros". */
 const SECTIONS: GameStatus[] = ["playing", "endless", "backlog", "paused"];
@@ -47,6 +48,7 @@ export default function Command() {
               actions={
                 <ActionPanel>
                   <Action title="Iniciar Jogatina" icon={Icon.Play} onAction={() => startGame(game)} />
+                  <SyncSteamAction game={game} onSynced={library.revalidate} />
                   <Action.OpenInBrowser title="Abrir Página" url={gameUrl(game.igdbId)} />
                 </ActionPanel>
               }

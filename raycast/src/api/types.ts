@@ -84,6 +84,8 @@ export interface LibraryItem {
   /** O status, ou "postgame" quando está jogando um jogo já zerado. */
   displayState: GameStatus | "postgame";
   platformPlayed: string | null;
+  /** Está na Steam pelo IGDB (null: ainda não se sabe). */
+  onSteam: boolean | null;
   releaseYear: number | null;
   genres: string[];
   /** Em segundos, do IGDB. */
@@ -178,4 +180,22 @@ export interface IgdbGameSummary {
   releaseYear: number | null;
   /** Ex.: "Jogo", "Remaster", "Port": ajuda a escolher a versão certa. */
   gameType: string | null;
+}
+
+// Sincronização de um jogo com a Steam (POST /api/library/:gameId/steam/sync; contrato em src/shared/steam.ts).
+
+export interface SteamGameSync {
+  gameId: number;
+  name: string;
+  /** null: o jogo não está na Steam. */
+  appId: number | null;
+  /** O jogo está na conta Steam (as horas só vêm nesse caso). */
+  owned: boolean;
+  steamMinutes: number | null;
+  newUnlocks: number;
+  /** Minutos jogados na Steam desde a última sincronização que viraram sessões. */
+  sessionMinutes: number;
+  /** A lista de conquistas da Steam foi ligada agora. */
+  linkedSet: boolean;
+  error: string | null;
 }
