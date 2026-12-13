@@ -40,7 +40,7 @@ export const settingsSchema = z.object({
   libraryHideArchived: z.boolean(),
   /** Selo da conta (Steam, PSN) ou da plataforma em cada jogo da biblioteca. */
   libraryPlatformBadges: z.boolean(),
-  /** Idioma do site; null = o do navegador. */
+  /** Idioma do site; null = o padrão (o português, enquanto o site não está todo traduzido). */
   locale: z.enum(locales).nullable(),
 });
 export type Settings = z.infer<typeof settingsSchema>;

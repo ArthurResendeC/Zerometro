@@ -25,7 +25,7 @@ export const settings = {
 
   "language.title": "🌐 Language",
   "language.description": "The site's language on this and the other devices you sign in to.",
-  "language.auto": "Browser default ({{name}})",
+  "language.auto": "Default ({{name}})",
   "language.beta": "English is still being translated: some screens are in Portuguese for now.",
 
   "library.title": "📚 Library",

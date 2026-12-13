@@ -24,7 +24,7 @@ export const settings = {
 
   "language.title": "🌐 Idioma",
   "language.description": "O idioma do site neste e nos outros aparelhos em que você entrar.",
-  "language.auto": "O do navegador ({{name}})",
+  "language.auto": "Padrão ({{name}})",
   "language.beta":
     "O inglês ainda está em tradução: algumas telas continuam em português por enquanto.",
 
