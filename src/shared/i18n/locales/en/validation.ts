@@ -10,6 +10,7 @@ export const validation = {
   "auth.nameMax": "Name too long",
   "auth.nameRequired": "Enter a name",
   "auth.noteMax": "Note too long",
+  "price.invalid": "Invalid price: use 59,90 (up to R$ 99.999,99)",
   "auth.passwordMax": "Password too long",
   "auth.passwordMin": "The password needs at least {{min}} characters",
   "auth.passwordRequired": "Enter the password",
