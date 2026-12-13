@@ -1,31 +1,43 @@
+import type { TFunction } from "i18next";
 import type { CoinEntry } from "@shared/economy";
 import { formatDate, formatMinutes } from "@/lib/format";
 
+type WalletT = TFunction<"library">;
+
 /** "1h 30min de jogo em 27/11/2026", "Conquista "Final verdadeiro" · Persona 5 Royal (8%)". */
-export function describeEntry({ reason, details }: CoinEntry): string {
+export function describeEntry({ reason, details }: CoinEntry, t: WalletT): string {
   switch (reason) {
     case "playtime": {
       const day = details.day ? formatDate(details.day) : "";
-      if (!details.adjustment) return `${formatMinutes(details.minutes ?? 0)} de jogo em ${day}`;
+      if (!details.adjustment)
+        return t("wl.e.playtime", { time: formatMinutes(details.minutes ?? 0), day });
       return details.minutes
-        ? `Ajuste: sessões de ${day} editadas (agora ${formatMinutes(details.minutes)})`
-        : `Ajuste: sessões de ${day} apagadas`;
+        ? t("wl.e.adjustEdited", { day, time: formatMinutes(details.minutes) })
+        : t("wl.e.adjustDeleted", { day });
     }
     case "achievement": {
-      if (!details.title) return "Ajuste: conquista removida";
-      const game = details.game ? ` · ${details.game}` : "";
-      const rarity = details.rarity == null ? "" : ` (${details.rarity}%)`;
-      return `${details.adjustment ? "Ajuste: conquista" : "Conquista"} "${details.title}"${game}${rarity}`;
+      if (!details.title) return t("wl.e.achRemoved");
+      const game = details.game ? t("wl.e.game", { game: details.game }) : "";
+      const rarity = details.rarity == null ? "" : t("wl.e.rarity", { rarity: details.rarity });
+      return t(details.adjustment ? "wl.e.achAdjust" : "wl.e.ach", {
+        title: details.title,
+        game,
+        rarity,
+      });
     }
     case "purchase":
-      return details.title ? `Compra: ${details.title}` : "Compra na loja";
+      return details.title
+        ? t("wl.e.purchase", { title: details.title })
+        : t("wl.e.purchaseNoTitle");
     case "grant":
-      return "Moedas concedidas";
+      return t("wl.e.grant");
     case "theme_create":
-      return details.title ? `Criação do tema ${details.title}` : "Criação de tema";
+      return details.title
+        ? t("wl.e.themeCreate", { title: details.title })
+        : t("wl.e.themeCreateNoTitle");
     case "theme_sale": {
-      const buyer = details.buyer ? ` para ${details.buyer}` : "";
-      return `Venda do tema ${details.title ?? ""}${buyer}`;
+      const buyer = details.buyer ? t("wl.e.buyer", { buyer: details.buyer }) : "";
+      return t("wl.e.themeSale", { title: details.title ?? "", buyer });
     }
   }
 }

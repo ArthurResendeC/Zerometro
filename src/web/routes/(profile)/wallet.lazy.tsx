@@ -1,4 +1,5 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { EarningRulesCard } from "@/features/wallet/earning-rules-card";
 import { useWallet } from "@/features/wallet/use-wallet";
 import { WalletBalanceCard } from "@/features/wallet/wallet-balance-card";
@@ -7,13 +8,14 @@ import { WalletHistoryCard } from "@/features/wallet/wallet-history-card";
 export const Route = createLazyFileRoute("/(profile)/wallet")({ component: WalletPage });
 
 function WalletPage() {
+  const { t } = useTranslation("library");
   const wallet = useWallet();
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="display-lg">Carteira</h1>
-        <p className="mt-2 text-muted-foreground">Moedas para trocar por temas e sons na loja.</p>
+        <h1 className="display-lg">{t("wl.title")}</h1>
+        <p className="mt-2 text-muted-foreground">{t("wl.sub")}</p>
       </div>
 
       {/* No PC, saldo e regras à esquerda e o histórico (que só cresce) ao lado. */}
