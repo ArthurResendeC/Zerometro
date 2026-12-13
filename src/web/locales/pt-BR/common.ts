@@ -5,6 +5,22 @@ export const common = {
   save: "Salvar",
   saving: "Salvando…",
 
+  // O card do jogo (em todas as listas) e o "onde parei".
+  "card.myRating": "Sua nota",
+  "card.progress": "Progresso em {{name}}, {{target}}",
+  "progressTarget.achievements": "das conquistas",
+  "progressTarget.main": "da história",
+  "progressTarget.extras": "rumo à história + extras",
+  "progressTarget.full": "rumo ao 100%",
+  "progressTarget.hours": "da meta",
+  "progressTarget.none": "",
+  "cover.noCover": "Sem capa: {{name}}",
+  "lastNote.line": "Onde parei ({{when}}): {{note}}",
+  "lastNote.srLabel": "Onde parei: ",
+  "lastNote.last": "Última vez ({{when}}):",
+  "lastNote.add": "Anotar onde parei",
+  "lastNote.edit": "Editar onde parei",
+
   // Os status da biblioteca, com o mesmo texto em qualquer tela (e no StatusBadge).
   "status.playing": "Jogando",
   "status.endless": "Sem fim",

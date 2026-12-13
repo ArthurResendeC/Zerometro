@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { type CoverSize, coverUrl } from "@shared/igdb";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +16,7 @@ interface GameCoverProps {
  * do jogo em fonte pixelada.
  */
 export function GameCover({ name, imageId, size = "cover_big", className }: GameCoverProps) {
+  const { t } = useTranslation("common");
   const [failedId, setFailedId] = useState<string | null>(null);
   if (!imageId || failedId === imageId) {
     return (
@@ -31,7 +33,7 @@ export function GameCover({ name, imageId, size = "cover_big", className }: Game
         >
           {initials(name)}
         </span>
-        <span className="sr-only">Sem capa: {name}</span>
+        <span className="sr-only">{t("cover.noCover", { name })}</span>
       </div>
     );
   }
