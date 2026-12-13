@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { NativeSelect } from "@/components/ui/native-select";
 import { memberStatsQuery } from "@/features/group/queries";
 import { ActivityHeatmap } from "@/features/stats/activity-heatmap";
@@ -12,6 +13,7 @@ import { TimelineSection } from "@/features/stats/timeline-section";
 const route = getRouteApi("/(social)/friend/$handle");
 
 export function StatsTab({ handle, person }: { handle: string; person: string }) {
+  const { t } = useTranslation("library");
   const { year } = route.useSearch();
   const navigate = route.useNavigate();
   const { data: stats } = useSuspenseQuery(memberStatsQuery(handle, year));
@@ -19,7 +21,7 @@ export function StatsTab({ handle, person }: { handle: string; person: string })
   return (
     <div className="space-y-6">
       <NativeSelect
-        aria-label="Período"
+        aria-label={t("gp.period")}
         value={year ?? ""}
         onChange={(e) =>
           navigate({
@@ -32,7 +34,7 @@ export function StatsTab({ handle, person }: { handle: string; person: string })
         }
         className="w-52"
       >
-        <option value="">Últimos 12 meses</option>
+        <option value="">{t("fr.last12")}</option>
         {stats.years.map((y) => (
           <option key={y} value={y}>
             {y}

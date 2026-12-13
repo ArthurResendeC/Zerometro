@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import type { GroupMemberProfile } from "@shared/group";
 import { Button } from "@/components/ui/button";
 import { settingsQuery, useUpdateSettings } from "@/features/settings/queries";
@@ -14,6 +15,7 @@ import { toThemeRef, useTheme } from "@/lib/theme";
  * Devolve o selo, ou null quando não há o que mostrar.
  */
 export function FriendTheme({ profile }: { profile: GroupMemberProfile }) {
+  const { t } = useTranslation("library");
   const { data: settings } = useQuery(settingsQuery());
   const update = useUpdateSettings();
   const startVisit = useTheme((s) => s.startVisit);
@@ -32,20 +34,20 @@ export function FriendTheme({ profile }: { profile: GroupMemberProfile }) {
   const { theme, inShop } = friend;
   const who =
     theme.kind === "official"
-      ? "tema oficial"
+      ? t("fr.theme.official")
       : theme.creator
-        ? `por @${theme.creator.handle}`
-        : "tema da casa";
+        ? t("fr.theme.byHandle", { handle: theme.creator.handle })
+        : t("fr.theme.house");
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
       <span>
-        {on ? "No tema" : "Usa o tema"} <strong className="text-foreground">{theme.name}</strong> (
-        {who})
+        {on ? t("fr.theme.on") : t("fr.theme.uses")}{" "}
+        <strong className="text-foreground">{theme.name}</strong> ({who})
       </span>
       {inShop && !theme.owned && (
         <Link to="/shop" className="text-info underline">
-          Ver na loja
+          {t("fr.theme.seeShop")}
         </Link>
       )}
       <Button
@@ -55,7 +57,7 @@ export function FriendTheme({ profile }: { profile: GroupMemberProfile }) {
         disabled={update.isPending}
         onClick={() => update.mutate({ showFriendThemes: !on })}
       >
-        {on ? "Ver no meu tema" : "Ver no tema de @" + member.handle}
+        {on ? t("fr.theme.mine") : t("fr.theme.ofHandle", { handle: member.handle })}
       </Button>
     </div>
   );

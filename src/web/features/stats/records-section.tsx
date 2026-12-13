@@ -1,49 +1,54 @@
 import { Link } from "@tanstack/react-router";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import type { FinishedGame, Records } from "@shared/stats";
-import { completionTypeLabels } from "@shared/domain";
 import { formatScore } from "@shared/ratings";
 import { GameCover } from "@/components/game-cover";
 import { Card } from "@/components/ui/card";
+import { currentLocale } from "@/lib/i18n";
 import { formatDate, formatMinutes } from "@/lib/format";
 import { ColumnChart } from "./column-chart";
 import { StatTile } from "./stat-tile";
 
 // Recordes do período, zerados por mês e cada zerado comparado ao tempo da história no IGDB.
 
-const monthShort = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
-const monthLong = new Intl.DateTimeFormat("pt-BR", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const ratioFormat = new Intl.NumberFormat("pt-BR", {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 2,
-});
+const intlLocale = () => (currentLocale() === "en" ? "en-US" : "pt-BR");
+const monthShortText = (month: string) =>
+  new Intl.DateTimeFormat(intlLocale(), { month: "short", timeZone: "UTC" })
+    .format(new Date(`${month}-01T00:00:00Z`))
+    .replace(".", "");
+const monthLongText = (month: string) =>
+  new Intl.DateTimeFormat(intlLocale(), { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${month}-01T00:00:00Z`),
+  );
+const ratioText = (ratio: number) =>
+  new Intl.NumberFormat(intlLocale(), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 2,
+  }).format(ratio);
 
-const monthDate = (month: string) => new Date(`${month}-01T00:00:00Z`);
+type RecT = TFunction<"library">;
 
 /** 1,18 → "18% a mais que a história no IGDB"; 0,8 → "20% mais rápido que…". */
-function paceText(ratio: number): string {
+function paceText(ratio: number, t: RecT): string {
   const diff = Math.round(Math.abs(ratio - 1) * 100);
-  if (diff === 0) return "O mesmo tempo da história no IGDB";
-  return ratio > 1
-    ? `${diff}% a mais que a história no IGDB`
-    : `${diff}% mais rápido que a história no IGDB`;
+  if (diff === 0) return t("rc.paceSame");
+  return ratio > 1 ? t("rc.paceMore", { n: diff }) : t("rc.paceLess", { n: diff });
 }
 
 export function RecordsSection({ records }: { records: Records }) {
+  const { t } = useTranslation("library");
   const { longestSession, bestDay, bestWeek, paceRatio } = records;
 
   return (
     <section className="space-y-4" aria-labelledby="recordes">
       <h2 id="recordes" className="display-md">
-        Recordes e zerados
+        {t("rc.title")}
       </h2>
 
       <div className="grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-4">
         <StatTile
-          label="Maior sessão"
+          label={t("rc.longest")}
           value={longestSession ? formatMinutes(longestSession.minutes) : "—"}
           hint={
             longestSession ? (
@@ -58,60 +63,58 @@ export function RecordsSection({ records }: { records: Records }) {
                 , {formatDate(longestSession.playedOn)}
               </>
             ) : (
-              "Nenhuma sessão"
+              t("rc.noSession")
             )
           }
         />
         <StatTile
-          label="Dia mais jogado"
+          label={t("rc.bestDay")}
           value={bestDay ? formatMinutes(bestDay.minutes) : "—"}
-          hint={bestDay ? formatDate(bestDay.date) : "Nenhuma sessão"}
+          hint={bestDay ? formatDate(bestDay.date) : t("rc.noSession")}
         />
         <StatTile
-          label="Semana mais jogada"
+          label={t("rc.bestWeek")}
           value={bestWeek ? formatMinutes(bestWeek.minutes) : "—"}
-          hint={bestWeek ? `Semana de ${formatDate(bestWeek.weekStart)}` : "Nenhuma sessão"}
+          hint={
+            bestWeek ? t("rc.weekOf", { date: formatDate(bestWeek.weekStart) }) : t("rc.noSession")
+          }
         />
         <StatTile
-          label="Ritmo vs IGDB"
-          value={paceRatio === null ? "—" : `${ratioFormat.format(paceRatio)}×`}
-          hint={
-            paceRatio === null ? "Zere um jogo com tempo da história no IGDB" : paceText(paceRatio)
-          }
+          label={t("rc.pace")}
+          value={paceRatio === null ? "—" : `${ratioText(paceRatio)}×`}
+          hint={paceRatio === null ? t("rc.paceNone") : paceText(paceRatio, t)}
         />
       </div>
 
       <div className="grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
         <Card className="gap-3">
           <div>
-            <h3 className="display-xs text-muted-foreground">Zerados por mês</h3>
+            <h3 className="display-xs text-muted-foreground">{t("rc.byMonth")}</h3>
             <p className="mt-1 text-xs text-muted-foreground">
               {records.finished.length === 0
-                ? "Nenhum jogo zerado nesse período."
-                : `${finishedSummaryText(records.finishedSummary)} no período.`}
+                ? t("rc.none")
+                : t("rc.inPeriod", { summary: finishedSummaryText(records.finishedSummary, t) })}
             </p>
           </div>
           <ColumnChart
             unit="games"
-            caption="Jogos zerados por mês"
+            caption={t("rc.chartCaption")}
             data={records.finishedByMonth.map(({ month, count }) => ({
               key: month,
-              label: monthShort.format(monthDate(month)).replace(".", ""),
+              label: monthShortText(month),
               value: count,
-              title: monthLong.format(monthDate(month)),
+              title: monthLongText(month),
             }))}
           />
         </Card>
 
         <Card className="gap-4">
           <div>
-            <h3 className="display-xs text-muted-foreground">Zerados</h3>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Seu tempo (contando o de antes do Zerômetro) contra a história no IGDB.
-            </p>
+            <h3 className="display-xs text-muted-foreground">{t("rc.finishedTitle")}</h3>
+            <p className="mt-1 text-xs text-muted-foreground">{t("rc.finishedHelp")}</p>
           </div>
           {records.finished.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhum jogo zerado nesse período.</p>
+            <p className="text-sm text-muted-foreground">{t("rc.none")}</p>
           ) : (
             <ol className="space-y-2">
               {records.finished.map((game) => (
@@ -126,17 +129,18 @@ export function RecordsSection({ records }: { records: Records }) {
 }
 
 /** "3 jogos zerados · 1 replay · 1 no 100%" (só as partes que existem). */
-function finishedSummaryText({ games, replays, full }: Records["finishedSummary"]) {
+function finishedSummaryText({ games, replays, full }: Records["finishedSummary"], t: RecT) {
   return [
-    `${games} ${games === 1 ? "jogo zerado" : "jogos zerados"}`,
-    replays > 0 && `${replays} ${replays === 1 ? "replay" : "replays"}`,
-    full > 0 && `${full} no 100%`,
+    t("rc.games", { count: games, n: games }),
+    replays > 0 && t("rc.replays", { count: replays, n: replays }),
+    full > 0 && t("rc.full", { n: full }),
   ]
     .filter(Boolean)
     .join(" · ");
 }
 
 function FinishedRow({ game }: { game: FinishedGame }) {
+  const { t } = useTranslation("library");
   const ratio = game.storyMinutes ? game.minutesPlayed / game.storyMinutes : null;
   return (
     <li>
@@ -155,20 +159,22 @@ function FinishedRow({ game }: { game: FinishedGame }) {
           <p className="truncate">{game.name}</p>
           <p className="text-xs text-muted-foreground">
             {formatDate(game.completedOn)}
-            {game.type !== "main" && ` · ${completionTypeLabels[game.type]}`}
-            {game.replays > 0 && " · replay"}
-            {game.rating !== null && ` · nota ${formatScore(game.rating)}`}
+            {game.type !== "main" && ` · ${t(`fr.done.${game.type}`)}`}
+            {game.replays > 0 && ` · ${t("rc.replay")}`}
+            {game.rating !== null && t("rc.rating", { score: formatScore(game.rating) })}
           </p>
         </div>
         <div className="shrink-0 text-right text-xs text-muted-foreground tabular-nums">
           <p className="text-sm text-foreground">{formatMinutes(game.minutesPlayed)}</p>
           {game.storyMinutes === null ? (
-            <p>sem tempo no IGDB</p>
+            <p>{t("rc.noIgdb")}</p>
           ) : (
             <p>
               {/* No celular, só a razão: o nome do jogo precisa do espaço. */}
-              <span className="max-sm:hidden">IGDB {formatMinutes(game.storyMinutes)} · </span>
-              {ratioFormat.format(ratio!)}×<span className="sm:hidden"> o IGDB</span>
+              <span className="max-sm:hidden">
+                {t("rc.igdbTime", { time: formatMinutes(game.storyMinutes) })} ·{" "}
+              </span>
+              {ratioText(ratio!)}×<span className="sm:hidden">{t("rc.ratioMobile")}</span>
             </p>
           )}
         </div>

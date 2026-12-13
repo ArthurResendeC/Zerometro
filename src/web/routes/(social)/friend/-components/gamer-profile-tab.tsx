@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import type { ProfileSort } from "@shared/profile";
 import { FavoritesSection } from "@/features/gamer-profile/favorites-section";
 import { PersonalitySection } from "@/features/gamer-profile/personality-section";
@@ -11,6 +12,7 @@ import { formatMinutes } from "@/lib/format";
 const route = getRouteApi("/(social)/friend/$handle");
 
 export function GamerProfileTab({ handle, person }: { handle: string; person: string }) {
+  const { t } = useTranslation("library");
   const { by } = route.useSearch();
   const { data: profile } = useSuspenseQuery(memberGamerProfileQuery(handle));
   const asked: ProfileSort = sortParams[by ?? "hours"];
@@ -21,8 +23,13 @@ export function GamerProfileTab({ handle, person }: { handle: string; person: st
     <div className="flex flex-col gap-6">
       <p className="text-muted-foreground">
         {profile.gamesCounted === 0
-          ? `O jeito de jogar de ${person} aparece aqui quando jogar ou zerar alguns jogos.`
-          : `O jeito de jogar de ${person}, a partir dos ${profile.gamesCounted} ${profile.gamesCounted === 1 ? "jogo" : "jogos"} que jogou ou zerou (${formatMinutes(profile.totalMinutes)} no total).`}
+          ? t("fr.g.empty", { person })
+          : t("fr.g.sub", {
+              count: profile.gamesCounted,
+              n: profile.gamesCounted,
+              person,
+              time: formatMinutes(profile.totalMinutes),
+            })}
       </p>
 
       {profile.personality && (
