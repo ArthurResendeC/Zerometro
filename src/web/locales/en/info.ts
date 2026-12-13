@@ -48,6 +48,8 @@ export const info = {
     "More weight on controls and feedback; narrative starts out of scope",
   "preset.multiplayer.label": "Multiplayer / live service",
   "preset.multiplayer.description": "Active social; more weight on mastery and autonomy",
+  "preset.custom.label": "Custom",
+  "preset.custom.description": "Weights adjusted by hand",
   "criteria.controls.label": "Controls",
   "criteria.controls.question": "Did the controls respond the way you wanted?",
   "criteria.controls.low": "I fought the controls the whole game",

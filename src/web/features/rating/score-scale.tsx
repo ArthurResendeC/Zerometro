@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { SCORE_MAX, SCORE_MIN } from "@shared/rating-criteria";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +26,7 @@ export function ScoreScale({
   high,
   label,
 }: ScoreScaleProps) {
+  const { t } = useTranslation("library");
   return (
     <div className="space-y-3">
       <fieldset className="grid grid-cols-7 gap-1.5 sm:gap-2">
@@ -70,7 +72,7 @@ export function ScoreScale({
             : "bg-card text-muted-foreground hover:bg-accent",
         )}
       >
-        Não se aplica
+        {t("rt.na")}
       </button>
     </div>
   );

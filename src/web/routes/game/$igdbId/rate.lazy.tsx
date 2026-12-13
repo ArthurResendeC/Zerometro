@@ -2,6 +2,7 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import type { LibraryItem } from "@shared/library";
 import { formatScore } from "@shared/ratings";
 import { ArrowLeftIcon } from "@/components/icons";
@@ -14,6 +15,7 @@ import { ratingTemplateQuery, useCreateRating } from "@/features/rating/queries"
 export const Route = createLazyFileRoute("/game/$igdbId/rate")({ component: RatePage });
 
 function RatePage() {
+  const { t } = useTranslation("library");
   const { igdbId } = Route.useParams();
   const { quick } = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -22,10 +24,10 @@ function RatePage() {
   if (!item) {
     return (
       <div className="space-y-4">
-        <p className="text-muted-foreground">Só dá para avaliar jogos da biblioteca.</p>
+        <p className="text-muted-foreground">{t("rt.noItem")}</p>
         <Button asChild variant="outline">
           <Link to="/game/$igdbId" params={{ igdbId }}>
-            Voltar para o jogo
+            {t("rt.backGame")}
           </Link>
         </Button>
       </div>
@@ -58,6 +60,7 @@ function Wizard({
   quick: boolean;
   onSaved: () => void;
 }) {
+  const { t } = useTranslation("library");
   const { data: template } = useSuspenseQuery(ratingTemplateQuery(item.gameId));
   const completions = useQuery(completionsQuery(item.gameId)).data ?? [];
   const create = useCreateRating(item.gameId);
@@ -71,8 +74,8 @@ function Wizard({
       saving={create.isPending}
       onSave={async (input) => {
         const { rating } = await create.mutateAsync(input);
-        toast.success(`${item.name}: nota ${formatScore(rating.final)}`, {
-          description: rating.weighted === null ? "Nota de coração salva" : "Avaliação salva",
+        toast.success(t("rt.saved", { name: item.name, score: formatScore(rating.final) }), {
+          description: rating.weighted === null ? t("rt.heartSaved") : t("rt.ratingSaved"),
         });
         onSaved();
       }}
