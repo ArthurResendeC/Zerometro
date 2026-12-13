@@ -1,15 +1,35 @@
-// Formatação para exibição (pt-BR).
+// Formatação para exibição, no idioma do site (`currentLocale`): datas em dd/mm/aaaa no português
+// e mm/dd/yyyy no inglês, números com a vírgula ou o ponto de cada um.
 
 import { isoDateSchema } from "@shared/dates";
 import type { ReleasePrecision } from "@shared/feeds";
+import { currentLocale, i18n, intlLocale } from "@/lib/i18n";
 
 export { formatMinutes } from "@shared/format";
 
-const hoursFormat = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+const formatters = new Map<string, Intl.NumberFormat | Intl.DateTimeFormat>();
 
-/** Segundos → "87,5h". */
+/** Um `Intl.NumberFormat` do idioma atual, criado uma vez por idioma e opções. */
+function numberFormat(options: Intl.NumberFormatOptions = {}): Intl.NumberFormat {
+  const key = `n:${intlLocale()}:${JSON.stringify(options)}`;
+  let format = formatters.get(key);
+  if (!format) formatters.set(key, (format = new Intl.NumberFormat(intlLocale(), options)));
+  return format as Intl.NumberFormat;
+}
+
+/** Um `Intl.DateTimeFormat` do idioma atual, criado uma vez por idioma e opções. */
+function dateTimeFormat(options: Intl.DateTimeFormatOptions = {}): Intl.DateTimeFormat {
+  const key = `d:${intlLocale()}:${JSON.stringify(options)}`;
+  let format = formatters.get(key);
+  if (!format) formatters.set(key, (format = new Intl.DateTimeFormat(intlLocale(), options)));
+  return format as Intl.DateTimeFormat;
+}
+
+const oneDecimal = () => numberFormat({ maximumFractionDigits: 1 });
+
+/** Segundos → "87,5h" ("87.5h" em inglês). */
 export function formatHoursFromSeconds(seconds: number): string {
-  return `${hoursFormat.format(seconds / 3600)}h`;
+  return `${oneDecimal().format(seconds / 3600)}h`;
 }
 
 /**
@@ -17,22 +37,25 @@ export function formatHoursFromSeconds(seconds: number): string {
  * zerou.
  */
 export function formatCompletion(typeLabel: string, completedOn: string | null): string {
-  return completedOn ? `${typeLabel} em ${formatDate(completedOn)}` : `${typeLabel} (sem data)`;
+  return completedOn
+    ? i18n.t("date.on", { label: typeLabel, date: formatDate(completedOn) })
+    : i18n.t("date.undated", { label: typeLabel });
 }
 
-/** "2026-11-19" → "19/11/2026": toda data exibida ao usuário passa por aqui. */
+/** "2026-11-19" → "19/11/2026" ("11/19/2026" em inglês): toda data exibida passa por aqui. */
 export function formatDate(isoDate: string): string {
   const [year, month, day] = isoDate.split("-");
-  return `${day}/${month}/${year}`;
+  return currentLocale() === "en" ? `${month}/${day}/${year}` : `${day}/${month}/${year}`;
 }
 
 const DISPLAY_DATE = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 
-/** "19/11/2026" → "2026-11-19"; null se o texto não for uma data completa e existente. */
+/** "19/11/2026" → "2026-11-19" (na ordem do idioma); null se não for uma data completa e existente. */
 export function parseDisplayDate(text: string): string | null {
   const match = DISPLAY_DATE.exec(text.trim());
   if (!match) return null;
-  const [, day, month, year] = match;
+  const [, first, second, year] = match;
+  const [day, month] = currentLocale() === "en" ? [second, first] : [first, second];
   const iso = `${year}-${month}-${day}`;
   return isoDateSchema.safeParse(iso).success ? iso : null;
 }
@@ -40,12 +63,6 @@ export function parseDisplayDate(text: string): string | null {
 export function formatPercent(ratio: number): string {
   return `${Math.round(ratio * 100)}%`;
 }
-
-const monthYear = new Intl.DateTimeFormat("pt-BR", {
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 /**
  * Data de lançamento com a precisão que o IGDB conhece:
@@ -57,19 +74,19 @@ export function formatReleaseDate(isoDate: string, precision: ReleasePrecision |
     case "year":
       return year ?? isoDate;
     case "quarter":
-      return `${Math.ceil(Number(month) / 3)}º tri. ${year}`;
+      return i18n.t("date.quarter", { quarter: Math.ceil(Number(month) / 3), year: year ?? "" });
     case "month":
-      return monthYear.format(new Date(`${isoDate}T00:00:00Z`));
+      return dateTimeFormat({ month: "short", year: "numeric", timeZone: "UTC" }).format(
+        new Date(`${isoDate}T00:00:00Z`),
+      );
     default:
       return formatDate(isoDate);
   }
 }
 
-const integerFormat = new Intl.NumberFormat("pt-BR");
-
-/** 2351 → "2.351". */
+/** 2351 → "2.351" ("2,351" em inglês). */
 export function formatCount(value: number): string {
-  return integerFormat.format(value);
+  return numberFormat().format(value);
 }
 
 /** Dias de `from` até `to` (datas YYYY-MM-DD); negativo se `to` já passou. */
@@ -79,46 +96,37 @@ export function daysBetween(from: string, to: string): number {
 
 /** Contagem regressiva para um lançamento: "Sai hoje", "Sai amanhã", "Faltam 96 dias". */
 export function formatCountdown(days: number): string {
-  if (days <= 0) return "Sai hoje";
-  if (days === 1) return "Sai amanhã";
-  return `Faltam ${formatCount(days)} dias`;
+  if (days <= 0) return i18n.t("countdown.today");
+  if (days === 1) return i18n.t("countdown.tomorrow");
+  return i18n.t("countdown.days", { days: formatCount(days) });
 }
 
 /** Quanto tempo atrás foi um dia: "hoje", "ontem", "há 3 dias", "há 2 semanas", "há 3 meses". */
 export function formatDaysAgo(isoDate: string, today: string): string {
   const days = daysBetween(isoDate, today);
-  if (days <= 0) return "hoje";
-  if (days === 1) return "ontem";
-  if (days < 14) return `há ${days} dias`;
-  if (days < 60) return `há ${Math.floor(days / 7)} semanas`;
-  if (days < 365) return `há ${Math.floor(days / 30)} meses`;
-  const years = Math.floor(days / 365);
-  return years === 1 ? "há 1 ano" : `há ${years} anos`;
+  if (days <= 0) return i18n.t("ago.today");
+  if (days === 1) return i18n.t("ago.yesterday");
+  if (days < 14) return i18n.t("ago.days", { count: days });
+  if (days < 60) return i18n.t("ago.weeks", { count: Math.floor(days / 7) });
+  if (days < 365) return i18n.t("ago.months", { count: Math.floor(days / 30) });
+  return i18n.t("ago.years", { count: Math.floor(days / 365) });
 }
-
-const dayMonth = new Intl.DateTimeFormat("pt-BR", {
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
-const dayMonthYear = new Intl.DateTimeFormat("pt-BR", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
 
 /** "2027-03-14" → "14 de março" no ano de `today`; em outro ano, "14 de março de 2027". */
 export function formatLongDate(isoDate: string, today: string): string {
-  const date = new Date(`${isoDate}T00:00:00Z`);
-  return (isoDate.slice(0, 4) === today.slice(0, 4) ? dayMonth : dayMonthYear).format(date);
+  const sameYear = isoDate.slice(0, 4) === today.slice(0, 4);
+  return dateTimeFormat({
+    day: "numeric",
+    month: "long",
+    ...(!sameYear && { year: "numeric" }),
+    timeZone: "UTC",
+  }).format(new Date(`${isoDate}T00:00:00Z`));
 }
 
 /** Uma duração em dias, arredondada como se fala: "1 dia", "45 dias", "~4 meses", "~2 anos". */
 export function formatDayCount(days: number): string {
-  if (days === 1) return "1 dia";
-  if (days < 90) return `${formatCount(days)} dias`;
-  if (days < 540) return `~${Math.round(days / 30)} meses`;
+  if (days < 90) return i18n.t("dayCount.days", { count: days, days: formatCount(days) });
+  if (days < 540) return i18n.t("dayCount.months", { count: Math.round(days / 30) });
   const years = Math.round((days / 365) * 2) / 2;
-  return `~${hoursFormat.format(years)} anos`;
+  return i18n.t("dayCount.years", { years: oneDecimal().format(years) });
 }

@@ -4,6 +4,7 @@ import type { UpdateSettingsInput } from "@shared/settings";
 import { api, unwrap } from "@/lib/api";
 import { ratingKeys } from "@/features/rating/queries";
 import { statsKeys } from "@/features/stats/queries";
+import { i18n } from "@/lib/i18n";
 import { onError } from "@/lib/queries";
 
 export const settingsKeys = { all: ["settings"] as const };
@@ -28,7 +29,7 @@ export function useUpdateSettings() {
       (await unwrap(api.settings.$patch({ json: patch }))).settings,
     onSuccess: (settings) => {
       queryClient.setQueryData(settingsKeys.all, settings);
-      toast.success("Ajustes salvos");
+      toast.success(i18n.t("saved", { ns: "settings" }));
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: statsKeys.all }),
         queryClient.invalidateQueries({ queryKey: ratingKeys.all }),

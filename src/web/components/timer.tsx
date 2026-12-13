@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { DEFAULT_TIME_ZONE, nextOccurrence, zonedParts } from "@shared/dates";
 import { MAX_MINUTES_PER_DAY } from "@shared/sessions";
@@ -89,6 +90,7 @@ function useRequestStop() {
 // Barra fixa no cabeçalho (todas as telas)
 
 export function TimerBar() {
+  const { t } = useTranslation("shell");
   const { active, clockOffsetMs } = useActiveTimer();
   const now = useNow();
   const { requestStop, isPending } = useRequestStop();
@@ -111,46 +113,54 @@ export function TimerBar() {
           params={{ igdbId: active.igdbId }}
           className="min-w-0 truncate hover:underline"
         >
-          <span className="hidden text-muted-foreground sm:inline">Jogando </span>
+          <span className="hidden text-muted-foreground sm:inline">{t("timer.playing")} </span>
           <span>{active.gameName}</span>
         </Link>
         {active.pending && (
           <span
             className="shrink-0 display-xs text-muted-foreground max-sm:hidden"
-            title="Começou sem conexão: vai para o servidor quando ela voltar"
+            title={t("timer.offlineTitle")}
           >
-            offline
+            {t("timer.offline")}
           </span>
         )}
         <span
           className="display-sm text-primary tabular-nums sm:display-md"
           role="timer"
-          aria-label="Tempo de jogo"
+          aria-label={t("timer.clock")}
         >
           {formatClock(elapsedMs(active, now, clockOffsetMs))}
         </span>
         <div className="ml-auto flex shrink-0 items-center">
           <Button size="sm" onClick={requestStop} disabled={isPending}>
-            <StopIcon /> Parei
+            <StopIcon /> {t("timer.stop")}
           </Button>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button size="icon" variant="ghost" className="size-9" aria-label="Descartar timer">
+              <Button
+                size="icon"
+                variant="ghost"
+                className="size-9"
+                aria-label={t("timer.discardLabel")}
+              >
                 <CloseIcon />
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Descartar o timer?</AlertDialogTitle>
+                <AlertDialogTitle>{t("timer.discardTitle")}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  O tempo de {active.gameName} desde{" "}
-                  {zonedParts(new Date(active.startedAt), DEFAULT_TIME_ZONE).time} não será
-                  registrado.
+                  {t("timer.discardDescription", {
+                    game: active.gameName,
+                    time: zonedParts(new Date(active.startedAt), DEFAULT_TIME_ZONE).time,
+                  })}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Continuar jogando</AlertDialogCancel>
-                <AlertDialogAction onClick={() => cancel.mutate()}>Descartar</AlertDialogAction>
+                <AlertDialogCancel>{t("timer.keepPlaying")}</AlertDialogCancel>
+                <AlertDialogAction onClick={() => cancel.mutate()}>
+                  {t("timer.discard")}
+                </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
@@ -192,6 +202,7 @@ function LongSessionForm({
   clockOffsetMs: number;
   onDone: () => void;
 }) {
+  const { t } = useTranslation("shell");
   const stop = useStopTimer();
   const [now] = useState(() => Date.now() + clockOffsetMs);
   const [endTime, setEndTime] = useState(() => zonedParts(new Date(now), DEFAULT_TIME_ZONE).time);
@@ -213,10 +224,14 @@ function LongSessionForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Jogou tudo isso mesmo?</DialogTitle>
+        <DialogTitle>{t("long.title")}</DialogTitle>
         <DialogDescription>
-          O timer de {active.gameName} está ligado há {formatMinutes(elapsedMinutes)}, desde{" "}
-          {startLocal.time} de {formatDate(startLocal.date)}.
+          {t("long.description", {
+            game: active.gameName,
+            elapsed: formatMinutes(elapsedMinutes),
+            time: startLocal.time,
+            date: formatDate(startLocal.date),
+          })}
         </DialogDescription>
       </DialogHeader>
 
@@ -227,7 +242,7 @@ function LongSessionForm({
           submit({ endTime });
         }}
       >
-        <Label htmlFor="end-time">Parei às</Label>
+        <Label htmlFor="end-time">{t("long.stoppedAt")}</Label>
         <div className="flex flex-wrap items-center gap-2">
           <Input
             id="end-time"
@@ -242,12 +257,13 @@ function LongSessionForm({
               stop.isPending || previewMinutes === null || previewMinutes < 1 || endInFuture
             }
           >
-            Salvar {previewMinutes !== null && previewMinutes >= 1 && formatMinutes(previewMinutes)}
+            {t("long.save", {
+              minutes:
+                previewMinutes !== null && previewMinutes >= 1 ? formatMinutes(previewMinutes) : "",
+            }).trim()}
           </Button>
         </div>
-        {endInFuture && (
-          <p className="text-xs text-destructive">✕ Esse horário ainda não chegou.</p>
-        )}
+        {endInFuture && <p className="text-xs text-destructive">{t("long.futureTime")}</p>}
       </form>
 
       <div className="flex flex-col border-t-(length:--rule) border-dashed border-muted pt-4 sm:flex-row sm:justify-end">
@@ -255,9 +271,9 @@ function LongSessionForm({
           variant="outline"
           disabled={stop.isPending || tooLong}
           onClick={() => submit({})}
-          title={tooLong ? "Uma sessão vai até 24h: informe o horário em que parou" : undefined}
+          title={tooLong ? t("long.max24h") : undefined}
         >
-          Sim, parar agora ({formatMinutes(elapsedMinutes)})
+          {t("long.stopNow", { elapsed: formatMinutes(elapsedMinutes) })}
         </Button>
       </div>
     </>
@@ -275,6 +291,7 @@ interface TimerButtonProps extends Omit<ButtonVariantProps, "className"> {
 }
 
 export function TimerButton({ gameId, className, size, variant, compact }: TimerButtonProps) {
+  const { t } = useTranslation("shell");
   const { active } = useActiveTimer();
   const start = useStartTimer();
   const { requestStop, isPending } = useRequestStop();
@@ -288,7 +305,7 @@ export function TimerButton({ gameId, className, size, variant, compact }: Timer
         onClick={requestStop}
         disabled={isPending}
       >
-        <StopIcon /> Parei
+        <StopIcon /> {t("timer.stop")}
       </Button>
     );
   }
@@ -303,11 +320,11 @@ export function TimerButton({ gameId, className, size, variant, compact }: Timer
       <PlayIcon />
       {compact ? (
         <>
-          <span className="sm:hidden">Jogar</span>
-          <span className="hidden sm:inline">Comecei a jogar</span>
+          <span className="sm:hidden">{t("timer.play")}</span>
+          <span className="hidden sm:inline">{t("timer.start")}</span>
         </>
       ) : (
-        "Comecei a jogar"
+        t("timer.start")
       )}
     </Button>
   );

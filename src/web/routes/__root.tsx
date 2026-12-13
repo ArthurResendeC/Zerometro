@@ -7,6 +7,7 @@ import {
   useLocation,
 } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { HeaderNav } from "@/components/header-nav";
 import { TimerIcon } from "@/components/icons";
 import { LogSessionDialog } from "@/components/log-session-dialog";
@@ -23,6 +24,7 @@ import { useSteamAutoSync } from "@/features/steam/use-steam-auto-sync";
 import { ProfileAvatar } from "@/features/profile/avatars";
 import type { AuthSession } from "@/lib/auth";
 import { ThemeSync } from "@/features/theme/theme-sync";
+import { LocaleSync } from "@/features/settings/locale-sync";
 import { CoinBalance } from "@/features/wallet/coin-balance";
 import { PreviewBar } from "@/features/shop/preview-bar";
 import { SaleToasts } from "@/features/theme-editor/sale-toasts";
@@ -48,8 +50,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     return { session };
   },
   component: RootLayout,
-  notFoundComponent: () => <p className="text-muted-foreground">Página não encontrada.</p>,
+  notFoundComponent: NotFound,
 });
+
+function NotFound() {
+  const { t } = useTranslation("shell");
+  return <p className="text-muted-foreground">{t("notFound")}</p>;
+}
 
 function RootLayout() {
   const { session } = Route.useRouteContext();
@@ -73,11 +80,13 @@ function SignedInLayout({ session: initial }: { session: AuthSession }) {
   const session = useQuery({ ...sessionQuery(), initialData: initial }).data ?? initial;
   const userId = session.userId;
   const openLogSession = useLogSessionDialog((state) => state.openNew);
+  const { t } = useTranslation("shell");
   useSteamAutoSync();
 
   return (
     <div className="min-h-dvh">
       <ThemeSync />
+      <LocaleSync />
       <SaleToasts />
       <header className="sticky top-0 z-40 border-b-(length:--rule-thick) border-border bg-background">
         <nav className="mx-auto flex max-w-6xl items-center px-4 py-2 max-sm:px-3 sm:gap-2">
@@ -97,7 +106,7 @@ function SignedInLayout({ session: initial }: { session: AuthSession }) {
             <CoinBalance className="max-sm:hidden sm:mr-1" />
             <Link
               to="/settings"
-              aria-label={`Ajustes (${session.name})`}
+              aria-label={t("header.settings", { name: session.name })}
               title={session.name}
               className="group mr-1 flex size-9 items-center justify-center max-sm:mr-0.5 max-sm:size-8 sm:mr-3"
             >
@@ -112,11 +121,11 @@ function SignedInLayout({ session: initial }: { session: AuthSession }) {
             <Button
               size="sm"
               onClick={() => openLogSession()}
-              aria-label="Registrar sessão"
+              aria-label={t("header.logSession")}
               className="max-xl:px-2.5 max-sm:mr-0 max-sm:px-2"
             >
               <TimerIcon />
-              <span className="hidden xl:inline">Registrar sessão</span>
+              <span className="hidden xl:inline">{t("header.logSession")}</span>
             </Button>
           </div>
         </nav>

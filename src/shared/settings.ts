@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { groupSectionsSchema } from "./group-sections";
 import { soundPackIds } from "./items";
+import { locales } from "./i18n";
 import { BLEND_WEIGHT, ratingModeSchema, ratingWeightsSchema } from "./ratings";
 import { DEFAULT_THEME, themeIdSchema } from "./themes";
 
@@ -39,6 +40,8 @@ export const settingsSchema = z.object({
   libraryHideArchived: z.boolean(),
   /** Selo da conta (Steam, PSN) ou da plataforma em cada jogo da biblioteca. */
   libraryPlatformBadges: z.boolean(),
+  /** Idioma do site; null = o do navegador. */
+  locale: z.enum(locales).nullable(),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 
@@ -54,6 +57,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showFriendThemes: true,
   libraryHideArchived: true,
   libraryPlatformBadges: false,
+  locale: null,
 };
 
 export const updateSettingsSchema = settingsSchema

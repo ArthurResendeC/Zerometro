@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { PERSIST_MAX_AGE_MS, restorePersistedQueries } from "@/features/offline/query-persistence";
 import { initOutboxSync } from "@/features/offline/sync";
 import { listenForInstallPrompt } from "@/features/pwa/install-prompt";
@@ -55,10 +56,19 @@ declare module "@tanstack/react-router" {
 // Antes do render: o login e os dados da última visita vêm do cache guardado quando não há rede.
 await restorePersistedQueries(queryClient);
 
+/**
+ * Trocar de idioma remonta as telas: assim até o que só formata (datas, números) fora de um
+ * `useTranslation` sai no idioma novo. É raro (a pessoa escolhe nos Ajustes), e o cache do Query fica.
+ */
+function LocalizedApp() {
+  const { i18n } = useTranslation();
+  return <RouterProvider key={i18n.language} router={router} />;
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <LocalizedApp />
     </QueryClientProvider>
   </StrictMode>,
 );

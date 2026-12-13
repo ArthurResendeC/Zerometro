@@ -1,14 +1,16 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { isoDateSchema } from "@shared/dates";
 import { CalendarIcon } from "@/components/icons";
 import { Input } from "@/components/ui/input";
 import { formatDate, parseDisplayDate } from "@/lib/format";
+import { i18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const isIsoDate = (value: string) => isoDateSchema.safeParse(value).success;
 
-/** Só dígitos, com as barras no lugar: "1911" → "19/11", "19112026" → "19/11/2026". */
+/** Só dígitos, com as barras no lugar: "1911" → "19/11", "19112026" → "19/11/2026" (dd/mm ou mm/dd). */
 function maskDate(raw: string): string {
   const digits = raw.replace(/\D/g, "").slice(0, 8);
   return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join("/");
@@ -33,10 +35,11 @@ interface DateInputProps extends Omit<
 }
 
 /**
- * Campo de data sempre em dd/mm/aaaa. O `<input type="date">` segue o idioma do navegador
- * (mm/dd/aaaa num Chrome em inglês), então ele fica escondido e só serve de calendário.
+ * Campo de data na ordem do idioma do site (dd/mm/aaaa ou mm/dd/yyyy). O `<input type="date">`
+ * segue o idioma do navegador, que pode ser outro, então ele fica escondido e só serve de calendário.
  */
 export function DateInput({ value, onChange, min, max, className, ...props }: DateInputProps) {
+  const { t } = useTranslation();
   const [text, setText] = useState(() => toText(value));
   const [synced, setSynced] = useState(value);
   const picker = useRef<HTMLInputElement>(null);
@@ -61,7 +64,7 @@ export function DateInput({ value, onChange, min, max, className, ...props }: Da
         type="text"
         inputMode="numeric"
         autoComplete="off"
-        placeholder="dd/mm/aaaa"
+        placeholder={t("date.placeholder")}
         maxLength={10}
         value={text}
         onChange={(e) => commit(maskDate(e.target.value))}
@@ -78,7 +81,7 @@ export function DateInput({ value, onChange, min, max, className, ...props }: Da
           }
         }}
         className="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 cursor-pointer place-items-center text-muted-foreground hover:text-foreground"
-        aria-label="Abrir calendário"
+        aria-label={t("date.openCalendar")}
         tabIndex={-1}
       >
         <CalendarIcon />
@@ -99,17 +102,17 @@ export function DateInput({ value, onChange, min, max, className, ...props }: Da
 }
 
 /**
- * Validação de um campo `DateInput` (mensagens em dd/mm/aaaa; a API fala YYYY-MM-DD).
+ * Validação de um campo `DateInput` (mensagens na ordem do idioma; a API fala YYYY-MM-DD).
  * `max` costuma ser hoje; `optional` aceita o campo vazio.
  */
 export function dateField({ max, optional = false }: { max?: string; optional?: boolean } = {}) {
   return z.string().superRefine((value, ctx) => {
     if (value === "") {
-      if (!optional) ctx.addIssue({ code: "custom", message: "Informe a data" });
+      if (!optional) ctx.addIssue({ code: "custom", message: i18n.t("date.required") });
     } else if (!isIsoDate(value)) {
-      ctx.addIssue({ code: "custom", message: "Data inválida: use dd/mm/aaaa" });
+      ctx.addIssue({ code: "custom", message: i18n.t("date.invalid") });
     } else if (max && value > max) {
-      ctx.addIssue({ code: "custom", message: `A data não pode passar de ${formatDate(max)}` });
+      ctx.addIssue({ code: "custom", message: i18n.t("date.afterMax", { max: formatDate(max) }) });
     }
   });
 }

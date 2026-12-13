@@ -1,3 +1,4 @@
+import { i18n } from "@/lib/i18n";
 import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 import { formatMinutes } from "@/lib/format";
@@ -11,11 +12,11 @@ function durationSchema(bounds: DurationBounds) {
   return z
     .object({ hours: z.number().int().min(0), minutes: z.number().int().min(0).max(59) })
     .refine((v) => v.hours * 60 + v.minutes >= bounds.min, {
-      message: `Mínimo de ${formatMinutes(bounds.min)}`,
+      message: i18n.t("duration.min", { value: formatMinutes(bounds.min) }),
       path: ["minutes"],
     })
     .refine((v) => v.hours * 60 + v.minutes <= bounds.max, {
-      message: `Máximo de ${formatMinutes(bounds.max)}`,
+      message: i18n.t("duration.max", { value: formatMinutes(bounds.max) }),
       path: ["hours"],
     });
 }

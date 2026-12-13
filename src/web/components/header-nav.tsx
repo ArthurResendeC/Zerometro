@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ComponentType } from "react";
+import { useTranslation } from "react-i18next";
 import { ChartIcon, HourglassIcon, ListIcon, UserIcon, UsersIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
@@ -14,27 +15,35 @@ export type HeaderNavVariant = "compact" | "labeled";
 const HEADER_NAV_VARIANT: HeaderNavVariant = "compact";
 
 type NavPath = "/library" | "/forecast" | "/stats" | "/profile" | "/group";
+type NavKey =
+  | "nav.library"
+  | "nav.forecast"
+  | "nav.forecastTitle"
+  | "nav.stats"
+  | "nav.profile"
+  | "nav.profileTitle"
+  | "nav.group";
 
 const links: {
   to: NavPath;
-  label: string;
-  title?: string;
+  label: NavKey;
+  title?: NavKey;
   Icon: ComponentType<{ className?: string }>;
   /** Classes a mais no link (ex.: esconder em telas muito estreitas). */
   className?: string;
 }[] = [
-  { to: "/library", label: "Biblioteca", Icon: ListIcon },
+  { to: "/library", label: "nav.library", Icon: ListIcon },
   // Abaixo de 400px o menu não cabe com ela: lá, o card da previsão no Início leva até a página.
   {
     to: "/forecast",
-    label: "Previsão",
-    title: "Previsão do backlog",
+    label: "nav.forecast",
+    title: "nav.forecastTitle",
     Icon: HourglassIcon,
     className: "max-xs:hidden",
   },
-  { to: "/stats", label: "Estatísticas", Icon: ChartIcon },
-  { to: "/profile", label: "Perfil", title: "Perfil de gamer", Icon: UserIcon },
-  { to: "/group", label: "Grupo", Icon: UsersIcon },
+  { to: "/stats", label: "nav.stats", Icon: ChartIcon },
+  { to: "/profile", label: "nav.profile", title: "nav.profileTitle", Icon: UserIcon },
+  { to: "/group", label: "nav.group", Icon: UsersIcon },
 ];
 
 // menu-cursor: o ▶ piscando aparece no hover e no link da página atual (aria-current); com só o
@@ -52,6 +61,7 @@ const variantClass: Record<HeaderNavVariant, { link: string; icon?: string }> = 
 
 /** Os links das seções no cabeçalho (o logo já leva ao início). */
 export function HeaderNav({ variant = HEADER_NAV_VARIANT }: { variant?: HeaderNavVariant }) {
+  const { t } = useTranslation("shell");
   const style = variantClass[variant];
   return (
     <>
@@ -63,7 +73,7 @@ export function HeaderNav({ variant = HEADER_NAV_VARIANT }: { variant?: HeaderNa
           activeProps={{ className: "text-foreground" }}
           activeOptions={{ exact: true }}
         >
-          Início
+          {t("nav.home")}
         </Link>
       )}
       {links.map(({ to, label, title = label, Icon, className }) => (
@@ -72,11 +82,11 @@ export function HeaderNav({ variant = HEADER_NAV_VARIANT }: { variant?: HeaderNa
           to={to}
           className={cn(baseClass, style.link, className)}
           activeProps={{ className: "text-foreground" }}
-          aria-label={title}
-          title={variant === "compact" ? title : undefined}
+          aria-label={t(title)}
+          title={variant === "compact" ? t(title) : undefined}
         >
           <Icon className={style.icon} />
-          {variant === "labeled" && <span className="max-lg:hidden">{label}</span>}
+          {variant === "labeled" && <span className="max-lg:hidden">{t(label)}</span>}
         </Link>
       ))}
     </>

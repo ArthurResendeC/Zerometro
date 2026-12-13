@@ -20,9 +20,8 @@ export const settingsCategories = [
 ] as const;
 export type SettingsCategory = (typeof settingsCategories)[number];
 
+// O nome e a explicação de cada uma estão no catálogo `settings` (`category.<chave>`).
 export interface SettingsCategoryInfo {
-  label: string;
-  description: string;
   Icon: ComponentType<{ className?: string }>;
   /** Só aparece para o admin da instância. */
   adminOnly?: boolean;
@@ -30,36 +29,21 @@ export interface SettingsCategoryInfo {
 
 export const settingsCategoryInfo: Record<SettingsCategory, SettingsCategoryInfo> = {
   account: {
-    label: "Conta",
-    description: "Nome, avatar, senha e os aparelhos conectados.",
     Icon: UserIcon,
   },
   social: {
-    label: "Social",
-    description: "Aparecer no grupo e o que os amigos veem do seu perfil.",
     Icon: UsersIcon,
   },
   appearance: {
-    label: "Personalização",
-    description: "O tema da interface e os sons.",
     Icon: PencilIcon,
   },
   game: {
-    label: "Jogo",
-    description:
-      "Aviso de sessão longa, como a biblioteca aparece e como sai a nota das avaliações.",
     Icon: GamepadIcon,
   },
   sync: {
-    label: "Sincronização",
-    description:
-      "As contas da Steam e da PlayStation: horas, conquistas, troféus e importação de jogos.",
     Icon: RefreshIcon,
   },
   admin: {
-    label: "Administração",
-    description:
-      "Convites, perfis, o mínimo da ofensiva, a PlayStation do servidor e os temas oficiais.",
     Icon: SettingsIcon,
     adminOnly: true,
   },
