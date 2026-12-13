@@ -6,11 +6,11 @@ import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useUpdateSettings } from "@/features/settings/queries";
-import { browserLocale } from "@/lib/i18n";
+import { defaultLocale } from "@/lib/i18n";
 
 const AUTO = "auto";
 
-/** O idioma do site: o do navegador (padrão) ou um escolhido, que vale em todos os aparelhos. */
+/** O idioma do site: o padrão ou um escolhido, que vale em todos os aparelhos. */
 export function LanguageCard({ settings }: { settings: Settings }) {
   const { t } = useTranslation("settings");
   const update = useUpdateSettings();
@@ -31,7 +31,7 @@ export function LanguageCard({ settings }: { settings: Settings }) {
           update.mutate({ locale: value === AUTO ? null : (value as Locale) });
         }}
       >
-        <option value={AUTO}>{t("language.auto", { name: localeNames[browserLocale()] })}</option>
+        <option value={AUTO}>{t("language.auto", { name: localeNames[defaultLocale()] })}</option>
         {locales.map((locale) => (
           <option key={locale} value={locale}>
             {localeNames[locale]}

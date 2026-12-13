@@ -4,16 +4,33 @@ import { DEFAULT_LOCALE, type Locale, locales, resolveLocale } from "@shared/i18
 import { resources } from "@/locales";
 
 // O idioma do site. Antes do login (e enquanto os ajustes não chegam) vale o último usado neste
-// aparelho ou o do navegador; depois, o dos ajustes da conta (ver `LocaleSync`). Trocar de idioma
+// aparelho ou o padrão; depois, o dos ajustes da conta (ver `LocaleSync`). Trocar de idioma
 // remonta as telas (ver `main.tsx`), então formatar fora do React com `currentLocale()` é seguro.
 
 const STORAGE_KEY = "zerometro:locale";
 
+/**
+ * Sem escolha nos ajustes, seguir o idioma do navegador. Desligado enquanto o site não estiver todo
+ * traduzido: senão quem tem o navegador em inglês cai num site metade em inglês, com datas em
+ * mm/dd/yyyy nas telas em português, sem ter pedido. Ligue quando a última área entrar.
+ */
+const FOLLOW_BROWSER = false;
+
 /** O idioma do navegador, entre os que o Zerômetro fala. */
-export function browserLocale(): Locale {
+function browserLocale(): Locale {
   // Fora do navegador (testes), o padrão.
   if (typeof navigator === "undefined") return DEFAULT_LOCALE;
   return resolveLocale(navigator.languages?.join(",") || navigator.language);
+}
+
+/** O idioma de quem não escolheu nenhum nos ajustes. */
+export function defaultLocale(): Locale {
+  return FOLLOW_BROWSER ? browserLocale() : DEFAULT_LOCALE;
+}
+
+/** O idioma do site para o que está nos ajustes (`null` = sem escolha). */
+export function siteLocale(chosen: Locale | null): Locale {
+  return chosen ?? defaultLocale();
 }
 
 function storedLocale(): Locale | null {
@@ -28,7 +45,7 @@ function storedLocale(): Locale | null {
 export const i18n = createInstance();
 void i18n.use(initReactI18next).init({
   resources,
-  lng: storedLocale() ?? browserLocale(),
+  lng: storedLocale() ?? defaultLocale(),
   fallbackLng: DEFAULT_LOCALE,
   supportedLngs: locales,
   ns: Object.keys(resources[DEFAULT_LOCALE]),
