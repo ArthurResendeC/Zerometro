@@ -1,19 +1,21 @@
 import { auth as enAuth } from "./en/auth";
 import { common as enCommon } from "./en/common";
 import { game as enGame } from "./en/game";
+import { info as enInfo } from "./en/info";
 import { library as enLibrary } from "./en/library";
 import { settings as enSettings } from "./en/settings";
 import { shell as enShell } from "./en/shell";
 import { auth } from "./pt-BR/auth";
 import { common } from "./pt-BR/common";
 import { game } from "./pt-BR/game";
+import { info } from "./pt-BR/info";
 import { library } from "./pt-BR/library";
 import { settings } from "./pt-BR/settings";
 import { shell } from "./pt-BR/shell";
 
 // Os textos do site, um namespace por área. Uma área nova entra aqui nos dois idiomas.
 
-export const ptBR = { auth, common, game, library, shell, settings };
+export const ptBR = { auth, common, game, info, library, shell, settings };
 
 export const resources = {
   "pt-BR": ptBR,
@@ -21,6 +23,7 @@ export const resources = {
     auth: enAuth,
     common: enCommon,
     game: enGame,
+    info: enInfo,
     library: enLibrary,
     shell: enShell,
     settings: enSettings,
