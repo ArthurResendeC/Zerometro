@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { addDays, diffInDays } from "@shared/dates";
-import { completionTypeLabels } from "@shared/domain";
 import {
   type Timeline,
   type TimelineCompletion,
@@ -13,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ChartTooltipBox } from "@/components/ui/chart";
+import { currentLocale } from "@/lib/i18n";
 import { formatDate, formatMinutes } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useMarkTooltip } from "./use-mark-tooltip";
@@ -24,7 +26,16 @@ import { useMarkTooltip } from "./use-mark-tooltip";
 /** Linhas mostradas antes do "Ver todos". */
 const ROWS_SHOWN = 15;
 
-const monthShort = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
+/** Mês abreviado, no idioma do site (criado a cada uso: o idioma pode mudar). */
+const monthText = (month: string) =>
+  new Intl.DateTimeFormat(currentLocale() === "en" ? "en-US" : "pt-BR", {
+    month: "short",
+    timeZone: "UTC",
+  })
+    .format(new Date(`${month}T00:00:00Z`))
+    .replace(".", "");
+
+type LibT = TFunction<"library">;
 
 type Mark =
   | { kind: "span"; game: TimelineGame; span: TimelineSpan }
@@ -62,16 +73,15 @@ function pickRows(games: TimelineGame[], limit: number): TimelineGame[] {
   return games.filter((game) => kept.has(game));
 }
 
-function plural(count: number, one: string, many: string) {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
 /** `person`: o nome de quem está sendo visto (sem ele, o texto fala com "você"). */
 export function TimelineSection({ timeline, person }: { timeline: Timeline; person?: string }) {
+  const { t } = useTranslation("library");
   const [showAll, setShowAll] = useState(false);
   const tooltip = useMarkTooltip<Mark>();
   const { from, to, today, games } = timeline;
-  const period = timeline.year ? `em ${timeline.year}` : "nos últimos 12 meses";
+  const period = timeline.year
+    ? t("st.periodYear", { year: timeline.year })
+    : t("st.periodRolling");
   const total = diffInDays(from, to) + 1;
   /** Começo do dia, em % do período. */
   const at = (date: string) => (diffInDays(from, date) / total) * 100;
@@ -163,13 +173,19 @@ export function TimelineSection({ timeline, person }: { timeline: Timeline; pers
   return (
     <section className="space-y-4" aria-labelledby="linha-do-tempo">
       <h2 id="linha-do-tempo" className="display-md">
-        Linha do tempo
+        {t("st.tl.title")}
       </h2>
       <Card className="gap-4">
         <p className="text-xs text-muted-foreground">
           {games.length === 0
-            ? `Nenhuma sessão ${period}.`
-            : `Quando ${person ?? "você"} jogou cada um dos ${plural(games.length, "jogo", "jogos")} ${period}. Mais de ${timeline.pauseDays} dias sem jogar viram uma pausa.`}
+            ? t("st.tl.none", { period })
+            : t("st.tl.intro", {
+                count: games.length,
+                n: games.length,
+                who: person ?? t("st.tl.whoDefault"),
+                period,
+                days: timeline.pauseDays,
+              })}
         </p>
 
         {games.length > 0 && (
@@ -194,7 +210,7 @@ export function TimelineSection({ timeline, person }: { timeline: Timeline; pers
                       )}
                       style={{ left: `${at(month)}%` }}
                     >
-                      {monthShort.format(new Date(`${month}T00:00:00Z`)).replace(".", "")}
+                      {monthText(month)}
                     </span>
                   ))}
               </div>
@@ -231,20 +247,20 @@ export function TimelineSection({ timeline, person }: { timeline: Timeline; pers
             className="self-start"
             onClick={() => setShowAll((value) => !value)}
           >
-            {showAll ? "Ver menos" : `Ver todos os ${games.length} jogos`}
+            {showAll ? t("st.tl.showAll") : t("st.tl.seeAll", { n: games.length })}
           </Button>
         )}
 
-        {games.length > 0 && <TimelineLegend pauseDays={timeline.pauseDays} />}
+        {games.length > 0 && <TimelineLegend pauseDays={timeline.pauseDays} t={t} />}
 
         {tooltip.tooltip((mark) => (
-          <ChartTooltipBox {...markTooltip(mark)} />
+          <ChartTooltipBox {...markTooltip(mark, t)} />
         ))}
 
         {/* sr-only numa div: em <table> a altura de 1px e o overflow não valem. */}
         <div className="sr-only">
           <table>
-            <caption>Linha do tempo {period}</caption>
+            <caption>{t("st.tl.tableCaption", { period })}</caption>
             <tbody>
               {games.map((game) => (
                 <tr key={game.gameId}>
@@ -263,9 +279,11 @@ export function TimelineSection({ timeline, person }: { timeline: Timeline; pers
                   </td>
                   <td>
                     {game.completions
-                      .map(
-                        (c) =>
-                          `Zerou (${completionTypeLabels[c.type]}) em ${formatDate(c.completedOn)}`,
+                      .map((c) =>
+                        t("st.tl.tableDone", {
+                          type: t(`st.tl.done.${c.type}`),
+                          date: formatDate(c.completedOn),
+                        }),
                       )
                       .join("; ")}
                   </td>
@@ -279,49 +297,59 @@ export function TimelineSection({ timeline, person }: { timeline: Timeline; pers
   );
 }
 
-function markTooltip(mark: Mark): { value: string; label: string } {
+function markTooltip(mark: Mark, t: LibT): { value: string; label: string } {
   const { name } = mark.game;
   if (mark.kind === "completion") {
     const { type, completedOn } = mark.completion;
     return {
-      value: `Zerou: ${completionTypeLabels[type]}`,
+      value: t("st.tl.tooltipDone", { type: t(`st.tl.done.${type}`) }),
       label: `${name} · ${formatDate(completedOn)}`,
     };
   }
   if (mark.kind === "pause") {
     const { days, lastPlayedOn, resumedOn } = mark.pause;
     return {
-      value: `Pausa de ${plural(days, "dia", "dias")}`,
-      label: `${name} · ${formatDate(addDays(lastPlayedOn, 1))} a ${formatDate(addDays(resumedOn, -1))}`,
+      value: t("st.tl.pause", { count: days, n: days }),
+      label: `${name} · ${t("st.tl.range", {
+        from: formatDate(addDays(lastPlayedOn, 1)),
+        to: formatDate(addDays(resumedOn, -1)),
+      })}`,
     };
   }
   const { span } = mark;
-  const edges = [span.startedBefore && "já vinha de antes", span.continuesAfter && "seguiu depois"]
+  const edges = [
+    span.startedBefore && t("st.tl.alreadyBefore"),
+    span.continuesAfter && t("st.tl.continuesAfter"),
+  ]
     .filter(Boolean)
     .join(", ");
   return {
-    value: `${formatMinutes(span.minutes)} em ${plural(span.playedDays, "dia", "dias")}`,
-    label: `${name} · ${formatDate(span.from)} a ${formatDate(span.to)}${edges ? ` (${edges})` : ""}`,
+    value: t("st.tl.span", {
+      count: span.playedDays,
+      n: span.playedDays,
+      time: formatMinutes(span.minutes),
+    }),
+    label: `${name} · ${t("st.tl.range", { from: formatDate(span.from), to: formatDate(span.to) })}${edges ? ` (${edges})` : ""}`,
   };
 }
 
-function TimelineLegend({ pauseDays }: { pauseDays: number }) {
+function TimelineLegend({ pauseDays, t }: { pauseDays: number; t: LibT }) {
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
       <li className="flex items-center gap-1.5">
         <span aria-hidden className="h-2.5 w-4 bg-chart-2" />
-        Jogando
+        {t("st.tl.legendPlaying")}
       </li>
       <li className="flex items-center gap-1.5">
         <span
           aria-hidden
           className="w-4 border-t-(length:--rule) border-dashed border-muted-foreground/60"
         />
-        Mais de {pauseDays} dias sem jogar
+        {t("st.tl.legendPause", { days: pauseDays })}
       </li>
       <li className="flex items-center gap-1.5">
         <span aria-hidden className="mx-0.5 size-2.5 rotate-45 bg-primary" />
-        Zerou
+        {t("st.tl.legendDone")}
       </li>
     </ul>
   );

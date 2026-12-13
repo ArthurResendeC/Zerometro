@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { ChartTooltipBox, hourTicks } from "@/components/ui/chart";
 import { BarGrid } from "./bar-grid";
 import { formatMinutes } from "@/lib/format";
@@ -27,10 +29,10 @@ interface ColumnChartProps {
   className?: string;
 }
 
-function formatColumnValue(value: number, unit: ColumnUnit): string {
+function formatColumnValue(value: number, unit: ColumnUnit, t: TFunction<"library">): string {
   if (unit === "minutes") return formatMinutes(value);
-  if (unit === "games") return `${value} ${value === 1 ? "jogo" : "jogos"}`;
-  return `${value} ${value === 1 ? "sessão" : "sessões"}`;
+  if (unit === "games") return t("st.col.games", { count: value, n: value });
+  return t("st.col.sessions", { count: value, n: value });
 }
 
 /** Marcas inteiras para contagens: 0, 1, 2… ou 0, 5, 10… (até ~4 divisões). */
@@ -40,6 +42,7 @@ function countTicks(max: number): number[] {
 }
 
 export function ColumnChart({ data, unit = "minutes", caption, className }: ColumnChartProps) {
+  const { t } = useTranslation("library");
   const max = Math.max(...data.map((d) => d.value), 0);
   const ticks = unit === "minutes" ? hourTicks(max) : countTicks(max);
 
@@ -57,7 +60,7 @@ export function ColumnChart({ data, unit = "minutes", caption, className }: Colu
         formatTick={(value) => (unit === "minutes" ? `${value / 60}h` : `${value}`)}
         maxBarWidth={24}
         renderTooltip={(d) => (
-          <ChartTooltipBox value={formatColumnValue(d.value, unit)} label={d.title} />
+          <ChartTooltipBox value={formatColumnValue(d.value, unit, t)} label={d.title} />
         )}
       />
       {/* Os valores não dependem do hover. */}
@@ -69,7 +72,7 @@ export function ColumnChart({ data, unit = "minutes", caption, className }: Colu
             {data.map((d) => (
               <tr key={d.key}>
                 <th scope="row">{d.title}</th>
-                <td>{formatColumnValue(d.value, unit)}</td>
+                <td>{formatColumnValue(d.value, unit, t)}</td>
               </tr>
             ))}
           </tbody>
