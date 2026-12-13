@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import {
   type AgeRating,
   type GameLink,
@@ -27,19 +28,20 @@ import { cn } from "@/lib/utils";
 // temas e links. Cada bloco some sem dado.
 
 export function GameDetails({ game }: { game: IgdbGamePage }) {
+  const { t } = useTranslation("game");
   const stores = game.links.filter((l) => storeLinkKinds.has(l.kind));
   const otherLinks = game.links.filter((l) => !storeLinkKinds.has(l.kind));
   const facts: [string, string[]][] = [
-    ["Temas", game.themes.map(themeName)],
-    ["Modos", game.gameModes.map(gameModeName)],
-    ["Perspectiva", game.perspectives.map(perspectiveName)],
-    ["Engine", game.engines],
+    [t("details.themes"), game.themes.map(themeName)],
+    [t("details.modes"), game.gameModes.map(gameModeName)],
+    [t("details.perspective"), game.perspectives.map(perspectiveName)],
+    [t("details.engine"), game.engines],
   ];
 
   return (
     <div className="space-y-8">
       {stores.length > 0 && (
-        <Block title="Onde comprar">
+        <Block title={t("details.buyAt")}>
           <ul className="flex flex-wrap gap-2">
             {stores.map((link) => (
               <li key={link.kind}>
@@ -54,19 +56,19 @@ export function GameDetails({ game }: { game: IgdbGamePage }) {
       )}
 
       {game.releases.length > 0 && (
-        <Block title="Lançamento">
+        <Block title={t("details.release")}>
           <Releases releases={game.releases} />
         </Block>
       )}
 
       {game.languages.length > 0 && (
-        <Block title="Idiomas">
+        <Block title={t("details.languages")}>
           <Languages languages={game.languages} />
         </Block>
       )}
 
       {game.ageRating && (
-        <Block title="Classificação">
+        <Block title={t("details.age")}>
           <AgeRatingBadge rating={game.ageRating} />
         </Block>
       )}
@@ -85,7 +87,7 @@ export function GameDetails({ game }: { game: IgdbGamePage }) {
         </dl>
       )}
 
-      <Block title="Links">
+      <Block title={t("details.links")}>
         <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
           {otherLinks.map((link) => (
             <li key={link.kind}>
@@ -135,12 +137,13 @@ function StoreLink({
 
 /** Uma linha por data; com uma data só, as plataformas já estão no cabeçalho. */
 function Releases({ releases }: { releases: PlatformRelease[] }) {
+  const { t } = useTranslation("game");
   if (releases.length === 1) {
     const [only] = releases;
     return only ? (
       <p className="text-sm">
         {formatReleaseDate(only.date, only.precision)}
-        <span className="text-muted-foreground"> · todas as plataformas</span>
+        <span className="text-muted-foreground"> · {t("details.allPlatforms")}</span>
       </p>
     ) : null;
   }
@@ -156,35 +159,53 @@ function Releases({ releases }: { releases: PlatformRelease[] }) {
   );
 }
 
+/** Os nomes de cada parte do suporte, já traduzidos. */
+interface SupportNames {
+  audio: string;
+  subtitles: string;
+  interface: string;
+  and: string;
+}
+
 /** "Legendas e interface", "Áudio, legendas e interface"… */
-function supportText(l: LanguageSupport): string {
-  const parts = [l.audio && "áudio", l.subtitles && "legendas", l.interface && "interface"].filter(
-    (p): p is string => Boolean(p),
-  );
+function supportText(l: LanguageSupport, names: SupportNames): string {
+  const parts = [
+    l.audio && names.audio,
+    l.subtitles && names.subtitles,
+    l.interface && names.interface,
+  ].filter((p): p is string => Boolean(p));
   if (parts.length === 0) return "";
-  const text = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} e ${parts.at(-1)}`;
+  const text =
+    parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")}${names.and}${parts.at(-1)}`;
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
 }
 
 /** O que importa é ter português do Brasil; a lista completa fica recolhida. */
 function Languages({ languages }: { languages: LanguageSupport[] }) {
+  const { t } = useTranslation("game");
+  const names: SupportNames = {
+    audio: t("details.audio"),
+    subtitles: t("details.subtitles"),
+    interface: t("details.interface"),
+    and: t("details.and"),
+  };
   const ptBr = ptBrSupport(languages);
   return (
     <div className="space-y-2">
       {ptBr ? (
         <p className="flex flex-wrap items-center gap-2 text-sm">
           <Badge className="bg-score-good text-score-good-foreground">PT-BR</Badge>
-          {supportText(ptBr)}
+          {supportText(ptBr, names)}
         </p>
       ) : (
         <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <Badge variant="outline">Sem PT-BR</Badge>
-          segundo o IGDB
+          <Badge variant="outline">{t("details.noPtBr")}</Badge>
+          {t("details.perIgdb")}
         </p>
       )}
       <details className="text-sm">
         <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
-          Todos os idiomas ({languages.length})
+          {t("details.allLanguages", { n: languages.length })}
         </summary>
         <ul className="mt-2 space-y-1">
           {languages
@@ -193,7 +214,10 @@ function Languages({ languages }: { languages: LanguageSupport[] }) {
             .map((l) => (
               <li key={l.name}>
                 {l.label}
-                <span className="text-muted-foreground"> · {supportText(l).toLowerCase()}</span>
+                <span className="text-muted-foreground">
+                  {" "}
+                  · {supportText(l, names).toLowerCase()}
+                </span>
               </li>
             ))}
         </ul>
@@ -213,11 +237,12 @@ const CLASSIND_COLORS: Record<string, string> = {
 };
 
 function AgeRatingBadge({ rating }: { rating: AgeRating }) {
+  const { t } = useTranslation("game");
   if (rating.org === "classind") {
     const title =
       rating.rating === "L"
-        ? "Livre para todos os públicos"
-        : `Não recomendado para menores de ${rating.rating} anos`;
+        ? t("details.classindAll")
+        : t("details.classindAge", { age: rating.rating });
     return (
       <p className="flex items-center gap-3 text-sm">
         <span

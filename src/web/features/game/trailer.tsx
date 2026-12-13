@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { GameVideo } from "@shared/game-page";
 import { PlayIcon } from "@/components/icons";
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
@@ -13,6 +14,7 @@ const thumbsOpts = { align: "start", dragFree: true } as const;
 const thumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
 export function Trailer({ videos, gameName }: { videos: GameVideo[]; gameName: string }) {
+  const { t } = useTranslation("game");
   const [current, setCurrent] = useState(0);
   const [playing, setPlaying] = useState(false);
   const video = videos[current];
@@ -25,7 +27,7 @@ export function Trailer({ videos, gameName }: { videos: GameVideo[]; gameName: s
           <iframe
             key={video.youtubeId}
             src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1&rel=0`}
-            title={`${video.name} de ${gameName}`}
+            title={t("media.videoOf", { name: video.name, game: gameName })}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
             // O player precisa de scripts e da própria origem; popups para o "assistir no
@@ -40,7 +42,7 @@ export function Trailer({ videos, gameName }: { videos: GameVideo[]; gameName: s
             type="button"
             onClick={() => setPlaying(true)}
             className="group absolute inset-0 cursor-pointer"
-            aria-label={`Assistir: ${video.name} de ${gameName}`}
+            aria-label={t("media.watch", { name: video.name, game: gameName })}
           >
             <img
               src={thumbnail(video.youtubeId)}
@@ -60,7 +62,11 @@ export function Trailer({ videos, gameName }: { videos: GameVideo[]; gameName: s
       </div>
 
       {videos.length > 1 && (
-        <Carousel opts={thumbsOpts} aria-label={`Vídeos de ${gameName}`} className="-mx-4">
+        <Carousel
+          opts={thumbsOpts}
+          aria-label={t("media.videosOf", { game: gameName })}
+          className="-mx-4"
+        >
           {/* Sangra até a borda da tela; o Embla conta o padding inicial e a margem do último
               slide (mr-4), não o padding final. */}
           <CarouselContent className="ml-0 px-4 pb-2">
