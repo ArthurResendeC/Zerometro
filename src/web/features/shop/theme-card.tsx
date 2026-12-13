@@ -66,7 +66,7 @@ export function ThemeCard({ theme, balance, themesById }: ThemeCardProps) {
         )}
         {theme.mine ? (
           <Link
-            to="/temas/$id"
+            to="/themes/$id"
             params={{ id: theme.id }}
             className={buttonVariants({ size: "sm", variant: "outline" })}
           >
@@ -76,7 +76,7 @@ export function ThemeCard({ theme, balance, themesById }: ThemeCardProps) {
           theme.kind === "official" &&
           theme.owned && (
             <Link
-              to="/temas/novo"
+              to="/themes/new"
               search={{ base: theme.id }}
               className={buttonVariants({ size: "sm", variant: "ghost" })}
             >

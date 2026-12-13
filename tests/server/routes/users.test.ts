@@ -104,7 +104,7 @@ describe("/api/admin", () => {
     const res = await request("/api/admin/invites", send("POST", { note: "pro João" }));
     expect(res.status).toBe(201);
     const created = (await res.json()) as CreatedInvite;
-    expect(created.url).toStartWith("http://localhost:3000/convite/");
+    expect(created.url).toStartWith("http://localhost:3000/invite/");
     const code = created.url.split("/").at(-1)!;
 
     const second = (await (

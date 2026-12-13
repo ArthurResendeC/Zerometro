@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PUBLIC_DIR, createPublicRoutes } from "@server/static";
+import { PUBLIC_DIR, createLegacyRedirects, createPublicRoutes } from "@server/static";
 
 function publicDir() {
   const dir = mkdtempSync(join(tmpdir(), "zerometro-public-"));
@@ -49,5 +49,26 @@ describe("createPublicRoutes", () => {
         "/icons/icon-maskable-512.png",
       ]),
     );
+  });
+});
+
+describe("createLegacyRedirects", () => {
+  const routes = createLegacyRedirects();
+
+  test("o caminho antigo e o que vem abaixo dele", () => {
+    expect(routes["/jogo"]).toBeDefined();
+    expect(routes["/jogo/*"]).toBeDefined();
+    expect(routes["/recap"]).toBeUndefined();
+  });
+
+  test("301 para o endereço novo, com os parâmetros traduzidos", () => {
+    const res = routes["/jogo/*"]!(new Request("http://localhost/jogo/1942?aba=meu-jogo"));
+    expect(res.status).toBe(301);
+    expect(res.headers.get("Location")).toBe("/game/1942?tab=my-game");
+  });
+
+  test("o convite já enviado continua abrindo", () => {
+    const res = routes["/convite/*"]!(new Request("http://localhost/convite/abc"));
+    expect(res.headers.get("Location")).toBe("/invite/abc");
   });
 });

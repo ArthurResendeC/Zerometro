@@ -282,14 +282,14 @@ function IntroStep({
             Uma pergunta por critério, de 1 a 7, sobre como o jogo funciona e como você se sentiu
             jogando. No fim, a sua nota de coração. Leva uns 2 minutos, e a nota mede a <em>sua</em>{" "}
             experiência, não a "qualidade objetiva" do jogo.{" "}
-            <Link to="/como-avaliamos" className="text-info underline">
+            <Link to="/how-we-rate" className="text-info underline">
               Como avaliamos
             </Link>
           </p>
         ) : (
           <p className="text-sm text-muted-foreground">
             {ratingCriteria.length} critérios de 1 a 7 e a nota de coração.{" "}
-            <Link to="/como-avaliamos" className="text-info underline">
+            <Link to="/how-we-rate" className="text-info underline">
               Como avaliamos
             </Link>
           </p>

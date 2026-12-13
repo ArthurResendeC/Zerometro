@@ -50,7 +50,7 @@ export function PlanSection({ forecast, today, search, onSearch }: PlanSectionPr
               size="sm"
               variant={plan?.deadline === date ? "default" : "outline"}
               aria-pressed={plan?.deadline === date}
-              onClick={() => onSearch({ prazo: date })}
+              onClick={() => onSearch({ deadline: date })}
             >
               {days} dias
             </Button>
@@ -58,21 +58,21 @@ export function PlanSection({ forecast, today, search, onSearch }: PlanSectionPr
         })}
         <DateInput
           aria-label="Prazo"
-          value={search.prazo ?? ""}
+          value={search.deadline ?? ""}
           min={today}
           onChange={(value) => {
-            if (value === "") onSearch({ prazo: undefined });
+            if (value === "") onSearch({ deadline: undefined });
             else if (/^\d{4}-\d{2}-\d{2}$/.test(value) && value >= today)
-              onSearch({ prazo: value });
+              onSearch({ deadline: value });
           }}
           className="w-44"
         />
-        {search.prazo && (
+        {search.deadline && (
           <Button
             type="button"
             size="sm"
             variant="ghost"
-            onClick={() => onSearch({ prazo: undefined })}
+            onClick={() => onSearch({ deadline: undefined })}
           >
             Limpar
           </Button>
@@ -150,12 +150,12 @@ function PlanResult({
               <span className="text-muted-foreground"> (o seu histórico)</span>
             )}
           </p>
-          {search.peso !== undefined && (
+          {search.weight !== undefined && (
             <Button
               type="button"
               size="sm"
               variant="ghost"
-              onClick={() => onSearch({ peso: undefined })}
+              onClick={() => onSearch({ weight: undefined })}
             >
               Usar o do histórico ({formatWeight(habit.weekendWeight)})
             </Button>
@@ -167,7 +167,7 @@ function PlanResult({
           max={WEEKEND_WEIGHT_MAX}
           step={0.5}
           value={[plan.weekendWeight]}
-          onValueChange={([value]) => onSearch({ peso: value })}
+          onValueChange={([value]) => onSearch({ weight: value })}
         />
       </div>
 

@@ -161,7 +161,7 @@ describe("temas dos perfis pela API", () => {
     expect(after.sales).toEqual([]);
   });
 
-  test("o /amigo mostra o tema da pessoa, e quem visita baixa as cores dele", async () => {
+  test("o /friend mostra o tema da pessoa, e quem visita baixa as cores dele", async () => {
     const { request, createMember } = await setup();
     await request(
       "/api/themes",

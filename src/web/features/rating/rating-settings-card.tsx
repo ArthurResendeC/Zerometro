@@ -27,7 +27,7 @@ export function RatingSettingsCard({ settings }: { settings: Settings }) {
         <p className="text-sm text-muted-foreground">
           Como sai a nota final das avaliações guiadas. Vale para as novas: as antigas mantêm a nota
           com que foram salvas.{" "}
-          <Link to="/como-avaliamos" className="text-info underline">
+          <Link to="/how-we-rate" className="text-info underline">
             Como avaliamos
           </Link>
         </p>

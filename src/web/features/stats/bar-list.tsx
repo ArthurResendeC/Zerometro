@@ -66,7 +66,7 @@ export function BarList({ items, color = "var(--chart-2)", max: fullBar }: BarLi
               row
             ) : (
               <Link
-                to="/jogo/$igdbId"
+                to="/game/$igdbId"
                 params={{ igdbId: item.igdbId }}
                 className="-m-1 block p-1 hover:bg-accent"
               >

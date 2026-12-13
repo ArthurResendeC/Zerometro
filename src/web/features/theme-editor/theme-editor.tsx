@@ -517,7 +517,7 @@ function Actions({
         },
         {
           onSuccess: (created) =>
-            void navigate({ to: "/temas/$id", params: { id: created.theme.id } }),
+            void navigate({ to: "/themes/$id", params: { id: created.theme.id } }),
         },
       );
     return (
@@ -653,7 +653,7 @@ function Actions({
             onConfirm={() =>
               action.mutate("variant", {
                 onSuccess: (created) =>
-                  void navigate({ to: "/temas/$id", params: { id: created.theme.id } }),
+                  void navigate({ to: "/themes/$id", params: { id: created.theme.id } }),
               })
             }
           >
@@ -690,7 +690,7 @@ function Actions({
             confirm="Excluir"
             onConfirm={() =>
               remove.mutate(undefined, {
-                onSuccess: () => void navigate({ to: "/loja" }),
+                onSuccess: () => void navigate({ to: "/shop" }),
               })
             }
           >

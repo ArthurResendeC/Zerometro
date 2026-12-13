@@ -3,7 +3,7 @@ import { formatBrl } from "./money";
 
 // Personalidade de gamer: a partir de alguns números do perfil (os "sinais"), cada arquétipo diz
 // se combina com a pessoa e com que força (0,5 a 1). O mais forte vira a personalidade e os
-// seguintes, os traços. Função pura: o servidor junta os sinais e a tela, o /amigo e o MCP só
+// seguintes, os traços. Função pura: o servidor junta os sinais e a tela, o /friend e o MCP só
 // mostram. Os textos são neutros (sem "você"), para servirem ao perfil próprio e ao de um amigo.
 
 /** Os números de que os arquétipos precisam. Proporções vão de 0 a 1; null = sem dado. */

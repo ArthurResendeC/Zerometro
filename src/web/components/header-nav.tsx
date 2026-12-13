@@ -13,7 +13,7 @@ export type HeaderNavVariant = "compact" | "labeled";
 /** A escolha do app inteiro: troque aqui para voltar aos nomes por extenso no PC. */
 const HEADER_NAV_VARIANT: HeaderNavVariant = "compact";
 
-type NavPath = "/biblioteca" | "/previsao" | "/estatisticas" | "/perfil" | "/grupo";
+type NavPath = "/library" | "/forecast" | "/stats" | "/profile" | "/group";
 
 const links: {
   to: NavPath;
@@ -23,18 +23,18 @@ const links: {
   /** Classes a mais no link (ex.: esconder em telas muito estreitas). */
   className?: string;
 }[] = [
-  { to: "/biblioteca", label: "Biblioteca", Icon: ListIcon },
+  { to: "/library", label: "Biblioteca", Icon: ListIcon },
   // Abaixo de 400px o menu não cabe com ela: lá, o card da previsão no Início leva até a página.
   {
-    to: "/previsao",
+    to: "/forecast",
     label: "Previsão",
     title: "Previsão do backlog",
     Icon: HourglassIcon,
     className: "max-xs:hidden",
   },
-  { to: "/estatisticas", label: "Estatísticas", Icon: ChartIcon },
-  { to: "/perfil", label: "Perfil", title: "Perfil de gamer", Icon: UserIcon },
-  { to: "/grupo", label: "Grupo", Icon: UsersIcon },
+  { to: "/stats", label: "Estatísticas", Icon: ChartIcon },
+  { to: "/profile", label: "Perfil", title: "Perfil de gamer", Icon: UserIcon },
+  { to: "/group", label: "Grupo", Icon: UsersIcon },
 ];
 
 // menu-cursor: o ▶ piscando aparece no hover e no link da página atual (aria-current); com só o

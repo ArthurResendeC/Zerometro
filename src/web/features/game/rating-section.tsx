@@ -48,16 +48,16 @@ export function RatingSection({ item }: { item: LibraryItem }) {
         <h2 className="display-md">Avaliação</h2>
         <div className="flex flex-wrap justify-end">
           <Button asChild size="sm" variant={latest ? "outline" : "default"}>
-            <Link to="/jogo/$igdbId/avaliar" params={{ igdbId: item.igdbId }}>
+            <Link to="/game/$igdbId/rate" params={{ igdbId: item.igdbId }}>
               <StarIcon /> {hasDraft ? "Continuar avaliação" : latest ? "Reavaliar" : "Avaliar"}
             </Link>
           </Button>
           {!latest && !hasDraft && (
             <Button asChild size="sm" variant="ghost">
               <Link
-                to="/jogo/$igdbId/avaliar"
+                to="/game/$igdbId/rate"
                 params={{ igdbId: item.igdbId }}
-                search={{ rapida: true }}
+                search={{ quick: true }}
               >
                 Só dar uma nota
               </Link>
@@ -71,7 +71,7 @@ export function RatingSection({ item }: { item: LibraryItem }) {
       ) : !latest ? (
         <p className="text-sm text-muted-foreground">
           Ainda sem nota. A avaliação guiada leva uns 2 minutos, um critério por vez.{" "}
-          <Link to="/como-avaliamos" className="text-info underline">
+          <Link to="/how-we-rate" className="text-info underline">
             Como avaliamos
           </Link>
         </p>

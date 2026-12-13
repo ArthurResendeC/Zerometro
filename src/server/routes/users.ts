@@ -56,7 +56,7 @@ export function createMeRoutes(deps: Deps) {
     );
 }
 
-const inviteUrl = (deps: Deps, code: string) => `${deps.auth.publicUrl}/convite/${code}`;
+const inviteUrl = (deps: Deps, code: string) => `${deps.auth.publicUrl}/invite/${code}`;
 const idParam = z.object({ id: z.coerce.number().int().positive() });
 
 /** Só o admin: ajustes da instância, perfis, convites e itens concedidos. */

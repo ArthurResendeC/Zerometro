@@ -78,10 +78,10 @@ function Dashboard() {
             <p className="text-muted-foreground">Nenhum jogo em andamento.</p>
             <div className="flex flex-wrap">
               <Button asChild>
-                <Link to="/adicionar">Adicionar jogo</Link>
+                <Link to="/add">Adicionar jogo</Link>
               </Button>
               <Button asChild variant="outline">
-                <Link to="/biblioteca" search={{ status: "backlog" }}>
+                <Link to="/library" search={{ status: "backlog" }}>
                   Ver próximos
                 </Link>
               </Button>
@@ -159,7 +159,7 @@ function TopGames({ games }: { games: Stats["topGames"] }) {
         {games.map((game) => (
           <li key={game.gameId}>
             <Link
-              to="/jogo/$igdbId"
+              to="/game/$igdbId"
               params={{ igdbId: game.igdbId }}
               className="flex items-center gap-4 p-2 hover:bg-accent"
             >

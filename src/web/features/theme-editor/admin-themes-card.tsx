@@ -27,8 +27,8 @@ export function AdminThemesCard() {
         </p>
       </div>
       <Link
-        to="/temas/novo"
-        search={{ base: "cartucho", casa: true }}
+        to="/themes/new"
+        search={{ base: "cartucho", house: true }}
         className={buttonVariants({ variant: "outline", className: "self-start" })}
       >
         <PlusIcon /> Criar tema da casa
@@ -42,7 +42,7 @@ export function AdminThemesCard() {
                 {items.map((theme) => (
                   <li key={theme.id}>
                     <Link
-                      to="/temas/$id"
+                      to="/themes/$id"
                       params={{ id: theme.id }}
                       className="flex items-center gap-3 py-2 hover:bg-accent"
                     >

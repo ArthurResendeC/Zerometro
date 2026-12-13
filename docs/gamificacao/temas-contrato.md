@@ -318,7 +318,7 @@ um toast.
 >     (tailwind-merge) sabe que elas conflitam com `m-*`.
 > - **Exceções mantidas:** `recap-slides.tsx` continua em px fixos, porque espelha a imagem do recap
 >   (veja §8). A classificação indicativa e os avatares também ficam como estão.
-> - **Bug corrigido:** em `/grupo`, o card do próprio usuário tinha um anel `--primary` que nunca aparecia,
+> - **Bug corrigido:** em `/group`, o card do próprio usuário tinha um anel `--primary` que nunca aparecia,
 >   porque o `pixel-frame` do Card sobrescrevia o `box-shadow`. Agora a moldura dele é laranja
 >   (`[--px-frame-color:var(--primary)]`). É a única mudança visual da fase.
 > - **Verificação:** capturas de 26 telas e estados, comparando os pixels e os estilos computados de cada
@@ -365,7 +365,7 @@ Os dois ficam escondidos atrás de uma flag de desenvolvimento até a loja exist
 >
 >   O `tab-frame` passou a usar `--rule-thick` e funciona com moldura em anel.
 >
-> - **Prévia:** em `/ajustes`, fora de produção, um card troca o tema neste aparelho. O cuidado é este:
+> - **Prévia:** em `/settings`, fora de produção, um card troca o tema neste aparelho. O cuidado é este:
 >   - `lib/theme.ts` aplica o tema e guarda no `localStorage` já resolvido (id, modo, fontes, cor da barra);
 >   - um script inline no `index.html` aplica esse valor antes da primeira pintura, sem piscar o tema base;
 >   - as fontes do tema (Google Fonts) só carregam quando ele está ativo.
@@ -373,7 +373,7 @@ Os dois ficam escondidos atrás de uma flag de desenvolvimento até a loja exist
 >   cores em cada modo e passa no contraste de 4.5:1 nos pares texto/fundo. Conferi que o teste falha
 >   quando falta um token ou o contraste cai.
 > - **O tema base continua igual pixel a pixel:** a comparação de capturas antes e depois só acusou o card
->   de prévia novo em `/ajustes`.
+>   de prévia novo em `/settings`.
 > - **O que ficou para a fase 3:**
 >   - o tema salvo na conta (hoje só no aparelho);
 >   - a posse (`user_items`);
@@ -480,7 +480,7 @@ os testes de completude e contraste.
 ## 8. Fora de escopo por enquanto
 
 - Tema na imagem do recap (satori). Exige portar os tokens para objetos JS no servidor.
-- ~~O amigo ver o seu tema no `/amigo`~~ e ~~editor de tema do próprio usuário~~: entram com os
+- ~~O amigo ver o seu tema no `/friend`~~ e ~~editor de tema do próprio usuário~~: entram com os
   temas como dados (§9, issue #11).
 
 ## 9. Temas como dados (issue #11)
@@ -530,7 +530,7 @@ Os temas deixaram de ser só CSS no bundle. Cada tema tem duas camadas:
   deixa tudo dentro do schema. O app baixa os sons de `GET /api/themes/<id>/sounds?v=<soundsVersion>`.
   A ordem: pacote escolhido nos ajustes > sons do tema > pacote da base.
 - **Camadas na tela** (`src/web/lib/theme.ts`): prévia (loja, editor) > visita > conta. A visita é o
-  tema de quem está no `/amigo/<handle>` aberto (`settings.showFriendThemes`, padrão ligado): muda
+  tema de quem está no `/friend/<handle>` aberto (`settings.showFriendThemes`, padrão ligado): muda
   cores, forma e fontes, mas não os sons, e não vai para o `localStorage`. O servidor libera o CSS
   de um tema para quem não o veria no catálogo quando alguém do grupo (que aparece no grupo) o usa
   (`isThemeOnDisplay`).

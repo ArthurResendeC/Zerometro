@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { settingsQuery, useUpdateSettings } from "@/features/settings/queries";
 import { toThemeRef, useTheme } from "@/lib/theme";
 
-// O /amigo de alguém aparece no tema que a pessoa usa (cores, forma e fontes; os sons continuam
+// O /friend de alguém aparece no tema que a pessoa usa (cores, forma e fontes; os sons continuam
 // os de quem visita), com um selo dizendo qual é. Dá para desligar nos Ajustes ou no próprio selo.
 
 /**
@@ -44,7 +44,7 @@ export function FriendTheme({ profile }: { profile: GroupMemberProfile }) {
         {who})
       </span>
       {inShop && !theme.owned && (
-        <Link to="/loja" className="text-info underline">
+        <Link to="/shop" className="text-info underline">
           Ver na loja
         </Link>
       )}

@@ -3,7 +3,7 @@ import type { ComponentType, ReactNode } from "react";
 import { SegmentedFrame, SegmentedLabel, segmentedItemClass } from "@/components/segmented-toggle";
 import { TabsCarousel, tabsItemClass } from "@/components/tabs-carousel";
 
-// Abas que vivem na URL (?aba=…, ?status=…). Cada aba é um link para a mesma página com outros
+// Abas que vivem na URL (?tab=…, ?status=…). Cada aba é um link para a mesma página com outros
 // parâmetros: dá para abrir em outra guia e o voltar do navegador funciona. Trocar de aba não
 // volta a página para o topo (resetScroll: false), como na página do jogo.
 

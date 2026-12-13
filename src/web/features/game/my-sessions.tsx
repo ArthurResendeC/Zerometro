@@ -61,9 +61,9 @@ import { type SessionSection, sessionSections } from "./tab-toggle";
 // objetivos), sessões e detalhes da entrada (que mudam pouco e não precisam ficar à vista).
 
 const sectionLabels: Record<SessionSection, string> = {
-  progresso: "Progresso",
-  sessoes: "Sessões",
-  detalhes: "Detalhes",
+  progress: "Progresso",
+  sessions: "Sessões",
+  details: "Detalhes",
 };
 
 /** Só para jogos da biblioteca. Ao remover, a página continua aberta, já sem esta aba. */
@@ -86,7 +86,7 @@ export function MySessions({
     <div className="space-y-6">
       <SectionNav section={section} />
 
-      {section === "progresso" && (
+      {section === "progress" && (
         <>
           <PlayedSummary item={item} />
           <CompletionsSection
@@ -113,7 +113,7 @@ export function MySessions({
         </AlertDialogContent>
       </AlertDialog>
 
-      {section === "sessoes" && (
+      {section === "sessions" && (
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1">
@@ -137,8 +137,8 @@ export function MySessions({
       <EntryForm
         key={item.updatedAt}
         item={item}
-        visible={section === "detalhes"}
-        onShow={() => onSectionChange("detalhes")}
+        visible={section === "details"}
+        onShow={() => onSectionChange("details")}
       >
         <RemoveButton item={item} />
       </EntryForm>
@@ -155,7 +155,7 @@ function SectionNav({ section }: { section: SessionSection }) {
       value={section}
       tabs={sessionSections.map((option) => ({
         value: option,
-        search: { aba: "meu-jogo", secao: option },
+        search: { tab: "my-game", section: option },
         label: sectionLabels[option],
       }))}
     />

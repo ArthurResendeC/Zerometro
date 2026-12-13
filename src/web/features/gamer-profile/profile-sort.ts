@@ -1,8 +1,10 @@
+import { z } from "zod";
 import type { ProfileSort } from "@shared/profile";
 
-/** A ordem dos favoritos no endereço, em português (?por=zerados). */
-export const sortParams = { horas: "minutes", zerados: "finished", nota: "rating" } as const;
+/** A ordem dos favoritos no endereço (?by=finished), com horas no lugar de minutos. */
+export const sortParams = { hours: "minutes", finished: "finished", rating: "rating" } as const;
 export type SortParam = keyof typeof sortParams;
+export const sortParamSchema = z.enum(Object.keys(sortParams) as [SortParam, ...SortParam[]]);
 const sortParamOf = Object.fromEntries(
   Object.entries(sortParams).map(([param, sort]) => [sort, param]),
 ) as Record<ProfileSort, SortParam>;

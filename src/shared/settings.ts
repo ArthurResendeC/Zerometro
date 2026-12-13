@@ -27,13 +27,13 @@ export const settingsSchema = z.object({
   ratingCustomWeights: ratingWeightsSchema.nullable(),
   /** Aparecer no ranking do grupo e deixar os amigos verem o perfil (padrão: sim). */
   shareWithGroup: z.boolean(),
-  /** O que os amigos veem no /amigo (só as seções fora do padrão; veja `isSectionShared`). */
+  /** O que os amigos veem no /friend (só as seções fora do padrão; veja `isSectionShared`). */
   groupSections: groupSectionsSchema,
   /** Tema da interface: um que o usuário tenha (e a base dele); o servidor confere no banco. */
   themeId: themeIdSchema,
   /** Pacote de sons; null = o do tema. */
   soundPackId: z.enum(soundPackIds).nullable(),
-  /** Ver o /amigo de cada um no tema que a pessoa usa (padrão: sim). */
+  /** Ver o /friend de cada um no tema que a pessoa usa (padrão: sim). */
   showFriendThemes: z.boolean(),
   /** Na biblioteca, "Todos" deixa de fora os arquivados (eles seguem na aba deles). */
   libraryHideArchived: z.boolean(),

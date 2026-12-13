@@ -24,10 +24,10 @@ import { PlanSection } from "./plan-section";
 
 export interface ForecastPrefs {
   /** Sem ele, `DEFAULT_FORECAST_STATUSES` (Jogando e Próximos). */
-  incluir?: ForecastStatus[];
-  meta?: CompletionType;
-  prazo?: string;
-  peso?: number;
+  include?: ForecastStatus[];
+  goal?: CompletionType;
+  deadline?: string;
+  weight?: number;
 }
 
 interface ForecastViewProps {
@@ -41,9 +41,9 @@ export function ForecastView({ items, history, search, onSearch }: ForecastViewP
   const today = todayIn();
   /** "E se eu largar esse?": fica só nesta tela. */
   const [exclude, setExclude] = useState<number[]>([]);
-  const deadline = search.prazo && search.prazo >= today ? search.prazo : undefined;
-  const { meta, peso } = search;
-  const statuses = search.incluir ?? DEFAULT_FORECAST_STATUSES;
+  const deadline = search.deadline && search.deadline >= today ? search.deadline : undefined;
+  const { goal, weight } = search;
+  const statuses = search.include ?? DEFAULT_FORECAST_STATUSES;
   // Chave estável para o memo (o array da URL é novo a cada navegação).
   const statusKey = statuses.join();
 
@@ -52,12 +52,12 @@ export function ForecastView({ items, history, search, onSearch }: ForecastViewP
       forecastBacklog(items, history, {
         today,
         statuses: statusKey.split(",") as ForecastStatus[],
-        goal: meta,
+        goal,
         deadline,
-        weekendWeight: peso,
+        weekendWeight: weight,
         exclude,
       }),
-    [items, history, today, statusKey, meta, deadline, peso, exclude],
+    [items, history, today, statusKey, goal, deadline, weight, exclude],
   );
 
   const toggleExclude = (gameId: number) =>
@@ -74,13 +74,13 @@ export function ForecastView({ items, history, search, onSearch }: ForecastViewP
             const isDefault =
               next.length === DEFAULT_FORECAST_STATUSES.length &&
               DEFAULT_FORECAST_STATUSES.every((s) => next.includes(s));
-            onSearch({ incluir: isDefault ? undefined : next });
+            onSearch({ include: isDefault ? undefined : next });
           }}
         />
         <NativeSelect
           aria-label="Meta"
-          value={search.meta ?? ""}
-          onChange={(e) => onSearch({ meta: (e.target.value || undefined) as CompletionType })}
+          value={search.goal ?? ""}
+          onChange={(e) => onSearch({ goal: (e.target.value || undefined) as CompletionType })}
           className="w-60 max-w-full"
         >
           <option value="">Meta de cada jogo</option>
@@ -217,7 +217,7 @@ function EndlessNote({ forecast }: { forecast: BacklogForecast }) {
       <div className="flex flex-wrap gap-2">
         {endless.map((e) => (
           <Button key={e.gameId} asChild size="sm" variant="outline">
-            <Link to="/jogo/$igdbId" params={{ igdbId: e.igdbId }}>
+            <Link to="/game/$igdbId" params={{ igdbId: e.igdbId }}>
               {e.name}
             </Link>
           </Button>

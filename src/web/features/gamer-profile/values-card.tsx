@@ -30,7 +30,7 @@ export function ValuesCard({
         <p className="mt-1 text-xs text-muted-foreground">
           A média de cada critério nas {person ? `avaliações de ${person}` : "suas avaliações"}, de
           1 a {SCORE_MAX}. Só entram os avaliados em {MIN_CRITERION_GAMES} jogos ou mais.{" "}
-          <Link to="/como-avaliamos" className="text-info underline">
+          <Link to="/how-we-rate" className="text-info underline">
             Como avaliamos
           </Link>
         </p>

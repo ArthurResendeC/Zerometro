@@ -11,7 +11,7 @@ export function CoinBalance({ className }: { className?: string }) {
   if (!data) return null;
   return (
     <Link
-      to="/carteira"
+      to="/wallet"
       aria-label={`Carteira: ${data.balance} moedas`}
       title="Carteira"
       className={cn(

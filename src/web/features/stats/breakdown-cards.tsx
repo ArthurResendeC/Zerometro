@@ -4,7 +4,7 @@ import { GameCover } from "@/components/game-cover";
 import { Card } from "@/components/ui/card";
 import { BarList } from "./bar-list";
 
-// Gêneros e jogos mais jogados no período: nas Estatísticas e no /amigo.
+// Gêneros e jogos mais jogados no período: nas Estatísticas e no /friend.
 
 const GENRES_SHOWN = 8;
 

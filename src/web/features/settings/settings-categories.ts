@@ -8,14 +8,14 @@ import {
   UsersIcon,
 } from "@/components/icons";
 
-// As categorias dos Ajustes, na ordem do menu. A chave vai no endereço (?secao=social).
+// As categorias dos Ajustes, na ordem do menu. A chave vai no endereço (?section=social).
 
 export const settingsCategories = [
-  "conta",
+  "account",
   "social",
-  "personalizacao",
-  "jogo",
-  "sincronizacao",
+  "appearance",
+  "game",
+  "sync",
   "admin",
 ] as const;
 export type SettingsCategory = (typeof settingsCategories)[number];
@@ -29,7 +29,7 @@ export interface SettingsCategoryInfo {
 }
 
 export const settingsCategoryInfo: Record<SettingsCategory, SettingsCategoryInfo> = {
-  conta: {
+  account: {
     label: "Conta",
     description: "Nome, avatar, senha e os aparelhos conectados.",
     Icon: UserIcon,
@@ -39,18 +39,18 @@ export const settingsCategoryInfo: Record<SettingsCategory, SettingsCategoryInfo
     description: "Aparecer no grupo e o que os amigos veem do seu perfil.",
     Icon: UsersIcon,
   },
-  personalizacao: {
+  appearance: {
     label: "Personalização",
     description: "O tema da interface e os sons.",
     Icon: PencilIcon,
   },
-  jogo: {
+  game: {
     label: "Jogo",
     description:
       "Aviso de sessão longa, como a biblioteca aparece e como sai a nota das avaliações.",
     Icon: GamepadIcon,
   },
-  sincronizacao: {
+  sync: {
     label: "Sincronização",
     description:
       "As contas da Steam e da PlayStation: horas, conquistas, troféus e importação de jogos.",
@@ -65,4 +65,4 @@ export const settingsCategoryInfo: Record<SettingsCategory, SettingsCategoryInfo
   },
 };
 
-export const DEFAULT_SETTINGS_CATEGORY: SettingsCategory = "conta";
+export const DEFAULT_SETTINGS_CATEGORY: SettingsCategory = "account";

@@ -335,7 +335,7 @@ function GameRowContent({
   return (
     <>
       <Link
-        to="/jogo/$igdbId"
+        to="/game/$igdbId"
         params={{ igdbId: item.igdbId }}
         className={cn(
           "flex min-w-0 flex-1 items-center gap-3 hover:bg-accent",

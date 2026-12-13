@@ -8,14 +8,15 @@ import { listenForInstallPrompt } from "@/features/pwa/install-prompt";
 import { registerServiceWorker } from "@/features/pwa/service-worker";
 import { ApiError } from "@/lib/api";
 import { authKeys } from "@/lib/auth";
+import { legacyRedirect } from "@shared/legacy-routes";
 import { routeTree } from "./routeTree.gen";
 
 /** Sessão expirou ou foi revogada (ex.: saiu da lista de convidados): volta para o login. */
 function onUnauthorized(error: Error) {
   if (!(error instanceof ApiError) || error.status !== 401) return;
   queryClient.setQueryData(authKeys.session, null);
-  if (router.state.location.pathname !== "/entrar") {
-    void router.navigate({ to: "/entrar", search: { redirect: router.state.location.href } });
+  if (router.state.location.pathname !== "/login") {
+    void router.navigate({ to: "/login", search: { redirect: router.state.location.href } });
   }
 }
 
@@ -31,6 +32,11 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// Endereço antigo, em português (/jogo/123?aba=sobre): o servidor já responde 301, mas o app
+// guardado pelo service worker abre sem passar por ele (offline) e /recap só mudou os parâmetros.
+const legacy = legacyRedirect(location.pathname + location.search);
+if (legacy) history.replaceState(history.state, "", legacy + location.hash);
 
 const router = createRouter({
   routeTree,

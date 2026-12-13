@@ -29,10 +29,10 @@ import { SaleToasts } from "@/features/theme-editor/sale-toasts";
 import { sessionQuery } from "@/lib/auth";
 import { useLogSessionDialog } from "@/features/sessions/log-session-dialog-store";
 
-const LOGIN_PATH = "/entrar";
+const LOGIN_PATH = "/login";
 /** Abrem sem login: a tela de entrar e os links de convite (ou de senha nova). */
 const isPublicPath = (pathname: string) =>
-  pathname === LOGIN_PATH || pathname.startsWith("/convite/");
+  pathname === LOGIN_PATH || pathname.startsWith("/invite/");
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // Tudo exige login, menos a tela de login e os convites.
@@ -96,7 +96,7 @@ function SignedInLayout({ session: initial }: { session: AuthSession }) {
             <SoundToggle className="max-sm:size-8 sm:mr-2" />
             <CoinBalance className="max-sm:hidden sm:mr-1" />
             <Link
-              to="/ajustes"
+              to="/settings"
               aria-label={`Ajustes (${session.name})`}
               title={session.name}
               className="group mr-1 flex size-9 items-center justify-center max-sm:mr-0.5 max-sm:size-8 sm:mr-3"

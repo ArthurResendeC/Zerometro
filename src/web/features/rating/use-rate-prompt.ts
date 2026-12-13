@@ -14,7 +14,7 @@ export function useRatePrompt(item: Pick<LibraryItem, "igdbId" | "name">) {
   const navigate = useNavigate();
   const action: ToastAction = {
     label: "Avaliar",
-    onClick: () => void navigate({ to: "/jogo/$igdbId/avaliar", params: { igdbId: item.igdbId } }),
+    onClick: () => void navigate({ to: "/game/$igdbId/rate", params: { igdbId: item.igdbId } }),
   };
   return {
     /** Para pendurar num toast que já vai aparecer (ex.: o de conclusão registrada). */
