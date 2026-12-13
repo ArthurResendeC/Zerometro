@@ -1,37 +1,35 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import type { ThemeSummary } from "@shared/themes";
 import { PlusIcon } from "@/components/icons";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { adminThemesQuery } from "./queries";
-import { themeStatusLabels } from "./status";
 
 /** Só o admin: todos os temas, para editar os oficiais e moderar os do grupo. */
 export function AdminThemesCard() {
+  const { t } = useTranslation("library");
   const { data: themes = [] } = useQuery(adminThemesQuery());
   const groups: { title: string; items: ThemeSummary[] }[] = [
-    { title: "Dos perfis", items: themes.filter((t) => t.kind === "user") },
-    { title: "Da casa", items: themes.filter((t) => t.kind === "house") },
-    { title: "Oficiais", items: themes.filter((t) => t.kind === "official") },
+    { title: t("te.admin.users"), items: themes.filter((th) => th.kind === "user") },
+    { title: t("te.admin.houseGroup"), items: themes.filter((th) => th.kind === "house") },
+    { title: t("te.admin.official"), items: themes.filter((th) => th.kind === "official") },
   ];
 
   return (
     <Card className="gap-5">
       <div className="space-y-1">
-        <Label>🎨 Temas</Label>
-        <p className="text-sm text-muted-foreground">
-          Mude preço, textos, temporada e cores dos oficiais sem deploy (vale para todo mundo), crie
-          temas da casa e cuide dos que os perfis puseram à venda.
-        </p>
+        <Label>{t("te.admin.title")}</Label>
+        <p className="text-sm text-muted-foreground">{t("te.admin.help")}</p>
       </div>
       <Link
         to="/themes/new"
         search={{ base: "cartucho", house: true }}
         className={buttonVariants({ variant: "outline", className: "self-start" })}
       >
-        <PlusIcon /> Criar tema da casa
+        <PlusIcon /> {t("te.admin.house")}
       </Link>
       {groups.map(
         ({ title, items }) =>
@@ -55,11 +53,11 @@ export function AdminThemesCard() {
                       <span className="text-sm text-muted-foreground">
                         {theme.kind === "official"
                           ? theme.listPrice === null
-                            ? "grátis"
-                            : `${theme.listPrice} moedas`
+                            ? t("te.admin.free")
+                            : t("te.admin.coins", { n: theme.listPrice })
                           : [
                               theme.creator && `@${theme.creator.handle}`,
-                              themeStatusLabels[theme.status],
+                              t(`te.status.${theme.status}`),
                             ]
                               .filter(Boolean)
                               .join(" · ")}
