@@ -3,15 +3,10 @@ import { currentLocale } from "@/lib/i18n";
 import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
-import { completionBadgeLabels } from "@shared/completions";
 import { todayIn } from "@shared/dates";
-import {
-  type CompletionType,
-  completionTypeLabels,
-  completionTypes,
-  gameStatusLabels,
-} from "@shared/domain";
+import { type CompletionType, completionTypes } from "@shared/domain";
 import type { LibraryItem } from "@shared/library";
 import { DateInput, dateField } from "@/components/date-input";
 import { FieldErrors } from "@/components/field-errors";
@@ -54,12 +49,6 @@ import { useRatePrompt } from "@/features/rating/use-rate-prompt";
 // Conclusões do jogo (história, + extras, 100%) na aba "Meu jogo": histórico e o diálogo
 // de "Marcar como zerado".
 
-const typeHints: Record<CompletionType, string> = {
-  main: "Zerei a história",
-  extras: "História + conteúdo extra",
-  full: "Tudo: 100%, platina",
-};
-
 export function CompletionsSection({
   item,
   onMarkCompleted,
@@ -67,40 +56,41 @@ export function CompletionsSection({
   item: LibraryItem;
   onMarkCompleted: () => void;
 }) {
+  const { t } = useTranslation("game");
   const { data: completions } = useQuery(completionsQuery(item.gameId));
 
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="display-md">Conclusões</h2>
+        <h2 className="display-md">{t("completion.title")}</h2>
         <Button size="sm" onClick={onMarkCompleted}>
           <CheckIcon />
-          <span className="sm:hidden">Zerei</span>
-          <span className="max-sm:hidden">Marcar como zerado</span>
+          <span className="sm:hidden">{t("completion.markShort")}</span>
+          <span className="max-sm:hidden">{t("completion.mark")}</span>
         </Button>
       </div>
       <Card className="gap-2">
         {!completions ? (
           <Skeleton className="h-6 w-2/3" />
         ) : completions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Ainda não zerado. Quando zerar, registre aqui: só a história, com os extras ou 100%. Dá
-            para registrar replays também.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("completion.empty")}</p>
         ) : (
           <ol className="divide-y-(length:--rule) divide-border">
             {completions.map((completion) => (
               <li key={completion.id} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
                 <Badge variant={completion.type === "full" ? "full" : "finished"}>
                   {completion.type === "full" ? <StarIcon /> : <CheckIcon />}
-                  {completionBadgeLabels[completion.type]}
+                  {t(`completion.badge.${completion.type}`)}
                 </Badge>
                 <div className="min-w-0 flex-1">
                   <p>
-                    {completionTypeLabels[completion.type]}
+                    {t(`done.${completion.type}`)}
                     <span className="text-muted-foreground">
                       {" "}
-                      · {completion.completedOn ? formatDate(completion.completedOn) : "sem data"}
+                      ·{" "}
+                      {completion.completedOn
+                        ? formatDate(completion.completedOn)
+                        : t("completion.noDate")}
                     </span>
                   </p>
                   {completion.note && (
@@ -110,10 +100,7 @@ export function CompletionsSection({
                 <RemoveCompletionButton
                   gameId={item.gameId}
                   id={completion.id}
-                  label={formatCompletion(
-                    completionTypeLabels[completion.type],
-                    completion.completedOn,
-                  )}
+                  label={formatCompletion(t(`done.${completion.type}`), completion.completedOn)}
                 />
               </li>
             ))}
@@ -133,24 +120,25 @@ function RemoveCompletionButton({
   id: number;
   label: string;
 }) {
+  const { t } = useTranslation("game");
   const remove = useRemoveCompletion(gameId);
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={`Apagar conclusão: ${label}`}>
+        <Button variant="ghost" size="icon" aria-label={t("completion.remove", { label })}>
           <TrashIcon />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Apagar esta conclusão?</AlertDialogTitle>
-          <AlertDialogDescription>
-            {label}. O status do jogo não muda. Não dá para desfazer.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{t("completion.removeTitle")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("completion.removeBody", { label })}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={() => remove.mutate(id)}>Apagar</AlertDialogAction>
+          <AlertDialogCancel>{t("meu.cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={() => remove.mutate(id)}>
+            {t("completion.deleteButton")}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -168,11 +156,12 @@ interface CompleteDialogProps {
 }
 
 export function CompleteDialog({ item, openWith, onClose }: CompleteDialogProps) {
+  const { t } = useTranslation("game");
   return (
     <Dialog open={openWith !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Marcar como zerado</DialogTitle>
+          <DialogTitle>{t("completion.mark")}</DialogTitle>
           <DialogDescription>{item.name}</DialogDescription>
         </DialogHeader>
         {/* O conteúdo desmonta ao fechar: o formulário sempre abre limpo. */}
@@ -196,6 +185,8 @@ function CompleteForm({
   initialType: CompletionType;
   onDone: () => void;
 }) {
+  const { t } = useTranslation("game");
+  const { t: tc } = useTranslation("common");
   const { action: rateAction } = useRatePrompt(item);
   const mark = useMarkCompleted(item.gameId, { rateAction });
   const [today] = useState(() => todayIn());
@@ -227,7 +218,7 @@ function CompleteForm({
       <form.Field name="type">
         {(field) => (
           <fieldset className="space-y-2">
-            <legend className="mb-2 display-xs">Até onde?</legend>
+            <legend className="mb-2 display-xs">{t("completion.untilWhere")}</legend>
             <div className="grid gap-2 sm:grid-cols-3">
               {completionTypes.map((type) => {
                 const checked = field.state.value === type;
@@ -247,17 +238,17 @@ function CompleteForm({
                       value={type}
                       checked={checked}
                       onChange={() => field.handleChange(type)}
-                      aria-label={completionTypeLabels[type]}
+                      aria-label={t(`done.${type}`)}
                       className="sr-only"
                     />
-                    <span className="display-xs">{completionTypeLabels[type]}</span>
+                    <span className="display-xs">{t(`done.${type}`)}</span>
                     <span
                       className={cn(
                         "text-xs",
                         checked ? "text-primary-foreground" : "text-muted-foreground",
                       )}
                     >
-                      {typeHints[type]}
+                      {t(`completion.hint.${type}`)}
                     </span>
                   </label>
                 );
@@ -271,12 +262,12 @@ function CompleteForm({
         {(unknownDate) => (
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-4">
-              <Label htmlFor="completion-date">Quando</Label>
+              <Label htmlFor="completion-date">{t("completion.when")}</Label>
               <form.Field name="unknownDate">
                 {(field) => (
                   <div className="flex items-center gap-2">
                     <Label htmlFor="completion-unknown-date" className="font-normal">
-                      Não me lembro
+                      {t("completion.dontRemember")}
                     </Label>
                     <Switch
                       id="completion-unknown-date"
@@ -301,9 +292,7 @@ function CompleteForm({
             >
               {(field) =>
                 unknownDate ? (
-                  <p className="text-sm text-muted-foreground">
-                    Fica sem data e não entra nas estatísticas de nenhum mês ou ano.
-                  </p>
+                  <p className="text-sm text-muted-foreground">{t("completion.noDateHelp")}</p>
                 ) : (
                   <>
                     <DateInput
@@ -325,12 +314,12 @@ function CompleteForm({
       <form.Field name="note" validators={{ onSubmit: z.string().max(500) }}>
         {(field) => (
           <div className="space-y-2">
-            <Label htmlFor="completion-note">Anotação (opcional)</Label>
+            <Label htmlFor="completion-note">{t("completion.note")}</Label>
             <Textarea
               id="completion-note"
               value={field.state.value}
               onChange={(e) => field.handleChange(e.target.value)}
-              placeholder="Final verdadeiro, NG+, platina…"
+              placeholder={t("completion.notePlaceholder")}
               maxLength={500}
               rows={2}
             />
@@ -343,7 +332,7 @@ function CompleteForm({
           <DialogFooter>
             {item.status === "finished" ? (
               <Button type="submit" disabled={isSubmitting}>
-                Salvar
+                {tc("save")}
               </Button>
             ) : (
               <>
@@ -354,15 +343,15 @@ function CompleteForm({
                   onClick={() => submit({ moveToFinished: false })}
                 >
                   {item.status === "playing"
-                    ? "Continuar jogando (pós-jogo)"
-                    : `Manter em ${gameStatusLabels[item.status]}`}
+                    ? t("completion.continuePostgame")
+                    : t("completion.keepIn", { status: tc(`status.${item.status}`) })}
                 </Button>
                 <Button
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => submit({ moveToFinished: true })}
                 >
-                  Mover para Zerados
+                  {t("completion.moveToFinished")}
                 </Button>
               </>
             )}
