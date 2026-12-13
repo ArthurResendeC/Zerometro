@@ -45,6 +45,8 @@ export const info = {
   "preset.racing_sports.description": "Mais peso para controles e feedback; narrativa começa fora",
   "preset.multiplayer.label": "Multiplayer / live service",
   "preset.multiplayer.description": "Social ativo; mais peso para domínio e autonomia",
+  "preset.custom.label": "Personalizado",
+  "preset.custom.description": "Pesos ajustados à mão",
   "criteria.controls.label": "Controles",
   "criteria.controls.question": "Os controles respondiam como você queria?",
   "criteria.controls.low": "Briguei com os controles o jogo todo",

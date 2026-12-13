@@ -1,15 +1,14 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useId, useState } from "react";
+import type { TFunction } from "i18next";
+import { Trans, useTranslation } from "react-i18next";
 import type { CompletionItem } from "@shared/completions";
-import { completionTypeLabels } from "@shared/domain";
 import type { LibraryItem } from "@shared/library";
 import {
   type Criterion,
-  criterionGroupLabels,
   type CriterionId,
   type CriterionWeights,
-  presetDefs,
   presetNotApplicable,
   presetWeights,
   ratingCriteria,
@@ -18,12 +17,10 @@ import {
 } from "@shared/rating-criteria";
 import {
   computeRating,
-  DIVERGENCE_MESSAGE,
   formatScore,
   MIN_APPLICABLE_CRITERIA,
   type RatingInput,
   type RatingMode,
-  ratingModeShortLabels,
   ratingModes,
   type RatingTemplate,
 } from "@shared/ratings";
@@ -37,6 +34,7 @@ import { XpBar } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { formatCompletion } from "@/lib/format";
+import { currentLocale } from "@/lib/i18n";
 import { useUpdateSettings } from "@/features/settings/queries";
 import { cn } from "@/lib/utils";
 import {
@@ -60,6 +58,11 @@ const WEIGHT_SLIDER_MAX = 30;
 
 const criterionAt = (step: number): Criterion | undefined => ratingCriteria[step - 1];
 
+type RatingT = TFunction<"library">;
+
+const numberText = (value: number) =>
+  value.toLocaleString(currentLocale() === "en" ? "en-US" : "pt-BR");
+
 interface RatingWizardProps {
   item: LibraryItem;
   template: RatingTemplate;
@@ -78,6 +81,7 @@ export function RatingWizard({
   saving,
   onSave,
 }: RatingWizardProps) {
+  const { t } = useTranslation("library");
   const saved = useRatingDrafts((s) => s.drafts[item.gameId]);
   const saveDraft = useRatingDrafts((s) => s.save);
   const discardDraft = useRatingDrafts((s) => s.discard);
@@ -133,18 +137,18 @@ export function RatingWizard({
         <XpBar
           value={(progressStep / totalSteps) * 100}
           cells={values.quick ? 2 : 15}
-          label="Progresso da avaliação"
+          label={t("rt.progress")}
         />
         <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-          {criterion ? `${step} de ${ratingCriteria.length}` : stepTitle(step)}
+          {criterion ? t("rt.stepOf", { step, total: ratingCriteria.length }) : stepTitle(step, t)}
         </span>
       </div>
 
       {restored && step > INTRO_STEP && (
         <p className="text-xs text-muted-foreground">
-          Rascunho recuperado deste aparelho.{" "}
+          {t("rt.draftRecovered")}{" "}
           <button type="button" onClick={restart} className="cursor-pointer text-info underline">
-            Recomeçar
+            {t("rt.restart")}
           </button>
         </p>
       )}
@@ -239,10 +243,10 @@ export function RatingWizard({
   );
 }
 
-function stepTitle(step: number) {
-  if (step === INTRO_STEP) return "Início";
-  if (step === ENJOYMENT_STEP) return "Coração";
-  return "Resumo";
+function stepTitle(step: number, t: RatingT) {
+  if (step === INTRO_STEP) return t("rt.stepStart");
+  if (step === ENJOYMENT_STEP) return t("rt.stepHeart");
+  return t("rt.stepSummary");
 }
 
 // ---------------------------------------------------------------------------
@@ -267,6 +271,8 @@ function IntroStep({
   onStart: () => void;
   onQuick: () => void;
 }) {
+  const { t } = useTranslation("library");
+  const { t: ti } = useTranslation("info");
   const presetId = useId();
   const completionId = useId();
   const firstTime =
@@ -276,21 +282,19 @@ function IntroStep({
   return (
     <Card className="space-y-5">
       <div className="space-y-2">
-        <h1 className="display-md">Avaliar {item.name}</h1>
+        <h1 className="display-md">{t("rt.title", { name: item.name })}</h1>
         {firstTime ? (
           <p className="text-sm text-muted-foreground">
-            Uma pergunta por critério, de 1 a 7, sobre como o jogo funciona e como você se sentiu
-            jogando. No fim, a sua nota de coração. Leva uns 2 minutos, e a nota mede a <em>sua</em>{" "}
-            experiência, não a "qualidade objetiva" do jogo.{" "}
+            <Trans t={t} i18nKey="rt.introFirst" components={{ em: <em /> }} />{" "}
             <Link to="/how-we-rate" className="text-info underline">
-              Como avaliamos
+              {t("rt.howWeRate")}
             </Link>
           </p>
         ) : (
           <p className="text-sm text-muted-foreground">
-            {ratingCriteria.length} critérios de 1 a 7 e a nota de coração.{" "}
+            {t("rt.introCount", { n: ratingCriteria.length })}{" "}
             <Link to="/how-we-rate" className="text-info underline">
-              Como avaliamos
+              {t("rt.howWeRate")}
             </Link>
           </p>
         )}
@@ -298,7 +302,7 @@ function IntroStep({
 
       <div className={cn("grid gap-4", completions.length > 0 && "sm:grid-cols-2")}>
         <div className="space-y-2">
-          <Label htmlFor={presetId}>Tipo de jogo (pesos)</Label>
+          <Label htmlFor={presetId}>{t("rt.presetLabel")}</Label>
           <NativeSelect
             id={presetId}
             value={draft.preset === "custom" ? template.suggestedPreset : draft.preset}
@@ -306,22 +310,21 @@ function IntroStep({
           >
             {choosable.map((p) => (
               <option key={p} value={p}>
-                {presetDefs[p].label}
-                {p === template.suggestedPreset ? " (sugerido)" : ""}
+                {ti(`preset.${p}.label`)}
+                {p === template.suggestedPreset ? t("rt.suggested") : ""}
               </option>
             ))}
           </NativeSelect>
           <p className="text-xs text-muted-foreground">
-            {
-              presetDefs[draft.preset === "custom" ? template.suggestedPreset : draft.preset]
-                .description
-            }
+            {ti(
+              `preset.${draft.preset === "custom" ? template.suggestedPreset : draft.preset}.description` as "preset.default.description",
+            )}
           </p>
         </div>
 
         {completions.length > 0 && (
           <div className="space-y-2">
-            <Label htmlFor={completionId}>Playthrough</Label>
+            <Label htmlFor={completionId}>{t("rt.playthrough")}</Label>
             <NativeSelect
               id={completionId}
               value={draft.completionId?.toString() ?? ""}
@@ -329,10 +332,10 @@ function IntroStep({
             >
               {completions.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {formatCompletion(completionTypeLabels[c.type], c.completedOn)}
+                  {formatCompletion(t(`rt.done.${c.type}`), c.completedOn)}
                 </option>
               ))}
-              <option value="">Nenhum em especial</option>
+              <option value="">{t("rt.noneSpecial")}</option>
             </NativeSelect>
           </div>
         )}
@@ -340,10 +343,10 @@ function IntroStep({
 
       <div className="flex flex-wrap items-center">
         <Button type="button" onClick={onStart}>
-          Começar <ArrowRightIcon />
+          {t("rt.start")} <ArrowRightIcon />
         </Button>
         <Button type="button" variant="link" onClick={onQuick}>
-          Só quero dar uma nota
+          {t("rt.quick")}
         </Button>
       </div>
     </Card>
@@ -379,6 +382,8 @@ function CriterionStep({
   onBack: () => void;
   onNext: () => void;
 }) {
+  const { t } = useTranslation("library");
+  const { t: ti } = useTranslation("info");
   const score = draft.scores[criterion.id] ?? null;
   const notApplicable = draft.notApplicable.includes(criterion.id);
   const answered = score !== null || notApplicable;
@@ -406,33 +411,31 @@ function CriterionStep({
   return (
     <Card className="space-y-5">
       <div className="space-y-1.5">
-        <p className="text-xs text-muted-foreground">{criterionGroupLabels[criterion.group]}</p>
-        <h1 className="display-md">{criterion.label}</h1>
-        <p className="text-lg">{criterion.question}</p>
+        <p className="text-xs text-muted-foreground">{ti(`groups.${criterion.group}`)}</p>
+        <h1 className="display-md">{ti(`criteria.${criterion.id}.label`)}</h1>
+        <p className="text-lg">{ti(`criteria.${criterion.id}.question`)}</p>
       </div>
 
       <ScoreScale
-        label={criterion.question}
+        label={ti(`criteria.${criterion.id}.question`)}
         value={score}
         notApplicable={notApplicable}
         onChange={onScore}
         onNotApplicable={onNotApplicable}
-        low={criterion.low}
-        high={criterion.high}
+        low={ti(`criteria.${criterion.id}.low`)}
+        high={ti(`criteria.${criterion.id}.high`)}
       />
 
       {(calibration.length > 0 || typeof previous === "number") && (
         <div className="space-y-1.5">
-          <p className="text-xs text-muted-foreground">Para calibrar, suas notas recentes:</p>
+          <p className="text-xs text-muted-foreground">{t("rt.calibrate")}</p>
           <ul className="flex flex-wrap gap-1.5">
             {typeof previous === "number" && (
-              <li className="bg-muted px-2 py-1 text-xs">
-                Avaliação anterior deste jogo: {previous}
-              </li>
+              <li className="bg-muted px-2 py-1 text-xs">{t("rt.prevRating", { n: previous })}</li>
             )}
             {calibration.map((entry) => (
               <li key={entry.gameId} className="bg-muted px-2 py-1 text-xs">
-                {entry.name}: {entry.score}
+                {t("rt.entry", { name: entry.name, n: entry.score })}
               </li>
             ))}
           </ul>
@@ -440,18 +443,19 @@ function CriterionStep({
       )}
 
       <details className="group text-sm">
-        <summary className="cursor-pointer text-info">Por que isso importa?</summary>
+        <summary className="cursor-pointer text-info">{t("rt.why")}</summary>
         <div className="mt-2 space-y-2 text-muted-foreground">
-          <p>{criterion.why}</p>
+          <p>{ti(`criteria.${criterion.id}.why`)}</p>
           <p>
-            <span className="text-foreground">Exemplo:</span> {criterion.example}
+            <span className="text-foreground">{t("rt.example")}</span>{" "}
+            {ti(`criteria.${criterion.id}.example`)}
           </p>
         </div>
       </details>
 
       {showNote ? (
         <div className="space-y-2">
-          <Label htmlFor={noteId}>Comentário (opcional)</Label>
+          <Label htmlFor={noteId}>{t("rt.comment")}</Label>
           <Textarea
             id={noteId}
             rows={2}
@@ -467,13 +471,13 @@ function CriterionStep({
           className="self-start"
           onClick={() => setShowNote(true)}
         >
-          Adicionar comentário
+          {t("rt.addComment")}
         </Button>
       )}
 
       <StepNav onBack={onBack}>
         <Button type="button" onClick={onNext} disabled={!answered}>
-          Próximo <ArrowRightIcon />
+          {t("rt.next")} <ArrowRightIcon />
         </Button>
       </StepNav>
     </Card>
@@ -481,10 +485,11 @@ function CriterionStep({
 }
 
 function StepNav({ onBack, children }: { onBack: () => void; children: ReactNode }) {
+  const { t } = useTranslation("library");
   return (
     <div className="flex flex-wrap items-center justify-between">
       <Button type="button" variant="outline" onClick={onBack}>
-        <ArrowLeftIcon /> Voltar
+        <ArrowLeftIcon /> {t("rt.back")}
       </Button>
       {children}
     </div>
@@ -509,20 +514,19 @@ function EnjoymentStep({
   onBack: () => void;
   onNext: () => void;
 }) {
+  const { t } = useTranslation("library");
   return (
     <Card className="space-y-6">
       <div className="space-y-1.5">
-        <p className="text-xs text-muted-foreground">Nota de coração</p>
-        <h1 className="display-md">No geral, quanto você gostou?</h1>
-        <p className="text-sm text-muted-foreground">
-          Sem pensar nos critérios: a intuição, de 0 a 10.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("rt.heartLabel")}</p>
+        <h1 className="display-md">{t("rt.heartQ")}</h1>
+        <p className="text-sm text-muted-foreground">{t("rt.heartHelp")}</p>
       </div>
       <p className="text-center display-xl tabular-nums" aria-live="polite">
-        {value.toLocaleString("pt-BR")}
+        {numberText(value)}
       </p>
       <Slider
-        thumbLabel="Nota de coração"
+        thumbLabel={t("rt.heartLabel")}
         min={0}
         max={10}
         step={0.5}
@@ -536,11 +540,11 @@ function EnjoymentStep({
       <StepNav onBack={onBack}>
         {quick ? (
           <Button type="submit" disabled={saving}>
-            <CheckIcon /> {saving ? "Salvando…" : "Salvar nota"}
+            <CheckIcon /> {saving ? t("rt.saving") : t("rt.saveScore")}
           </Button>
         ) : (
           <Button type="button" onClick={onNext}>
-            Ver resumo <ArrowRightIcon />
+            {t("rt.seeSummary")} <ArrowRightIcon />
           </Button>
         )}
       </StepNav>
@@ -550,11 +554,6 @@ function EnjoymentStep({
 
 // ---------------------------------------------------------------------------
 // Resumo
-
-const modeOptions = ratingModes.map((mode) => ({
-  value: mode,
-  label: ratingModeShortLabels[mode],
-}));
 
 function SummaryStep({
   template,
@@ -577,7 +576,9 @@ function SummaryStep({
   onReviewCriteria: () => void;
   onBack: () => void;
 }) {
+  const { t } = useTranslation("library");
   const reviewId = useId();
+  const modeOptions = ratingModes.map((mode) => ({ value: mode, label: t(`rt.mode.${mode}`) }));
   const scores = draftScores(draft);
   const result = computeRating({
     scores,
@@ -590,35 +591,34 @@ function SummaryStep({
   return (
     <div className="space-y-5">
       <Card className="space-y-4">
-        <h1 className="display-md">Resumo</h1>
-        <RatingRadar scores={scores} caption="Notas por critério, de 1 a 7" />
+        <h1 className="display-md">{t("rt.summary")}</h1>
+        <RatingRadar scores={scores} caption={t("rt.radarCaption")} />
 
         <dl className="grid grid-cols-3 gap-2 text-center">
           <ScoreTile
-            label="Calculada"
+            label={t("rt.calc")}
             value={result.weighted === null ? "—" : formatScore(result.weighted)}
           />
-          <ScoreTile label="Coração" value={formatScore(result.gut)} />
-          <ScoreTile label="Final" value={formatScore(result.final)} highlight />
+          <ScoreTile label={t("rt.heart")} value={formatScore(result.gut)} />
+          <ScoreTile label={t("rt.final")} value={formatScore(result.final)} highlight />
         </dl>
 
         {result.weighted === null && (
           <p className="text-sm text-muted-foreground">
-            Com menos de {MIN_APPLICABLE_CRITERIA} critérios avaliados não há nota calculada: a
-            final é a de coração.
+            {t("rt.noCalc", { min: MIN_APPLICABLE_CRITERIA })}
           </p>
         )}
 
         {result.divergent && (
           <output className="block space-y-2 bg-muted p-3 text-sm">
-            <p>{DIVERGENCE_MESSAGE}</p>
+            <p>{t("rt.divergence")}</p>
             <div className="flex flex-wrap">
               <Button type="button" size="sm" variant="outline" onClick={onReviewCriteria}>
-                Revisar critérios
+                {t("rt.reviewCriteria")}
               </Button>
               {draft.mode !== "gut" && (
                 <Button type="button" size="sm" variant="outline" onClick={() => onMode("gut")}>
-                  Usar a de coração
+                  {t("rt.useHeart")}
                 </Button>
               )}
             </div>
@@ -627,17 +627,19 @@ function SummaryStep({
 
         {result.weighted !== null && (
           <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">Nota final</p>
+            <p className="text-xs text-muted-foreground">{t("rt.finalScore")}</p>
             <SegmentedToggle
-              legend="Como sai a nota final"
+              legend={t("rt.finalHow")}
               options={modeOptions}
               value={draft.mode}
               onChange={onMode}
             />
             {draft.mode === "blend" && (
               <p className="text-xs text-muted-foreground">
-                {Math.round(template.blendWeight * 100)}% calculada +{" "}
-                {Math.round((1 - template.blendWeight) * 100)}% coração (mude em Ajustes)
+                {t("rt.blendNote", {
+                  calc: Math.round(template.blendWeight * 100),
+                  gut: Math.round((1 - template.blendWeight) * 100),
+                })}
               </p>
             )}
           </div>
@@ -654,12 +656,12 @@ function SummaryStep({
       )}
 
       <Card className="space-y-2">
-        <Label htmlFor={reviewId}>Review (opcional)</Label>
+        <Label htmlFor={reviewId}>{t("rt.review")}</Label>
         <Textarea
           id={reviewId}
           rows={4}
           maxLength={5000}
-          placeholder="O que ficou desse jogo para você?"
+          placeholder={t("rt.reviewPlaceholder")}
           value={draft.review}
           onChange={(e) => onReview(e.target.value)}
         />
@@ -667,7 +669,7 @@ function SummaryStep({
 
       <StepNav onBack={onBack}>
         <Button type="submit" disabled={saving}>
-          <StarIcon /> {saving ? "Salvando…" : "Salvar avaliação"}
+          <StarIcon /> {saving ? t("rt.saving") : t("rt.saveRating")}
         </Button>
       </StepNav>
     </div>
@@ -707,6 +709,8 @@ function WeightsEditor({
   onWeights: (weights: CriterionWeights) => void;
   onReset: () => void;
 }) {
+  const { t } = useTranslation("library");
+  const { t: ti } = useTranslation("info");
   const updateSettings = useUpdateSettings();
   const applicable = ratingCriteria.filter(
     (c) => !draft.notApplicable.includes(c.id) && draft.scores[c.id] !== undefined,
@@ -719,25 +723,22 @@ function WeightsEditor({
     <Card>
       <details>
         <summary className="cursor-pointer display-xs">
-          Pesos · {presetDefs[draft.preset].label}
+          {t("rt.weightsTitle", { preset: ti(`preset.${draft.preset}.label`) })}
         </summary>
         <div className="mt-4 space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Quanto cada critério conta na nota calculada (a parte de cada um é o peso dividido pela
-            soma dos avaliados). A nota recalcula enquanto você mexe.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("rt.weightsHelp")}</p>
           <ul className="space-y-3">
             {applicable.map((c) => (
               <li key={c.id} className="space-y-1.5">
                 <div className="flex justify-between gap-2 text-sm">
-                  <span>{c.label}</span>
+                  <span>{ti(`criteria.${c.id}.label`)}</span>
                   <span className="text-muted-foreground tabular-nums">
-                    {draft.weights[c.id].toLocaleString("pt-BR")}
+                    {numberText(draft.weights[c.id])}
                     {total > 0 && ` · ${Math.round((draft.weights[c.id] / total) * 100)}%`}
                   </span>
                 </div>
                 <Slider
-                  thumbLabel={`Peso de ${c.label}`}
+                  thumbLabel={t("rt.weightOf", { name: ti(`criteria.${c.id}.label`) })}
                   min={0}
                   max={WEIGHT_SLIDER_MAX}
                   step={1}
@@ -749,7 +750,7 @@ function WeightsEditor({
           </ul>
           <div className="flex flex-wrap">
             <Button type="button" size="sm" variant="outline" onClick={onReset}>
-              Voltar aos pesos do preset
+              {t("rt.backPreset")}
             </Button>
             <Button
               type="button"
@@ -758,7 +759,7 @@ function WeightsEditor({
               disabled={updateSettings.isPending}
               onClick={() => updateSettings.mutate({ ratingCustomWeights: draft.weights })}
             >
-              Usar estes pesos como padrão
+              {t("rt.useAsDefault")}
             </Button>
             {template.customWeights && (
               <Button
@@ -768,7 +769,7 @@ function WeightsEditor({
                 disabled={updateSettings.isPending}
                 onClick={() => updateSettings.mutate({ ratingCustomWeights: null })}
               >
-                Voltar ao padrão do método
+                {t("rt.backMethod")}
               </Button>
             )}
           </div>
