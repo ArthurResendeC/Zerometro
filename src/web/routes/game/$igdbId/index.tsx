@@ -1,4 +1,5 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Link, createFileRoute, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { z } from "zod";
 import type { IgdbGamePage } from "@shared/game-page";
@@ -50,15 +51,20 @@ export const Route = createFileRoute("/game/$igdbId/")({
     return context.queryClient.ensureQueryData(libraryByIgdbQuery(params.igdbId));
   },
   component: GamePage,
-  errorComponent: () => (
+  errorComponent: GameLoadError,
+});
+
+function GameLoadError() {
+  const { t } = useTranslation("game");
+  return (
     <div className="space-y-4">
-      <p className="text-muted-foreground">Não foi possível carregar o jogo.</p>
+      <p className="text-muted-foreground">{t("loadError")}</p>
       <Button asChild variant="outline">
-        <Link to="/library">Voltar para a biblioteca</Link>
+        <Link to="/library">{t("backToLibrary")}</Link>
       </Button>
     </div>
-  ),
-});
+  );
+}
 
 function GamePage() {
   const { igdbId } = Route.useParams();
@@ -140,19 +146,20 @@ function GamePage() {
  * histórico no app, vai para a biblioteca (ou o início, se o jogo não está nela).
  */
 function BackButton({ fallback }: { fallback: "/library" | "/" }) {
+  const { t } = useTranslation("game");
   const router = useRouter();
   const canGoBack = useCanGoBack();
   if (canGoBack) {
     return (
       <Button variant="ghost" size="sm" className="-ml-2" onClick={() => router.history.back()}>
-        <ArrowLeftIcon /> Voltar
+        <ArrowLeftIcon /> {t("back")}
       </Button>
     );
   }
   return (
     <Button asChild variant="ghost" size="sm" className="-ml-2">
       <Link to={fallback}>
-        <ArrowLeftIcon /> {fallback === "/" ? "Início" : "Biblioteca"}
+        <ArrowLeftIcon /> {fallback === "/" ? t("backHome") : t("backLibrary")}
       </Link>
     </Button>
   );
@@ -183,6 +190,7 @@ function AddButtons({ game, onAdded }: { game: IgdbGamePage; onAdded: (tab: Game
 
 /** Jogo fora da biblioteca enquanto o IGDB carrega, ou quando ele falha. */
 function PageFallback({ error, loading }: { error: Error | null; loading: boolean }) {
+  const { t } = useTranslation("game");
   if (loading) {
     return (
       <div className="grid gap-8 md:grid-cols-[220px_minmax(0,1fr)]" aria-busy>
@@ -196,15 +204,15 @@ function PageFallback({ error, loading }: { error: Error | null; loading: boolea
   }
   const message =
     error instanceof ApiError && error.status === 404
-      ? "Esse jogo não existe no IGDB."
+      ? t("igdb.notFound")
       : error instanceof ApiError && error.status === 503
-        ? "A busca no IGDB não está configurada neste servidor."
-        : "O IGDB não respondeu agora. Tente de novo daqui a pouco.";
+        ? t("igdb.notConfigured")
+        : t("igdb.unavailable");
   return (
     <div className="space-y-4">
       <p className="text-muted-foreground">{message}</p>
       <Button asChild variant="outline">
-        <Link to="/">Voltar para o início</Link>
+        <Link to="/">{t("backToHome")}</Link>
       </Button>
     </div>
   );
