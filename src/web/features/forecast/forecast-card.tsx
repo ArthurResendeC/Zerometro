@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { todayIn } from "@shared/dates";
 import { forecastBacklog } from "@shared/forecast";
 import { HourglassIcon } from "@/components/icons";
@@ -12,6 +13,7 @@ import { libraryListQuery } from "@/features/library/queries";
 
 /** Resumo da previsão no Início ("no seu ritmo, termina em março"), com o atalho para a página. */
 export function ForecastCard() {
+  const { t } = useTranslation("library");
   const library = useQuery(libraryListQuery());
   const history = useQuery(forecastHistoryQuery());
   const today = todayIn();
@@ -29,24 +31,26 @@ export function ForecastCard() {
     <Card className="flex-row flex-wrap items-center justify-between gap-4">
       <div className="min-w-0 space-y-1">
         <h2 className="flex items-center gap-2 display-xs text-muted-foreground">
-          <HourglassIcon /> Previsão do backlog
+          <HourglassIcon /> {t("fc.card.title")}
         </h2>
         <p>
           {games.length === 0
-            ? "Nenhum jogo em andamento ou na fila com estimativa de tempo."
+            ? t("fc.card.none")
             : finish.on
-              ? `No seu ritmo, você zera o que está jogando e a fila de Próximos em ${formatLongDate(finish.on, today)}.`
-              : "Ainda não há ritmo recente para prever quando você termina."}
+              ? t("fc.card.finish", { date: formatLongDate(finish.on, today) })
+              : t("fc.card.noPace")}
         </p>
         {games.length > 0 && (
           <p className="text-xs text-muted-foreground">
-            Faltam {formatMinutes(Math.round(forecast.totalRemainingMinutes))}
-            {finish.days ? ` · ${formatDayCount(finish.days)}` : ""}
+            {t("fc.card.left", {
+              time: formatMinutes(Math.round(forecast.totalRemainingMinutes)),
+              days: finish.days ? t("fc.card.days", { days: formatDayCount(finish.days) }) : "",
+            })}
           </p>
         )}
       </div>
       <Button asChild size="sm" variant="outline">
-        <Link to="/forecast">Ver e planejar</Link>
+        <Link to="/forecast">{t("fc.card.seePlan")}</Link>
       </Button>
     </Card>
   );
