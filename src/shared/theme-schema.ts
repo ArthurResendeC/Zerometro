@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import { THEME_PRICE } from "./economy";
 import { soundPackSchema } from "./sounds";
@@ -13,30 +14,30 @@ export const THEME_DESCRIPTION_MAX = 140;
 /** Teto do preço que o admin pode dar a um oficial (os dos perfis têm a faixa da economia). */
 export const OFFICIAL_PRICE_MAX = 5000;
 
-export const colorValueSchema = z.string().regex(HEX_COLOR, "Use uma cor em hex (#rgb ou #rrggbb)");
+export const colorValueSchema = z.string().regex(HEX_COLOR, vmsg("theme.hexColor"));
 
 /** Cores de um tema: token (--background, --fx-glow…) → #hex. */
 export const colorTokensSchema = z
-  .record(z.string().refine(isColorTokenName, "Token de cor desconhecido"), colorValueSchema)
-  .refine((tokens) => Object.keys(tokens).length <= 120, "Cores demais");
+  .record(z.string().refine(isColorTokenName, vmsg("theme.unknownToken")), colorValueSchema)
+  .refine((tokens) => Object.keys(tokens).length <= 120, vmsg("theme.tooMany"));
 
 export const themeNameSchema = z
   .string()
   .trim()
-  .min(2, "O nome precisa de pelo menos 2 letras")
-  .max(THEME_NAME_MAX, `O nome vai até ${THEME_NAME_MAX} caracteres`)
-  .refine((name) => !/[\p{Cc}<>]/u.test(name), "O nome tem caracteres inválidos");
+  .min(2, vmsg("theme.nameMin"))
+  .max(THEME_NAME_MAX, vmsg("theme.nameMax", { max: THEME_NAME_MAX }))
+  .refine((name) => !/[\p{Cc}<>]/u.test(name), vmsg("theme.nameChars"));
 
 export const themeDescriptionSchema = z
   .string()
   .trim()
-  .max(THEME_DESCRIPTION_MAX, `A descrição vai até ${THEME_DESCRIPTION_MAX} caracteres`)
-  .refine((text) => !/[\p{Cc}<>]/u.test(text), "A descrição tem caracteres inválidos");
+  .max(THEME_DESCRIPTION_MAX, vmsg("theme.descMax", { max: THEME_DESCRIPTION_MAX }))
+  .refine((text) => !/[\p{Cc}<>]/u.test(text), vmsg("theme.descChars"));
 
 const seasonSchema = z
   .array(z.number().int().min(1).max(12))
   .max(12)
-  .refine((months) => new Set(months).size === months.length, "Mês repetido");
+  .refine((months) => new Set(months).size === months.length, vmsg("theme.monthRepeated"));
 
 /**
  * Edição de um oficial pelo admin. Só o que vier muda; um valor igual ao do repo desfaz a edição
@@ -53,7 +54,7 @@ export const officialThemePatchSchema = z
     colors: colorTokensSchema,
   })
   .partial()
-  .refine((patch) => Object.keys(patch).length > 0, "Nada para atualizar");
+  .refine((patch) => Object.keys(patch).length > 0, vmsg("common.nothingToUpdate"));
 export type OfficialThemePatch = z.infer<typeof officialThemePatchSchema>;
 
 /** As cores do modo "sementes" (src/shared/theme-derive.ts deriva o resto a partir delas). */
@@ -99,7 +100,7 @@ export const updateThemeSchema = z
     sounds: soundPackSchema.nullable(),
   })
   .partial()
-  .refine((patch) => Object.keys(patch).length > 0, "Nada para atualizar");
+  .refine((patch) => Object.keys(patch).length > 0, vmsg("common.nothingToUpdate"));
 export type UpdateThemeInput = z.infer<typeof updateThemeSchema>;
 
 /** O preço de um tema de perfil fica na faixa da economia. */

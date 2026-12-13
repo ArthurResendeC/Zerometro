@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import type { ObjectiveSource } from "./domain";
 
@@ -46,14 +47,14 @@ export const objectiveIdParamSchema = z.object({ id: z.coerce.number().int().pos
 const titleSchema = z
   .string()
   .trim()
-  .min(1, "Dê um nome ao objetivo")
-  .max(120, "O nome vai até 120 caracteres");
-const descriptionSchema = z.string().trim().max(500, "A descrição vai até 500 caracteres");
+  .min(1, vmsg("objective.nameRequired"))
+  .max(120, vmsg("objective.nameMax"));
+const descriptionSchema = z.string().trim().max(500, vmsg("objective.descMax"));
 const targetSchema = z
   .number()
   .int()
-  .min(1, "O alvo é pelo menos 1")
-  .max(MAX_OBJECTIVE_TARGET, "O alvo vai até 100.000");
+  .min(1, vmsg("objective.targetMin"))
+  .max(MAX_OBJECTIVE_TARGET, vmsg("objective.targetMax"));
 
 export const addObjectiveSchema = z.object({
   title: titleSchema,
@@ -71,7 +72,7 @@ export const updateObjectiveSchema = z
     progress: z.number().int(),
   })
   .partial()
-  .refine((patch) => Object.keys(patch).length > 0, "Nada para atualizar");
+  .refine((patch) => Object.keys(patch).length > 0, vmsg("common.nothingToUpdate"));
 export type UpdateObjectiveInput = z.infer<typeof updateObjectiveSchema>;
 
 export const incrementObjectiveSchema = z.object({
@@ -81,7 +82,7 @@ export const incrementObjectiveSchema = z.object({
     .int()
     .min(-MAX_OBJECTIVE_TARGET)
     .max(MAX_OBJECTIVE_TARGET)
-    .refine((by) => by !== 0, "Informe quanto somar")
+    .refine((by) => by !== 0, vmsg("objective.addRequired"))
     .default(1),
 });
 

@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import { type GameStatus, gameStatusSchema } from "./domain";
 
@@ -24,7 +25,7 @@ export const psnNpssoSchema = z.preprocess(
     typeof value === "string"
       ? (/"npsso"\s*:\s*"([^"]*)"/.exec(value)?.[1] ?? value).trim()
       : value,
-  z.string().regex(/^[A-Za-z0-9]{64}$/, "O NPSSO tem 64 letras e números"),
+  z.string().regex(/^[A-Za-z0-9]{64}$/, vmsg("psn.npsso")),
 );
 
 export const setPsnCredentialSchema = z.object({ npsso: psnNpssoSchema });
@@ -34,7 +35,7 @@ export type SetPsnCredentialInput = z.infer<typeof setPsnCredentialSchema>;
 export const psnOnlineIdSchema = z
   .string()
   .trim()
-  .regex(/^[A-Za-z][A-Za-z0-9_-]{2,15}$/, "PSN ID inválido");
+  .regex(/^[A-Za-z][A-Za-z0-9_-]{2,15}$/, vmsg("psn.id"));
 
 // ---------------------------------------------------------------------------
 // O PSN ID de cada um: de onde vêm as horas (PS4/PS5) e os troféus.
@@ -134,7 +135,7 @@ const conceptIdSchema = z.number().int().positive();
 export const psnImportSchema = z.object({
   games: z
     .array(z.object({ conceptId: conceptIdSchema, status: gameStatusSchema.optional() }))
-    .max(2000, "No máximo 2000 jogos por vez"),
+    .max(2000, vmsg("import.max")),
   ignore: z.array(conceptIdSchema).max(20_000).default([]),
 });
 export type PsnImportInput = z.input<typeof psnImportSchema>;

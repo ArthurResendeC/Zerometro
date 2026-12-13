@@ -2,7 +2,7 @@ import type { Env, MiddlewareHandler, ValidationTargets } from "hono";
 import { validator } from "hono/validator";
 import { z } from "zod";
 import { type ApiErrorBody, SchemaValidationError, zodErrorFor } from "../errors";
-import { DEFAULT_LOCALE, type Locale } from "../../shared/i18n";
+import { DEFAULT_LOCALE, type Locale, localizeZodError } from "../../shared/i18n";
 
 type ValidatedInput<Target extends keyof ValidationTargets, Schema extends z.ZodType> = {
   in: { [K in Target]: z.input<Schema> };
@@ -18,11 +18,13 @@ export function validate<Target extends keyof ValidationTargets, Schema extends 
     const locale = (c.get("locale") as Locale | undefined) ?? DEFAULT_LOCALE;
     const result = schema.safeParse(value, { error: zodErrorFor(locale) });
     if (result.success) return result.data;
+    // As mensagens dos schemas do shared vêm em português: aqui trocam para o idioma do pedido.
+    const error = localizeZodError(locale, result.error);
     const body: ApiErrorBody = {
       error: {
         code: "invalid_input",
-        message: z.prettifyError(result.error),
-        issues: result.error.issues,
+        message: z.prettifyError(error),
+        issues: error.issues,
       },
     };
     return c.json(body, 400);

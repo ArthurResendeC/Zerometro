@@ -3,12 +3,7 @@ import { type ReactNode, useId, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { todayIn } from "@shared/dates";
-import {
-  type CompletionType,
-  type GameStatus,
-  gameStatuses,
-  gameStatusLabels,
-} from "@shared/domain";
+import { type CompletionType, type GameStatus, gameStatuses } from "@shared/domain";
 import {
   type LibraryItem,
   emulationTargets,
@@ -19,6 +14,7 @@ import {
   type UpdateLibraryEntryInput,
 } from "@shared/library";
 import { parseBrl } from "@shared/money";
+import { vmsg } from "@shared/i18n/validation";
 import { DateInput, dateField } from "@/components/date-input";
 import { DurationInput } from "@/components/duration-input";
 import { FieldErrors } from "@/components/field-errors";
@@ -302,6 +298,8 @@ function EntryForm({
   /** No fim da subtela, antes da barra de salvar (botões aqui precisam de `type="button"`). */
   children?: ReactNode;
 }) {
+  const { t } = useTranslation("game");
+  const { t: tc } = useTranslation("common");
   const update = useUpdateLibraryEntry(item.gameId);
   const initial = toFormValues(item);
   // Limite dos campos de data; calculado uma vez por montagem do formulário.
@@ -334,12 +332,12 @@ function EntryForm({
       }}
     >
       <section className="space-y-4" hidden={!visible}>
-        <h2 className="display-md">Detalhes</h2>
+        <h2 className="display-md">{t("section.details")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <form.Field name="status">
             {(field) => (
               <div className="space-y-2">
-                <Label htmlFor={field.name}>Status</Label>
+                <Label htmlFor={field.name}>{t("form.status")}</Label>
                 <NativeSelect
                   id={field.name}
                   value={field.state.value}
@@ -351,7 +349,7 @@ function EntryForm({
                     .filter((s) => s !== "finished" || initial.status === "finished")
                     .map((s) => (
                       <option key={s} value={s}>
-                        {gameStatusLabels[s]}
+                        {tc(`status.${s}`)}
                       </option>
                     ))}
                 </NativeSelect>
@@ -362,13 +360,13 @@ function EntryForm({
           <form.Field name="platformPlayed">
             {(field) => (
               <div className="space-y-2">
-                <Label htmlFor={field.name}>Plataforma</Label>
+                <Label htmlFor={field.name}>{t("form.platform")}</Label>
                 <NativeSelect
                   id={field.name}
                   value={field.state.value}
                   onChange={(e) => field.handleChange(e.target.value)}
                 >
-                  <option value="">Não informada</option>
+                  <option value="">{t("form.notSet")}</option>
                   {platforms.map((p) => (
                     <option key={p} value={p}>
                       {p}
@@ -387,7 +385,7 @@ function EntryForm({
           >
             {(field) => (
               <div className="space-y-2">
-                <Label htmlFor={field.name}>Começou em</Label>
+                <Label htmlFor={field.name}>{t("form.startedAt")}</Label>
                 <DateInput
                   id={field.name}
                   max={today}
@@ -403,19 +401,19 @@ function EntryForm({
           <form.Field name="emulatedOn">
             {(field) => (
               <div className="space-y-2">
-                <Label htmlFor={field.name}>Emulado em</Label>
+                <Label htmlFor={field.name}>{t("form.emulatedOn")}</Label>
                 <NativeSelect
                   id={field.name}
                   value={field.state.value}
                   onChange={(e) => field.handleChange(e.target.value)}
                 >
-                  <option value="">Não emulado</option>
+                  <option value="">{t("form.notEmulated")}</option>
                   {emulationTargets.map((target) => (
                     <option key={target} value={target}>
                       {target}
                     </option>
                   ))}
-                  <option value={OTHER_EMULATION}>Outro…</option>
+                  <option value={OTHER_EMULATION}>{t("form.other")}</option>
                 </NativeSelect>
               </div>
             )}
@@ -427,7 +425,7 @@ function EntryForm({
                 <form.Field name="emulatedOther">
                   {(field) => (
                     <div className="space-y-2">
-                      <Label htmlFor={field.name}>Onde emula</Label>
+                      <Label htmlFor={field.name}>{t("form.emulatedOther")}</Label>
                       <Input
                         id={field.name}
                         maxLength={50}
@@ -449,21 +447,18 @@ function EntryForm({
           <form.Field name="priorMinutes" validators={{ onSubmit: priorMinutesSchema }}>
             {(field) => (
               <div className="space-y-2">
-                <Label>Antes do Zerômetro</Label>
-                <p className="text-sm text-muted-foreground">
-                  Tempo que você já tinha jogado antes de registrar aqui. Conta no total e no
-                  progresso do jogo, mas não na ofensiva nem nas médias.
-                </p>
+                <Label>{t("form.priorTitle")}</Label>
+                <p className="text-sm text-muted-foreground">{t("form.priorHelp")}</p>
                 <div className="flex flex-wrap items-center gap-2">
                   <DurationInput
-                    label="horas"
+                    label={t("form.hours")}
                     max={MAX_PRIOR_MINUTES / 60}
                     value={Math.floor(field.state.value / 60)}
                     onChange={(h) => field.handleChange(h * 60 + (field.state.value % 60))}
                     invalid={field.state.meta.errors.length > 0}
                   />
                   <DurationInput
-                    label="min"
+                    label={t("form.minutes")}
                     max={59}
                     value={field.state.value % 60}
                     onChange={(m) =>
@@ -479,11 +474,8 @@ function EntryForm({
         )}
 
         <fieldset className="space-y-3">
-          <legend className="display-xs text-muted-foreground">Compra</legend>
-          <p className="text-sm text-muted-foreground">
-            Para o comprei × zerei e o custo por hora nas Estatísticas. Fica só com você: o preço
-            não entra no recap.
-          </p>
+          <legend className="display-xs text-muted-foreground">{t("form.purchase")}</legend>
+          <p className="text-sm text-muted-foreground">{t("form.purchaseHelp")}</p>
           <form.Field name="viaSubscription">
             {(field) => (
               <div className="flex items-center gap-3">
@@ -492,7 +484,7 @@ function EntryForm({
                   checked={field.state.value}
                   onCheckedChange={field.handleChange}
                 />
-                <Label htmlFor={field.name}>Veio de assinatura (Game Pass, PS Plus…)</Label>
+                <Label htmlFor={field.name}>{t("form.subscription")}</Label>
               </div>
             )}
           </form.Field>
@@ -506,7 +498,7 @@ function EntryForm({
                   {(field) => (
                     <div className="space-y-2">
                       <Label htmlFor={field.name}>
-                        {viaSubscription ? "Resgatou em" : "Comprou em"}
+                        {viaSubscription ? t("form.redeemedOn") : t("form.boughtOn")}
                       </Label>
                       <DateInput
                         id={field.name}
@@ -527,12 +519,12 @@ function EntryForm({
                       onSubmit: ({ value }) =>
                         value.trim() === "" || parseBrl(value) !== null
                           ? undefined
-                          : "Preço inválido: use 59,90 (até R$ 99.999,99)",
+                          : vmsg("price.invalid"),
                     }}
                   >
                     {(field) => (
                       <div className="space-y-2">
-                        <Label htmlFor={field.name}>Preço pago (R$)</Label>
+                        <Label htmlFor={field.name}>{t("form.price")}</Label>
                         <Input
                           id={field.name}
                           inputMode="decimal"
@@ -551,7 +543,9 @@ function EntryForm({
                 <form.Field name="store">
                   {(field) => (
                     <div className="space-y-2">
-                      <Label htmlFor={field.name}>{viaSubscription ? "Assinatura" : "Loja"}</Label>
+                      <Label htmlFor={field.name}>
+                        {viaSubscription ? t("form.subscriptionName") : t("form.store")}
+                      </Label>
                       <Input
                         id={field.name}
                         list={storeListId}
@@ -579,12 +573,12 @@ function EntryForm({
         <form.Field name="notes">
           {(field) => (
             <div className="space-y-2">
-              <Label htmlFor={field.name}>Anotações</Label>
+              <Label htmlFor={field.name}>{t("form.notes")}</Label>
               <Textarea
                 id={field.name}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
-                placeholder="Impressões, onde parei, conquistas…"
+                placeholder={t("form.notesPlaceholder")}
                 maxLength={2000}
               />
             </div>
@@ -600,19 +594,19 @@ function EntryForm({
               {/* Espaço para a barra não cobrir o fim da página. */}
               <div aria-hidden className="h-20" />
               <section
-                aria-label="Alterações não salvas"
+                aria-label={t("form.unsaved")}
                 className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4"
               >
                 <div className="flex w-full max-w-xl flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-card px-4 py-3 pixel-frame pixel-drop">
                   <p className="text-sm">
-                    {visible ? "Alterações não salvas" : "Alterações não salvas nos detalhes"}
+                    {visible ? t("form.unsaved") : t("form.unsavedDetails")}
                   </p>
                   <div className="flex flex-wrap">
                     <Button type="button" variant="ghost" size="sm" onClick={() => form.reset()}>
-                      Descartar
+                      {t("form.discard")}
                     </Button>
                     <Button type="submit" size="sm" disabled={isSubmitting}>
-                      {isSubmitting ? "Salvando…" : "Salvar"}
+                      {isSubmitting ? tc("saving") : tc("save")}
                     </Button>
                   </div>
                 </div>

@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 
 // Login do site com o token da instância (ZEROMETRO_TOKEN), compartilhado por API e frontend.
@@ -37,22 +38,26 @@ const handleSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(/^[a-z0-9_]{3,20}$/, "Use de 3 a 20 letras sem acento, números ou _");
+  .regex(/^[a-z0-9_]{3,20}$/, vmsg("auth.handleFormat"));
 
 const passwordSchema = z
   .string()
-  .min(MIN_PASSWORD_LENGTH, `A senha precisa de pelo menos ${MIN_PASSWORD_LENGTH} caracteres`)
-  .max(200, "Senha longa demais");
+  .min(MIN_PASSWORD_LENGTH, vmsg("auth.passwordMin", { min: MIN_PASSWORD_LENGTH }))
+  .max(200, vmsg("auth.passwordMax"));
 
-const displayNameSchema = z.string().trim().min(1, "Informe um nome").max(40, "Nome longo demais");
+const displayNameSchema = z
+  .string()
+  .trim()
+  .min(1, vmsg("auth.nameRequired"))
+  .max(40, vmsg("auth.nameMax"));
 
 /** Entrar com o @apelido e a senha, ou (o admin) com o token da instância. */
 export const loginInputSchema = z.union([
   z.object({
-    handle: z.string().trim().toLowerCase().min(1, "Informe o @apelido"),
-    password: z.string().min(1, "Informe a senha"),
+    handle: z.string().trim().toLowerCase().min(1, vmsg("auth.handleRequired")),
+    password: z.string().min(1, vmsg("auth.passwordRequired")),
   }),
-  z.object({ token: z.string().trim().min(1, "Informe o token de acesso") }),
+  z.object({ token: z.string().trim().min(1, vmsg("auth.tokenRequired")) }),
 ]);
 export type LoginInput = z.infer<typeof loginInputSchema>;
 
@@ -89,7 +94,7 @@ export interface AuthSession {
 export const updateMeSchema = z
   .object({ name: displayNameSchema, avatar: z.enum(avatars) })
   .partial()
-  .refine((patch) => Object.keys(patch).length > 0, "Nada para mudar");
+  .refine((patch) => Object.keys(patch).length > 0, vmsg("common.nothingToChange"));
 export type UpdateMeInput = z.infer<typeof updateMeSchema>;
 
 /** Trocar a senha: a atual é obrigatória para quem já tem uma. */
@@ -100,7 +105,7 @@ export const changePasswordSchema = z.object({
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
 export const createInviteSchema = z.object({
-  note: z.string().trim().max(60, "Nota longa demais").optional(),
+  note: z.string().trim().max(60, vmsg("auth.noteMax")).optional(),
 });
 export type CreateInviteInput = z.infer<typeof createInviteSchema>;
 

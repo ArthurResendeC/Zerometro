@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import { groupSectionsSchema } from "./group-sections";
 import { soundPackIds } from "./items";
@@ -15,15 +16,15 @@ export const settingsSchema = z.object({
   longSessionMinutes: z
     .number()
     .int()
-    .min(LONG_SESSION_MINUTES.min, "O aviso de sessão longa começa em pelo menos 1h")
-    .max(LONG_SESSION_MINUTES.max, "O aviso de sessão longa vai até 24h"),
+    .min(LONG_SESSION_MINUTES.min, vmsg("settings.longSessionMin"))
+    .max(LONG_SESSION_MINUTES.max, vmsg("settings.longSessionMax")),
   /** Como sai a nota final das avaliações. */
   ratingMode: ratingModeSchema,
   /** Peso da nota calculada na mistura com a de coração. */
   ratingBlendWeight: z
     .number()
-    .min(BLEND_WEIGHT.min, "A calculada pesa pelo menos 10% na mistura")
-    .max(BLEND_WEIGHT.max, "A calculada pesa no máximo 90% na mistura"),
+    .min(BLEND_WEIGHT.min, vmsg("settings.blendMin"))
+    .max(BLEND_WEIGHT.max, vmsg("settings.blendMax")),
   /** Pesos padrão personalizados (null = os do método). */
   ratingCustomWeights: ratingWeightsSchema.nullable(),
   /** Aparecer no ranking do grupo e deixar os amigos verem o perfil (padrão: sim). */
@@ -62,5 +63,5 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export const updateSettingsSchema = settingsSchema
   .partial()
-  .refine((patch) => Object.keys(patch).length > 0, "Nada para atualizar");
+  .refine((patch) => Object.keys(patch).length > 0, vmsg("common.nothingToUpdate"));
 export type UpdateSettingsInput = z.infer<typeof updateSettingsSchema>;

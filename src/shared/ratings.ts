@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import {
   type CriterionId,
@@ -44,9 +45,9 @@ const MAX_CRITERION_WEIGHT = 50;
 /** Nota de um critério (1–7, inteira); null = "Não se aplica". */
 const criterionScoreSchema = z
   .number()
-  .int("A nota do critério é um número inteiro")
-  .min(SCORE_MIN, `A nota do critério vai de ${SCORE_MIN} a ${SCORE_MAX}`)
-  .max(SCORE_MAX, `A nota do critério vai de ${SCORE_MIN} a ${SCORE_MAX}`)
+  .int(vmsg("rating.integer"))
+  .min(SCORE_MIN, vmsg("rating.criterionRange", { min: SCORE_MIN, max: SCORE_MAX }))
+  .max(SCORE_MAX, vmsg("rating.criterionRange", { min: SCORE_MIN, max: SCORE_MAX }))
   .nullable();
 
 /** Notas por critério; critério ausente ou null = "Não se aplica". */
@@ -55,8 +56,8 @@ export type RatingScores = z.infer<typeof ratingScoresSchema>;
 
 export const criterionWeightSchema = z
   .number()
-  .min(0, "Peso não pode ser negativo")
-  .max(MAX_CRITERION_WEIGHT, `Peso vai até ${MAX_CRITERION_WEIGHT}`);
+  .min(0, vmsg("rating.weightNegative"))
+  .max(MAX_CRITERION_WEIGHT, vmsg("rating.weightMax", { max: MAX_CRITERION_WEIGHT }));
 
 /** Pesos completos (um por critério), como ficam no snapshot da avaliação e nos ajustes. */
 export const ratingWeightsSchema = z.object(
@@ -69,17 +70,17 @@ export const ratingWeightsSchema = z.object(
 /** Nota de coração: 0 a 10 em passos de 0,5. */
 export const enjoymentSchema = z
   .number()
-  .min(0, "A nota de coração vai de 0 a 10")
-  .max(10, "A nota de coração vai de 0 a 10")
-  .refine((n) => Number.isInteger(n * 2), "A nota de coração vai em passos de 0,5");
+  .min(0, vmsg("rating.heartRange"))
+  .max(10, vmsg("rating.heartRange"))
+  .refine((n) => Number.isInteger(n * 2), vmsg("rating.heartStep"));
 
 export const criterionNotesSchema = z.partialRecord(
   criterionIdSchema,
-  z.string().trim().max(500, "Comentário do critério até 500 caracteres"),
+  z.string().trim().max(500, vmsg("rating.commentMax")),
 );
 export type CriterionNotes = z.infer<typeof criterionNotesSchema>;
 
-export const ratingReviewSchema = z.string().trim().max(5000, "Review até 5000 caracteres");
+export const ratingReviewSchema = z.string().trim().max(5000, vmsg("rating.reviewMax"));
 
 export const ratingInputSchema = z.object({
   scores: ratingScoresSchema.default({}),
@@ -109,7 +110,7 @@ export const updateRatingSchema = z
     completionId: z.number().int().positive().nullable(),
   })
   .partial()
-  .refine((patch) => Object.keys(patch).length > 0, "Nada para atualizar");
+  .refine((patch) => Object.keys(patch).length > 0, vmsg("common.nothingToUpdate"));
 export type UpdateRatingInput = z.infer<typeof updateRatingSchema>;
 
 export const ratingIdParamSchema = z.object({ id: z.coerce.number().int().positive() });

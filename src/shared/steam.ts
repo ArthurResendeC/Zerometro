@@ -1,3 +1,4 @@
+import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import { type GameStatus, gameStatusSchema } from "./domain";
 
@@ -41,10 +42,10 @@ export const linkSteamProfileSchema = z.object({
   profile: z
     .string()
     .trim()
-    .min(1, "Informe o perfil da Steam")
+    .min(1, vmsg("steam.profileRequired"))
     .max(200)
     .refine((value) => parseSteamProfile(value) !== null, {
-      message: "Use a URL do perfil (steamcommunity.com/id/… ou /profiles/…) ou o SteamID64",
+      message: vmsg("steam.profileFormat"),
     }),
 });
 export type LinkSteamProfileInput = z.infer<typeof linkSteamProfileSchema>;
@@ -172,7 +173,7 @@ export const steamImportSchema = z.object({
   /** Os que entram, com o status de cada um (sem status: o sugerido, ver `suggestedImportStatus`). */
   games: z
     .array(z.object({ appId: steamAppIdSchema, status: gameStatusSchema.optional() }))
-    .max(2000, "No máximo 2000 jogos por vez"),
+    .max(2000, vmsg("import.max")),
   /** Os que ficaram desmarcados: não aparecem marcados da próxima vez. */
   ignore: z.array(steamAppIdSchema).max(20_000).default([]),
 });
