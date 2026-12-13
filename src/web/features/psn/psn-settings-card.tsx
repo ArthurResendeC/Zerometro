@@ -1,6 +1,7 @@
 import { localizeMessage } from "@shared/i18n";
 import { currentLocale } from "@/lib/i18n";
 import { type FormEvent, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { linkPsnSchema, type PsnStatus } from "@shared/psn";
 import { DownloadIcon, PlusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,7 @@ import { PsnImportDialog } from "./psn-import-dialog";
 import { useLinkPsn, usePsnStatus, useSyncPsn, useUnlinkPsn } from "./queries";
 
 const dayAndTime = (iso: string) =>
-  new Date(iso).toLocaleString("pt-BR", {
+  new Date(iso).toLocaleString(currentLocale() === "en" ? "en-US" : "pt-BR", {
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",
@@ -24,17 +25,14 @@ const dayAndTime = (iso: string) =>
  * conta e desconectar. Some enquanto o admin não liga a PlayStation no servidor.
  */
 export function PsnSettingsCard() {
+  const { t } = useTranslation("library");
   const { data } = usePsnStatus();
   if (!data?.enabled) return null;
   return (
     <Card className="gap-4">
       <div className="space-y-1">
-        <Label>🎮 PlayStation</Label>
-        <p className="text-sm text-muted-foreground">
-          Traga os troféus que você já ganhou e as horas de cada jogo do PS4 e do PS5. Nada é
-          marcado como não feito, e o tempo da PlayStation só vale no jogo em que você escolher
-          usá-lo: nele, o que você jogar no console daqui em diante vira sessão e conta na ofensiva.
-        </p>
+        <Label>{t("ajs.psn.title")}</Label>
+        <p className="text-sm text-muted-foreground">{t("ajs.psn.help")}</p>
       </div>
       {data.profile ? <LinkedProfile status={data} /> : <LinkForm status={data} />}
     </Card>
@@ -42,25 +40,26 @@ export function PsnSettingsCard() {
 }
 
 function PrivacyHelp({ serverOnlineId }: { serverOnlineId: string | null }) {
+  const { t } = useTranslation("library");
   return (
     <p className="text-xs text-muted-foreground">
-      Sem senha: o Zerômetro lê o seu perfil com uma conta da PSN dele. No console ou no app da
-      PlayStation, em Configurações → Usuários e contas → Privacidade, deixe "Jogos" e "Troféus"
-      como "Qualquer um".{" "}
+      {t("ajs.psn.privacy")}{" "}
       {serverOnlineId ? (
-        <>
-          Prefere "Somente amigos"? Mande um pedido de amizade para{" "}
-          <strong className="text-foreground">{serverOnlineId}</strong> (a conta do Zerômetro) e
-          avise o admin para aceitar.
-        </>
+        <Trans
+          t={t}
+          i18nKey="ajs.psn.friendsId"
+          values={{ id: serverOnlineId }}
+          components={{ strong: <strong className="text-foreground" /> }}
+        />
       ) : (
-        'Prefere "Somente amigos"? Peça ao admin o PSN ID da conta do Zerômetro e adicione como amigo.'
+        t("ajs.psn.friendsNoId")
       )}
     </p>
   );
 }
 
 function LinkForm({ status }: { status: PsnStatus }) {
+  const { t } = useTranslation("library");
   const link = useLinkPsn();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -70,7 +69,10 @@ function LinkForm({ status }: { status: PsnStatus }) {
     const parsed = linkPsnSchema.safeParse({ onlineId: value });
     if (!parsed.success) {
       setError(
-        localizeMessage(currentLocale(), parsed.error.issues[0]?.message ?? "PSN ID inválido"),
+        localizeMessage(
+          currentLocale(),
+          parsed.error.issues[0]?.message ?? t("ajs.invalidProfile"),
+        ),
       );
       return;
     }
@@ -80,7 +82,7 @@ function LinkForm({ status }: { status: PsnStatus }) {
 
   return (
     <form onSubmit={submit} className="space-y-2">
-      <Label htmlFor="psn-online-id">PSN ID</Label>
+      <Label htmlFor="psn-online-id">{t("ajs.psn.id")}</Label>
       <div className="flex flex-wrap gap-2">
         <Input
           id="psn-online-id"
@@ -94,7 +96,7 @@ function LinkForm({ status }: { status: PsnStatus }) {
           aria-describedby="psn-online-id-help"
         />
         <Button type="submit" disabled={link.isPending}>
-          {link.isPending ? "Procurando…" : "Conectar"}
+          {link.isPending ? t("ajs.psn.searching") : t("ajs.connect")}
         </Button>
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
@@ -106,6 +108,7 @@ function LinkForm({ status }: { status: PsnStatus }) {
 }
 
 function LinkedProfile({ status }: { status: PsnStatus }) {
+  const { t } = useTranslation("library");
   const profile = status.profile!;
   const sync = useSyncPsn();
   const unlink = useUnlinkPsn();
@@ -127,7 +130,7 @@ function LinkedProfile({ status }: { status: PsnStatus }) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-lg leading-6">{profile.onlineId}</p>
           <p className="text-sm text-muted-foreground">
-            conectado em {formatDate(profile.linkedAt.slice(0, 10))}
+            {t("ajs.connectedOn", { date: formatDate(profile.linkedAt.slice(0, 10)) })}
           </p>
         </div>
       </div>
@@ -136,24 +139,19 @@ function LinkedProfile({ status }: { status: PsnStatus }) {
           <DownloadIcon />{" "}
           {run
             ? run.total
-              ? `Sincronizando… ${run.done}/${run.total}`
-              : "Sincronizando…"
-            : "Sincronizar"}
+              ? t("ajs.syncingProgress", { done: run.done, total: run.total })
+              : t("ajs.syncing")
+            : t("ajs.psn.sync")}
         </Button>
         <Button variant="secondary" onClick={() => setImporting(true)}>
-          <PlusIcon /> Importar jogos
+          <PlusIcon /> {t("ajs.importGames")}
         </Button>
         <Button variant="ghost" onClick={() => unlink.mutate()} disabled={unlink.isPending}>
-          Desconectar
+          {t("ajs.disconnect")}
         </Button>
       </div>
       <SyncStatus status={status} />
-      <p className="text-xs text-muted-foreground">
-        O Zerômetro sincroniza sozinho de meia em meia hora. A primeira vez lê todas as listas de
-        troféus e pode levar alguns minutos; roda no servidor, então dá para fechar a página.
-        "Importar jogos" mostra os da sua conta que ainda não estão aqui, para você escolher quais
-        entram.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("ajs.psn.syncHelp")}</p>
       <PsnImportDialog open={importing} onOpenChange={setImporting} />
     </div>
   );
@@ -161,19 +159,23 @@ function LinkedProfile({ status }: { status: PsnStatus }) {
 
 /** Quando sincronizou por último e, se falhou, por quê. */
 function SyncStatus({ status }: { status: PsnStatus }) {
+  const { t } = useTranslation("library");
   const { state } = status;
   if (!state) return null;
   if (state.lastError) {
     // A mensagem já diz o que fazer (privacidade, amizade com a conta do Zerômetro).
     return (
       <p className="text-sm text-destructive" role="alert">
-        A última sincronização ({dayAndTime(state.lastError.at)}) falhou: {state.lastError.message}
+        {t("ajs.psn.syncFailed", {
+          time: dayAndTime(state.lastError.at),
+          message: state.lastError.message,
+        })}
       </p>
     );
   }
   return (
     <p className="text-sm text-muted-foreground">
-      Última sincronização: {dayAndTime(state.lastRunAt)}
+      {t("ajs.psn.syncLast", { time: dayAndTime(state.lastRunAt) })}
     </p>
   );
 }

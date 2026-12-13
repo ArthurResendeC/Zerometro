@@ -610,4 +610,63 @@ export const library = {
   "rc.ratioMobile": " o IGDB",
   "rc.rating": " · nota {{score}}",
   "fr.last12": "Últimos 12 meses",
+  // Ajustes: os cartões de Steam, PlayStation, grupo e avaliação.
+  "ajs.connect": "Conectar",
+  "ajs.disconnect": "Desconectar",
+  "ajs.importGames": "Importar jogos",
+  "ajs.connectedOn": "conectado em {{date}}",
+  "ajs.invalidProfile": "Perfil inválido",
+  "ajs.steam.title": "🎮 Steam",
+  "ajs.steam.help":
+    "Traga as conquistas que você já desbloqueou e as horas de cada jogo. Nada é marcado como não feito, e o tempo da Steam só vale no jogo em que você escolher usá-lo: nele, o que você jogar na Steam daqui em diante vira sessão e conta na ofensiva.",
+  "ajs.steam.profile": "Perfil da Steam",
+  "ajs.steam.privacy":
+    'A URL do seu perfil ou o SteamID64. Sem senha: o Zerômetro só lê o que é público, então em Editar perfil → Privacidade deixe "Detalhes dos jogos" como Público.',
+  "ajs.steam.seeProfile": "Ver perfil",
+  "ajs.steam.syncAll": "Sincronizar tudo",
+  "ajs.syncing": "Sincronizando…",
+  "ajs.syncingProgress": "Sincronizando… {{done}}/{{total}}",
+  "ajs.steam.syncHelp":
+    '"Sincronizar tudo" passa pelos jogos da biblioteca que estão na sua conta, um de cada vez, no ritmo que a Steam aceita; roda no servidor, então dá para fechar a página. Para um jogo só, use o botão na página dele. "Importar jogos" mostra os da sua conta que ainda não estão aqui, para você escolher quais entram.',
+  "ajs.steam.auto":
+    "Sincroniza sozinho quando você abre o app (no máximo a cada 30 min), só nos jogos que você jogou desde a última vez.",
+  "ajs.steam.autoLast": " Última: {{time}}.",
+  "ajs.steam.autoFailed": "A última sincronização automática ({{time}}) falhou: {{message}}.",
+  "ajs.psn.title": "🎮 PlayStation",
+  "ajs.psn.help":
+    "Traga os troféus que você já ganhou e as horas de cada jogo do PS4 e do PS5. Nada é marcado como não feito, e o tempo da PlayStation só vale no jogo em que você escolher usá-lo: nele, o que você jogar no console daqui em diante vira sessão e conta na ofensiva.",
+  "ajs.psn.id": "PSN ID",
+  "ajs.psn.searching": "Procurando…",
+  "ajs.psn.privacy":
+    'Sem senha: o Zerômetro lê o seu perfil com uma conta da PSN dele. No console ou no app da PlayStation, em Configurações → Usuários e contas → Privacidade, deixe "Jogos" e "Troféus" como "Qualquer um".',
+  "ajs.psn.friendsId":
+    'Prefere "Somente amigos"? Mande um pedido de amizade para <strong>{{id}}</strong> (a conta do Zerômetro) e avise o admin para aceitar.',
+  "ajs.psn.friendsNoId":
+    'Prefere "Somente amigos"? Peça ao admin o PSN ID da conta do Zerômetro e adicione como amigo.',
+  "ajs.psn.sync": "Sincronizar",
+  "ajs.psn.syncHelp":
+    'O Zerômetro sincroniza sozinho de meia em meia hora. A primeira vez lê todas as listas de troféus e pode levar alguns minutos; roda no servidor, então dá para fechar a página. "Importar jogos" mostra os da sua conta que ainda não estão aqui, para você escolher quais entram.',
+  "ajs.psn.syncLast": "Última sincronização: {{time}}",
+  "ajs.psn.syncFailed": "A última sincronização ({{time}}) falhou: {{message}}",
+  "ajs.group.title": "🏆 Aparecer no grupo",
+  "ajs.group.help":
+    'Os amigos desta instância veem você no ranking (horas, zerados, conquistas e ofensiva) e, no seu perfil do grupo, só as seções que você deixar ligadas abaixo. Nunca as notas das sessões nem o "onde parei". Desligado, você continua vendo o grupo, mas sai dele.',
+  "ajs.group.friendThemes": "Ver o perfil de cada amigo no tema que a pessoa usa",
+  "ajs.group.sections": "O que aparece no seu perfil do grupo",
+  "ajs.group.seeAsFriends": "Ver como os amigos veem",
+  "ajs.rating.title": "⭐ Avaliação",
+  "ajs.rating.help":
+    "Como sai a nota final das avaliações guiadas. Vale para as novas: as antigas mantêm a nota com que foram salvas.",
+  "ajs.rating.howWe": "Como avaliamos",
+  "ajs.rating.finalLegend": "Nota final",
+  "ajs.mode.weighted": "Calculada",
+  "ajs.mode.gut": "Coração",
+  "ajs.mode.blend": "Mistura",
+  "ajs.rating.blendWeight": "Peso da calculada na mistura",
+  "ajs.rating.blendValue": "{{calc}}% calculada · {{gut}}% coração",
+  "ajs.rating.blendSlider": "Peso da nota calculada",
+  "ajs.rating.customOn": "Pesos padrão: os seus (salvos no resumo de uma avaliação).",
+  "ajs.rating.customOff":
+    "Pesos padrão: os do método. Ajuste no resumo de uma avaliação e salve como padrão.",
+  "ajs.rating.backWeights": "Voltar aos pesos do método",
 };

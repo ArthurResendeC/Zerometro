@@ -2,6 +2,7 @@ import { localizeMessage } from "@shared/i18n";
 import { currentLocale } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   linkSteamProfileSchema,
   type SteamAutoSyncState,
@@ -28,18 +29,15 @@ import { SteamImportDialog } from "./steam-import-dialog";
  * importar os jogos da conta que ainda não estão aqui e desconectar. Some se a instância não tem a chave da Steam.
  */
 export function SteamSettingsCard() {
+  const { t } = useTranslation("library");
   const { data } = useQuery(steamProfileQuery());
   if (!data?.enabled) return null;
 
   return (
     <Card className="gap-4">
       <div className="space-y-1">
-        <Label>🎮 Steam</Label>
-        <p className="text-sm text-muted-foreground">
-          Traga as conquistas que você já desbloqueou e as horas de cada jogo. Nada é marcado como
-          não feito, e o tempo da Steam só vale no jogo em que você escolher usá-lo: nele, o que
-          você jogar na Steam daqui em diante vira sessão e conta na ofensiva.
-        </p>
+        <Label>{t("ajs.steam.title")}</Label>
+        <p className="text-sm text-muted-foreground">{t("ajs.steam.help")}</p>
       </div>
       {data.profile ? <LinkedProfile profile={data.profile} auto={data.auto} /> : <LinkForm />}
     </Card>
@@ -47,6 +45,7 @@ export function SteamSettingsCard() {
 }
 
 function LinkForm() {
+  const { t } = useTranslation("library");
   const link = useLinkSteamProfile();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -56,7 +55,10 @@ function LinkForm() {
     const parsed = linkSteamProfileSchema.safeParse({ profile: value });
     if (!parsed.success) {
       setError(
-        localizeMessage(currentLocale(), parsed.error.issues[0]?.message ?? "Perfil inválido"),
+        localizeMessage(
+          currentLocale(),
+          parsed.error.issues[0]?.message ?? t("ajs.invalidProfile"),
+        ),
       );
       return;
     }
@@ -66,7 +68,7 @@ function LinkForm() {
 
   return (
     <form onSubmit={submit} className="space-y-2">
-      <Label htmlFor="steam-profile">Perfil da Steam</Label>
+      <Label htmlFor="steam-profile">{t("ajs.steam.profile")}</Label>
       <div className="flex flex-wrap gap-2">
         <Input
           id="steam-profile"
@@ -78,13 +80,12 @@ function LinkForm() {
           aria-describedby="steam-profile-help"
         />
         <Button type="submit" disabled={link.isPending}>
-          Conectar
+          {t("ajs.connect")}
         </Button>
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
       <p id="steam-profile-help" className="text-xs text-muted-foreground">
-        A URL do seu perfil ou o SteamID64. Sem senha: o Zerômetro só lê o que é público, então em
-        Editar perfil → Privacidade deixe "Detalhes dos jogos" como Público.
+        {t("ajs.steam.privacy")}
       </p>
     </form>
   );
@@ -97,6 +98,7 @@ function LinkedProfile({
   profile: SteamProfile;
   auto: SteamAutoSyncState | null;
 }) {
+  const { t } = useTranslation("library");
   const sync = useSyncSteamLibrary();
   const [progress, setProgress] = useState<SteamLibrarySyncRun | null>(null);
   const unlink = useUnlinkSteamProfile();
@@ -117,8 +119,8 @@ function LinkedProfile({
         <div className="min-w-0 flex-1">
           <p className="truncate text-lg leading-6">{profile.name}</p>
           <p className="text-sm text-muted-foreground">
-            <ExternalLink href={profile.profileUrl}>Ver perfil</ExternalLink> · conectado em{" "}
-            {formatDate(profile.linkedAt.slice(0, 10))}
+            <ExternalLink href={profile.profileUrl}>{t("ajs.steam.seeProfile")}</ExternalLink> ·{" "}
+            {t("ajs.connectedOn", { date: formatDate(profile.linkedAt.slice(0, 10)) })}
           </p>
         </div>
       </div>
@@ -126,32 +128,27 @@ function LinkedProfile({
         <Button onClick={() => sync.mutate({ onProgress: setProgress })} disabled={sync.isPending}>
           <DownloadIcon />{" "}
           {!sync.isPending
-            ? "Sincronizar tudo"
+            ? t("ajs.steam.syncAll")
             : progress?.total
-              ? `Sincronizando… ${progress.done}/${progress.total}`
-              : "Sincronizando…"}
+              ? t("ajs.syncingProgress", { done: progress.done, total: progress.total })
+              : t("ajs.syncing")}
         </Button>
         <Button variant="secondary" onClick={() => setImporting(true)}>
-          <PlusIcon /> Importar jogos
+          <PlusIcon /> {t("ajs.importGames")}
         </Button>
         <Button variant="ghost" onClick={() => unlink.mutate()} disabled={unlink.isPending}>
-          Desconectar
+          {t("ajs.disconnect")}
         </Button>
       </div>
       <AutoSyncStatus auto={auto} />
-      <p className="text-xs text-muted-foreground">
-        "Sincronizar tudo" passa pelos jogos da biblioteca que estão na sua conta, um de cada vez,
-        no ritmo que a Steam aceita; roda no servidor, então dá para fechar a página. Para um jogo
-        só, use o botão na página dele. "Importar jogos" mostra os da sua conta que ainda não estão
-        aqui, para você escolher quais entram.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("ajs.steam.syncHelp")}</p>
       <SteamImportDialog open={importing} onOpenChange={setImporting} />
     </div>
   );
 }
 
 const dayAndTime = (iso: string) =>
-  new Date(iso).toLocaleString("pt-BR", {
+  new Date(iso).toLocaleString(currentLocale() === "en" ? "en-US" : "pt-BR", {
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",
@@ -160,17 +157,19 @@ const dayAndTime = (iso: string) =>
 
 /** Quando a sincronização automática rodou por último e, se falhou, por quê. */
 function AutoSyncStatus({ auto }: { auto: SteamAutoSyncState | null }) {
+  const { t } = useTranslation("library");
   return (
     <div className="space-y-1 text-sm" aria-live="polite">
       <p className="text-muted-foreground">
-        Sincroniza sozinho quando você abre o app (no máximo a cada 30 min), só nos jogos que você
-        jogou desde a última vez.
-        {auto && !auto.lastError && <> Última: {dayAndTime(auto.lastRunAt)}.</>}
+        {t("ajs.steam.auto")}
+        {auto && !auto.lastError && t("ajs.steam.autoLast", { time: dayAndTime(auto.lastRunAt) })}
       </p>
       {auto?.lastError && (
         <p className="text-destructive">
-          A última sincronização automática ({dayAndTime(auto.lastError.at)}) falhou:{" "}
-          {auto.lastError.message}.
+          {t("ajs.steam.autoFailed", {
+            time: dayAndTime(auto.lastError.at),
+            message: auto.lastError.message,
+          })}
         </p>
       )}
     </div>
