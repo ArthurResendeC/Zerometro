@@ -10,6 +10,7 @@
 //
 // Portado do my-scratchpad (https://github.com/Levieber/my-scratchpad, src/mcp/oauth/, MIT).
 import { clientIp, createAttemptLimiter } from "../lib/attempts";
+import { type Message, msg, resolveLocale, translate } from "../../shared/i18n";
 import { consentHeaders, consentPage, errorPage } from "./consent";
 import {
   ACCESS_TTL_S,
@@ -25,6 +26,9 @@ import {
   sameSecret,
   SCOPE,
 } from "./tokens";
+
+/** O idioma do navegador de quem está na página de aprovação. */
+const localeOf = (request: Request) => resolveLocale(request.headers.get("accept-language"));
 
 export const MCP_PATH = "/mcp";
 export const API_PATH = "/api";
@@ -280,7 +284,7 @@ export function createOAuthServer({
   };
 
   type Checked =
-    | { kind: "page"; message: string }
+    | { kind: "page"; message: Message }
     | { kind: "redirect"; redirectUri: string; error: string; description: string; state?: string }
     | {
         kind: "ok";
@@ -302,8 +306,7 @@ export function createOAuthServer({
     if (!client) {
       return {
         kind: "page",
-        message:
-          "O aplicativo que pediu acesso não está registrado nesta instância. Remova o conector e conecte de novo.",
+        message: msg("consent.unregisteredApp"),
       };
     }
     const asked = q.get("redirect_uri");
@@ -312,7 +315,7 @@ export function createOAuthServer({
     if (!redirectUri || !client.redirect_uris.includes(redirectUri)) {
       return {
         kind: "page",
-        message: "O aplicativo pediu para voltar a um endereço que ele não registrou.",
+        message: msg("consent.unregisteredRedirect"),
       };
     }
     const state = q.get("state") ?? undefined;
@@ -364,9 +367,9 @@ export function createOAuthServer({
     return new Response(null, { status: 303, headers: { ...NO_STORE, location: url.toString() } });
   };
 
-  const notOk = (checked: Exclude<Checked, { kind: "ok" }>) =>
+  const notOk = (request: Request, checked: Exclude<Checked, { kind: "ok" }>) =>
     checked.kind === "page"
-      ? html(errorPage(checked.message), 400, {
+      ? html(errorPage(localeOf(request), checked.message), 400, {
           "content-type": "text/html; charset=utf-8",
           "cache-control": "no-store",
         })
@@ -378,9 +381,10 @@ export function createOAuthServer({
 
   const authorizePage: Handler = async (request) => {
     const checked = checkAuthorization(new URL(request.url).searchParams);
-    if (checked.kind !== "ok") return notOk(checked);
+    if (checked.kind !== "ok") return notOk(request, checked);
     return html(
       consentPage({
+        locale: localeOf(request),
         clientName: checked.client.name,
         redirectUri: checked.redirectUri,
         params: checked.params,
@@ -393,7 +397,7 @@ export function createOAuthServer({
   const authorizeAnswer: Handler = async (request) => {
     const form = new URLSearchParams(await request.text());
     const checked = checkAuthorization(form);
-    if (checked.kind !== "ok") return notOk(checked);
+    if (checked.kind !== "ok") return notOk(request, checked);
     const who = checked.client.name ?? "sem nome";
     if (form.get("decision") !== "allow") {
       log(`acesso negado: ${who}`);
@@ -406,9 +410,10 @@ export function createOAuthServer({
     const handle = (form.get("handle") ?? "").trim().toLowerCase();
     const ip = `ip:${clientIp(request.headers)}`;
     const account = `handle:${handle}`;
-    const refuse = (status: number, error: string) =>
+    const refuse = (status: number, error: Message) =>
       html(
         consentPage({
+          locale: localeOf(request),
           clientName: checked.client.name,
           redirectUri: checked.redirectUri,
           params: checked.params,
@@ -419,14 +424,14 @@ export function createOAuthServer({
         consentHeaders(checked.redirectUri),
       );
     if (!attempts.allowed(ip) || (handle && !attempts.allowed(account))) {
-      return refuse(429, "Muitas tentativas erradas. Espere alguns minutos e tente de novo.");
+      return refuse(429, msg("auth.tooManyAttempts"));
     }
     const approved = await users.approve(handle, form.get("password") ?? "");
     if (!approved) {
       attempts.fail(ip);
       if (handle) attempts.fail(account);
       log(`aprovação recusada (login errado): ${who}`);
-      return refuse(401, "@apelido ou senha incorretos.");
+      return refuse(401, msg("consent.wrongCredentials"));
     }
     attempts.reset(account);
     const at = now();
@@ -599,7 +604,12 @@ export function createOAuthServer({
       const who = grant && ownerOf(grant);
       if (!grant || !who || grant.exp * 1000 <= now() || grant.aud !== resource) {
         return Response.json(
-          { error: { code: "unauthorized", message: "Conecte o aplicativo de novo" } },
+          {
+            error: {
+              code: "unauthorized",
+              message: translate(localeOf(request), msg("consent.reconnect")),
+            },
+          },
           { status: 401, headers: { "www-authenticate": challengeFor(match !== null) } },
         );
       }

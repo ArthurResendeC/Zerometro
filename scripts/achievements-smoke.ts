@@ -81,7 +81,7 @@ if (ra.enabled) {
   console.log(`RetroAchievements: ${list.length} jogos com conquistas no console ${RA_CONSOLE_ID}`);
   // A tabela fixa de consoles (plataforma do IGDB → console do RA) bate com a API?
   const consoles = await createJsonClient({
-    label: "o RetroAchievements",
+    source: "retroachievements",
     baseUrl: "https://retroachievements.org/API/",
     defaultParams: { y: env.RA_API_KEY! },
     minIntervalMs: 500,

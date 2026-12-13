@@ -5,6 +5,8 @@
 //
 // Portado do my-scratchpad (https://github.com/Levieber/my-scratchpad, src/mcp/oauth/, MIT).
 
+import { type Locale, type Message, msg, translate } from "../../shared/i18n";
+
 const escapeHtml = (text: string) =>
   text.replace(
     /[&<>"']/g,
@@ -61,8 +63,8 @@ const STYLE = `
   button[value=allow] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
 `;
 
-const shell = (title: string, body: string) => `<!doctype html>
-<html lang="pt-BR">
+const shell = (locale: Locale, title: string, body: string) => `<!doctype html>
+<html lang="${locale}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -78,21 +80,26 @@ ${body}
 </html>`;
 
 export function consentPage({
+  locale,
   clientName,
   redirectUri,
   params,
   handle = "",
   error,
 }: {
+  /** O idioma do navegador de quem aprova (Accept-Language). */
+  locale: Locale;
   clientName: string | undefined;
   redirectUri: string;
   /** O pedido de autorização, levado sem mudanças pelo form até o POST. */
   params: Record<string, string>;
   /** O @apelido já digitado (numa nova tentativa). */
   handle?: string;
-  error?: string;
+  error?: Message;
 }): string {
-  const who = escapeHtml(clientName?.trim() || "Um aplicativo");
+  const t = (key: Message["key"], values?: Message["params"]) =>
+    translate(locale, msg(key, values));
+  const who = escapeHtml(clientName?.trim() || t("consent.unknownApp"));
   const where = escapeHtml(new URL(redirectUri).host);
   const hidden = Object.entries(params)
     .map(
@@ -102,31 +109,33 @@ export function consentPage({
     .join("\n");
   const invalid = error ? ' aria-invalid="true" aria-describedby="error"' : "";
   return shell(
-    "Conectar ao Zerômetro",
-    `    <h1>Conectar ao Zer<span>ô</span>metro?</h1>
-    <p><strong>${who}</strong> quer ver e alterar a sua biblioteca, as suas sessões, o timer e as estatísticas. Se você autorizar, volta para <strong>${where}</strong>.</p>
+    locale,
+    t("consent.title"),
+    `    <h1>${t("consent.heading", { name: "Zer<span>ô</span>metro" })}</h1>
+    <p>${t("consent.intro", { who, where })}</p>
     <form method="post" action="/authorize">
 ${hidden}
       <div class="field">
-        <label for="handle">@apelido</label>
+        <label for="handle">${t("consent.handle")}</label>
         <input id="handle" name="handle" type="text" value="${escapeHtml(handle)}" autocomplete="username" autocapitalize="none" spellcheck="false"${handle ? "" : " autofocus"}${invalid}>
       </div>
-      <label for="password">Senha</label>
+      <label for="password">${t("consent.password")}</label>
       <input id="password" name="password" type="password" autocomplete="current-password"${handle ? " autofocus" : ""}${invalid}>
-      <p class="hint">Admin sem senha? Deixe o @apelido vazio e use o token da instância.</p>
-      ${error ? `<p class="error" id="error" role="alert">${escapeHtml(error)}</p>` : ""}
+      <p class="hint">${t("consent.adminHint")}</p>
+      ${error ? `<p class="error" id="error" role="alert">${escapeHtml(translate(locale, error))}</p>` : ""}
       <div class="actions">
-        <button type="submit" name="decision" value="deny">Cancelar</button>
-        <button type="submit" name="decision" value="allow">Autorizar</button>
+        <button type="submit" name="decision" value="deny">${t("consent.deny")}</button>
+        <button type="submit" name="decision" value="allow">${t("consent.allow")}</button>
       </div>
     </form>`,
   );
 }
 
 /** Um pedido que não pode voltar ao cliente (cliente desconhecido, redirect não registrado). */
-export const errorPage = (message: string) =>
+export const errorPage = (locale: Locale, message: Message) =>
   shell(
+    locale,
     "Zerômetro",
-    `    <h1>Não deu para conectar</h1>
-    <p>${escapeHtml(message)}</p>`,
+    `    <h1>${translate(locale, msg("consent.errorTitle"))}</h1>
+    <p>${escapeHtml(translate(locale, message))}</p>`,
   );

@@ -13,6 +13,7 @@ import {
 import type { Clock } from "../infra/context";
 import { createKvCache } from "../infra/kv-cache";
 import type { RaGameListEntry, RetroAchievementsApi } from "../retroachievements";
+import { type Message, msg } from "../../../shared/i18n";
 
 // As listas de conquistas das fontes, guardadas no banco e compartilhadas entre usuários (como
 // o cache `games` do IGDB). Uma lista vence depois de 30 dias; atualizar mantém os desbloqueios
@@ -80,10 +81,10 @@ export function createAchievementCatalog({
     retroachievements: byTextId(retroachievements),
     psn,
   };
-  const howToEnable: Record<AchievementSource, string> = {
-    steam: "defina STEAM_WEB_API_KEY",
-    retroachievements: "defina RA_API_KEY",
-    psn: "o admin precisa ligar a conta da PlayStation do servidor",
+  const howToEnable: Record<AchievementSource, Message> = {
+    steam: msg("source.fix.setEnv", { name: "STEAM_WEB_API_KEY" }),
+    retroachievements: msg("source.fix.setEnv", { name: "RA_API_KEY" }),
+    psn: msg("source.fix.psnServer"),
   };
   const background = new Set<Promise<unknown>>();
   /** Uma busca em voo por lista: dois cliques em "Ligar" não buscam duas vezes. */
@@ -120,7 +121,10 @@ export function createAchievementCatalog({
       const fetched = await apis[source].getAchievementSet(externalId);
       if (!fetched) {
         throw new NotFoundError(
-          `${achievementSourceLabels[source]} não tem conquistas para o jogo ${externalId}`,
+          msg("achievement.sourceHasNone", {
+            source: achievementSourceLabels[source],
+            id: externalId,
+          }),
         );
       }
       return saveSet(db, fetched, clock.now());

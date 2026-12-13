@@ -35,6 +35,7 @@ import type { IgdbApi } from "../igdb";
 import { getLibraryItem } from "../library";
 import { findRaConsole, raConsolesFor } from "../../../shared/ra-consoles";
 import { matchRaGames } from "../retroachievements/match";
+import { msg } from "../../../shared/i18n";
 
 // Conquistas de um jogo na biblioteca: quais listas (Steam, RA) ele segue e o que o usuário já
 // desbloqueou. As listas são da fonte e só leitura; o usuário só liga, desliga e marca.
@@ -235,7 +236,7 @@ export async function steamAppIdOf(
   gameId: number,
 ): Promise<number | null> {
   const game = db.select().from(games).where(eq(games.id, gameId)).get();
-  if (!game) throw new NotFoundError(`Jogo ${gameId} não encontrado`);
+  if (!game) throw new NotFoundError(msg("game.notFound", { gameId }));
   if (game.steamAppId !== null || game.steamCheckedAt !== null) return game.steamAppId;
   return (await syncGameFromIgdb(db, igdb, game.igdbId)).steamAppId;
 }
@@ -273,7 +274,8 @@ export async function linkSet(
   const item = getLibraryItem(ctx, gameId);
   const label = achievementSourceLabels[input.source];
   const id = parseSourceGameId(input.source, input.id);
-  if (id === null) throw new ValidationError(`Não reconheci um jogo da ${label} em "${input.id}"`);
+  if (id === null)
+    throw new ValidationError(msg("achievement.unrecognizedGame", { source: label, id: input.id }));
 
   const set = await catalog.ensureSet(input.source, id);
   ctx.db.transaction((tx) => {
@@ -301,7 +303,7 @@ export function unlinkSet(
 ): GameAchievements {
   const item = getLibraryItem(ctx, gameId);
   const set = linkedSets(ctx, gameId).find((s) => s.id === setId);
-  if (!set) throw new NotFoundError(`O jogo ${gameId} não segue a lista ${setId}`);
+  if (!set) throw new NotFoundError(msg("achievement.setNotFollowed", { gameId, setId }));
   ctx.db.transaction((tx) => {
     tx.delete(userAchievementSets)
       .where(
@@ -369,7 +371,7 @@ export function setManyUnlocked(
   const unique = [...new Set(ids)];
   const missing = unique.filter((id) => !byId.has(id));
   if (missing.length > 0) {
-    throw new NotFoundError(`Conquista ${missing.join(", ")} não está nas listas deste jogo`);
+    throw new NotFoundError(msg("achievement.notInLists", { ids: missing.join(", ") }));
   }
   const unlockedAt = unlockInstant(ctx, input.unlockedOn);
 
@@ -421,7 +423,7 @@ export function setManyUnlocked(
 function unlockInstant(ctx: ServiceContext, unlockedOn: string | undefined): string {
   if (!unlockedOn || unlockedOn === ctx.today) return ctx.now.toISOString();
   if (unlockedOn > ctx.today) {
-    throw new ValidationError("A data do desbloqueio não pode ser no futuro");
+    throw new ValidationError(msg("achievement.dateFuture"));
   }
   return zonedToInstant(unlockedOn, "12:00", ctx.timeZone).toISOString();
 }
@@ -449,26 +451,30 @@ export function resolveAchievement(
   ref: string | number,
 ): AchievementItem {
   const all = listGameAchievements(scope, catalog, gameId).sets.flatMap((s) => s.achievements);
-  if (all.length === 0) throw new NotFoundError("Este jogo não segue nenhuma lista de conquistas");
+  if (all.length === 0) throw new NotFoundError(msg("achievement.noLists"));
   if (typeof ref === "number") {
     const byId = all.find((a) => a.id === ref);
-    if (!byId) throw new NotFoundError(`Conquista ${ref} não está nas listas deste jogo`);
+    if (!byId) throw new NotFoundError(msg("achievement.notInLists", { ids: ref }));
     return byId;
   }
   const term = normalizeName(ref);
-  if (!term) throw new ValidationError("Informe o nome ou o id da conquista");
+  if (!term) throw new ValidationError(msg("achievement.nameOrIdRequired"));
   const exact = all.filter((a) => normalizeName(a.title) === term);
   const candidates =
     exact.length > 0 ? exact : all.filter((a) => normalizeName(a.title).includes(term));
   const [only] = candidates;
   if (candidates.length === 1 && only) return only;
   if (candidates.length === 0) {
-    throw new NotFoundError(`Nenhuma conquista com "${ref}" no nome (use list_achievements)`);
+    throw new NotFoundError(msg("achievement.noMatch", { ref }));
   }
   throw new ConflictError(
-    `"${ref}" bate com ${candidates.length} conquistas: ${candidates
-      .slice(0, 10)
-      .map((a) => `${a.title} (id ${a.id})`)
-      .join(", ")}. Use o id.`,
+    msg("achievement.ambiguous", {
+      ref,
+      total: candidates.length,
+      list: candidates
+        .slice(0, 10)
+        .map((a) => `${a.title} (id ${a.id})`)
+        .join(", "),
+    }),
   );
 }

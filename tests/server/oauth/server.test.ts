@@ -331,6 +331,26 @@ describe("autorização", () => {
     expect(res.headers.get("x-frame-options")).toBe("DENY");
   });
 
+  test("a página sai no idioma do navegador: inglês com Accept-Language en, senão português", async () => {
+    const clientId = await publicClient();
+    const url = `${base}/authorize?${authorizeQuery(clientId)}`;
+    const en = await (
+      await fetch(url, { headers: { "accept-language": "en-US,en;q=0.9" } })
+    ).text();
+    const pt = await (await fetch(url)).text();
+
+    expect(en).toContain('<html lang="en">');
+    expect(en).toContain("Connect to Zer<span>ô</span>metro?");
+    expect(en).toContain(">Allow</button>");
+    expect(pt).toContain('<html lang="pt-BR">');
+    expect(pt).toContain("Conectar ao Zer<span>ô</span>metro?");
+
+    const forged = await fetch(`${base}/authorize?${authorizeQuery("zm_client.x.y")}`, {
+      headers: { "accept-language": "en" },
+    });
+    expect(await forged.text()).toContain("Couldn't connect");
+  });
+
   test("cliente desconhecido ou redirect não registrado ganham uma página, nunca um redirect", async () => {
     const forged = await fetch(`${base}/authorize?${authorizeQuery("zm_client.x.y")}`, {
       redirect: "manual",

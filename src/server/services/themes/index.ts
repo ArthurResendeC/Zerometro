@@ -37,6 +37,7 @@ import { ConflictError, NotFoundError, ValidationError } from "../../errors";
 import { logActivity } from "../activity";
 import type { ServiceContext, UserScope } from "../infra/context";
 import { ownedIds } from "../items";
+import { msg } from "../../../shared/i18n";
 
 // Catálogo de temas: o que vale para cada um (seed + edições do admin, ou o conteúdo do derivado)
 // e o CSS de cores, montado aqui a partir dos dados validados (src/shared/theme-css.ts).
@@ -380,8 +381,8 @@ export function getThemeCss(
 
 function officialRow(db: DbOrTx, id: ThemeId): ThemeRow & { seed: OfficialThemeSeed } {
   const row = db.select().from(themes).where(eq(themes.id, id)).get();
-  if (!row) throw new NotFoundError("Tema não encontrado");
-  if (row.kind !== "official" || !row.seed) throw new ConflictError("Esse tema não é oficial");
+  if (!row) throw new NotFoundError(msg("theme.notFound"));
+  if (row.kind !== "official" || !row.seed) throw new ConflictError(msg("theme.notOfficial"));
   return row as ThemeRow & { seed: OfficialThemeSeed };
 }
 
@@ -398,9 +399,10 @@ export function assertReadable(colors: ColorTokens, exempt: readonly string[]): 
     .slice(0, 5)
     .map((p) => `${p.pair} (${p.ratio}:1)`)
     .join(", ");
-  const more = problems.length > 5 ? ` e mais ${problems.length - 5}` : "";
   throw new ValidationError(
-    `Contraste baixo demais para ler (mínimo ${MIN_TEXT_CONTRAST}:1): ${list}${more}`,
+    problems.length > 5
+      ? msg("theme.lowContrastMore", { min: MIN_TEXT_CONTRAST, list, more: problems.length - 5 })
+      : msg("theme.lowContrast", { min: MIN_TEXT_CONTRAST, list }),
   );
 }
 
@@ -469,7 +471,7 @@ export function updateOfficialTheme(
       const colors = { ...next.colors };
       for (const [token, raw] of Object.entries(patch.colors)) {
         if (!(token in seedTokens)) {
-          throw new ValidationError(`${token} não é uma cor deste tema`);
+          throw new ValidationError(msg("theme.notAColor", { token }));
         }
         const value = normalizeHex(raw);
         if (value === seedTokens[token]) delete colors[token];

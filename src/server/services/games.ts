@@ -13,6 +13,7 @@ import {
 } from "../db/schema";
 import { NotFoundError } from "../errors";
 import type { IgdbApi } from "./igdb";
+import { msg } from "../../shared/i18n";
 
 // Cache local dos metadados do IGDB (tabela `games`, mais empresas e séries).
 
@@ -29,7 +30,7 @@ export function findGameByIgdbId(db: Db, igdbId: number): Game | null {
 /** Busca no IGDB e grava/atualiza o jogo no cache. */
 export async function syncGameFromIgdb(db: Db, igdb: IgdbApi, igdbId: number): Promise<Game> {
   const details = await igdb.getGame(igdbId);
-  if (!details) throw new NotFoundError(`Jogo ${igdbId} não encontrado no IGDB`);
+  if (!details) throw new NotFoundError(msg("game.notFoundInIgdb", { igdbId }));
   return saveGame(db, details);
 }
 

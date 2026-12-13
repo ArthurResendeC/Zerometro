@@ -9,26 +9,26 @@ import { SyncSteamAction } from "./lib/sync-steam";
 
 // As combinações do filtro: quais status entram e se a meta é só a história.
 const VIEWS: Record<string, { title: string; query: ForecastQuery }> = {
-  padrao: { title: "Jogando + Próximos", query: {} },
-  historia: { title: "Só a história", query: { goal: "main" } },
-  pausados: { title: "Com os Pausados", query: { statuses: ["playing", "backlog", "paused"] } },
-  "pausados-historia": {
-    title: "Com os Pausados, só a história",
+  default: { title: "Playing + Backlog", query: {} },
+  main: { title: "Main Story Only", query: { goal: "main" } },
+  paused: { title: "With Paused", query: { statuses: ["playing", "backlog", "paused"] } },
+  "paused-main": {
+    title: "With Paused, Main Story Only",
     query: { statuses: ["playing", "backlog", "paused"], goal: "main" },
   },
 };
 
-const STATUS_LABELS = { playing: "Jogando", backlog: "Próximos", paused: "Pausado" } as const;
+const STATUS_LABELS = { playing: "Playing", backlog: "Backlog", paused: "Paused" } as const;
 
 export default function Command() {
-  const [view, setView] = useCachedState("previsao-visao", "padrao");
+  const [view, setView] = useCachedState("forecast-view", "default");
   // "E se eu largar esse?": jogos tirados da conta só nesta abertura do comando.
   const [exclude, setExclude] = useState<number[]>([]);
-  const query = { ...(VIEWS[view] ?? VIEWS.padrao).query, exclude };
+  const query = { ...(VIEWS[view] ?? VIEWS.default).query, exclude };
   const { data, isLoading, revalidate } = useCachedPromise((q: ForecastQuery) => getForecast(q), [query], {
     keepPreviousData: true,
     onError: (error) => {
-      showFailureToast(error, { title: "Não deu para calcular a previsão" });
+      showFailureToast(error, { title: "Couldn't calculate the forecast" });
     },
   });
 
@@ -38,15 +38,15 @@ export default function Command() {
   const gameActions = (game: { gameId: number; igdbId: number; name: string }, excluded: boolean) => (
     <ActionPanel>
       <Action
-        title={excluded ? "Voltar Para a Conta" : "Tirar Da Conta"}
+        title={excluded ? "Include in Forecast" : "Exclude from Forecast"}
         icon={excluded ? Icon.PlusCircle : Icon.MinusCircle}
         onAction={() => toggle(game.gameId)}
       />
-      <Action title="Iniciar Jogatina" icon={Icon.Play} onAction={() => startGame(game)} />
+      <Action title="Start Session" icon={Icon.Play} onAction={() => startGame(game)} />
       <SyncSteamAction game={game} onSynced={revalidate} />
-      <Action.OpenInBrowser title="Abrir Página" url={gameUrl(game.igdbId)} />
+      <Action.OpenInBrowser title="Open Page" url={gameUrl(game.igdbId)} />
       {exclude.length > 0 && (
-        <Action title="Voltar Todos Para a Conta" icon={Icon.ArrowCounterClockwise} onAction={() => setExclude([])} />
+        <Action title="Include All in Forecast" icon={Icon.ArrowCounterClockwise} onAction={() => setExclude([])} />
       )}
     </ActionPanel>
   );
@@ -54,9 +54,9 @@ export default function Command() {
   return (
     <List
       isLoading={isLoading}
-      searchBarPlaceholder="Filtrar jogos"
+      searchBarPlaceholder="Filter games"
       searchBarAccessory={
-        <List.Dropdown tooltip="O que entra na conta" value={view} onChange={setView}>
+        <List.Dropdown tooltip="What goes into the forecast" value={view} onChange={setView}>
           {Object.entries(VIEWS).map(([value, { title }]) => (
             <List.Dropdown.Item key={value} title={title} value={value} />
           ))}
@@ -65,10 +65,10 @@ export default function Command() {
     >
       {data && (
         <>
-          <List.Section title="Resumo">
+          <List.Section title="Summary">
             <Summary forecast={data} />
           </List.Section>
-          <List.Section title="Na conta" subtitle={String(data.games.length)}>
+          <List.Section title="In the Forecast" subtitle={String(data.games.length)}>
             {data.games.map((game) => (
               <List.Item
                 key={game.gameId}
@@ -81,28 +81,31 @@ export default function Command() {
             ))}
           </List.Section>
           <SkippedSection
-            title="Sem estimativa de tempo"
+            title="No Time Estimate"
             games={data.unknown}
-            hint="Sem tempo no IGDB: defina uma meta em horas no site"
+            hint="No time on IGDB: set an hours goal on the site"
             actions={(g) => gameActions(g, false)}
           />
           <SkippedSection
-            title="Fora da conta"
+            title="Excluded"
             games={data.excluded}
-            hint="Tirado da conta"
+            hint="Excluded from the forecast"
             actions={(g) => gameActions(g, true)}
           />
           {data.endless.length > 0 && (
-            <List.Section title="Sem fim (fora do ritmo)" subtitle={`${formatMinutes(data.endlessMinutesPerDay)}/dia`}>
+            <List.Section
+              title="Endless (Outside Your Pace)"
+              subtitle={`${formatMinutes(data.endlessMinutesPerDay)}/day`}
+            >
               {data.endless.map((game) => (
                 <List.Item
                   key={game.gameId}
                   title={game.name}
                   icon={coverUrl(game.coverImageId) ?? Icon.GameController}
-                  accessories={[{ text: `${formatMinutes(game.minutesPerDay)}/dia`, icon: Icon.Clock }]}
+                  accessories={[{ text: `${formatMinutes(game.minutesPerDay)}/day`, icon: Icon.Clock }]}
                   actions={
                     <ActionPanel>
-                      <Action.OpenInBrowser title="Abrir Página" url={gameUrl(game.igdbId)} />
+                      <Action.OpenInBrowser title="Open Page" url={gameUrl(game.igdbId)} />
                     </ActionPanel>
                   }
                 />
@@ -119,7 +122,7 @@ function Summary({ forecast }: { forecast: BacklogForecast }) {
   const { finish, optimistic, pessimistic, habit, withoutEndless, today } = forecast;
   const range =
     optimistic.on && pessimistic.on && optimistic.on !== pessimistic.on
-      ? `entre ${formatDate(optimistic.on, today)} e ${formatDate(pessimistic.on, today)}`
+      ? `between ${formatDate(optimistic.on, today)} and ${formatDate(pessimistic.on, today)}`
       : undefined;
   const items = [
     <List.Item
@@ -128,16 +131,16 @@ function Summary({ forecast }: { forecast: BacklogForecast }) {
       subtitle={range}
       icon={{ source: Icon.Flag, tintColor: Color.Orange }}
       accessories={[
-        { text: `${formatMinutes(forecast.totalRemainingMinutes)} restantes`, tooltip: "Tempo que falta" },
+        { text: `${formatMinutes(forecast.totalRemainingMinutes)} left`, tooltip: "Time remaining" },
         {
-          text: `${formatMinutes(habit.dailyAverage)}/dia`,
+          text: `${formatMinutes(habit.dailyAverage)}/day`,
           icon: Icon.Clock,
-          tooltip: habit.sparse ? "Ritmo (pouco histórico ainda)" : "Ritmo das últimas 8 semanas",
+          tooltip: habit.sparse ? "Pace (not much history yet)" : "Pace over the last 8 weeks",
         },
       ]}
       actions={
         <ActionPanel>
-          <Action.OpenInBrowser title="Abrir Previsão No Site" url={siteUrl("/forecast")} />
+          <Action.OpenInBrowser title="Open Forecast on the Site" url={siteUrl("/forecast")} />
         </ActionPanel>
       }
     />,
@@ -146,8 +149,8 @@ function Summary({ forecast }: { forecast: BacklogForecast }) {
     items.push(
       <List.Item
         key="sem-fim"
-        title={`Sem os jogos Sem fim: ${formatDate(withoutEndless.on, today)}`}
-        subtitle={`se as ${formatMinutes(forecast.endlessMinutesPerDay)}/dia deles fossem para o backlog`}
+        title={`Without Endless games: ${formatDate(withoutEndless.on, today)}`}
+        subtitle={`if their ${formatMinutes(forecast.endlessMinutesPerDay)}/day went to the backlog`}
         icon={Icon.LightBulb}
       />,
     );
@@ -184,8 +187,8 @@ function SkippedSection({
 }
 
 function finishTitle(finish: ForecastFinish, habitDays: number, today?: string) {
-  if (finish.on) return `Termina em ${formatDate(finish.on, today)}`;
-  return habitDays === 0 ? "Sem sessões recentes para medir o ritmo" : "Passa de 3 anos no ritmo atual";
+  if (finish.on) return `Done by ${formatDate(finish.on, today)}`;
+  return habitDays === 0 ? "No recent sessions to measure your pace" : "More than 3 years at your current pace";
 }
 
 function statusLabel(game: { status: keyof typeof STATUS_LABELS; queueRank: number | null }) {
@@ -195,18 +198,18 @@ function statusLabel(game: { status: keyof typeof STATUS_LABELS; queueRank: numb
 function gameAccessories(game: ForecastGame, today: string): List.Item.Accessory[] {
   const list: List.Item.Accessory[] = [
     {
-      text: `${formatMinutes(game.remainingMinutes)} restantes`,
+      text: `${formatMinutes(game.remainingMinutes)} left`,
       tooltip: game.overtime
-        ? "Já passou do tempo estimado: conta um resto mínimo"
-        : `Meta: ${formatMinutes(game.targetMinutes)} (${game.source === "hours" ? "horas escolhidas" : "IGDB"})`,
+        ? "Past the estimated time: counts a minimum remainder"
+        : `Goal: ${formatMinutes(game.targetMinutes)} (${game.source === "hours" ? "your hours" : "IGDB"})`,
     },
   ];
   if (game.startOn)
-    list.push({ text: `começa ${formatDate(game.startOn, today)}`, tooltip: "Entra quando outro terminar" });
+    list.push({ text: `starts ${formatDate(game.startOn, today)}`, tooltip: "Starts when another one finishes" });
   list.push(
     game.finishOn
-      ? { tag: { value: formatDate(game.finishOn, today), color: Color.Green }, tooltip: "Termina em" }
-      : { tag: "> 3 anos" },
+      ? { tag: { value: formatDate(game.finishOn, today), color: Color.Green }, tooltip: "Done by" }
+      : { tag: "> 3 years" },
   );
   return list;
 }

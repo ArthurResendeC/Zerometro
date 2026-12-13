@@ -16,6 +16,7 @@ import { creatorShare } from "../../shared/economy";
 import { reconcileWallet } from "./economy";
 import { grantItemIn, ownedIds } from "./items";
 import { type EffectiveTheme, getTheme, listThemes, priceNow } from "./themes";
+import { msg } from "../../shared/i18n";
 
 // Loja: vitrine de temas e pacotes de som, e a compra (débito no livro-razão + posse, numa
 // transação só). Os preços dos temas vêm do catálogo (services/themes.ts); os dos pacotes de som,
@@ -66,18 +67,18 @@ interface ForSale {
 function itemForSale(ctx: ServiceContext, input: PurchaseInput): ForSale {
   if (input.kind === "theme") {
     const theme = getTheme(ctx.db, input.itemId);
-    if (!theme) throw new NotFoundError("Tema não encontrado");
+    if (!theme) throw new NotFoundError(msg("theme.notFound"));
     if (theme.kind !== "official" && theme.ownerId === ctx.userId) {
-      throw new ConflictError(`${theme.name} é seu`);
+      throw new ConflictError(msg("shop.yours", { name: theme.name }));
     }
     const price = priceNow(ctx.db, theme, ctx.now, ctx.timeZone);
-    if (price === null) throw new ConflictError(`${theme.name} não está à venda`);
+    if (price === null) throw new ConflictError(msg("shop.notForSale", { name: theme.name }));
     return { name: theme.name, price, theme };
   }
-  if (!isSoundPackId(input.itemId)) throw new NotFoundError("Pacote de sons não encontrado");
+  if (!isSoundPackId(input.itemId)) throw new NotFoundError(msg("soundPack.notFound"));
   const price = soundPackPrices[input.itemId];
   const name = soundPacks[input.itemId].name;
-  if (price === null) throw new ConflictError(`${name} não está à venda`);
+  if (price === null) throw new ConflictError(msg("shop.notForSale", { name }));
   return { name, price };
 }
 
@@ -95,12 +96,12 @@ export function purchaseItem(ctx: ServiceContext, input: PurchaseInput): Shop {
   ctx.db.transaction((tx) => {
     const scope = { db: tx, userId: ctx.userId };
     if (ownedIds(scope, input.kind).has(input.itemId)) {
-      throw new ConflictError(`Você já tem ${name}`);
+      throw new ConflictError(msg("shop.alreadyOwned", { name }));
     }
     if (theme && theme.kind !== "official" && !ownedIds(scope, "theme").has(theme.baseId)) {
       const base = getTheme(tx, theme.baseId);
       throw new ItemNotOwnedError(
-        `Para comprar ${name}, você precisa do tema ${base?.name ?? theme.baseId}`,
+        msg("shop.needsBase", { name, base: base?.name ?? theme.baseId }),
       );
     }
     const balance = balanceOf(scope);

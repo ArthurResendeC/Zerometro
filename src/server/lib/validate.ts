@@ -1,7 +1,8 @@
 import type { Env, MiddlewareHandler, ValidationTargets } from "hono";
 import { validator } from "hono/validator";
 import { z } from "zod";
-import { type ApiErrorBody, ValidationError } from "../errors";
+import { type ApiErrorBody, SchemaValidationError, zodErrorFor } from "../errors";
+import { DEFAULT_LOCALE, type Locale } from "../../shared/i18n";
 
 type ValidatedInput<Target extends keyof ValidationTargets, Schema extends z.ZodType> = {
   in: { [K in Target]: z.input<Schema> };
@@ -14,7 +15,8 @@ export function validate<Target extends keyof ValidationTargets, Schema extends 
   schema: Schema,
 ): MiddlewareHandler<Env, string, ValidatedInput<Target, Schema>> {
   return validator(target, (value, c) => {
-    const result = schema.safeParse(value);
+    const locale = (c.get("locale") as Locale | undefined) ?? DEFAULT_LOCALE;
+    const result = schema.safeParse(value, { error: zodErrorFor(locale) });
     if (result.success) return result.data;
     const body: ApiErrorBody = {
       error: {
@@ -33,6 +35,6 @@ export function parseOrThrow<Schema extends z.ZodType>(
   value: unknown,
 ): z.infer<Schema> {
   const result = schema.safeParse(value);
-  if (!result.success) throw new ValidationError(z.prettifyError(result.error));
+  if (!result.success) throw new SchemaValidationError(schema, value);
   return result.data;
 }

@@ -52,6 +52,7 @@ import {
 import { themeForVisitor } from "./themes";
 import { getTimeline } from "./timeline";
 import { getActiveSession } from "./timer";
+import { msg } from "../../shared/i18n";
 
 const PROFILE_GAMES = 12;
 
@@ -273,7 +274,7 @@ const memberGame = (item: LibraryItem): GroupMemberGame => ({
 /** Alguém do grupo pelo @apelido, com o que deixa os amigos verem. */
 function findMember(ctx: ServiceContext, handle: string) {
   const member = visibleMembers(ctx.db, ctx.userId).find((m) => m.handle === handle);
-  if (!member) throw new NotFoundError(`@${handle} não está no grupo`);
+  if (!member) throw new NotFoundError(msg("group.notMember", { handle }));
   const scope: UserScope = { db: ctx.db, userId: member.userId };
   const settings = getSettings(scope);
   const shared = new Set(sharedSections(settings.groupSections));

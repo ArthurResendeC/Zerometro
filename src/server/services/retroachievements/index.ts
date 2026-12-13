@@ -2,6 +2,7 @@ import type { Env } from "../../env";
 import { AchievementSourceNotConfiguredError } from "../../errors";
 import type { AchievementSourceApi, FetchedAchievementSet } from "../achievements/sources";
 import { createJsonClient, type FetchFn } from "../infra/http-json";
+import { msg } from "../../../shared/i18n";
 
 // API do RetroAchievements: a lista de conquistas de um jogo (API_GetGameExtended) e os jogos
 // de um console que têm conquistas (API_GetGameList, para achar o jogo pelo nome). Só
@@ -74,7 +75,7 @@ export function createRetroAchievementsApi(
   options: RetroAchievementsApiOptions,
 ): RetroAchievementsApi {
   const client = createJsonClient({
-    label: "o RetroAchievements",
+    source: "retroachievements",
     baseUrl: BASE_URL,
     defaultParams: { y: options.apiKey },
     minIntervalMs: options.minIntervalMs ?? MIN_INTERVAL_MS,
@@ -141,7 +142,12 @@ export function createRetroAchievementsApi(
 }
 
 const notConfigured = () =>
-  Promise.reject(new AchievementSourceNotConfiguredError("RetroAchievements", "defina RA_API_KEY"));
+  Promise.reject(
+    new AchievementSourceNotConfiguredError(
+      "RetroAchievements",
+      msg("source.fix.setEnv", { name: "RA_API_KEY" }),
+    ),
+  );
 
 /** RA desligado (sem chave): falha com uma mensagem clara. */
 function createDisabledRetroAchievementsApi(): RetroAchievementsApi {

@@ -19,6 +19,13 @@ import type {
   IgdbNamedRef,
   TimeToBeat,
 } from "../../../shared/igdb";
+import {
+  DEFAULT_LOCALE,
+  type Locale,
+  msg,
+  type ServerMessageKey,
+  translate,
+} from "../../../shared/i18n";
 import type { IgdbClient } from "./client";
 
 // Operações de alto nível sobre o IGDB, já convertidas para os tipos do app.
@@ -37,17 +44,30 @@ const GAME_FIELDS = [
 ].join(", ");
 
 /** Tipos do IGDB que fazem sentido jogar e registrar tempo (sem DLC, bundle, mod, update…). */
-const GAME_TYPE_LABELS: Record<number, string> = {
-  0: "Jogo",
-  2: "Expansão",
-  4: "Expansão independente",
-  6: "Episódio",
-  8: "Remake",
-  9: "Remaster",
-  10: "Versão expandida",
-  11: "Port",
+const GAME_TYPE_KEYS: Record<number, ServerMessageKey> = {
+  0: "gameType.main",
+  2: "gameType.expansion",
+  4: "gameType.standaloneExpansion",
+  6: "gameType.episode",
+  8: "gameType.remake",
+  9: "gameType.remaster",
+  10: "gameType.expandedGame",
+  11: "gameType.port",
 };
-const PLAYABLE_GAME_TYPES = Object.keys(GAME_TYPE_LABELS).join(",");
+/** O rótulo vai pronto nos resultados, no idioma padrão; a API traduz com `localizeGameType`. */
+const GAME_TYPE_LABELS = Object.fromEntries(
+  Object.entries(GAME_TYPE_KEYS).map(([type, key]) => [type, translate(DEFAULT_LOCALE, msg(key))]),
+) as Record<number, string>;
+const KEY_OF_LABEL = new Map(
+  Object.values(GAME_TYPE_KEYS).map((key) => [translate(DEFAULT_LOCALE, msg(key)), key]),
+);
+const PLAYABLE_GAME_TYPES = Object.keys(GAME_TYPE_KEYS).join(",");
+
+/** O tipo do jogo (como vem dos resultados, no idioma padrão) no idioma pedido. */
+export function localizeGameType(label: string | null, locale: Locale): string | null {
+  const key = label === null ? undefined : KEY_OF_LABEL.get(label);
+  return key ? translate(locale, msg(key)) : label;
+}
 /** Quantos resultados pedir ao IGDB antes de reordenar por popularidade. */
 const SEARCH_CANDIDATES = 20;
 

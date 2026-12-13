@@ -29,6 +29,7 @@ import {
   sessionMinutes,
 } from "./sessions";
 import { currentStreak } from "./stats";
+import { msg } from "../../shared/i18n";
 
 // Timer de sessão: uma linha em play_sessions com início e sem fim (no máximo uma, garantido
 // por índice único parcial). Vive no servidor, então fechar a aba ou trocar de aparelho não perde nada.
@@ -95,13 +96,11 @@ export function startTimer(ctx: ServiceContext, input: StartTimerInput): StartTi
   }
   if (current && !input.replaceActive) {
     const since = zonedParts(new Date(current.startedAt), ctx.timeZone).time;
-    throw new TimerActiveError(`Você já está jogando ${current.gameName} desde ${since}`);
+    throw new TimerActiveError(msg("timer.alreadyPlaying", { game: current.gameName, since }));
   }
   if (current && startedAt.getTime() < Date.parse(current.startedAt)) {
     const since = zonedParts(new Date(current.startedAt), ctx.timeZone).time;
-    throw new TimerActiveError(
-      `${current.gameName} começou às ${since}, depois deste início: pare ou descarte ele antes`,
-    );
+    throw new TimerActiveError(msg("timer.startedLater", { game: current.gameName, since }));
   }
 
   // Código síncrono (bun:sqlite): nenhuma outra requisição entra entre parar e começar.
@@ -219,7 +218,7 @@ export function stopTimer(ctx: ServiceContext, input: StopTimerInput): StopTimer
 export function cancelTimer(ctx: ServiceContext, target?: TimerTarget): ActiveSession {
   const active = requireActive(ctx);
   if (target && resolveTarget(ctx, target) !== active.id) {
-    throw new NotFoundError("Esse timer não está mais rodando");
+    throw new NotFoundError(msg("timer.notRunningAnymore"));
   }
   ctx.db.transaction((tx) => {
     tx.delete(playSessions).where(eq(playSessions.id, active.id)).run();
@@ -234,7 +233,7 @@ function resolveTarget(scope: UserScope, target: TimerTarget): number {
     "id" in target
       ? getSessionRow(scope, target.id)
       : findSessionIdByClientId(scope, target.clientId);
-  if (!id) throw new NotFoundError("Timer não encontrado: foi descartado ou apagado");
+  if (!id) throw new NotFoundError(msg("timer.notFound"));
   return id;
 }
 
@@ -248,6 +247,6 @@ function getSessionRow({ db, userId }: UserScope, id: number) {
 
 function requireActive(scope: UserScope): ActiveSession {
   const active = getActiveSession(scope);
-  if (!active) throw new NotFoundError("Nenhum timer rodando");
+  if (!active) throw new NotFoundError(msg("timer.noneRunning"));
   return active;
 }

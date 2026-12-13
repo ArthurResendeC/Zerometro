@@ -8,10 +8,10 @@ const oauth = new OAuth.PKCEClient({
   redirectMethod: OAuth.RedirectMethod.Web,
   providerName: "Zerômetro",
   providerIcon: "extension-icon.png",
-  description: "Entre com o seu @apelido e a senha do Zerômetro.",
+  description: "Sign in with your Zerômetro @handle and password.",
 });
 
-const CLIENT_NAME = "Zerômetro para Raycast";
+const CLIENT_NAME = "Zerômetro for Raycast";
 /** O endereço que o Raycast usa no `RedirectMethod.Web` (o mesmo de todas as extensões). */
 const REDIRECT_URI = "https://raycast.com/redirect?packageName=Extension";
 const SCOPE = "zerometro";
@@ -21,7 +21,7 @@ const TOKENS_SERVER_KEY = "oauth-tokens-server";
 
 export class NotLoggedInError extends Error {
   constructor() {
-    super("Entre no Zerômetro para continuar");
+    super("Sign in to Zerômetro to continue");
     this.name = "NotLoggedInError";
   }
 }
@@ -125,7 +125,7 @@ async function registeredClient(server: string): Promise<string> {
     error_description?: string;
   };
   if (!response.ok || !body.client_id) {
-    throw new Error(`O Zerômetro não aceitou o registro da extensão: ${body.error_description ?? response.status}`);
+    throw new Error(`Zerômetro didn't accept the extension registration: ${body.error_description ?? response.status}`);
   }
   await LocalStorage.setItem(clientKey(server), body.client_id);
   return body.client_id;
@@ -150,7 +150,7 @@ async function tokenRequest(server: string, params: Record<string, string>): Pro
   if (!response.ok || !body.access_token) {
     throw new TokenError(
       body.error ?? "token_error",
-      `O login no Zerômetro falhou: ${body.error_description ?? response.status}`,
+      `Signing in to Zerômetro failed: ${body.error_description ?? response.status}`,
     );
   }
   return body as TokenResponse;

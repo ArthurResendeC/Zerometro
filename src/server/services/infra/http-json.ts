@@ -1,5 +1,7 @@
+import type { AchievementSource } from "../../../shared/achievements";
 import { AchievementSourceError, AppError } from "../../errors";
 import { createRequestGate, parseRetryAfter, type RequestGate } from "./rate-gate";
+import { msg } from "../../../shared/i18n";
 
 // GET de JSON para APIs públicas com chave na URL (Steam, RetroAchievements): intervalo mínimo
 // entre chamadas, timeout e o 429 tratado com calma (ver `infra/rate-gate.ts`). As mensagens de erro
@@ -8,8 +10,8 @@ import { createRequestGate, parseRetryAfter, type RequestGate } from "./rate-gat
 export type FetchFn = (input: string | URL, init?: RequestInit) => Promise<Response>;
 
 export interface JsonClientOptions {
-  /** Nome da fonte nas mensagens de erro (ex.: "Steam"). */
-  label: string;
+  /** A fonte, para o nome dela nas mensagens de erro. */
+  source: AchievementSource;
   baseUrl: string;
   /** Parâmetros enviados em toda chamada (ex.: a chave). */
   defaultParams?: Record<string, string>;
@@ -43,14 +45,14 @@ const RETRY_AFTER_429_MS = 1000;
 const MAX_INLINE_WAIT_MS = 5000;
 
 export function createJsonClient(options: JsonClientOptions): JsonClient {
-  const { label, baseUrl, defaultParams = {} } = options;
+  const { source, baseUrl, defaultParams = {} } = options;
   const fetchFn = options.fetch ?? fetch;
   const now = options.now ?? Date.now;
   const sleep = options.sleep ?? Bun.sleep;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const gate =
     options.gate ??
-    createRequestGate({ label, minIntervalMs: options.minIntervalMs ?? 0, now, sleep });
+    createRequestGate({ source, minIntervalMs: options.minIntervalMs ?? 0, now, sleep });
 
   async function send(url: URL): Promise<Response> {
     await gate.acquire();
@@ -86,21 +88,33 @@ export function createJsonClient(options: JsonClientOptions): JsonClient {
       } catch (error) {
         // A pausa da fonte (SourceRateLimitedError) passa como está.
         if (error instanceof AppError) throw error;
-        throw new AchievementSourceError(`Falha de rede ao chamar ${label} (${path})`, {
-          cause: error,
-        });
+        throw new AchievementSourceError(
+          msg("source.network", { source: msg(`sourceName.${source}`), path }),
+          {
+            cause: error,
+          },
+        );
       }
       gate.succeeded();
 
       if (!res.ok && !acceptStatus.includes(res.status)) {
-        throw new AchievementSourceError(`${label} respondeu HTTP ${res.status} em ${path}`);
+        throw new AchievementSourceError(
+          msg("source.http", {
+            source: msg(`sourceNameStart.${source}`),
+            status: res.status,
+            path,
+          }),
+        );
       }
       try {
         return (await res.json()) as T;
       } catch (error) {
-        throw new AchievementSourceError(`${label} devolveu uma resposta inválida em ${path}`, {
-          cause: error,
-        });
+        throw new AchievementSourceError(
+          msg("source.invalidResponse", { source: msg(`sourceNameStart.${source}`), path }),
+          {
+            cause: error,
+          },
+        );
       }
     },
   };

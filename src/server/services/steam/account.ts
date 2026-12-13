@@ -13,6 +13,7 @@ import type { ServiceContext, UserScope } from "../infra/context";
 import { deleteKv, getKv, setKv } from "../infra/kv";
 import { resetAccountBaselines } from "../playtime/totals";
 import type { SteamUserApi } from "./user";
+import { msg } from "../../../shared/i18n";
 
 // O perfil da Steam de cada usuário (no `kv`): de onde vêm as conquistas desbloqueadas e as
 // horas na sincronização. É público (SteamID e nome), sem token nem senha.
@@ -49,7 +50,7 @@ export async function linkSteamProfile(
   input: LinkSteamProfileInput,
 ): Promise<SteamProfile> {
   const ref = parseSteamProfile(input.profile);
-  if (!ref) throw new ValidationError("Isso não parece um perfil da Steam");
+  if (!ref) throw new ValidationError(msg("steam.notAProfile"));
   const player = await steamUser.resolveProfile(ref);
   const profile: SteamProfile = { ...player, linkedAt: ctx.now.toISOString() };
   const previous = getSteamProfile(ctx);

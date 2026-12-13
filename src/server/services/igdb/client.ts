@@ -2,6 +2,7 @@ import type { Db } from "../../db/client";
 import { IgdbError, IgdbNotConfiguredError } from "../../errors";
 import { deleteKv, getKv, setKv } from "../infra/kv";
 import { createThrottle } from "../infra/throttle";
+import { msg } from "../../../shared/i18n";
 
 // Cliente HTTP de baixo nível do IGDB: token da Twitch (client credentials), rate limit e retry.
 
@@ -72,7 +73,7 @@ export function createIgdbClient(options: IgdbClientOptions): IgdbClient {
       }),
     });
     if (!res.ok) {
-      throw new IgdbError(`Falha ao obter token da Twitch (HTTP ${res.status})`);
+      throw new IgdbError(msg("igdb.twitchToken", { status: res.status }));
     }
     const data = (await res.json()) as { access_token: string; expires_in: number };
     const token = { accessToken: data.access_token, expiresAt: now() + data.expires_in * 1000 };
@@ -110,12 +111,12 @@ export function createIgdbClient(options: IgdbClientOptions): IgdbClient {
         }
       } catch (error) {
         if (error instanceof IgdbError) throw error;
-        throw new IgdbError(`Falha de rede ao chamar o IGDB (/${endpoint})`, { cause: error });
+        throw new IgdbError(msg("igdb.network", { endpoint }), { cause: error });
       }
 
       if (!res.ok) {
         const detail = (await res.text()).slice(0, 300);
-        throw new IgdbError(`IGDB respondeu HTTP ${res.status} em /${endpoint}: ${detail}`);
+        throw new IgdbError(msg("igdb.http", { status: res.status, endpoint, detail }));
       }
       return (await res.json()) as T;
     },

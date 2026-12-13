@@ -54,6 +54,7 @@
     "drizzle-orm": "^0.45.4",
     "embla-carousel-react": "^8.6.0",
     "hono": "^4.13.19",
+    "i18next": "^25.10.10",
     "idb-keyval": "^6.3.0",
     "jsfxr": "^1.4.1",
     "radix-ui": "^1.8.1",

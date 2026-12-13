@@ -1,71 +1,60 @@
-# Zerômetro para Raycast
+# Zerômetro for Raycast
 
-Liga e para o timer de jogatina do Zerômetro sem abrir o site, com o tempo rodando na barra de
-menus. Como configurar e usar (preferências, login, atalhos e problemas comuns):
-[docs/raycast.md](../docs/raycast.md). Este README é para quem mexe no código.
+Start and stop your [Zerômetro](https://github.com/ArthurResendeC/Zerometro) play sessions without
+opening the site, with the running timer in the menu bar. Add games from IGDB, browse your library
+and see when you'll finish your backlog, all from the keyboard.
 
-| Comando | O que faz |
-|---|---|
-| **Start Session** | Lista a biblioteca (Jogando, Sem fim, Próximos e Pausado primeiro) e liga o timer do jogo escolhido. Se outro jogo estiver rodando, pergunta antes de trocar. |
-| **Stop Session** | Para o timer e mostra quanto foi registrado, o total do dia e a ofensiva. |
-| **Add Game** | Busca no IGDB enquanto você digita e adiciona à biblioteca: Enter põe em Próximos, ⌘↵ põe em Jogando e já liga o timer, ⌘S escolhe outro status. O que já está na biblioteca aparece marcado com o status. |
-| **Search Library** | Os jogos por status (abre em Jogando, e lembra o último filtro), com um painel de detalhes: tempo jogado, progresso, tempo para zerar, conquistas, "onde parei". Ações: iniciar o timer, mudar o status (⌘S), marcar como zerado e abrir no site. |
-| **Forecast Backlog** | Quando você termina o que está jogando e a fila de Próximos no ritmo das últimas 8 semanas, com a faixa otimista–pessimista e a data de cada jogo. O filtro inclui os Pausados ou mira só a história; "Tirar da conta" mostra o "e se eu largar esse?". |
-| **Current Session** | Barra de menus: o jogo e o tempo, atualizados a cada minuto, com Parar e Trocar de jogo. |
+Zerômetro is self-hosted: you need your own instance (or an account on a friend's), since the
+extension talks to its API.
 
-## Rodando
+## Commands
 
-É um pacote à parte do app (npm, não bun): o `ray` espera o próprio `node_modules`.
+| Command              | What it does                                                                                                                                        |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Start Session**    | Pick a game from your library and start the timer. Playing, Endless, Backlog and Paused come first. If another game is running, it asks first.      |
+| **Stop Session**     | Stop the timer without opening anything. A HUD shows what was logged, today's total and your streak.                                               |
+| **Current Session**  | The timer in the menu bar: the game and how long it's been running, updated every minute, with Stop Session and Switch Game.                        |
+| **Add Game**         | Search IGDB and add a game to your library. Enter adds it to the Backlog, ⌘↵ starts playing right away and ⌘S picks another status.                |
+| **Search Library**   | Your games by status, with a detail panel: time played, progress, time to beat, achievements and where you left off. Change status, mark as finished. |
+| **Forecast Backlog** | When you'll finish what you're playing and your backlog, at your pace over the last 8 weeks, with an optimistic–pessimistic range.                  |
+
+In any list, ⌘R syncs the selected game with Steam (hours and achievements).
+
+## Setup
+
+The first time you open a command, Raycast asks for the extension preferences:
+
+- **Server URL**: your instance's address, exactly as its `PUBLIC_URL` (for example
+  `https://zerometro.example.com`), without `/api` at the end.
+- **Admin Token** (optional): leave it empty. Only the instance admin may fill it with the
+  `ZEROMETRO_TOKEN`, to sign in without the browser.
+
+With the token empty, the first command opens your browser on Zerômetro's approval page. Sign in
+with your @handle and password and approve: the browser sends you back to Raycast. The tokens are
+kept in Raycast's secure storage and renew on their own. To sign out, go to Settings → Extensions
+→ Zerômetro → Logout.
+
+The menu bar command runs in the background and doesn't open the browser: if you aren't signed
+in, it shows **Sign in to Zerômetro…**.
+
+## Troubleshooting
+
+| Message                                               | What to do                                                                                                       |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Token rejected: check the extension preferences**   | The Admin Token doesn't match the server's `ZEROMETRO_TOKEN`. Fix it, or clear it to sign in with your profile. |
+| **Signing in to Zerômetro failed**                    | The Server URL must be the server's `PUBLIC_URL`, with `https://` and nothing at the end.                       |
+| **Sign in to Zerômetro to continue**                  | Your session ended (password changed, signed out of other devices). Open any command to sign in again.         |
+| **Couldn't reach Zerômetro**                          | The address is wrong or the site is down. Check it by opening the address in your browser.                      |
+
+## Development
+
+The extension is a standalone npm package inside the Zerômetro repository. Setup, checks and how
+the sign-in works are documented (in Portuguese) in [docs/raycast.md](../docs/raycast.md).
 
 ```sh
-cd raycast
-npm install --include=dev   # --include=dev: com NODE_ENV=production o npm pula as devDependencies
-npm run dev                 # instala no Raycast e recarrega a cada mudança
+npm install --include=dev
+npm run dev         # installs it in Raycast and reloads on changes
+npm run lint        # ray lint: ESLint, Prettier and package.json
+npm run typecheck
+npm run build
 ```
-
-Na primeira vez o Raycast pede as preferências:
-
-- **Server URL**: a URL da instância, ex.: `https://zerometro.exemplo.com`. Tem que
-  ser o mesmo `PUBLIC_URL` do servidor: é para ele que o login pede os tokens.
-- **Admin Token** (opcional): o `ZEROMETRO_TOKEN`, para entrar como o admin sem o login.
-
-Sem o token, o primeiro comando abre o login no navegador: a página de aprovação do Zerômetro,
-a mesma dos conectores do MCP, onde a pessoa entra com o @apelido e a senha. Os tokens ficam no
-cofre do Raycast e se renovam sozinhos. Trocar a senha ou sair de todos os aparelhos no site corta
-o acesso, e o Raycast mostra o "Sair" nas preferências da extensão.
-
-Depois que o `npm run dev` instala, a extensão continua no Raycast mesmo com ele parado.
-
-### Como o login funciona
-
-- A extensão se registra na instância (`POST /register`, registro dinâmico) e guarda o
-  `client_id` por endereço.
-- O OAuth usa PKCE e devolve o código pelo endereço fixo do Raycast
-  (`https://raycast.com/redirect?packageName=Extension`). O servidor só aceita esse endereço,
-  o do claude.ai e os de loopback.
-- Os tokens são do recurso `/api` (`resource=<PUBLIC_URL>/api`): valem na API REST e não no
-  `/mcp`, e os do MCP não valem na API.
-- A barra de menus roda em segundo plano e não abre o login: sem sessão, ela mostra
-  "Entrar no Zerômetro…".
-
-## Checagens
-
-```sh
-npm run lint        # ray lint: ESLint, Prettier e o package.json
-npm run typecheck   # tsc --noEmit
-npm run build       # ray build
-```
-
-O CI roda o lint e o typecheck no job `raycast`. O oxlint e o oxfmt da raiz ignoram esta pasta.
-
-## Organização
-
-- `src/<comando>.tsx`: um arquivo por comando, com o mesmo `name` do `package.json` (o Raycast exige
-  isso).
-- `src/api/`: o client (`/api` com o token do admin ou o do login), o OAuth (`auth.ts`) e os
-  tipos. Os tipos são um recorte de `src/shared` copiado para cá, e não importado, para a extensão
-  continuar autossuficiente.
-- `src/lib/`: formatação e utilitários dos comandos (`start-game.ts` liga o timer, perguntando
-  antes de trocar de jogo).
-- A previsão vem calculada do servidor (`GET /api/stats/forecast`, a mesma conta do
-  `forecast_backlog` do MCP): a extensão só mostra.

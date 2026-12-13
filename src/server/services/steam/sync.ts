@@ -12,6 +12,7 @@ import type { AchievementSet } from "../../db/schema";
 import { achievementUnlocks, achievements, userAchievementSets } from "../../db/schema";
 import {
   AppError,
+  errorMessage,
   SourceRateLimitedError,
   SteamNotLinkedError,
   SteamProfilePrivateError,
@@ -26,6 +27,7 @@ import { getAutoSyncState, getSteamProfile, setAutoSyncState } from "./account";
 import { countAccountPlaytime } from "../playtime/sessions";
 import { markAccountSynced, recordAccountTotal } from "../playtime/totals";
 import type { SteamOwnedGame, SteamUserApi } from "./user";
+import { msg } from "../../../shared/i18n";
 
 /** As sessões da Steam foram jogadas no PC (o Steam Deck também é PC). */
 const STEAM_PLATFORM = "PC";
@@ -103,7 +105,14 @@ export async function syncSteamLibrary(
     } catch (error) {
       // Perfil privado ou a Steam pedindo pausa valem para todos os jogos.
       if (stopsTheRound(error)) throw error;
-      games.push({ ...emptyResult(item), error: (error as AppError).message });
+      games.push({
+        ...emptyResult(item),
+        error: errorMessage(
+          error,
+          ctx.locale,
+          msg("source.unreachable", { source: msg("sourceName.steam") }),
+        ),
+      });
     }
     options.onProgress?.(index + 1, items.length);
   }
@@ -299,7 +308,14 @@ export async function autoSyncSteam(
         games.push(await syncOne(ctx, deps, profile, item, located, owned));
       } catch (error) {
         if (stopsTheRound(error)) throw error;
-        games.push({ ...emptyResult(item), error: (error as AppError).message });
+        games.push({
+          ...emptyResult(item),
+          error: errorMessage(
+            error,
+            ctx.locale,
+            msg("source.unreachable", { source: msg("sourceName.steam") }),
+          ),
+        });
       }
     }
     // As horas desses foram conferidas agora, mesmo sem mudar (e a base das sessões avança).
@@ -317,8 +333,11 @@ export async function autoSyncSteam(
       });
     }
   } catch (error) {
-    const message =
-      error instanceof AppError ? error.message : "Não foi possível falar com a Steam";
+    const message = errorMessage(
+      error,
+      ctx.locale,
+      msg("source.unreachable", { source: msg("sourceName.steam") }),
+    );
     if (!(error instanceof AppError)) console.error("Sincronização automática da Steam:", error);
     const state = { lastRunAt, lastError: { message, at: lastRunAt } };
     setAutoSyncState(ctx, state);
@@ -413,7 +432,7 @@ export function startSteamLibrarySync(
   if (current?.run.status === "running") return { ...current.run };
   requireSteamProfile(ctx);
   const until = deps.steamUser.pausedUntil();
-  if (until) throw new SourceRateLimitedError("a Steam", until);
+  if (until) throw new SourceRateLimitedError("steam", until);
 
   const run: SteamLibrarySyncRun = {
     status: "running",
@@ -436,14 +455,18 @@ export function startSteamLibrarySync(
       run.status = "done";
     } catch (error) {
       run.status = "failed";
-      run.error = error instanceof AppError ? error.message : "Não foi possível falar com a Steam";
+      run.error = errorMessage(
+        error,
+        ctx.locale,
+        msg("source.unreachable", { source: msg("sourceName.steam") }),
+      );
       if (!(error instanceof AppError)) console.error("Sincronizar tudo (Steam):", error);
       if (error instanceof AppError) {
         // Aparece nos Ajustes como o erro da sincronização (ex.: a pausa pedida pela Steam).
         const state = getAutoSyncState(ctx);
         setAutoSyncState(ctx, {
           lastRunAt: state?.lastRunAt ?? ctx.now.toISOString(),
-          lastError: { message: error.message, at: new Date().toISOString() },
+          lastError: { message: error.messageIn(ctx.locale), at: new Date().toISOString() },
         });
       }
     } finally {

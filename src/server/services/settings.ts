@@ -11,6 +11,7 @@ import type { ServiceContext, UserScope } from "./infra/context";
 import { ownsItem } from "./items";
 import { canUseTheme, getTheme } from "./themes";
 import { getKv, setKv } from "./infra/kv";
+import { msg } from "../../shared/i18n";
 
 const settingsKey = (userId: string) => `settings:${userId}`;
 
@@ -47,17 +48,17 @@ function readStored({ db, userId }: UserScope): Settings {
 export function updateSettings(ctx: ServiceContext, patch: UpdateSettingsInput): Settings {
   if (patch.themeId && !canUseTheme(ctx, patch.themeId)) {
     const theme = getTheme(ctx.db, patch.themeId);
-    if (!theme) throw new NotFoundError("Tema não encontrado");
+    if (!theme) throw new NotFoundError(msg("theme.notFound"));
     const base = theme.baseId !== theme.id ? getTheme(ctx.db, theme.baseId) : undefined;
     throw new ItemNotOwnedError(
       ownsItem(ctx, "theme", theme.id) && base
-        ? `${theme.name} precisa do tema ${base.name}, que você ainda não tem`
-        : `Você ainda não tem o tema ${theme.name}`,
+        ? msg("settings.needsBaseTheme", { name: theme.name, base: base.name })
+        : msg("settings.themeNotOwned", { name: theme.name }),
     );
   }
   if (patch.soundPackId && !ownsItem(ctx, "sound_pack", patch.soundPackId)) {
     throw new ItemNotOwnedError(
-      `Você ainda não tem o pacote de sons ${soundPackName(patch.soundPackId)}`,
+      msg("settings.soundPackNotOwned", { name: soundPackName(patch.soundPackId) }),
     );
   }
   const settings = { ...getSettings(ctx), ...patch };

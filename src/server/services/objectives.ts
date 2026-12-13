@@ -13,6 +13,7 @@ import { NotFoundError, ValidationError } from "../errors";
 import { logActivity } from "./activity";
 import type { ServiceContext, UserScope } from "./infra/context";
 import { getLibraryItem } from "./library";
+import { msg } from "../../shared/i18n";
 
 // Objetivos de um jogo: checkbox (alvo 1) ou contador. Concluir todos sugere marcar o 100%,
 // mas nunca cria a conclusão sozinho.
@@ -53,7 +54,7 @@ export function getObjective({ db, userId }: UserScope, id: number): ObjectiveIt
     .from(objectives)
     .where(and(eq(objectives.id, id), eq(objectives.userId, userId)))
     .get();
-  if (!objective) throw new NotFoundError(`Objetivo ${id} não encontrado`);
+  if (!objective) throw new NotFoundError(msg("objective.notFound", { id }));
   return objective;
 }
 
@@ -79,7 +80,7 @@ export function addObjective(
   const item = getLibraryItem(ctx, gameId);
   const before = summarize(ctx, gameId);
   if (before.total >= MAX_OBJECTIVES_PER_GAME) {
-    throw new ValidationError(`Um jogo tem no máximo ${MAX_OBJECTIVES_PER_GAME} objetivos`);
+    throw new ValidationError(msg("objective.max", { max: MAX_OBJECTIVES_PER_GAME }));
   }
 
   const objective = ctx.db.transaction((tx) => {
@@ -177,7 +178,7 @@ export function reorderObjectives(
     new Set(ids).size !== ids.length ||
     !ids.every((id) => known.has(id))
   ) {
-    throw new ValidationError("A nova ordem precisa ter todos os objetivos do jogo, sem repetir");
+    throw new ValidationError(msg("objective.reorderIncomplete"));
   }
   ctx.db.transaction((tx) => {
     ids.forEach((id, sortOrder) => {
@@ -201,7 +202,7 @@ function clamp(progress: number, target: number): number {
 function getEditable(ctx: ServiceContext, id: number): ObjectiveItem {
   const objective = getObjective(ctx, id);
   if (objective.source !== "manual") {
-    throw new ValidationError("Conquistas sincronizadas não podem ser editadas aqui");
+    throw new ValidationError(msg("objective.syncedReadOnly"));
   }
   return objective;
 }

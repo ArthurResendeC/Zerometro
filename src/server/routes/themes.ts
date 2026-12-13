@@ -20,6 +20,7 @@ import {
 import { isThemeOnDisplay } from "../services/group";
 import { acknowledgeSales, pendingSales } from "../services/themes/sales";
 import { getThemeCss, getVisibleTheme, listThemes } from "../services/themes";
+import { msg } from "../../shared/i18n";
 
 const ackSchema = z.object({ ids: z.array(z.number().int().positive()).max(100) });
 
@@ -35,11 +36,11 @@ export function createThemeRoutes(deps: AppDeps) {
       .get("/", (c) => c.json<ThemeCatalog>({ themes: listThemes(webContext(deps, c)) }))
       .get("/:file{[a-z0-9-]+\\.css}", (c) => {
         const id = c.req.param("file").slice(0, -".css".length);
-        if (!THEME_ID_PATTERN.test(id)) throw new NotFoundError("Tema não encontrado");
+        if (!THEME_ID_PATTERN.test(id)) throw new NotFoundError(msg("theme.notFound"));
         const ctx = webContext(deps, c);
         // Também o tema de alguém do grupo: o /friend dessa pessoa aparece nele.
         const theme = getThemeCss(ctx, id, () => isThemeOnDisplay(ctx, id));
-        if (!theme) throw new NotFoundError("Tema não encontrado");
+        if (!theme) throw new NotFoundError(msg("theme.notFound"));
         const etag = `"${theme.version}"`;
         const pinned = c.req.query("v") === theme.version;
         c.header("ETag", etag);
@@ -58,7 +59,7 @@ export function createThemeRoutes(deps: AppDeps) {
       })
       .get("/:id/sounds", (c) => {
         const theme = getVisibleTheme(webContext(deps, c), c.req.param("id"));
-        if (!theme?.sounds) throw new NotFoundError("Este tema usa os sons da base");
+        if (!theme?.sounds) throw new NotFoundError(msg("theme.usesBaseSounds"));
         return c.json<{ sounds: SoundPack }>({ sounds: theme.sounds });
       })
       // Criar e cuidar dos próprios temas.

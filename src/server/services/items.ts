@@ -14,6 +14,7 @@ import { user, userItems } from "../db/schema";
 import { NotFoundError } from "../errors";
 import { logActivity } from "./activity";
 import type { ServiceContext, UserScope } from "./infra/context";
+import { msg } from "../../shared/i18n";
 
 // Posse de itens de personalização. O que é de graça não tem linha; quem tem um tema leva o
 // pacote de som dele junto (ganhar o tema grava os dois).
@@ -88,7 +89,7 @@ export function grantItemIn(
   source: ItemSource,
 ): { created: boolean } {
   const target = tx.select({ id: user.id }).from(user).where(eq(user.id, targetUserId)).get();
-  if (!target) throw new NotFoundError("Perfil não encontrado");
+  if (!target) throw new NotFoundError(msg("profile.notFound"));
 
   const grants: { kind: ItemKind; itemId: string }[] = [input];
   if (input.kind === "theme" && isOfficialThemeId(input.itemId)) {

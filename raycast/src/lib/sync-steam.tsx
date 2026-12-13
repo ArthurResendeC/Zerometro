@@ -12,14 +12,14 @@ interface Game {
 }
 
 /**
- * "Sincronizar Com a Steam", igual ao botão ↻ das sessões no site: traz as horas e as conquistas
+ * "Sync with Steam", igual ao botão ↻ das sessões no site: traz as horas e as conquistas
  * do jogo, e o tempo jogado desde a última vez vira sessões. `onSynced` atualiza a lista do comando.
  */
 export function SyncSteamAction({ game, onSynced }: { game: Game; onSynced?: () => void }) {
   if (game.onSteam === false) return null;
   return (
     <Action
-      title="Sincronizar Com a Steam"
+      title="Sync with Steam"
       icon={Icon.ArrowClockwise}
       shortcut={Keyboard.Shortcut.Common.Refresh}
       onAction={() => syncGame(game, onSynced)}
@@ -28,7 +28,7 @@ export function SyncSteamAction({ game, onSynced }: { game: Game; onSynced?: () 
 }
 
 async function syncGame(game: Game, onSynced?: () => void) {
-  const toast = await showToast({ style: Toast.Style.Animated, title: `Sincronizando ${game.name} com a Steam…` });
+  const toast = await showToast({ style: Toast.Style.Animated, title: `Syncing ${game.name} with Steam…` });
   try {
     const { sync } = await syncSteamGame(game.gameId);
     const message = syncMessage(sync);
@@ -37,31 +37,31 @@ async function syncGame(game: Game, onSynced?: () => void) {
     toast.message = message.description;
     onSynced?.();
   } catch (error) {
-    await showFailureToast(error, { title: "Não deu para sincronizar com a Steam" });
+    await showFailureToast(error, { title: "Couldn't sync with Steam" });
   }
 }
 
-/** O mesmo texto do site (src/web/features/steam/sync-messages.ts), em versão curta. */
+/** O mesmo texto do site (src/web/features/steam/sync-messages.ts), em versão curta e em inglês. */
 function syncMessage(sync: SteamGameSync): { ok: boolean; title: string; description?: string } {
-  if (sync.error) return { ok: false, title: "Não deu para sincronizar com a Steam", description: sync.error };
-  if (sync.appId === null) return { ok: false, title: "Esse jogo não está na Steam" };
+  if (sync.error) return { ok: false, title: "Couldn't sync with Steam", description: sync.error };
+  if (sync.appId === null) return { ok: false, title: "This game isn't on Steam" };
   if (!sync.owned && sync.newUnlocks === 0) {
     return {
       ok: false,
-      title: "Esse jogo não está na sua conta Steam",
-      description: "Jogos emprestados (Compartilhamento Familiar) não aparecem na conta.",
+      title: "This game isn't in your Steam account",
+      description: "Borrowed games (Family Sharing) don't show up in your account.",
     };
   }
   const unlocks =
     sync.newUnlocks === 0
-      ? "nenhuma conquista nova"
+      ? "no new achievements"
       : sync.newUnlocks === 1
-        ? "1 conquista nova"
-        : `${sync.newUnlocks} conquistas novas`;
+        ? "1 new achievement"
+        : `${sync.newUnlocks} new achievements`;
   const parts = [
-    sync.sessionMinutes > 0 ? `+${formatMinutes(sync.sessionMinutes)} em sessões` : "nenhuma sessão nova",
+    sync.sessionMinutes > 0 ? `+${formatMinutes(sync.sessionMinutes)} in sessions` : "no new sessions",
     unlocks,
-    sync.steamMinutes !== null && `${formatMinutes(sync.steamMinutes)} na Steam`,
+    sync.steamMinutes !== null && `${formatMinutes(sync.steamMinutes)} on Steam`,
   ];
-  return { ok: true, title: `${sync.name} sincronizado`, description: parts.filter(Boolean).join(" · ") };
+  return { ok: true, title: `${sync.name} synced`, description: parts.filter(Boolean).join(" · ") };
 }

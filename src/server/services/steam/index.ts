@@ -3,6 +3,7 @@ import { AchievementSourceError, AchievementSourceNotConfiguredError } from "../
 import type { AchievementSourceApi, FetchedAchievementSet } from "../achievements/sources";
 import { createJsonClient, type FetchFn } from "../infra/http-json";
 import { createRequestGate, type RequestGate } from "../infra/rate-gate";
+import { msg } from "../../../shared/i18n";
 
 // Steam Web API: a lista de conquistas de um app (GetSchemaForGame, precisa de chave) e a % de
 // jogadores que desbloqueou cada uma (GetGlobalAchievementPercentagesForApp). Termos: a chave
@@ -23,7 +24,7 @@ const MIN_INTERVAL_MS = 100;
 export function createSteamGate(
   options: { now?: () => number; sleep?: (ms: number) => Promise<unknown> } = {},
 ): RequestGate {
-  return createRequestGate({ label: "a Steam", minIntervalMs: MIN_INTERVAL_MS, ...options });
+  return createRequestGate({ source: "steam", minIntervalMs: MIN_INTERVAL_MS, ...options });
 }
 
 interface RawSchema {
@@ -60,7 +61,7 @@ export interface SteamApiOptions {
 
 export function createSteamApi(options: SteamApiOptions): AchievementSourceApi {
   const client = createJsonClient({
-    label: "a Steam",
+    source: "steam",
     baseUrl: BASE_URL,
     defaultParams: { key: options.apiKey },
     minIntervalMs: options.minIntervalMs ?? MIN_INTERVAL_MS,
@@ -131,7 +132,10 @@ export function createDisabledSteamApi(): AchievementSourceApi {
     enabled: false,
     getAchievementSet() {
       return Promise.reject(
-        new AchievementSourceNotConfiguredError("Steam", "defina STEAM_WEB_API_KEY"),
+        new AchievementSourceNotConfiguredError(
+          "Steam",
+          msg("source.fix.setEnv", { name: "STEAM_WEB_API_KEY" }),
+        ),
       );
     },
   };
