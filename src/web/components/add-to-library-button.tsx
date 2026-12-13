@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
-import { type GameStatus, gameStatusLabels } from "@shared/domain";
+import { useTranslation } from "react-i18next";
+import type { GameStatus } from "@shared/domain";
 import type { LibraryItem } from "@shared/library";
 import { PlusIcon, StatusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,8 @@ export function AddToLibraryButton({
   ...props
 }: AddToLibraryButtonProps) {
   const add = useAddToLibrary();
+  const { t } = useTranslation("game");
+  const statusLabel = t(`status.${status}`, { ns: "common" });
   return (
     <Button
       size="sm"
@@ -43,10 +46,10 @@ export function AddToLibraryButton({
           .then(onAdded)
           .catch(() => {})
       }
-      aria-label={`Adicionar ${game.name} em ${gameStatusLabels[status]}`}
+      aria-label={t("add.label", { game: game.name, status: statusLabel })}
     >
       {status === "playing" ? <StatusIcon status="playing" /> : <PlusIcon />}
-      {gameStatusLabels[status]}
+      {statusLabel}
     </Button>
   );
 }
