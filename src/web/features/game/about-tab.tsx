@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { IgdbGamePage } from "@shared/game-page";
 import type { TimeToBeat } from "@shared/igdb";
 import type { LibraryItem } from "@shared/library";
@@ -34,25 +35,29 @@ interface AboutTabProps {
 }
 
 export function AboutTab({ igdbId, item }: AboutTabProps) {
+  const { t } = useTranslation("game");
   const { data: game, isPending, isError } = useQuery(gamePageQuery(igdbId));
 
   if (isPending) return <AboutSkeleton />;
   if (isError) {
     return (
       <div className="space-y-6">
-        <p className="text-muted-foreground">
-          O IGDB não respondeu agora, então faltam a sinopse, as notas e as imagens. Tente de novo
-          daqui a pouco.
-        </p>
+        <p className="text-muted-foreground">{t("about.offline")}</p>
         {item?.timeToBeat && (
-          <Scoreboard stats={timeToBeatStats(item.timeToBeat)} note="Tempo para zerar do IGDB" />
+          <Scoreboard
+            stats={timeToBeatStats(item.timeToBeat, {
+              main: t("about.ttb.main"),
+              extras: t("about.ttb.extras"),
+            })}
+            note={t("about.ttb")}
+          />
         )}
         {item && (
           <p className="text-sm text-muted-foreground">
             <RatingSources
               name={item.name}
               releaseYear={item.releaseYear}
-              intro="Enquanto isso, veja as notas"
+              intro={t("about.inMeantime")}
             />
           </p>
         )}
@@ -68,17 +73,17 @@ export function AboutTab({ igdbId, item }: AboutTabProps) {
         <div className="min-w-0 space-y-10">
           <Synopsis summary={game.summary} storyline={game.storyline} />
           {game.videos.length > 0 && (
-            <Section title="Vídeos">
+            <Section title={t("about.videos")}>
               <Trailer videos={game.videos} gameName={game.name} />
             </Section>
           )}
           {game.screenshotIds.length > 0 && (
-            <Section title="Imagens">
+            <Section title={t("about.images")}>
               <Gallery imageIds={game.screenshotIds} gameName={game.name} />
             </Section>
           )}
         </div>
-        <aside aria-label="Detalhes do jogo">
+        <aside aria-label={t("about.details")}>
           <GameDetails game={game} />
         </aside>
       </div>
@@ -117,6 +122,7 @@ interface Stat {
 }
 
 function GameScoreboard({ game }: { game: IgdbGamePage }) {
+  const { t } = useTranslation("game");
   // Datas do IGDB são em UTC.
   const today = new Date(useNow(60 * 60_000)).toISOString().slice(0, 10);
   const upcoming = game.releaseDate !== null && game.releaseDate > today;
@@ -125,7 +131,7 @@ function GameScoreboard({ game }: { game: IgdbGamePage }) {
 
   if (upcoming && game.releaseDate) {
     releaseStats.push({
-      label: "Lançamento",
+      label: t("about.release"),
       value: formatReleaseDate(game.releaseDate, game.releasePrecision),
       hint:
         game.releasePrecision === "day"
@@ -134,31 +140,39 @@ function GameScoreboard({ game }: { game: IgdbGamePage }) {
     });
     if (game.hypes > 0) {
       releaseStats.push({
-        label: "Expectativa",
+        label: t("about.hype"),
         value: formatCount(game.hypes),
-        hint: game.hypes === 1 ? "pessoa acompanhando" : "pessoas acompanhando",
+        hint: t("about.hypeHint", { count: game.hypes, n: formatCount(game.hypes) }),
       });
     }
   }
   // A nota é a média do IGDB; o número ao lado diz de quantas notas ela saiu.
   if (game.criticRating !== null) {
     ratingStats.push({
-      label: "Crítica",
+      label: t("about.critics"),
       value: <ScoreChip score={game.criticRating} />,
-      hint: `média de ${plural(game.criticRatingCount, "análise", "análises")}`,
+      hint: t("about.criticAvg", {
+        count: game.criticRatingCount,
+        n: formatCount(game.criticRatingCount),
+      }),
     });
   }
   if (game.userRating !== null) {
     ratingStats.push({
-      label: "Público",
+      label: t("about.users"),
       value: <ScoreChip score={game.userRating} />,
-      hint: `média de ${plural(game.userRatingCount, "voto", "votos")}`,
+      hint: t("about.userAvg", {
+        count: game.userRatingCount,
+        n: formatCount(game.userRatingCount),
+      }),
     });
   }
   const stats = [...releaseStats, ...ratingStats];
   // Jogo lançado sempre ganha os links, mesmo sem nota no IGDB (é quando mais fazem falta).
   const showSources = !upcoming || ratingStats.length > 0;
-  const ttb = game.timeToBeat ? timeToBeatStats(game.timeToBeat) : [];
+  const ttb = game.timeToBeat
+    ? timeToBeatStats(game.timeToBeat, { main: t("about.ttb.main"), extras: t("about.ttb.extras") })
+    : [];
 
   if (stats.length === 0 && !showSources && ttb.length === 0) return null;
   return (
@@ -171,7 +185,7 @@ function GameScoreboard({ game }: { game: IgdbGamePage }) {
               <RatingSources
                 name={game.name}
                 releaseYear={game.releaseYear}
-                intro={sourcesIntro(game)}
+                intro={sourcesIntro(game, t)}
               />
             )
           }
@@ -183,8 +197,11 @@ function GameScoreboard({ game }: { game: IgdbGamePage }) {
           stats={ttb}
           note={
             game.timeToBeatCount > 0
-              ? `Tempo para zerar do IGDB, informado por ${plural(game.timeToBeatCount, "pessoa", "pessoas")}`
-              : "Tempo para zerar do IGDB"
+              ? t("about.ttbBy", {
+                  count: game.timeToBeatCount,
+                  n: formatCount(game.timeToBeatCount),
+                })
+              : t("about.ttb")
           }
           className={stats.length === 0 && !showSources ? "md:col-span-2" : undefined}
         />
@@ -193,12 +210,13 @@ function GameScoreboard({ game }: { game: IgdbGamePage }) {
   );
 }
 
-function sourcesIntro(game: IgdbGamePage): string {
-  if (game.criticRating === null && game.userRating === null) {
-    return "O IGDB ainda não tem notas deste jogo. Veja";
-  }
-  if (game.criticRating === null) return "Nota do IGDB, que ainda não tem a da crítica. Veja";
-  return "Notas do IGDB. Compare";
+function sourcesIntro(
+  game: IgdbGamePage,
+  t: (key: "about.noRatings" | "about.noCriticRating" | "about.compare") => string,
+): string {
+  if (game.criticRating === null && game.userRating === null) return t("about.noRatings");
+  if (game.criticRating === null) return t("about.noCriticRating");
+  return t("about.compare");
 }
 
 /** De onde vêm as notas, e onde conferir: o IGDB reúne bem menos análises que os agregadores. */
@@ -212,14 +230,15 @@ function RatingSources({
   /** Começo da frase, que continua com "no Metacritic e no OpenCritic". */
   intro: string;
 }) {
+  const { t } = useTranslation("game");
   const link = "text-info underline underline-offset-4";
   return (
     <>
-      {intro} no{" "}
+      {intro} {t("about.on")}{" "}
       <ExternalLink href={metacriticSearchUrl(name)} className={link}>
         Metacritic
       </ExternalLink>{" "}
-      e no{" "}
+      {t("about.andOn")}{" "}
       <ExternalLink href={openCriticSearchUrl(name, releaseYear)} className={link}>
         OpenCritic
       </ExternalLink>
@@ -227,10 +246,10 @@ function RatingSources({
   );
 }
 
-function timeToBeatStats(ttb: TimeToBeat): Stat[] {
+function timeToBeatStats(ttb: TimeToBeat, labels: { main: string; extras: string }): Stat[] {
   const rows: [string, number | null][] = [
-    ["História", ttb.mainSec],
-    ["+ Extras", ttb.extraSec],
+    [labels.main, ttb.mainSec],
+    [labels.extras, ttb.extraSec],
     ["100%", ttb.completeSec],
   ];
   return rows.flatMap(([label, sec]) =>
@@ -276,14 +295,11 @@ function ScoreChip({ score }: { score: number }) {
   return <span className={cn("inline-block min-w-11 px-1.5 py-1 text-center", tone)}>{score}</span>;
 }
 
-function plural(n: number, one: string, many: string): string {
-  return `${formatCount(n)} ${n === 1 ? one : many}`;
-}
-
 // ---------------------------------------------------------------------------
 // Sinopse (em inglês: o IGDB não tem tradução)
 
 function Synopsis({ summary, storyline }: { summary: string | null; storyline: string | null }) {
+  const { t } = useTranslation("game");
   const [showStory, setShowStory] = useState(false);
   const text = summary ?? storyline;
   if (!text) return null;
@@ -291,10 +307,10 @@ function Synopsis({ summary, storyline }: { summary: string | null; storyline: s
 
   return (
     <Section
-      title="Sinopse"
+      title={t("about.synopsis")}
       aside={
-        <Badge variant="outline" title="O IGDB só tem o texto em inglês">
-          em inglês
+        <Badge variant="outline" title={t("about.englishOnlyTitle")}>
+          {t("about.englishOnly")}
         </Badge>
       }
     >
@@ -304,7 +320,7 @@ function Synopsis({ summary, storyline }: { summary: string | null; storyline: s
       </div>
       {extraStory && (
         <Button variant="link" onClick={() => setShowStory((v) => !v)} aria-expanded={showStory}>
-          {showStory ? "Esconder a história" : "Ler a história"}
+          {showStory ? t("about.hideStory") : t("about.readStory")}
         </Button>
       )}
     </Section>
