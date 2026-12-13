@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { HEX_COLOR, normalizeHex } from "@shared/theme-css";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ export function ColorInput({
   hint?: React.ReactNode;
   className?: string;
 }) {
+  const { t } = useTranslation("library");
   const id = useId();
   // O que está sendo digitado (null = mostra a cor atual).
   const [draft, setDraft] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export function ColorInput({
     <div className={cn("flex min-w-0 items-center gap-3", className)}>
       <input
         type="color"
-        aria-label={`${label}: escolher cor`}
+        aria-label={t("te.pickColor", { label })}
         value={normalizeHex(value)}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}

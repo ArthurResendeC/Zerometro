@@ -1,5 +1,6 @@
 import { jsfxr, type SfxrPreset, sfxr } from "jsfxr";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { SoundPackId } from "@shared/items";
 import { soundPacks } from "@shared/items";
 import {
@@ -8,7 +9,6 @@ import {
   type SfxrSound,
   type SoundName,
   type SoundPack,
-  soundLabels,
   soundNames,
 } from "@shared/sounds";
 import { PlayIcon } from "@/components/icons";
@@ -22,21 +22,22 @@ import { loadSoundPack, playDefinition } from "@/features/audio/sounds";
 // Os sons de um tema: os do pacote da base, ou sons próprios feitos com o jsfxr (sortear um som de
 // um tipo, mutar o atual e ajustar alguns controles). Cada mudança toca o som na hora.
 
-const presets: { value: SfxrPreset; label: string }[] = [
-  { value: "pickupCoin", label: "Moeda" },
-  { value: "powerUp", label: "Power-up" },
-  { value: "blipSelect", label: "Blip" },
-  { value: "jump", label: "Pulo" },
-  { value: "laserShoot", label: "Tiro" },
-  { value: "hitHurt", label: "Dano" },
-  { value: "explosion", label: "Explosão" },
-  { value: "synth", label: "Sintetizador" },
-  { value: "tone", label: "Tom" },
-  { value: "click", label: "Clique" },
-  { value: "random", label: "Qualquer coisa" },
-];
+/** Os tipos de som para sortear, com a chave do nome de cada um. */
+const presets = [
+  { value: "pickupCoin", key: "se.preset.coin" },
+  { value: "powerUp", key: "se.preset.powerUp" },
+  { value: "blipSelect", key: "se.preset.blip" },
+  { value: "jump", key: "se.preset.jump" },
+  { value: "laserShoot", key: "se.preset.laser" },
+  { value: "hitHurt", key: "se.preset.hurt" },
+  { value: "explosion", key: "se.preset.explosion" },
+  { value: "synth", key: "se.preset.synth" },
+  { value: "tone", key: "se.preset.tone" },
+  { value: "click", key: "se.preset.click" },
+  { value: "random", key: "se.preset.random" },
+] as const satisfies readonly { value: SfxrPreset; key: string }[];
 
-const waves = ["Quadrada", "Dente de serra", "Senoide", "Ruído"];
+const waveKeys = ["se.wave.square", "se.wave.saw", "se.wave.sine", "se.wave.noise"] as const;
 
 type Control =
   | "p_base_freq"
@@ -47,15 +48,15 @@ type Control =
   | "p_vib_strength"
   | "sound_vol";
 
-const controls: { key: Control; label: string; min: number; max: number }[] = [
-  { key: "p_base_freq", label: "Altura", min: 0, max: 1 },
-  { key: "p_freq_ramp", label: "Deslize (desce ↔ sobe)", min: -1, max: 1 },
-  { key: "p_env_sustain", label: "Duração", min: 0, max: 1 },
-  { key: "p_env_decay", label: "Queda", min: 0, max: 1 },
-  { key: "p_env_punch", label: "Impacto", min: 0, max: 1 },
-  { key: "p_vib_strength", label: "Vibrato", min: 0, max: 1 },
-  { key: "sound_vol", label: "Volume", min: 0, max: SOUND_VOLUME_MAX },
-];
+const controls = [
+  { key: "p_base_freq", labelKey: "se.ctl.pitch", min: 0, max: 1 },
+  { key: "p_freq_ramp", labelKey: "se.ctl.slide", min: -1, max: 1 },
+  { key: "p_env_sustain", labelKey: "se.ctl.duration", min: 0, max: 1 },
+  { key: "p_env_decay", labelKey: "se.ctl.decay", min: 0, max: 1 },
+  { key: "p_env_punch", labelKey: "se.ctl.punch", min: 0, max: 1 },
+  { key: "p_vib_strength", labelKey: "se.ctl.vibrato", min: 0, max: 1 },
+  { key: "sound_vol", labelKey: "se.ctl.volume", min: 0, max: SOUND_VOLUME_MAX },
+] as const satisfies readonly { key: Control; labelKey: string; min: number; max: number }[];
 
 /** "Ouvir" é pedido explícito: toca mesmo com os efeitos desligados, num volume audível. */
 function hear(sound: SfxrSound) {
@@ -73,6 +74,7 @@ export function SoundsEditor({
   editable: boolean;
   onChange: (sounds: SoundPack | null) => void;
 }) {
+  const { t } = useTranslation("library");
   const [open, setOpen] = useState<SoundName | null>(null);
   const [loading, setLoading] = useState(false);
   const baseName = soundPacks[basePack].name;
@@ -105,15 +107,15 @@ export function SoundsEditor({
             disabled={loading}
             onCheckedChange={(on) => void setCustom(on)}
           />
-          <label htmlFor="theme-custom-sounds">Sons próprios</label>
+          <label htmlFor="theme-custom-sounds">{t("se.own")}</label>
         </div>
       ) : null}
       <p className="text-sm text-muted-foreground">
         {sounds === null
-          ? `Usa os sons da base (${baseName}).`
+          ? t("se.usesBase", { base: baseName })
           : editable
-            ? "Comece de um tipo de som e vá mutando até gostar; os controles afinam. Quem comprar o tema leva os sons junto."
-            : "Sons próprios deste tema."}
+            ? t("se.startHint")
+            : t("se.ownDesc")}
       </p>
       {sounds && (
         <ul className="flex flex-col divide-y divide-border">
@@ -159,7 +161,8 @@ function SoundRow({
   onChange: (sound: SfxrSound, play?: boolean) => void;
   onReset: () => void;
 }) {
-  const label = soundLabels[name];
+  const { t } = useTranslation("library");
+  const label = t(`se.name.${name}`);
   return (
     <li className="flex flex-col gap-3 py-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -168,15 +171,15 @@ function SoundRow({
           type="button"
           size="sm"
           variant="outline"
-          aria-label={`Ouvir: ${label}`}
+          aria-label={t("se.listenAria", { name: label })}
           onClick={() => hear(sound)}
         >
-          <PlayIcon /> Ouvir
+          <PlayIcon /> {t("se.listen")}
         </Button>
         {editable && (
           <>
             <NativeSelect
-              aria-label={`Sortear um som para: ${label}`}
+              aria-label={t("se.randomAria", { name: label })}
               value=""
               onChange={(e) => {
                 const preset = e.target.value as SfxrPreset;
@@ -184,10 +187,10 @@ function SoundRow({
               }}
               className="h-9 w-40 text-sm"
             >
-              <option value="">Sortear…</option>
+              <option value="">{t("se.random")}</option>
               {presets.map((p) => (
                 <option key={p.value} value={p.value}>
-                  {p.label}
+                  {t(p.key)}
                 </option>
               ))}
             </NativeSelect>
@@ -197,10 +200,10 @@ function SoundRow({
               variant="outline"
               onClick={() => onChange(normalizeSound(new jsfxr.Params().fromJSON(sound).mutate()))}
             >
-              Mutar
+              {t("se.mute")}
             </Button>
             <Button type="button" size="sm" variant="ghost" aria-expanded={open} onClick={onToggle}>
-              {open ? "Fechar" : "Ajustar"}
+              {open ? t("se.close") : t("se.adjust")}
             </Button>
           </>
         )}
@@ -208,24 +211,24 @@ function SoundRow({
       {editable && open && (
         <div className="grid gap-3 pl-1 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-            Onda
+            {t("se.wave")}
             <NativeSelect
               value={sound.wave_type}
               onChange={(e) => onChange({ ...sound, wave_type: Number(e.target.value) })}
               className="h-9 text-sm text-foreground"
             >
-              {waves.map((wave, i) => (
-                <option key={wave} value={i}>
-                  {wave}
+              {waveKeys.map((key, i) => (
+                <option key={key} value={i}>
+                  {t(key)}
                 </option>
               ))}
             </NativeSelect>
           </label>
           {controls.map((control) => (
             <div key={control.key} className="flex flex-col gap-2 text-xs text-muted-foreground">
-              <span>{control.label}</span>
+              <span>{t(control.labelKey)}</span>
               <Slider
-                thumbLabel={`${control.label}: ${label}`}
+                thumbLabel={t("se.controlAria", { control: t(control.labelKey), name: label })}
                 min={control.min}
                 max={control.max}
                 step={0.01}
@@ -244,7 +247,7 @@ function SoundRow({
             className="justify-self-start"
             onClick={onReset}
           >
-            Voltar ao som da base
+            {t("se.resetBase")}
           </Button>
         </div>
       )}

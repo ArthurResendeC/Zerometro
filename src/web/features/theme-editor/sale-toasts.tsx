@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { useSound } from "@/features/audio/use-sound";
 import { api, unwrap } from "@/lib/api";
 import { formatCount } from "@/lib/format";
@@ -11,6 +12,7 @@ import { walletQuery } from "@/features/wallet/queries";
  * minuto e ao voltar para a aba; o servidor guarda o que já foi visto.
  */
 export function SaleToasts() {
+  const { t } = useTranslation("library");
   const queryClient = useQueryClient();
   const { play } = useSound();
   const shown = useRef(new Set<number>());
@@ -25,8 +27,8 @@ export function SaleToasts() {
     if (fresh.length === 0) return;
     for (const sale of fresh) {
       shown.current.add(sale.id);
-      toast.success(`${sale.buyer} comprou o seu tema ${sale.themeName}`, {
-        description: `+${formatCount(sale.coins)} moedas na carteira`,
+      toast.success(t("te.saleTitle", { buyer: sale.buyer, theme: sale.themeName }), {
+        description: t("te.saleDesc", { n: formatCount(sale.coins) }),
       });
     }
     play("goal-reached");
@@ -36,7 +38,7 @@ export function SaleToasts() {
         // Sem rede: os avisos voltam na próxima conferência (e o Set evita repetir nesta aba).
       },
     );
-  }, [sales, play, queryClient]);
+  }, [sales, play, queryClient, t]);
 
   return null;
 }

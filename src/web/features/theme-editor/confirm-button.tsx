@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,6 +27,7 @@ export function ConfirmButton({
   confirm: string;
   onConfirm: () => void;
 }) {
+  const { t } = useTranslation("library");
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -37,7 +39,7 @@ export function ConfirmButton({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Agora não</AlertDialogCancel>
+          <AlertDialogCancel>{t("te.notNow")}</AlertDialogCancel>
           <AlertDialogAction onClick={onConfirm}>{confirm}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
