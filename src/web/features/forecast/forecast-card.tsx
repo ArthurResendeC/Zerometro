@@ -46,7 +46,7 @@ export function ForecastCard() {
         )}
       </div>
       <Button asChild size="sm" variant="outline">
-        <Link to="/previsao">Ver e planejar</Link>
+        <Link to="/forecast">Ver e planejar</Link>
       </Button>
     </Card>
   );

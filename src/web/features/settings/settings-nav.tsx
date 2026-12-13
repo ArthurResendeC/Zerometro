@@ -22,10 +22,10 @@ export function SettingsNav({ categories, current, className }: SettingsNavProps
           return (
             <li key={category}>
               <Link
-                to="/ajustes"
-                search={{ secao: category === DEFAULT_SETTINGS_CATEGORY ? undefined : category }}
+                to="/settings"
+                search={{ section: category === DEFAULT_SETTINGS_CATEGORY ? undefined : category }}
                 replace
-                // Sem o exact, o Link acha que a Conta ({}) está aberta em qualquer ?secao=.
+                // Sem o exact, o Link acha que a Conta ({}) está aberta em qualquer ?section=.
                 activeOptions={{ exact: true }}
                 aria-current={category === current ? "page" : undefined}
                 className={cn(

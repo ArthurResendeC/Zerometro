@@ -2,7 +2,7 @@ import type { GamerPersonality } from "./personality";
 import type { CriterionAverage } from "./ratings";
 import { z } from "zod";
 
-// Perfil de gamer: o "meu gosto" calculado a partir da biblioteca (devs, franquias, gêneros…). Tipos e ordenação usados pela API, pela página /perfil e pelo MCP.
+// Perfil de gamer: o "meu gosto" calculado a partir da biblioteca (devs, franquias, gêneros…). Tipos e ordenação usados pela API, pela página /profile e pelo MCP.
 
 const profileSorts = ["minutes", "finished", "rating"] as const;
 export const profileSortSchema = z.enum(profileSorts);

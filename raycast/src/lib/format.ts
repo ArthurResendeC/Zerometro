@@ -37,13 +37,13 @@ export function coverUrl(
   return imageId ? `https://images.igdb.com/igdb/image/upload/t_${size}/${imageId}.jpg` : undefined;
 }
 
-/** Uma página do site (ex.: "/previsao"). */
+/** Uma página do site (ex.: "/forecast"). */
 export function siteUrl(path: string): string {
   return `${serverUrl()}${path}`;
 }
 
 export function gameUrl(igdbId: number): string {
-  return siteUrl(`/jogo/${igdbId}`);
+  return siteUrl(`/game/${igdbId}`);
 }
 
 /** Segundos do IGDB em horas ("12h", "1h30"); undefined sem tempo. */

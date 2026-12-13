@@ -9,11 +9,11 @@ import { SocialSection } from "./social-section";
 import { SyncSection } from "./sync-section";
 
 const sections: Record<SettingsCategory, ComponentType> = {
-  conta: AccountSection,
+  account: AccountSection,
   social: SocialSection,
-  personalizacao: CustomizationSection,
-  jogo: GameplaySection,
-  sincronizacao: SyncSection,
+  appearance: CustomizationSection,
+  game: GameplaySection,
+  sync: SyncSection,
   admin: AdminSection,
 };
 

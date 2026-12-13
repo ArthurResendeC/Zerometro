@@ -1,6 +1,6 @@
 // O grupo: o ranking entre os perfis da instância e o que cada um deixa os amigos verem. Quem
 // desligou "Aparecer no grupo" ou está suspenso fica de fora. As notas das sessões e o "onde
-// parei" nunca saem daqui; as seções do /amigo (e a nota dos jogos), cada um escolhe.
+// parei" nunca saem daqui; as seções do /friend (e a nota dos jogos), cada um escolhe.
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, min, sql } from "drizzle-orm";
 import { type Avatar, avatars, DEFAULT_AVATAR } from "../../shared/auth";
 import { isSectionShared, sharedSections } from "../../shared/group-sections";
@@ -77,7 +77,7 @@ function visibleMembers(db: DbOrTx, viewerId: string): GroupMember[] {
 }
 
 /**
- * Alguém do grupo (que não o próprio perfil) usa este tema: quem visita o /amigo dessa pessoa
+ * Alguém do grupo (que não o próprio perfil) usa este tema: quem visita o /friend dessa pessoa
  * pode baixar as cores dele, mesmo sem o tema estar no catálogo de quem visita.
  */
 export function isThemeOnDisplay(ctx: ServiceContext, themeId: string): boolean {

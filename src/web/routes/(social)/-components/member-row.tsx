@@ -40,7 +40,7 @@ export function MemberRow({
         <ProfileAvatar avatar={member.avatar} className="size-10" />
         <div className="min-w-0 flex-1">
           <Link
-            to="/amigo/$handle"
+            to="/friend/$handle"
             params={{ handle: member.handle }}
             className="block truncate hover:underline"
           >
@@ -99,7 +99,7 @@ function GameChip({
 }) {
   return (
     <Link
-      to="/jogo/$igdbId"
+      to="/game/$igdbId"
       params={{ igdbId: game.igdbId }}
       className="flex min-w-0 items-center gap-2 hover:text-foreground"
     >

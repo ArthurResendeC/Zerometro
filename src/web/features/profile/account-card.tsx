@@ -171,7 +171,7 @@ function SignOutButtons() {
     setPending(true);
     await endSession().catch(() => {});
     await resetDeviceCache(queryClient);
-    await router.navigate({ to: "/entrar" });
+    await router.navigate({ to: "/login" });
   };
 
   return (

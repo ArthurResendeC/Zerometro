@@ -33,7 +33,7 @@ export function AppearanceCard({ settings }: { settings: Settings }) {
         <h2 className="display-xs">🎨 Aparência</h2>
         <p className="text-sm text-muted-foreground">
           O tema e os sons da sua conta, em todos os aparelhos.{" "}
-          <Link to="/loja" className="text-primary underline-offset-4 hover:underline">
+          <Link to="/shop" className="text-primary underline-offset-4 hover:underline">
             Mais temas na loja
           </Link>
           .

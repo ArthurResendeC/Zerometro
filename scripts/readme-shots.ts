@@ -52,18 +52,18 @@ const shots: Shot[] = [
   },
   {
     name: "estatisticas",
-    capture: async (page) => single(await page.shoot("/estatisticas", DESKTOP, { fullPage: true })),
+    capture: async (page) => single(await page.shoot("/stats", DESKTOP, { fullPage: true })),
   },
   {
     name: "perfil",
-    capture: async (page) => single(await page.shoot("/perfil", DESKTOP, { fullPage: true })),
+    capture: async (page) => single(await page.shoot("/profile", DESKTOP, { fullPage: true })),
   },
   {
     name: "jogo-sobre",
     // Até as miniaturas dos vídeos.
     capture: async (page) =>
       single(
-        await page.shoot(`/jogo/${ELDEN_RING}?aba=sobre`, DESKTOP, {
+        await page.shoot(`/game/${ELDEN_RING}?tab=about`, DESKTOP, {
           cropBelow: `[...document.querySelectorAll("h2")].find(h => h.textContent.trim() === "Vídeos")?.closest("section")`,
           cropPadding: 1,
         }),
@@ -74,7 +74,7 @@ const shots: Shot[] = [
     // Duas fileiras de cartuchos.
     capture: async (page) =>
       single(
-        await page.shoot("/biblioteca", DESKTOP, {
+        await page.shoot("/library", DESKTOP, {
           cropBelow: `document.querySelector("main .grid")?.children[9]`,
           cropPadding: 19,
         }),
@@ -85,7 +85,7 @@ const shots: Shot[] = [
     // A subtela "Progresso", até o fim dos objetivos.
     capture: async (page) =>
       single(
-        await page.shoot(`/jogo/${CELESTE}?aba=meu-jogo`, DESKTOP, {
+        await page.shoot(`/game/${CELESTE}?tab=my-game`, DESKTOP, {
           cropBelow: `[...document.querySelectorAll("p")].find(p => p.textContent.includes("Alvo 1 vira uma caixinha"))?.closest(".pixel-frame")`,
         }),
       ),
@@ -94,7 +94,7 @@ const shots: Shot[] = [
     name: "conquistas",
     // Até aparecerem secretas borradas.
     capture: async (page) =>
-      single(await page.shoot(`/jogo/${CELESTE}?aba=conquistas`, DESKTOP, { maxHeight: 2268 })),
+      single(await page.shoot(`/game/${CELESTE}?tab=achievements`, DESKTOP, { maxHeight: 2268 })),
   },
   {
     name: "registrar-sessao",
@@ -116,7 +116,7 @@ const shots: Shot[] = [
     needsIgdb: true,
     capture: async (page) =>
       single(
-        await page.shoot("/adicionar", DESKTOP, {
+        await page.shoot("/add", DESKTOP, {
           prepare: async () => {
             await page.fill(`main input[type=search], main input`, ["hollow knight"]);
             await page.wait(3000);
@@ -129,7 +129,7 @@ const shots: Shot[] = [
   {
     name: "celular",
     capture: async (page) => ({
-      images: [await page.shoot("/", PHONE), await page.shoot("/biblioteca", PHONE)],
+      images: [await page.shoot("/", PHONE), await page.shoot("/library", PHONE)],
       scale: 2,
     }),
   },
@@ -137,7 +137,7 @@ const shots: Shot[] = [
     name: "entrar",
     capture: async (page) =>
       single(
-        await page.shoot("/entrar", DESKTOP, {
+        await page.shoot("/login", DESKTOP, {
           loggedOut: true,
           // Um amigo do demo; a senha vira pontinhos.
           prepare: () => page.fill("#handle, #password", ["bia", "x".repeat(10)]),
@@ -147,13 +147,13 @@ const shots: Shot[] = [
   {
     name: "grupo",
     capture: async (page) =>
-      single(await page.shoot("/grupo", { width: 1280, height: 800 }, { fullPage: true })),
+      single(await page.shoot("/group", { width: 1280, height: 800 }, { fullPage: true })),
   },
   {
     name: "amigo",
     capture: async (page) =>
       single(
-        await page.shoot("/amigo/bia", DESKTOP, {
+        await page.shoot("/friend/bia", DESKTOP, {
           cropBelow: `[...document.querySelectorAll("h2")].find(h => h.textContent.trim() === "Zerou por último")?.closest("section")`,
         }),
       ),
@@ -163,7 +163,7 @@ const shots: Shot[] = [
     // A categoria Social: o menu das categorias e o que os amigos veem.
     capture: async (page) =>
       single(
-        await page.shoot("/ajustes?secao=social", DESKTOP, {
+        await page.shoot("/settings?section=social", DESKTOP, {
           cropBelow: `[...document.querySelectorAll("label")].find(l => l.textContent.includes("Aparecer no grupo"))?.closest("[data-slot=card]")`,
           cropPadding: 28,
         }),

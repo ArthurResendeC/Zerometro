@@ -46,7 +46,7 @@ export function GameCard({
 
   return (
     <Link
-      to="/jogo/$igdbId"
+      to="/game/$igdbId"
       params={{ igdbId: item.igdbId }}
       className="group flex flex-col gap-2.5 focus-visible:outline-none select-none"
     >

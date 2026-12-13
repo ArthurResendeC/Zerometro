@@ -13,7 +13,7 @@ export function ShopHeader({ balance }: { balance: number }) {
         </p>
       </div>
       <Link
-        to="/carteira"
+        to="/wallet"
         className="flex items-center gap-2 p-1 hover:bg-accent"
         title="Ver a carteira"
       >

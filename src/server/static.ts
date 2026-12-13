@@ -2,6 +2,7 @@
 // ícones citados pelo manifest, service worker (escopo `/` exige `/sw.js`) e página offline.
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { legacyRedirect, legacySegments } from "../shared/legacy-routes";
 
 /** Em dev é `src/web/public`; no bundle (`dist/index.js`) é `dist/public`, copiada pelo `scripts/build.ts`. */
 export const PUBLIC_DIR = [
@@ -41,6 +42,25 @@ export function createPublicRoutes(dir: string | undefined) {
     };
     const file = join(dir, path);
     routes[`/${path}`] = () => new Response(Bun.file(file), { headers });
+  }
+  return routes;
+}
+
+function redirectLegacy(req: Request) {
+  const url = new URL(req.url);
+  const target = legacyRedirect(url.pathname + url.search) ?? "/";
+  return new Response(null, { status: 301, headers: { Location: target } });
+}
+
+/**
+ * 301 dos endereços antigos do site (em português, como /jogo/123?aba=sobre) para os novos. Só
+ * os caminhos antigos têm rota aqui; o resto segue para a SPA, que também traduz os parâmetros.
+ */
+export function createLegacyRedirects() {
+  const routes: Record<string, (req: Request) => Response> = {};
+  for (const segment of legacySegments) {
+    routes[`/${segment}`] = redirectLegacy;
+    routes[`/${segment}/*`] = redirectLegacy;
   }
   return routes;
 }

@@ -207,7 +207,7 @@ export function TimelineSection({ timeline, person }: { timeline: Timeline; pers
                   className="grid grid-cols-1 sm:grid-cols-[15rem_1fr] sm:items-center sm:gap-3"
                 >
                   <Link
-                    to="/jogo/$igdbId"
+                    to="/game/$igdbId"
                     params={{ igdbId: game.igdbId }}
                     tabIndex={-1}
                     className="-mx-1 flex min-w-0 items-baseline justify-between gap-2 px-1 text-sm hover:bg-accent"
@@ -249,7 +249,7 @@ export function TimelineSection({ timeline, person }: { timeline: Timeline; pers
               {games.map((game) => (
                 <tr key={game.gameId}>
                   <th scope="row">
-                    <Link to="/jogo/$igdbId" params={{ igdbId: game.igdbId }}>
+                    <Link to="/game/$igdbId" params={{ igdbId: game.igdbId }}>
                       {game.name}
                     </Link>
                   </th>

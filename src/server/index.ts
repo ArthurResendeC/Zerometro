@@ -16,7 +16,7 @@ import { startPsnSyncJob } from "./services/psn/sync";
 import { createSteamFromEnv, createSteamGate } from "./services/steam";
 import { startSteamSyncJob } from "./services/steam/sync-job";
 import { createSteamUserFromEnv } from "./services/steam/user";
-import { PUBLIC_DIR, createPublicRoutes } from "./static";
+import { PUBLIC_DIR, createLegacyRedirects, createPublicRoutes } from "./static";
 import index from "../web/index.html";
 
 const isProduction = env.NODE_ENV === "production";
@@ -76,8 +76,8 @@ const app = createApp(deps);
 const root = createRootRoutes(deps);
 
 // Um único processo: API (Hono) em /api/*, MCP em /mcp, OAuth do MCP na raiz (/.well-known/*,
-// /register, /authorize, /token), arquivos do PWA com URL fixa (ícones, /sw.js, /offline.html)
-// e a SPA (HTML import do Bun) no resto.
+// /register, /authorize, /token), arquivos do PWA com URL fixa (ícones, /sw.js, /offline.html),
+// o 301 dos endereços antigos em português e a SPA (HTML import do Bun) no resto.
 const server = Bun.serve({
   port: env.PORT,
   // O padrão do Bun (10s) corta a resposta de quem espera mais (ex.: a tool do MCP que aguarda a
@@ -89,6 +89,7 @@ const server = Bun.serve({
     ...root.oauth,
     "/.well-known/*": () => new Response("Not found", { status: 404 }),
     ...createPublicRoutes(PUBLIC_DIR),
+    ...createLegacyRedirects(),
     "/*": index,
   },
   development: !isProduction && { hmr: true, console: true },

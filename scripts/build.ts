@@ -18,7 +18,7 @@ const result = await Bun.build({
   // Tudo na raiz de dist/; em produção o servidor roda com cwd = dist/ (ver tarefa `start`).
   naming: { entry: "[name].[ext]" },
   target: "bun",
-  publicPath: "/", // assets absolutos: deep links da SPA (/jogos/123) continuam funcionando
+  publicPath: "/", // assets absolutos: deep links da SPA (/games/123) continuam funcionando
   splitting: true, // chunks por import() dinâmico (rotas lazy do cliente)
   minify: true,
   sourcemap: "linked",

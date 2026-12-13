@@ -37,7 +37,7 @@ export function createThemeRoutes(deps: AppDeps) {
         const id = c.req.param("file").slice(0, -".css".length);
         if (!THEME_ID_PATTERN.test(id)) throw new NotFoundError("Tema não encontrado");
         const ctx = webContext(deps, c);
-        // Também o tema de alguém do grupo: o /amigo dessa pessoa aparece nele.
+        // Também o tema de alguém do grupo: o /friend dessa pessoa aparece nele.
         const theme = getThemeCss(ctx, id, () => isThemeOnDisplay(ctx, id));
         if (!theme) throw new NotFoundError("Tema não encontrado");
         const etag = `"${theme.version}"`;

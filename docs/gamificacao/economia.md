@@ -2,7 +2,7 @@
 
 Moedas para trocar por personalização: temas e sons agora, e o avatar mais adiante. As regras
 estão em `src/shared/economy.ts`, o livro-razão em `src/server/services/economy.ts` e a interface
-em `/carteira`.
+em `/wallet`.
 
 ## Decisões
 
@@ -47,9 +47,9 @@ como ajuste para todo mundo.
 
 ## Interface
 
-- **Saldo no menu** (a partir de `sm`), levando a `/carteira`. No celular o menu já está no limite,
-  então o atalho fica no topo de `/ajustes`, onde o avatar do menu leva.
-- **`/carteira`:** saldo, quanto veio de horas e de conquistas, "rendendo desde", como ganhar (gerado
+- **Saldo no menu** (a partir de `sm`), levando a `/wallet`. No celular o menu já está no limite,
+  então o atalho fica no topo de `/settings`, onde o avatar do menu leva.
+- **`/wallet`:** saldo, quanto veio de horas e de conquistas, "rendendo desde", como ganhar (gerado
   das mesmas regras) e o histórico, com os ajustes descritos.
 
 ## Loja (v1)
@@ -81,14 +81,14 @@ como ajuste para todo mundo.
     está à venda).
 - **Vitrine:** `GET /api/shop` devolve os itens à venda, mais o que o perfil já tem, e o saldo.
 - **Interface:**
-  - `/loja` tem cards de tema com amostra de cores (`swatch` no registro), **Experimentar**
+  - `/shop` tem cards de tema com amostra de cores (`swatch` no registro), **Experimentar**
     (a prévia), **Comprar** (com confirmação; sem saldo, mostra "Faltam N") e **Usar/Em uso**.
     Os pacotes de som têm **Ouvir**, que toca um som do pacote sem trocar o ativo;
   - durante a prévia, uma **faixa fixa** acompanha a navegação pelo app inteiro com
     "Comprar" e "Voltar ao meu tema";
   - um tema comprado entra em uso na hora. Isso fica no `usePurchase`, não no botão: o botão some
     quando o item vira "seu", e callbacks de componente desmontado não rodam;
-  - a `/carteira` liga para a loja, e o card Aparência sempre aparece, com link para a loja.
+  - a `/wallet` liga para a loja, e o card Aparência sempre aparece, com link para a loja.
 
 ## Temas dos perfis (issue #11)
 

@@ -13,7 +13,7 @@ export function WalletBalanceCard({ wallet }: { wallet: Wallet }) {
         <span className="display-xl tabular-nums">{formatCount(wallet.balance)}</span>
         <span className="text-muted-foreground">moedas</span>
       </div>
-      <Link to="/loja" className="w-fit">
+      <Link to="/shop" className="w-fit">
         <span className="display-xs text-primary underline-offset-4 hover:underline">
           Ir à loja →
         </span>

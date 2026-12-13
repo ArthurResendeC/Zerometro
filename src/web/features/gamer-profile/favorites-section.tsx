@@ -6,7 +6,7 @@ import { ProfileSortToggle } from "./profile-sort-toggle";
 interface FavoritesSectionProps {
   /** As linhas de cada categoria (null: a pessoa não compartilha). */
   rows: Partial<Record<ProfileSection, readonly ProfileRow[] | null>>;
-  /** A ordem, que vem de ?por= (o seletor troca o parâmetro). */
+  /** A ordem, que vem de ?by= (o seletor troca o parâmetro). */
   sort: ProfileSort;
   withRating?: boolean;
   person?: string;

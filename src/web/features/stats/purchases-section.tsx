@@ -288,7 +288,7 @@ function Unplayed({ purchases }: { purchases: PurchaseStats }) {
         {purchases.unplayed.map((game) => (
           <li key={game.gameId}>
             <Link
-              to="/jogo/$igdbId"
+              to="/game/$igdbId"
               params={{ igdbId: game.igdbId }}
               className="underline decoration-dotted underline-offset-4 hover:text-primary"
             >

@@ -137,7 +137,7 @@ function Summary({ forecast }: { forecast: BacklogForecast }) {
       ]}
       actions={
         <ActionPanel>
-          <Action.OpenInBrowser title="Abrir Previsão No Site" url={siteUrl("/previsao")} />
+          <Action.OpenInBrowser title="Abrir Previsão No Site" url={siteUrl("/forecast")} />
         </ActionPanel>
       }
     />,

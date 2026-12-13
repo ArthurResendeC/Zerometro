@@ -1,4 +1,4 @@
-// Amigos do demo, para o ranking do grupo (/grupo) e os perfis (/amigo/:handle). Cada um tem o
+// Amigos do demo, para o ranking do grupo (/group) e os perfis (/friend/:handle). Cada um tem o
 // próprio ritmo: a Bia joga todo dia e zerou dois jogos há pouco, o Caio faz sessões longas e
 // está jogando agora, a Duda joga pouco e com folgas. Todos entram com a senha DEMO_PASSWORD.
 import { eq } from "drizzle-orm";

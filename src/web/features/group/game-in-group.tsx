@@ -24,7 +24,7 @@ export function GameInGroup({ igdbId }: { igdbId: number }) {
           {data.map((entry) => (
             <li key={entry.member.userId} className="min-w-0">
               <Link
-                to="/amigo/$handle"
+                to="/friend/$handle"
                 params={{ handle: entry.member.handle }}
                 className="flex items-center gap-3 p-1 hover:bg-accent"
               >

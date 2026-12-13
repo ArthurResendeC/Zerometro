@@ -1,6 +1,6 @@
 // Tema ativo: atributos do <html> (data-theme, data-theme-base, data-mode), o CSS de cores do
 // tema (gerado pelo servidor), as fontes e a <meta theme-color>. O tema da conta vem dos ajustes
-// (ThemeSync); a visita ao /amigo de alguém mostra o tema dessa pessoa por cima dele, e uma
+// (ThemeSync); a visita ao /friend de alguém mostra o tema dessa pessoa por cima dele, e uma
 // prévia (a da loja, a do editor e a de desenvolvimento) vale por cima de tudo até ser encerrada.
 // O script inline do index.html aplica o último tema (com o CSS guardado) antes da primeira
 // pintura. Contrato: docs/gamificacao/temas-contrato.md.
@@ -169,7 +169,7 @@ interface ThemeState {
   preview: ThemeRef | null;
   /** CSS de cores do rascunho em prévia (o editor de temas); null = o do servidor. */
   previewCss: string | null;
-  /** Tema de quem está sendo visitado no /amigo (não muda os sons nem é guardado). */
+  /** Tema de quem está sendo visitado no /friend (não muda os sons nem é guardado). */
   visit: ThemeRef | null;
   /** O que está na tela: a prévia, se houver; senão a visita; senão o da conta. */
   activeId: string;
@@ -181,7 +181,7 @@ interface ThemeState {
    */
   startPreview: (theme: ThemeRef, css?: string) => void;
   endPreview: () => void;
-  /** Mostra o tema de alguém do grupo enquanto o /amigo dele está aberto. */
+  /** Mostra o tema de alguém do grupo enquanto o /friend dele está aberto. */
   startVisit: (theme: ThemeRef) => void;
   endVisit: () => void;
 }

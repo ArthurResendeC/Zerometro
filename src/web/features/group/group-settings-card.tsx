@@ -81,7 +81,7 @@ export function GroupSettingsCard({ settings }: { settings: Settings }) {
             ))}
             {handle && (
               <Link
-                to="/amigo/$handle"
+                to="/friend/$handle"
                 params={{ handle }}
                 className="inline-block text-sm text-info underline"
               >

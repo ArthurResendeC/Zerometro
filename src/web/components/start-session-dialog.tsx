@@ -226,7 +226,7 @@ function AddGameLink({
 }) {
   return (
     <Button asChild size="sm" variant={variant}>
-      <Link to="/adicionar" onClick={onClick}>
+      <Link to="/add" onClick={onClick}>
         <PlusIcon /> Adicionar jogo
       </Link>
     </Button>

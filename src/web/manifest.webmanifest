@@ -22,8 +22,8 @@
     }
   ],
   "shortcuts": [
-    { "name": "Biblioteca", "url": "/biblioteca" },
-    { "name": "Estatísticas", "url": "/estatisticas" },
-    { "name": "Adicionar jogo", "short_name": "Adicionar", "url": "/adicionar" }
+    { "name": "Biblioteca", "url": "/library" },
+    { "name": "Estatísticas", "url": "/stats" },
+    { "name": "Adicionar jogo", "short_name": "Adicionar", "url": "/add" }
   ]
 }

@@ -49,7 +49,7 @@ export function RecordsSection({ records }: { records: Records }) {
             longestSession ? (
               <>
                 <Link
-                  to="/jogo/$igdbId"
+                  to="/game/$igdbId"
                   params={{ igdbId: longestSession.igdbId }}
                   className="underline decoration-dotted underline-offset-4 hover:text-foreground"
                 >
@@ -141,7 +141,7 @@ function FinishedRow({ game }: { game: FinishedGame }) {
   return (
     <li>
       <Link
-        to="/jogo/$igdbId"
+        to="/game/$igdbId"
         params={{ igdbId: game.igdbId }}
         className="-m-1 flex items-center gap-3 p-1 hover:bg-accent"
       >

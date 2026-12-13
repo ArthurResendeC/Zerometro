@@ -86,7 +86,7 @@ export interface GroupMemberGame extends GroupGameRef {
 }
 
 /** O perfil público de alguém do grupo (a aba Resumo). Seção não compartilhada vem null. */
-/** O tema que alguém do grupo usa (o /amigo dele aparece nesse tema). */
+/** O tema que alguém do grupo usa (o /friend dele aparece nesse tema). */
 export interface GroupMemberTheme {
   /** O necessário para aplicar e descrever o tema; `owned` é de quem visita. */
   theme: Pick<

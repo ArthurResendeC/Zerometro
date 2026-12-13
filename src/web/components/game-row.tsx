@@ -83,7 +83,7 @@ function GameRowCardBody({ game, tag, meta, footer }: GameRowCardProps) {
   return (
     <>
       <Link
-        to="/jogo/$igdbId"
+        to="/game/$igdbId"
         params={{ igdbId: game.igdbId }}
         className="group flex flex-col gap-2 focus-visible:outline-none"
       >
