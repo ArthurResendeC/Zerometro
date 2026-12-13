@@ -160,12 +160,6 @@ const sortDirections = ["desc", "asc"] as const;
 export type SortDirection = (typeof sortDirections)[number];
 export const sortDirectionSchema = z.enum(sortDirections);
 
-export const librarySortLabels: Record<LibrarySort, string> = {
-  last_session: "Última sessão",
-  started_at: "Comecei a jogar",
-  rating: "Minha nota",
-};
-
 /** O valor que ordena o jogo no critério (null: não tem, vai para o fim). */
 export function sortValueOf(item: LibraryItem, sort: LibrarySort): string | number | null {
   switch (sort) {
