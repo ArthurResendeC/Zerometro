@@ -95,4 +95,12 @@ export const library = {
   "rt.backPreset": "Voltar aos pesos do preset",
   "rt.useAsDefault": "Usar estes pesos como padrão",
   "rt.backMethod": "Voltar ao padrão do método",
+  // A tela "Adicionar jogo" (busca no IGDB).
+  "add.title": "Adicionar jogo",
+  "add.hint": "Busca no IGDB. Escolha a versão certa.",
+  "add.placeholder": "Ex.: Persona 5 Royal",
+  "add.tooShort": "Digite pelo menos 2 letras.",
+  "add.nothingFor": "Nada encontrado para “{{q}}”.",
+  "add.statusOf": "Status de {{game}}",
+  "add.add": "Adicionar",
 };
