@@ -76,7 +76,7 @@ export default function Command() {
 }
 
 function openStart() {
-  return launchCommand({ name: "iniciar-jogatina", type: LaunchType.UserInitiated });
+  return launchCommand({ name: "start-session", type: LaunchType.UserInitiated });
 }
 
 function truncate(name: string) {

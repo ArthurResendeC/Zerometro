@@ -6,12 +6,12 @@ menus. Como configurar e usar (preferências, login, atalhos e problemas comuns)
 
 | Comando | O que faz |
 |---|---|
-| **Iniciar Jogatina** | Lista a biblioteca (Jogando, Sem fim, Próximos e Pausado primeiro) e liga o timer do jogo escolhido. Se outro jogo estiver rodando, pergunta antes de trocar. |
-| **Parar Jogatina** | Para o timer e mostra quanto foi registrado, o total do dia e a ofensiva. |
-| **Adicionar Jogo** | Busca no IGDB enquanto você digita e adiciona à biblioteca: Enter põe em Próximos, ⌘↵ põe em Jogando e já liga o timer, ⌘S escolhe outro status. O que já está na biblioteca aparece marcado com o status. |
-| **Biblioteca** | Os jogos por status (abre em Jogando, e lembra o último filtro), com um painel de detalhes: tempo jogado, progresso, tempo para zerar, conquistas, "onde parei". Ações: iniciar o timer, mudar o status (⌘S), marcar como zerado e abrir no site. |
-| **Prever Backlog** | Quando você termina o que está jogando e a fila de Próximos no ritmo das últimas 8 semanas, com a faixa otimista–pessimista e a data de cada jogo. O filtro inclui os Pausados ou mira só a história; "Tirar da conta" mostra o "e se eu largar esse?". |
-| **Jogatina Atual** | Barra de menus: o jogo e o tempo, atualizados a cada minuto, com Parar e Trocar de jogo. |
+| **Start Session** | Lista a biblioteca (Jogando, Sem fim, Próximos e Pausado primeiro) e liga o timer do jogo escolhido. Se outro jogo estiver rodando, pergunta antes de trocar. |
+| **Stop Session** | Para o timer e mostra quanto foi registrado, o total do dia e a ofensiva. |
+| **Add Game** | Busca no IGDB enquanto você digita e adiciona à biblioteca: Enter põe em Próximos, ⌘↵ põe em Jogando e já liga o timer, ⌘S escolhe outro status. O que já está na biblioteca aparece marcado com o status. |
+| **Search Library** | Os jogos por status (abre em Jogando, e lembra o último filtro), com um painel de detalhes: tempo jogado, progresso, tempo para zerar, conquistas, "onde parei". Ações: iniciar o timer, mudar o status (⌘S), marcar como zerado e abrir no site. |
+| **Forecast Backlog** | Quando você termina o que está jogando e a fila de Próximos no ritmo das últimas 8 semanas, com a faixa otimista–pessimista e a data de cada jogo. O filtro inclui os Pausados ou mira só a história; "Tirar da conta" mostra o "e se eu largar esse?". |
+| **Current Session** | Barra de menus: o jogo e o tempo, atualizados a cada minuto, com Parar e Trocar de jogo. |
 
 ## Rodando
 
@@ -25,9 +25,9 @@ npm run dev                 # instala no Raycast e recarrega a cada mudança
 
 Na primeira vez o Raycast pede as preferências:
 
-- **Endereço do Zerômetro**: a URL da instância, ex.: `https://zerometro.exemplo.com`. Tem que
+- **Server URL**: a URL da instância, ex.: `https://zerometro.exemplo.com`. Tem que
   ser o mesmo `PUBLIC_URL` do servidor: é para ele que o login pede os tokens.
-- **Token do admin** (opcional): o `ZEROMETRO_TOKEN`, para entrar como o admin sem o login.
+- **Admin Token** (opcional): o `ZEROMETRO_TOKEN`, para entrar como o admin sem o login.
 
 Sem o token, o primeiro comando abre o login no navegador: a página de aprovação do Zerômetro,
 a mesma dos conectores do MCP, onde a pessoa entra com o @apelido e a senha. Os tokens ficam no
