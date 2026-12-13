@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
+import { useTranslation } from "react-i18next";
 import {
   type GroupSectionInfo,
   groupSectionsByTab,
@@ -17,6 +18,7 @@ import { sessionQuery } from "@/lib/auth";
 
 /** "Aparecer no grupo" e, seção por seção, o que os amigos veem no seu perfil do grupo. */
 export function GroupSettingsCard({ settings }: { settings: Settings }) {
+  const { t } = useTranslation("library");
   const update = useUpdateSettings();
   const { data: session } = useQuery(sessionQuery());
   const id = useId();
@@ -26,7 +28,7 @@ export function GroupSettingsCard({ settings }: { settings: Settings }) {
   return (
     <Card className="gap-3">
       <div className="flex items-center justify-between gap-4">
-        <Label htmlFor={id}>🏆 Aparecer no grupo</Label>
+        <Label htmlFor={id}>{t("ajs.group.title")}</Label>
         <Switch
           id={id}
           checked={settings.shareWithGroup}
@@ -34,15 +36,11 @@ export function GroupSettingsCard({ settings }: { settings: Settings }) {
           onCheckedChange={(checked) => update.mutate({ shareWithGroup: checked })}
         />
       </div>
-      <p className="text-sm text-muted-foreground">
-        Os amigos desta instância veem você no ranking (horas, zerados, conquistas e ofensiva) e, no
-        seu perfil do grupo, só as seções que você deixar ligadas abaixo. Nunca as notas das sessões
-        nem o "onde parei". Desligado, você continua vendo o grupo, mas sai dele.
-      </p>
+      <p className="text-sm text-muted-foreground">{t("ajs.group.help")}</p>
 
       <div className="flex items-center justify-between gap-4">
         <Label htmlFor={friendThemesId} className="font-normal">
-          Ver o perfil de cada amigo no tema que a pessoa usa
+          {t("ajs.group.friendThemes")}
         </Label>
         <Switch
           id={friendThemesId}
@@ -55,7 +53,7 @@ export function GroupSettingsCard({ settings }: { settings: Settings }) {
       {settings.shareWithGroup && (
         <details open>
           <summary className="cursor-pointer text-sm font-medium">
-            O que aparece no seu perfil do grupo
+            {t("ajs.group.sections")}
           </summary>
           <div className="mt-3 space-y-4">
             {groupTabs.map((tab) => (
@@ -85,7 +83,7 @@ export function GroupSettingsCard({ settings }: { settings: Settings }) {
                 params={{ handle }}
                 className="inline-block text-sm text-info underline"
               >
-                Ver como os amigos veem
+                {t("ajs.group.seeAsFriends")}
               </Link>
             )}
           </div>

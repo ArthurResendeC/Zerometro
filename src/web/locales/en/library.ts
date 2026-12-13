@@ -613,4 +613,63 @@ export const library = {
   "rc.ratioMobile": " IGDB",
   "rc.rating": " · rating {{score}}",
   "fr.last12": "Last 12 months",
+  // Settings: the Steam, PlayStation, group and rating cards.
+  "ajs.connect": "Connect",
+  "ajs.disconnect": "Disconnect",
+  "ajs.importGames": "Import games",
+  "ajs.connectedOn": "connected on {{date}}",
+  "ajs.invalidProfile": "Invalid profile",
+  "ajs.steam.title": "🎮 Steam",
+  "ajs.steam.help":
+    "Bring in the achievements you already unlocked and the hours of each game. Nothing is marked as not done, and Steam time only counts in the game you choose to use it in: there, what you play on Steam from now on becomes a session and counts toward your streak.",
+  "ajs.steam.profile": "Steam profile",
+  "ajs.steam.privacy":
+    'Your profile URL or the SteamID64. No password: Zerômetro only reads what\'s public, so under Edit profile → Privacy, set "Game details" to Public.',
+  "ajs.steam.seeProfile": "View profile",
+  "ajs.steam.syncAll": "Sync everything",
+  "ajs.syncing": "Syncing…",
+  "ajs.syncingProgress": "Syncing… {{done}}/{{total}}",
+  "ajs.steam.syncHelp":
+    '"Sync everything" goes through the games in your library that are on your account, one at a time, at the pace Steam allows; it runs on the server, so you can close the page. For a single game, use the button on its page. "Import games" shows the ones on your account that aren\'t here yet, so you can choose which to add.',
+  "ajs.steam.auto":
+    "Syncs on its own when you open the app (at most every 30 min), only for the games you played since the last time.",
+  "ajs.steam.autoLast": " Last: {{time}}.",
+  "ajs.steam.autoFailed": "The last automatic sync ({{time}}) failed: {{message}}.",
+  "ajs.psn.title": "🎮 PlayStation",
+  "ajs.psn.help":
+    "Bring in the trophies you already earned and the hours of each PS4 and PS5 game. Nothing is marked as not done, and PlayStation time only counts in the game you choose to use it in: there, what you play on the console from now on becomes a session and counts toward your streak.",
+  "ajs.psn.id": "PSN ID",
+  "ajs.psn.searching": "Searching…",
+  "ajs.psn.privacy":
+    'No password: Zerômetro reads your profile with an account of its own. On the console or the PlayStation app, under Settings → Users and accounts → Privacy, set "Games" and "Trophies" to "Anyone".',
+  "ajs.psn.friendsId":
+    'Prefer "Friends only"? Send a friend request to <strong>{{id}}</strong> (the Zerômetro account) and let the admin know to accept.',
+  "ajs.psn.friendsNoId":
+    'Prefer "Friends only"? Ask the admin for the PSN ID of the Zerômetro account and add it as a friend.',
+  "ajs.psn.sync": "Sync",
+  "ajs.psn.syncHelp":
+    'Zerômetro syncs on its own every half hour. The first time it reads every trophy list and can take a few minutes; it runs on the server, so you can close the page. "Import games" shows the ones on your account that aren\'t here yet, so you can choose which to add.',
+  "ajs.psn.syncLast": "Last sync: {{time}}",
+  "ajs.psn.syncFailed": "The last sync ({{time}}) failed: {{message}}",
+  "ajs.group.title": "🏆 Show in the group",
+  "ajs.group.help":
+    'Friends on this instance see you in the ranking (hours, finished games, achievements and streak) and, on your group profile, only the sections you leave on below. Never your session notes or "where I left off". Turned off, you still see the group, but you leave it.',
+  "ajs.group.friendThemes": "See each friend's profile in the theme they use",
+  "ajs.group.sections": "What shows on your group profile",
+  "ajs.group.seeAsFriends": "See how friends see you",
+  "ajs.rating.title": "⭐ Rating",
+  "ajs.rating.help":
+    "How the final score of guided ratings is set. It applies to new ones: old ones keep the score they were saved with.",
+  "ajs.rating.howWe": "How we rate",
+  "ajs.rating.finalLegend": "Final score",
+  "ajs.mode.weighted": "Weighted",
+  "ajs.mode.gut": "Heart",
+  "ajs.mode.blend": "Blend",
+  "ajs.rating.blendWeight": "Weighted score's share in the blend",
+  "ajs.rating.blendValue": "{{calc}}% weighted · {{gut}}% heart",
+  "ajs.rating.blendSlider": "Weighted score's weight",
+  "ajs.rating.customOn": "Default weights: yours (saved in a rating's summary).",
+  "ajs.rating.customOff":
+    "Default weights: the method's. Adjust them in a rating's summary and save as default.",
+  "ajs.rating.backWeights": "Back to the method's weights",
 } satisfies Messages<typeof ptBR>;
