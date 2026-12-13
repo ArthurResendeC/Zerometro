@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import type { ThemeSummary } from "@shared/themes";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { themeStatusLabels } from "@/features/theme-editor/status";
 import { PurchaseButton } from "./purchase-button";
 import { ThemeSwatch } from "./theme-swatch";
 import { useThemeCard } from "./use-theme-card";
@@ -15,6 +15,7 @@ interface ThemeCardProps {
 
 /** Um tema na vitrine: amostra, quem fez e usar, experimentar, comprar ou editar. */
 export function ThemeCard({ theme, balance, themesById }: ThemeCardProps) {
+  const { t } = useTranslation("library");
   const card = useThemeCard(theme, themesById);
 
   return (
@@ -24,11 +25,17 @@ export function ThemeCard({ theme, balance, themesById }: ThemeCardProps) {
         <h3 className="display-sm">{theme.name}</h3>
         {theme.kind !== "official" && (
           <p className="text-sm">
-            {theme.creator ? `por @${theme.creator.handle}` : "da casa"}
-            {card.base && <span className="text-muted-foreground"> · base {card.base.name}</span>}
-            {theme.customSounds && <span className="text-muted-foreground"> · sons próprios</span>}
+            {theme.creator ? t("sp.byHandle", { handle: theme.creator.handle }) : t("sp.houseMade")}
+            {card.base && (
+              <span className="text-muted-foreground">
+                {t("sp.base", { name: card.base.name })}
+              </span>
+            )}
+            {theme.customSounds && (
+              <span className="text-muted-foreground">{t("sp.ownSounds")}</span>
+            )}
             {theme.mine && (
-              <span className="text-muted-foreground"> · {themeStatusLabels[theme.status]}</span>
+              <span className="text-muted-foreground"> · {t(`sp.status.${theme.status}`)}</span>
             )}
           </p>
         )}
@@ -37,10 +44,10 @@ export function ThemeCard({ theme, balance, themesById }: ThemeCardProps) {
       <div className="mt-auto flex flex-wrap items-center">
         {theme.owned ? (
           card.inUse ? (
-            <span className="display-xs px-1 py-2 text-muted-foreground">Em uso</span>
+            <span className="display-xs px-1 py-2 text-muted-foreground">{t("sp.inUse")}</span>
           ) : (
             <Button size="sm" disabled={card.applying} onClick={card.apply}>
-              Usar
+              {t("sp.use")}
             </Button>
           )
         ) : (
@@ -51,11 +58,11 @@ export function ThemeCard({ theme, balance, themesById }: ThemeCardProps) {
               disabled={card.previewing}
               onClick={card.startPreview}
             >
-              {card.previewing ? "Experimentando" : "Experimentar"}
+              {card.previewing ? t("sp.previewing") : t("sp.preview")}
             </Button>
             {card.needsBase ? (
               <span className="px-1 py-2 text-sm text-muted-foreground">
-                Requer o tema {card.needsBase.name}
+                {t("sp.requires", { name: card.needsBase.name })}
               </span>
             ) : (
               theme.price !== null && (
@@ -70,7 +77,7 @@ export function ThemeCard({ theme, balance, themesById }: ThemeCardProps) {
             params={{ id: theme.id }}
             className={buttonVariants({ size: "sm", variant: "outline" })}
           >
-            {theme.status === "draft" ? "Editar" : "Abrir"}
+            {theme.status === "draft" ? t("sp.edit") : t("sp.open")}
           </Link>
         ) : (
           theme.kind === "official" &&
@@ -80,7 +87,7 @@ export function ThemeCard({ theme, balance, themesById }: ThemeCardProps) {
               search={{ base: theme.id }}
               className={buttonVariants({ size: "sm", variant: "ghost" })}
             >
-              Personalizar
+              {t("sp.customize")}
             </Link>
           )
         )}

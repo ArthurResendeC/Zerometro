@@ -51,12 +51,6 @@ export const DEFAULT_THEME: OfficialThemeId = "cartucho";
 export const themeCategories = ["retro", "modern", "iconic", "exclusive"] as const;
 export type ThemeCategory = (typeof themeCategories)[number];
 /** Título de cada categoria na loja. */
-export const themeCategoryLabels: Record<ThemeCategory, string> = {
-  retro: "Retrô",
-  modern: "Modernos",
-  iconic: "Inspirados em jogos",
-  exclusive: "Exclusivos",
-};
 /** Paleta: só cores. Completo: cores, fonte, forma, textura e sons. Lendário: + microtexto e celebrações. */
 export type ThemeTier = "palette" | "complete" | "legendary";
 export const themeModes = ["dark", "light"] as const;

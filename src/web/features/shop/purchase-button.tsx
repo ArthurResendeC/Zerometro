@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { ShopItem } from "@shared/items";
 import { CoinIcon } from "@/components/icons";
 import {
@@ -28,13 +29,14 @@ export function PurchaseButton({
   balance: number;
   size?: "sm" | "default";
 }) {
+  const { t } = useTranslation("library");
   const purchase = usePurchase();
   const missing = item.price - balance;
 
   if (missing > 0) {
     return (
       <Button size={size} variant="secondary" disabled>
-        Faltam {formatCount(missing)} <CoinIcon />
+        {t("sp.missing", { n: formatCount(missing) })} <CoinIcon />
       </Button>
     );
   }
@@ -45,21 +47,23 @@ export function PurchaseButton({
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button size={size} disabled={purchase.isPending}>
-          Comprar · {formatCount(item.price)} <CoinIcon />
+          {t("sp.buy", { n: formatCount(item.price) })} <CoinIcon />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Comprar {item.name}?</AlertDialogTitle>
+          <AlertDialogTitle>{t("sp.buyTitle", { name: item.name })}</AlertDialogTitle>
           <AlertDialogDescription>
-            Custa {formatCount(item.price)} moedas. Você fica com{" "}
-            {formatCount(balance - item.price)}.
-            {item.kind === "theme" && " O tema entra em uso na hora, com os sons dele."}
+            {t("sp.buyDesc", {
+              price: formatCount(item.price),
+              left: formatCount(balance - item.price),
+            })}
+            {item.kind === "theme" && t("sp.buyThemeNote")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Agora não</AlertDialogCancel>
-          <AlertDialogAction onClick={buy}>Comprar</AlertDialogAction>
+          <AlertDialogCancel>{t("sp.notNow")}</AlertDialogCancel>
+          <AlertDialogAction onClick={buy}>{t("sp.buyAction")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

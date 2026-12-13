@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { isSoundPackId, type ShopItem } from "@shared/items";
 import { PlayIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { PurchaseButton } from "./purchase-button";
 
 /** Um pacote de sons avulso: ouvir e comprar. */
 export function SoundPackCard({ item, balance }: { item: ShopItem; balance: number }) {
+  const { t } = useTranslation("library");
   const volume = useAudioSettings((state) => state.volume);
   if (!isSoundPackId(item.id)) return null;
   const pack = item.id;
@@ -22,16 +24,16 @@ export function SoundPackCard({ item, balance }: { item: ShopItem; balance: numb
         <Button
           size="sm"
           variant="outline"
-          aria-label={`Ouvir ${item.name}`}
+          aria-label={t("sp.listenAria", { name: item.name })}
           // Ouvir é pedido explícito: toca mesmo com os efeitos desligados (num volume audível).
           onClick={() =>
             void previewSound(packSource(pack), "game-finished", Math.max(volume, 0.4))
           }
         >
-          <PlayIcon /> Ouvir
+          <PlayIcon /> {t("sp.listen")}
         </Button>
         {item.owned ? (
-          <span className="display-xs px-1 py-2 text-muted-foreground">Seu</span>
+          <span className="display-xs px-1 py-2 text-muted-foreground">{t("sp.yours")}</span>
         ) : (
           item.price !== null && (
             <PurchaseButton item={{ ...item, price: item.price }} balance={balance} />
