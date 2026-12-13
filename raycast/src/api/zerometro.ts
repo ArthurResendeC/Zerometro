@@ -8,6 +8,7 @@ import type {
   LibraryItem,
   LibraryList,
   StartTimerResult,
+  SteamGameSync,
   StopTimerResult,
   TimerState,
 } from "./types";
@@ -48,3 +49,7 @@ export const searchIgdb = (q: string) =>
 /** Adiciona à biblioteca; se já estiver lá, 409 `conflict` com o status atual na mensagem. */
 export const addToLibrary = (igdbId: number, status: GameStatus) =>
   api<{ item: LibraryItem }>("/library", { method: "POST", body: { igdbId, status } });
+
+/** Horas e conquistas do jogo na conta Steam; o tempo novo vira sessões. */
+export const syncSteamGame = (gameId: number) =>
+  api<{ sync: SteamGameSync; item: LibraryItem }>(`/library/${gameId}/steam/sync`, { method: "POST" });

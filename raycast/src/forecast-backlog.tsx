@@ -5,6 +5,7 @@ import type { BacklogForecast, ForecastFinish, ForecastGame, ForecastQuery, Fore
 import { getForecast } from "./api/zerometro";
 import { coverUrl, formatDate, formatMinutes, gameUrl, siteUrl } from "./lib/format";
 import { startGame } from "./lib/start-game";
+import { SyncSteamAction } from "./lib/sync-steam";
 
 // As combinações do filtro: quais status entram e se a meta é só a história.
 const VIEWS: Record<string, { title: string; query: ForecastQuery }> = {
@@ -24,7 +25,7 @@ export default function Command() {
   // "E se eu largar esse?": jogos tirados da conta só nesta abertura do comando.
   const [exclude, setExclude] = useState<number[]>([]);
   const query = { ...(VIEWS[view] ?? VIEWS.padrao).query, exclude };
-  const { data, isLoading } = useCachedPromise((q: ForecastQuery) => getForecast(q), [query], {
+  const { data, isLoading, revalidate } = useCachedPromise((q: ForecastQuery) => getForecast(q), [query], {
     keepPreviousData: true,
     onError: (error) => {
       showFailureToast(error, { title: "Não deu para calcular a previsão" });
@@ -42,6 +43,7 @@ export default function Command() {
         onAction={() => toggle(game.gameId)}
       />
       <Action title="Iniciar Jogatina" icon={Icon.Play} onAction={() => startGame(game)} />
+      <SyncSteamAction game={game} onSynced={revalidate} />
       <Action.OpenInBrowser title="Abrir Página" url={gameUrl(game.igdbId)} />
       {exclude.length > 0 && (
         <Action title="Voltar Todos Para a Conta" icon={Icon.ArrowCounterClockwise} onAction={() => setExclude([])} />

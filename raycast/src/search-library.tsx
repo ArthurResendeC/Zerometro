@@ -11,6 +11,7 @@ import {
 import { listLibrary, markCompleted, setStatus } from "./api/zerometro";
 import { coverUrl, formatDate, formatMinutes, formatSeconds, gameUrl } from "./lib/format";
 import { startGame } from "./lib/start-game";
+import { SyncSteamAction } from "./lib/sync-steam";
 
 const STATUSES = Object.keys(gameStatusLabels) as GameStatus[];
 const ALL = "all";
@@ -19,7 +20,7 @@ type Filter = GameStatus | typeof ALL;
 export default function Command() {
   const [filter, setFilter] = useCachedState<Filter>("biblioteca-filtro", "playing");
   const [showDetail, setShowDetail] = useCachedState("biblioteca-detalhe", true);
-  const { data, isLoading, mutate } = useCachedPromise(
+  const { data, isLoading, mutate, revalidate } = useCachedPromise(
     async (status: Filter) => (await listLibrary(status === ALL ? undefined : status)).items,
     [filter],
     {
@@ -96,6 +97,7 @@ export default function Command() {
                   <Action key={type} title={completionTypeLabels[type]} onAction={() => complete(game, type)} />
                 ))}
               </ActionPanel.Submenu>
+              <SyncSteamAction game={game} onSynced={revalidate} />
               <Action.OpenInBrowser title="Abrir Página" url={gameUrl(game.igdbId)} />
               <Action.CopyToClipboard title="Copiar Nome" content={game.name} />
             </ActionPanel>
