@@ -1,7 +1,7 @@
 import { formatScore } from "@shared/ratings";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { progressTargetLabels } from "@shared/completions";
+import { useTranslation } from "react-i18next";
 import type { LibraryItem, LibrarySort } from "@shared/library";
 import { GameCover } from "@/components/game-cover";
 import { LastNoteLine } from "@/components/last-note";
@@ -32,6 +32,7 @@ export function GameCard({
   sortBadge,
   platformBadges = false,
 }: GameCardProps) {
+  const { t } = useTranslation("common");
   const played = item.minutesPlayed > 0;
   // Conquistas desbloqueadas contam mesmo sem tempo registrado.
   const barShown =
@@ -73,7 +74,7 @@ export function GameCard({
           {played ? formatMinutes(item.minutesPlayed) : (item.releaseYear ?? "—")}
           {barShown && ` · ${formatPercent(item.progress ?? 0)}`}
           {item.rating !== null && sortBadge !== "rating" && (
-            <span title="Sua nota"> · ★ {formatScore(item.rating)}</span>
+            <span title={t("card.myRating")}> · ★ {formatScore(item.rating)}</span>
           )}
         </p>
         {barShown && (
@@ -81,7 +82,10 @@ export function GameCard({
             <XpBar
               value={(item.progress ?? 0) * 100}
               tone={item.progressDone ? "finished" : "primary"}
-              label={`Progresso em ${item.name}, ${progressTargetLabels[item.progressGoal]}`}
+              label={t("card.progress", {
+                name: item.name,
+                target: t(`progressTarget.${item.progressGoal}`),
+              })}
             />
           </div>
         )}

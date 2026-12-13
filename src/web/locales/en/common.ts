@@ -5,6 +5,22 @@ export const common = {
   save: "Save",
   saving: "Saving…",
 
+  // The game card (on every list) and "where I left off".
+  "card.myRating": "My rating",
+  "card.progress": "Progress on {{name}}, {{target}}",
+  "progressTarget.achievements": "of achievements",
+  "progressTarget.main": "of the main story",
+  "progressTarget.extras": "toward main story + extras",
+  "progressTarget.full": "toward 100%",
+  "progressTarget.hours": "of the goal",
+  "progressTarget.none": "",
+  "cover.noCover": "No cover: {{name}}",
+  "lastNote.line": "Where I left off ({{when}}): {{note}}",
+  "lastNote.srLabel": "Where I left off: ",
+  "lastNote.last": "Last time ({{when}}):",
+  "lastNote.add": "Note where I left off",
+  "lastNote.edit": "Edit where I left off",
+
   // The library statuses, the same text on every screen (and in the StatusBadge).
   "status.playing": "Playing",
   "status.endless": "Endless",
