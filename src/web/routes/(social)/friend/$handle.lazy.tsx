@@ -2,7 +2,7 @@ import { availableTabs, pickTab } from "./$handle";
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { groupTabLabels } from "@shared/group-sections";
+import { useTranslation } from "react-i18next";
 import { ArrowLeftIcon, PlayIcon } from "@/components/icons";
 import { QueryTabs } from "@/components/query-tabs";
 import { Card } from "@/components/ui/card";
@@ -16,6 +16,7 @@ import { SummaryTab } from "./-components/summary-tab";
 export const Route = createLazyFileRoute("/(social)/friend/$handle")({ component: FriendPage });
 
 function FriendPage() {
+  const { t } = useTranslation("library");
   const { handle } = Route.useParams();
   const search = Route.useSearch();
   const { data: profile } = useSuspenseQuery(memberProfileQuery(handle.toLowerCase()));
@@ -29,7 +30,7 @@ function FriendPage() {
         to="/group"
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeftIcon /> Grupo
+        <ArrowLeftIcon /> {t("gp.title")}
       </Link>
       <div className="flex items-center gap-4">
         <ProfileAvatar avatar={member.avatar} className="size-16" />
@@ -37,7 +38,7 @@ function FriendPage() {
           <h1 className="display-lg truncate">{member.name}</h1>
           <p className="text-muted-foreground">
             @{member.handle}
-            {member.isMe && " (você)"}
+            {member.isMe && t("gp.you")}
           </p>
         </div>
       </div>
@@ -45,11 +46,11 @@ function FriendPage() {
 
       {member.isMe && (
         <p className="text-sm text-muted-foreground">
-          É assim que os amigos veem o seu perfil. Escolha o que aparece em{" "}
+          {t("fr.youShare")}{" "}
           <Link to="/settings" search={{ section: "social" }} className="text-info underline">
-            Ajustes
+            {t("fr.settings")}
           </Link>
-          .
+          {t("fr.youShareEnd")}
         </p>
       )}
 
@@ -57,7 +58,7 @@ function FriendPage() {
         <Card className="flex-row items-center gap-3">
           <PlayIcon className="text-primary" />
           <span>
-            Jogando agora:{" "}
+            {t("fr.playingNow")}{" "}
             <Link
               to="/game/$igdbId"
               params={{ igdbId: profile.playingNow.igdbId }}
@@ -70,20 +71,18 @@ function FriendPage() {
       )}
 
       {tab === null ? (
-        <p className="text-muted-foreground">
-          {member.name} não compartilha nada além do ranking do grupo.
-        </p>
+        <p className="text-muted-foreground">{t("fr.noShare", { name: member.name })}</p>
       ) : (
         <>
           {tabs.length > 1 && (
             <QueryTabs
-              label="Seção do perfil"
+              label={t("fr.sectionLabel")}
               value={tab}
               tabs={tabs.map((value) => ({
                 value,
                 search: { tab: value === tabs[0] ? undefined : value },
-                label: groupTabLabels[value],
-                short: value === "profile" ? "Perfil" : undefined,
+                label: t(`fr.tab.${value}`),
+                short: value === "profile" ? t("fr.short.profile") : undefined,
               }))}
             />
           )}
