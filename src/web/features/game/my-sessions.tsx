@@ -1,10 +1,10 @@
 import { useForm } from "@tanstack/react-form";
 import { type ReactNode, useId, useState } from "react";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { todayIn } from "@shared/dates";
-import { progressTargetLabels } from "@shared/completions";
 import {
   type CompletionType,
-  completionTypeLabels,
   type GameStatus,
   gameStatuses,
   gameStatusLabels,
@@ -60,12 +60,6 @@ import { type SessionSection, sessionSections } from "./tab-toggle";
 // Aba "Meu jogo" da página do jogo, em subtelas: progresso (tempo, conclusões, avaliação e
 // objetivos), sessões e detalhes da entrada (que mudam pouco e não precisam ficar à vista).
 
-const sectionLabels: Record<SessionSection, string> = {
-  progress: "Progresso",
-  sessions: "Sessões",
-  details: "Detalhes",
-};
-
 /** Só para jogos da biblioteca. Ao remover, a página continua aberta, já sem esta aba. */
 export function MySessions({
   item,
@@ -76,6 +70,7 @@ export function MySessions({
   section: SessionSection;
   onSectionChange: (section: SessionSection) => void;
 }) {
+  const { t } = useTranslation("game");
   const openLogSession = useLogSessionDialog((state) => state.openNew);
   /** Diálogo "Marcar como zerado": fechado (null) ou aberto com o tipo já escolhido. */
   const [completeWith, setCompleteWith] = useState<CompletionType | null>(null);
@@ -101,13 +96,15 @@ export function MySessions({
       <AlertDialog open={suggestFull} onOpenChange={setSuggestFull}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Todos os objetivos concluídos!</AlertDialogTitle>
-            <AlertDialogDescription>Marcar {item.name} como 100%?</AlertDialogDescription>
+            <AlertDialogTitle>{t("meu.allDone")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("meu.markFull", { game: item.name })}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Agora não</AlertDialogCancel>
+            <AlertDialogCancel>{t("meu.notNow")}</AlertDialogCancel>
             <AlertDialogAction onClick={() => setCompleteWith("full")}>
-              Marcar 100%
+              {t("meu.markFullButton")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -117,13 +114,13 @@ export function MySessions({
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1">
-              <h2 className="display-md">Sessões</h2>
+              <h2 className="display-md">{t("meu.sessions")}</h2>
               {/* Faltou sessão que veio da Steam? Sincroniza daqui mesmo. */}
               <SteamSyncIconButton item={item} />
             </div>
             <div className="flex flex-wrap justify-end">
               <Button size="sm" variant="outline" onClick={() => openLogSession(item.gameId)}>
-                <TimerIcon /> Registrar sessão
+                <TimerIcon /> {t("meu.logSession")}
               </Button>
               <TimerButton gameId={item.gameId} size="sm" />
             </div>
@@ -148,26 +145,31 @@ export function MySessions({
 
 /** As subtelas, no mesmo estilo das abas de status da biblioteca. */
 function SectionNav({ section }: { section: SessionSection }) {
+  const { t } = useTranslation("game");
   return (
     <QueryTabs
-      label="Seções"
+      label={t("meu.sections")}
       variant="tabs"
       value={section}
       tabs={sessionSections.map((option) => ({
         value: option,
         search: { tab: "my-game", section: option },
-        label: sectionLabels[option],
+        label: t(`section.${option}`),
       }))}
     />
   );
 }
 
 function PlayedSummary({ item }: { item: LibraryItem }) {
+  const { t } = useTranslation("game");
   const ttb = item.timeToBeat;
   const stats = [
-    { label: "Jogado", value: formatMinutes(item.minutesPlayed) },
-    { label: "História", value: ttb?.mainSec ? formatHoursFromSeconds(ttb.mainSec) : "—" },
-    { label: "+ Extras", value: ttb?.extraSec ? formatHoursFromSeconds(ttb.extraSec) : "—" },
+    { label: t("meu.played"), value: formatMinutes(item.minutesPlayed) },
+    { label: t("about.ttb.main"), value: ttb?.mainSec ? formatHoursFromSeconds(ttb.mainSec) : "—" },
+    {
+      label: t("about.ttb.extras"),
+      value: ttb?.extraSec ? formatHoursFromSeconds(ttb.extraSec) : "—",
+    },
     { label: "100%", value: ttb?.completeSec ? formatHoursFromSeconds(ttb.completeSec) : "—" },
   ];
 
@@ -188,25 +190,28 @@ function PlayedSummary({ item }: { item: LibraryItem }) {
               value={item.progress * 100}
               cells={20}
               tone={item.progressDone ? "finished" : "primary"}
-              label={`Progresso ${progressTargetLabels[item.progressGoal]}`}
+              label={t("meu.progressLabel", {
+                target: t(`goal.${item.progressGoal}`),
+              })}
             />
             <span className="display-xs tabular-nums">{formatPercent(item.progress)}</span>
           </div>
-          <p className="text-xs text-muted-foreground">{progressText(item, item.progress)}</p>
+          <p className="text-xs text-muted-foreground">{progressText(item, item.progress, t)}</p>
         </div>
       )}
       <ProgressGoalControl key={item.updatedAt} item={item} />
       {item.playtimeSource === "sessions" && item.priorMinutes > 0 && (
         <p className="text-xs text-muted-foreground">
-          {formatMinutes(item.priorMinutes)} antes do Zerômetro
-          {item.sessionMinutes > 0 && ` + ${formatMinutes(item.sessionMinutes)} em sessões`}
+          {t("meu.priorBefore", { time: formatMinutes(item.priorMinutes) })}
+          {item.sessionMinutes > 0 &&
+            t("meu.priorAnd", { time: formatMinutes(item.sessionMinutes) })}
         </p>
       )}
       <p className="text-xs text-muted-foreground">
         {item.sessionsCount === 0
-          ? "Nenhuma sessão registrada."
-          : `${item.sessionsCount} ${item.sessionsCount === 1 ? "sessão" : "sessões"}` +
-            (item.lastPlayedOn ? ` · última em ${formatDate(item.lastPlayedOn)}` : "")}
+          ? t("meu.noSessions")
+          : t("meu.sessionsCount", { n: item.sessionsCount, count: item.sessionsCount }) +
+            (item.lastPlayedOn ? t("meu.lastOn", { date: formatDate(item.lastPlayedOn) }) : "")}
       </p>
       <PlaytimeSourceControl item={item} />
     </Card>
@@ -621,6 +626,7 @@ function EntryForm({
 }
 
 function RemoveButton({ item }: { item: LibraryItem }) {
+  const { t } = useTranslation("game");
   const remove = useRemoveFromLibrary();
 
   return (
@@ -632,20 +638,22 @@ function RemoveButton({ item }: { item: LibraryItem }) {
           size="sm"
           className="text-destructive hover:text-destructive"
         >
-          <TrashIcon /> Remover da biblioteca
+          <TrashIcon /> {t("meu.removeButton")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Remover {item.name}?</AlertDialogTitle>
+          <AlertDialogTitle>{t("meu.removeTitle", { game: item.name })}</AlertDialogTitle>
           <AlertDialogDescription>
-            {removalText(item)}
-            Não dá para desfazer.
+            {removalText(item, t)}
+            {t("meu.cantUndo")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={() => remove.mutate(item.gameId)}>Remover</AlertDialogAction>
+          <AlertDialogCancel>{t("meu.cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={() => remove.mutate(item.gameId)}>
+            {t("meu.remove")}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -653,7 +661,9 @@ function RemoveButton({ item }: { item: LibraryItem }) {
 }
 
 /** O que a barra mede, rumo à meta do jogo. */
-function progressText(item: LibraryItem, progress: number): string {
+type GameT = TFunction<"game">;
+
+function progressText(item: LibraryItem, progress: number, t: GameT): string {
   const { progressGoal: goal, progressDone: done, minutesPlayed: played } = item;
   const target = item.progressTargetMinutes;
   if (goal === "none") return "";
@@ -661,42 +671,54 @@ function progressText(item: LibraryItem, progress: number): string {
     const a = item.achievements;
     if (!a) return "";
     return done
-      ? `Todas as ${a.total} conquistas desbloqueadas`
-      : `${a.unlocked} de ${a.total} conquistas`;
+      ? t("progress.allAchievements", { total: a.total })
+      : t("progress.achievements", { unlocked: a.unlocked, total: a.total });
   }
   if (goal === "hours") {
     if (target === null) return "";
     return done
-      ? `Meta de ${formatMinutes(target)} alcançada`
-      : `${formatMinutes(played)} de ${formatMinutes(target)}`;
+      ? t("progress.hoursDone", { time: formatMinutes(target) })
+      : t("progress.hoursOf", { played: formatMinutes(played), time: formatMinutes(target) });
   }
+  const goalName = t(`goal.${goal}`);
   if (done) {
     const faster = target !== null && played < target;
-    return `Meta cumprida: ${completionTypeLabels[goal]}${faster ? ` em ${formatMinutes(played)} (o IGDB estima ${formatMinutes(target)})` : ""}`;
+    return faster
+      ? t("progress.doneFaster", {
+          goal: t(`done.${goal}`),
+          played: formatMinutes(played),
+          target: formatMinutes(target),
+        })
+      : t("progress.done", { goal: t(`done.${goal}`) });
   }
   if (target !== null && played >= target) {
-    return `Passou dos ${formatMinutes(target)} estimados pelo IGDB: marque a conclusão quando chegar lá`;
+    return t("progress.overTarget", { target: formatMinutes(target) });
   }
-  return `${formatPercent(progress)} ${progressTargetLabels[goal]} (estimativa pelo tempo do IGDB)`;
+  return t("progress.estimate", { percent: formatPercent(progress), goal: goalName });
 }
 
-/** "Também apaga 8 sessões (13h 55min), 2 conclusões e 3 objetivos." */
-function removalText(item: LibraryItem): string {
+function removalText(item: LibraryItem, t: GameT): string {
   const parts = [
     item.sessionsCount > 0 &&
-      `${plural(item.sessionsCount, "sessão", "sessões")} (${formatMinutes(item.minutesPlayed)})`,
-    item.completion && plural(item.completion.count, "conclusão", "conclusões"),
-    item.objectives && plural(item.objectives.total, "objetivo", "objetivos"),
-    item.rating !== null && "as avaliações",
+      t("meu.removalSessions", {
+        n: item.sessionsCount,
+        count: item.sessionsCount,
+        time: formatMinutes(item.minutesPlayed),
+      }),
+    item.completion &&
+      t("meu.removalCompletions", { n: item.completion.count, count: item.completion.count }),
+    item.objectives &&
+      t("meu.removalObjectives", { n: item.objectives.total, count: item.objectives.total }),
+    item.rating !== null && t("meu.removalRatings"),
   ].filter(Boolean);
   if (parts.length === 0) return "";
-  const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} e ${parts.at(-1)}`;
-  return `Também apaga ${list}. `;
+  const list =
+    parts.length === 1
+      ? parts[0]
+      : `${parts.slice(0, -1).join(", ")}${t("list.and")}${parts.at(-1)}`;
+  return t("meu.removalPrefix", { list });
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-/** O diálogo abre no próximo nível: história, depois + extras, depois 100%. */
 function nextLevel(item: LibraryItem): CompletionType {
   const best = item.completion?.best;
   return best === "main" ? "extras" : best ? "full" : "main";
