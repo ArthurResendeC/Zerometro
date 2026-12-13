@@ -1,4 +1,5 @@
 import type { PersonalityTrait } from "@shared/personality";
+import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 
 /** A personalidade em destaque: o arquétipo, o que ele quer dizer e o porquê. */
@@ -9,16 +10,15 @@ export function PersonalityCard({
   main: PersonalityTrait | null;
   person?: string;
 }) {
-  const label = person ? `${person} é` : "Você é";
+  const { t } = useTranslation("library");
+  const label = person ? t("pf.pers.personAre", { person }) : t("pf.pers.youAre");
   if (!main) {
     return (
       <Card className="justify-center gap-2">
-        <h2 className="display-xs text-muted-foreground">Personalidade</h2>
-        <p className="display-md">Ainda em formação</p>
+        <h2 className="display-xs text-muted-foreground">{t("pf.pers.title")}</h2>
+        <p className="display-md">{t("pf.pers.forming")}</p>
         <p className="text-sm text-muted-foreground">
-          {person
-            ? `Quando ${person} jogar mais, aparece aqui que tipo de jogador é.`
-            : "Jogue, zere e avalie mais alguns jogos: a personalidade aparece quando os números disserem algo."}
+          {person ? t("pf.pers.formingPerson", { person }) : t("pf.pers.formingYou")}
         </p>
       </Card>
     );
@@ -34,7 +34,7 @@ export function PersonalityCard({
         <h2 className="display-md break-words text-primary sm:display-lg">{main.title}</h2>
         <p>{main.description}</p>
         <p className="text-sm text-muted-foreground">
-          <span className="text-foreground">Por quê:</span> {main.fact}
+          <span className="text-foreground">{t("pf.pers.why")}</span> {main.fact}
         </p>
       </div>
     </Card>

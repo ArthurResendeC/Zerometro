@@ -1,4 +1,5 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { FavoritesSection } from "@/features/gamer-profile/favorites-section";
 import { PersonalitySection } from "@/features/gamer-profile/personality-section";
 import { sortParams } from "@/features/gamer-profile/profile-sort";
@@ -9,6 +10,7 @@ import { formatMinutes } from "@/lib/format";
 export const Route = createLazyFileRoute("/(profile)/profile")({ component: ProfilePage });
 
 function ProfilePage() {
+  const { t } = useTranslation("library");
   const { by } = Route.useSearch();
   const profile = useGamerProfile();
 
@@ -16,11 +18,15 @@ function ProfilePage() {
     // gap, não space-y: a margem da moldura do Card anularia a do space-y.
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="display-lg">Perfil de gamer</h1>
+        <h1 className="display-lg">{t("pf.title")}</h1>
         <p className="mt-2 text-muted-foreground">
           {profile.gamesCounted === 0
-            ? "Seu jeito de jogar aparece aqui quando você jogar ou zerar alguns jogos."
-            : `Seu jeito de jogar, a partir dos ${profile.gamesCounted} ${profile.gamesCounted === 1 ? "jogo" : "jogos"} que você jogou ou zerou (${formatMinutes(profile.totalMinutes)} no total).`}
+            ? t("pf.empty")
+            : t("pf.sub", {
+                count: profile.gamesCounted,
+                n: profile.gamesCounted,
+                time: formatMinutes(profile.totalMinutes),
+              })}
         </p>
       </div>
 

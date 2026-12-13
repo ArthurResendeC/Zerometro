@@ -8,12 +8,6 @@ const profileSorts = ["minutes", "finished", "rating"] as const;
 export const profileSortSchema = z.enum(profileSorts);
 export type ProfileSort = z.infer<typeof profileSortSchema>;
 
-export const profileSortLabels: Record<ProfileSort, string> = {
-  minutes: "Horas jogadas",
-  finished: "Zerados",
-  rating: "Nota média",
-};
-
 /** Na ordem por nota, só entra quem tem pelo menos isto de jogos com nota (1 jogo só não vale). */
 export const MIN_RATED_GAMES = 2;
 

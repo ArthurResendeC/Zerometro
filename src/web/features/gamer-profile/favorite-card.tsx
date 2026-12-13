@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { type ProfileRow, type ProfileSort, sortProfileRows } from "@shared/profile";
 import { GameCover } from "@/components/game-cover";
 import { Card } from "@/components/ui/card";
@@ -20,14 +21,15 @@ interface FavoriteCardProps {
 
 /** O favorito de uma categoria em destaque (com capas) e os seguintes em lista, sem barras. */
 export function FavoriteCard({ info, rows: allRows, sort, person }: FavoriteCardProps) {
+  const { t } = useTranslation("library");
   const [first, ...rest] = sortProfileRows(allRows, sort);
   const label = info.label ?? ((name: string) => name);
 
   return (
     <Card className="h-full gap-3">
-      <h2 className="display-xs text-muted-foreground">{info.title}</h2>
+      <h2 className="display-xs text-muted-foreground">{t(info.titleKey)}</h2>
       {!first ? (
-        <p className="text-sm text-muted-foreground">{emptyFavoriteText(sort, person)}</p>
+        <p className="text-sm text-muted-foreground">{emptyFavoriteText(sort, t, person)}</p>
       ) : (
         <>
           <div className="flex items-center gap-3">
@@ -35,8 +37,8 @@ export function FavoriteCard({ info, rows: allRows, sort, person }: FavoriteCard
             <div className="min-w-0">
               <p className="display-sm break-words">{label(first.name)}</p>
               <p className="text-sm">
-                <span className="text-primary">{rowHeadline(first, sort)}</span>
-                <span className="text-muted-foreground"> · {rowDetail(first, sort)}</span>
+                <span className="text-primary">{rowHeadline(first, sort, t)}</span>
+                <span className="text-muted-foreground"> · {rowDetail(first, sort, t)}</span>
               </p>
             </div>
           </div>
@@ -51,7 +53,7 @@ export function FavoriteCard({ info, rows: allRows, sort, person }: FavoriteCard
                     {label(row.name)}
                   </span>
                   <span className="shrink-0 text-muted-foreground tabular-nums">
-                    {rowHeadline(row, sort)}
+                    {rowHeadline(row, sort, t)}
                   </span>
                 </li>
               ))}
