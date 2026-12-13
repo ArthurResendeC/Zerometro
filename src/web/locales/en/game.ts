@@ -226,4 +226,26 @@ export const game = {
   "completion.continuePostgame": "Keep playing (post-game)",
   "completion.keepIn": "Keep in {{status}}",
   "completion.moveToFinished": "Move to Finished",
+
+  // The game's objectives, on "My game".
+  "obj.title": "Objectives",
+  "obj.empty":
+    "Add objectives to track what's left: optional bosses, collectibles (e.g. 900 Korok seeds), achievements…",
+  "obj.doneLabel": "Objectives completed",
+  "obj.up": "Move {{title}} up",
+  "obj.down": "Move {{title}} down",
+  "obj.edit": "Edit {{title}}",
+  "obj.delete": "Delete {{title}}",
+  "obj.deleteButton": "Delete",
+  "obj.removeTitle": "Delete this objective?",
+  "obj.removeBody": "{{title}}. This can't be undone.",
+  "obj.minusOne": "Minus 1 on {{title}}",
+  "obj.plusOne": "Plus 1 on {{title}}",
+  "obj.progressOf": "Progress on {{title}}",
+  "obj.new": "New objective",
+  "obj.objective": "Objective",
+  "obj.placeholder": "E.g.: Korok seeds",
+  "obj.target": "Target",
+  "obj.add": "Add",
+  "obj.hint": "Target 1 becomes a checkbox; more than 1, a counter.",
 } satisfies Messages<typeof ptBR>;

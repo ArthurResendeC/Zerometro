@@ -226,4 +226,26 @@ export const game = {
   "completion.continuePostgame": "Continuar jogando (pós-jogo)",
   "completion.keepIn": "Manter em {{status}}",
   "completion.moveToFinished": "Mover para Zerados",
+
+  // Os objetivos do jogo, na aba "Meu jogo".
+  "obj.title": "Objetivos",
+  "obj.empty":
+    "Adicione objetivos para acompanhar o que falta: chefes opcionais, colecionáveis (ex.: 900 sementes Korok), conquistas…",
+  "obj.doneLabel": "Objetivos concluídos",
+  "obj.up": "Subir {{title}}",
+  "obj.down": "Descer {{title}}",
+  "obj.edit": "Editar {{title}}",
+  "obj.delete": "Apagar {{title}}",
+  "obj.deleteButton": "Apagar",
+  "obj.removeTitle": "Apagar este objetivo?",
+  "obj.removeBody": "{{title}}. Não dá para desfazer.",
+  "obj.minusOne": "Menos 1 em {{title}}",
+  "obj.plusOne": "Mais 1 em {{title}}",
+  "obj.progressOf": "Progresso em {{title}}",
+  "obj.new": "Novo objetivo",
+  "obj.objective": "Objetivo",
+  "obj.placeholder": "Ex.: Sementes Korok",
+  "obj.target": "Alvo",
+  "obj.add": "Adicionar",
+  "obj.hint": "Alvo 1 vira uma caixinha de marcar; mais que 1, um contador.",
 };

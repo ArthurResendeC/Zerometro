@@ -1,7 +1,9 @@
 import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { LibraryItem } from "@shared/library";
+import { vmsg } from "@shared/i18n/validation";
 import {
   addObjectiveSchema,
   MAX_OBJECTIVE_TARGET,
@@ -54,6 +56,7 @@ interface ObjectivesSectionProps {
 }
 
 export function ObjectivesSection({ item, onAllDone }: ObjectivesSectionProps) {
+  const { t } = useTranslation("game");
   const { data: objectives } = useQuery(objectivesQuery(item.gameId));
   const change = useObjectiveChange(item.gameId);
 
@@ -75,15 +78,12 @@ export function ObjectivesSection({ item, onAllDone }: ObjectivesSectionProps) {
 
   return (
     <section className="space-y-3">
-      <h2 className="display-md">Objetivos</h2>
+      <h2 className="display-md">{t("obj.title")}</h2>
       <Card className="gap-4">
         {!objectives ? (
           <Skeleton className="h-6 w-2/3" />
         ) : total === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Adicione objetivos para acompanhar o que falta: chefes opcionais, colecionáveis (ex.:
-            900 sementes Korok), conquistas…
-          </p>
+          <p className="text-sm text-muted-foreground">{t("obj.empty")}</p>
         ) : (
           <>
             <div className="flex items-center gap-3">
@@ -91,7 +91,7 @@ export function ObjectivesSection({ item, onAllDone }: ObjectivesSectionProps) {
                 value={(done / total) * 100}
                 cells={20}
                 tone={done === total ? "finished" : "info"}
-                label="Objetivos concluídos"
+                label={t("obj.doneLabel")}
               />
               <span className="display-xs whitespace-nowrap tabular-nums">
                 {done}/{total} · {formatPercent(done / total)}
@@ -131,6 +131,7 @@ interface ObjectiveRowProps {
 }
 
 function ObjectiveRow({ objective, onChange, onMove, first, last }: ObjectiveRowProps) {
+  const { t } = useTranslation("game");
   const [editing, setEditing] = useState(false);
   const done = objectiveDone(objective);
   const counter = objective.target > 1;
@@ -196,7 +197,7 @@ function ObjectiveRow({ objective, onChange, onMove, first, last }: ObjectiveRow
           size="icon"
           // Na ponta da lista a seta some, mas guarda o lugar (as outras não pulam).
           className={cn("size-9", first && "invisible")}
-          aria-label={`Subir ${objective.title}`}
+          aria-label={t("obj.up", { title: objective.title })}
           disabled={first}
           onClick={() => onMove(-1)}
         >
@@ -207,7 +208,7 @@ function ObjectiveRow({ objective, onChange, onMove, first, last }: ObjectiveRow
           size="icon"
           // Na ponta da lista a seta some, mas guarda o lugar (as outras não pulam).
           className={cn("size-9", last && "invisible")}
-          aria-label={`Descer ${objective.title}`}
+          aria-label={t("obj.down", { title: objective.title })}
           disabled={last}
           onClick={() => onMove(1)}
         >
@@ -217,7 +218,7 @@ function ObjectiveRow({ objective, onChange, onMove, first, last }: ObjectiveRow
           variant="ghost"
           size="icon"
           className="size-9"
-          aria-label={`Editar ${objective.title}`}
+          aria-label={t("obj.edit", { title: objective.title })}
           onClick={() => setEditing(true)}
         >
           <PencilIcon />
@@ -239,6 +240,7 @@ function Counter({
   objective: ObjectiveItem;
   onChange: (change: ObjectiveChange) => Promise<boolean>;
 }) {
+  const { t } = useTranslation("game");
   const { id, progress, target } = objective;
   const [draft, setDraft] = useState<string | null>(null);
 
@@ -257,7 +259,7 @@ function Counter({
         variant="outline"
         size="icon"
         className="size-9"
-        aria-label={`Menos 1 em ${objective.title}`}
+        aria-label={t("obj.minusOne", { title: objective.title })}
         disabled={progress <= 0}
         onClick={() => void onChange({ kind: "increment", id, by: -1 })}
       >
@@ -265,7 +267,7 @@ function Counter({
       </Button>
       <Input
         inputMode="numeric"
-        aria-label={`Progresso em ${objective.title}`}
+        aria-label={t("obj.progressOf", { title: objective.title })}
         value={draft ?? String(progress)}
         onChange={(e) => setDraft(e.target.value.replace(/\D/g, ""))}
         onBlur={commit}
@@ -284,7 +286,7 @@ function Counter({
         variant="outline"
         size="icon"
         className="size-9"
-        aria-label={`Mais 1 em ${objective.title}`}
+        aria-label={t("obj.plusOne", { title: objective.title })}
         disabled={progress >= target}
         onClick={() => void onChange({ kind: "increment", id, by: 1 })}
       >
@@ -295,21 +297,27 @@ function Counter({
 }
 
 function DeleteObjectiveButton({ title, onDelete }: { title: string; onDelete: () => void }) {
+  const { t } = useTranslation("game");
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-9" aria-label={`Apagar ${title}`}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-9"
+          aria-label={t("obj.delete", { title })}
+        >
           <TrashIcon />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Apagar este objetivo?</AlertDialogTitle>
-          <AlertDialogDescription>{title}. Não dá para desfazer.</AlertDialogDescription>
+          <AlertDialogTitle>{t("obj.removeTitle")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("obj.removeBody", { title })}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={onDelete}>Apagar</AlertDialogAction>
+          <AlertDialogCancel>{t("meu.cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={onDelete}>{t("obj.deleteButton")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -324,8 +332,8 @@ const parseTarget = (value: string) => (value.trim() === "" ? 1 : Number(value))
 
 const targetError = (value: string) => {
   const target = parseTarget(value);
-  if (!Number.isInteger(target) || target < 1) return "O alvo é um número a partir de 1";
-  if (target > MAX_OBJECTIVE_TARGET) return "O alvo vai até 100.000";
+  if (!Number.isInteger(target) || target < 1) return vmsg("objective.targetInteger");
+  if (target > MAX_OBJECTIVE_TARGET) return vmsg("objective.targetMax");
   return undefined;
 };
 
@@ -334,6 +342,7 @@ function AddObjectiveForm({
 }: {
   onAdd: (input: { title: string; target: number }) => Promise<boolean>;
 }) {
+  const { t } = useTranslation("game");
   const form = useForm({
     defaultValues: { title: "", target: "" },
     onSubmit: async ({ value, formApi }) => {
@@ -353,12 +362,12 @@ function AddObjectiveForm({
       <form.Field name="title" validators={{ onSubmit: addObjectiveSchema.shape.title }}>
         {(field) => (
           <div className="min-w-0 flex-1 basis-56 space-y-2">
-            <Label htmlFor="objective-title">Novo objetivo</Label>
+            <Label htmlFor="objective-title">{t("obj.new")}</Label>
             <Input
               id="objective-title"
               value={field.state.value}
               onChange={(e) => field.handleChange(e.target.value)}
-              placeholder="Ex.: Sementes Korok"
+              placeholder={t("obj.placeholder")}
               maxLength={120}
               aria-invalid={field.state.meta.errors.length > 0}
             />
@@ -369,7 +378,7 @@ function AddObjectiveForm({
       <form.Field name="target" validators={{ onSubmit: ({ value }) => targetError(value) }}>
         {(field) => (
           <div className="w-28 space-y-2">
-            <Label htmlFor="objective-target">Alvo</Label>
+            <Label htmlFor="objective-target">{t("obj.target")}</Label>
             <Input
               id="objective-target"
               inputMode="numeric"
@@ -385,13 +394,11 @@ function AddObjectiveForm({
       <form.Subscribe selector={(s) => s.isSubmitting}>
         {(isSubmitting) => (
           <Button type="submit" variant="outline" disabled={isSubmitting} className="mb-1">
-            <PlusIcon /> Adicionar
+            <PlusIcon /> {t("obj.add")}
           </Button>
         )}
       </form.Subscribe>
-      <p className="basis-full text-xs text-muted-foreground">
-        Alvo 1 vira uma caixinha de marcar; mais que 1, um contador.
-      </p>
+      <p className="basis-full text-xs text-muted-foreground">{t("obj.hint")}</p>
     </form>
   );
 }
@@ -405,6 +412,8 @@ function EditObjectiveForm({
   onSave: (patch: { title: string; target: number }) => Promise<unknown>;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation("game");
+  const { t: tc } = useTranslation("common");
   const form = useForm({
     defaultValues: { title: objective.title, target: String(objective.target) },
     onSubmit: ({ value }) =>
@@ -423,7 +432,7 @@ function EditObjectiveForm({
       <form.Field name="title" validators={{ onSubmit: addObjectiveSchema.shape.title }}>
         {(field) => (
           <div className="min-w-0 flex-1 basis-56 space-y-2">
-            <Label htmlFor={`${prefix}-title`}>Objetivo</Label>
+            <Label htmlFor={`${prefix}-title`}>{t("obj.objective")}</Label>
             <Input
               id={`${prefix}-title`}
               value={field.state.value}
@@ -438,7 +447,7 @@ function EditObjectiveForm({
       <form.Field name="target" validators={{ onSubmit: ({ value }) => targetError(value) }}>
         {(field) => (
           <div className="w-28 space-y-2">
-            <Label htmlFor={`${prefix}-target`}>Alvo</Label>
+            <Label htmlFor={`${prefix}-target`}>{t("obj.target")}</Label>
             <Input
               id={`${prefix}-target`}
               inputMode="numeric"
@@ -454,12 +463,12 @@ function EditObjectiveForm({
         <form.Subscribe selector={(s) => s.isSubmitting}>
           {(isSubmitting) => (
             <Button type="submit" size="sm" disabled={isSubmitting}>
-              Salvar
+              {tc("save")}
             </Button>
           )}
         </form.Subscribe>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
-          Cancelar
+          {t("meu.cancel")}
         </Button>
       </div>
     </form>
