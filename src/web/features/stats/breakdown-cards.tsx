@@ -1,7 +1,8 @@
-import { genreLabel } from "@shared/genres";
+import { useTranslation } from "react-i18next";
 import type { PeriodBreakdown } from "@shared/stats";
 import { GameCover } from "@/components/game-cover";
 import { Card } from "@/components/ui/card";
+import { genreName } from "@/lib/igdb-labels";
 import { BarList } from "./bar-list";
 
 // Gêneros e jogos mais jogados no período: nas Estatísticas e no /friend.
@@ -9,15 +10,14 @@ import { BarList } from "./bar-list";
 const GENRES_SHOWN = 8;
 
 export function GenresCard({ breakdown }: { breakdown: PeriodBreakdown }) {
+  const { t } = useTranslation("library");
   const shown = breakdown.genres.slice(0, GENRES_SHOWN);
   const hidden = breakdown.genres.length - shown.length;
   return (
     <Card className="gap-4">
       <div>
-        <h2 className="display-xs text-muted-foreground">Gêneros mais jogados</h2>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Tempo em jogos de cada gênero. Um jogo com vários gêneros conta em todos eles.
-        </p>
+        <h2 className="display-xs text-muted-foreground">{t("st.genres.title")}</h2>
+        <p className="mt-1 text-xs text-muted-foreground">{t("st.genres.help")}</p>
       </div>
       {shown.length === 0 ? (
         <EmptyPeriod />
@@ -26,14 +26,14 @@ export function GenresCard({ breakdown }: { breakdown: PeriodBreakdown }) {
           <BarList
             items={shown.map((g) => ({
               key: g.genre,
-              label: genreLabel(g.genre),
+              label: genreName(g.genre),
               minutes: g.minutes,
-              hint: `${g.games} ${g.games === 1 ? "jogo" : "jogos"}`,
+              hint: t("st.gamesCount", { count: g.games, n: g.games }),
             }))}
           />
           {hidden > 0 && (
             <p className="text-xs text-muted-foreground">
-              E mais {hidden} {hidden === 1 ? "gênero" : "gêneros"}.
+              {t("st.genres.more", { count: hidden, n: hidden })}
             </p>
           )}
         </>
@@ -43,9 +43,10 @@ export function GenresCard({ breakdown }: { breakdown: PeriodBreakdown }) {
 }
 
 export function GamesCard({ breakdown }: { breakdown: PeriodBreakdown }) {
+  const { t } = useTranslation("library");
   return (
     <Card className="gap-4">
-      <h2 className="display-xs text-muted-foreground">Jogos mais jogados</h2>
+      <h2 className="display-xs text-muted-foreground">{t("st.games.title")}</h2>
       {breakdown.games.length === 0 ? (
         <EmptyPeriod />
       ) : (
@@ -72,5 +73,6 @@ export function GamesCard({ breakdown }: { breakdown: PeriodBreakdown }) {
 }
 
 function EmptyPeriod() {
-  return <p className="text-sm text-muted-foreground">Nenhuma sessão nesse período.</p>;
+  const { t } = useTranslation("library");
+  return <p className="text-sm text-muted-foreground">{t("st.noPeriod")}</p>;
 }

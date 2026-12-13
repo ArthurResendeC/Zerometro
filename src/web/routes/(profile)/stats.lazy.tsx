@@ -1,6 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -20,6 +21,7 @@ import {
 export const Route = createLazyFileRoute("/(profile)/stats")({ component: StatsPage });
 
 function StatsPage() {
+  const { t } = useTranslation("library");
   const { year } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: heatmap } = useSuspenseQuery(heatmapQuery(year));
@@ -28,13 +30,13 @@ function StatsPage() {
   // const { data: records } = useSuspenseQuery(recordsQuery(year));
   const { data: timeline } = useSuspenseQuery(timelineQuery(year));
   const { data: purchases } = useSuspenseQuery(purchasesQuery(year));
-  const period = year ? `em ${year}` : "nos últimos 12 meses";
+  const period = year ? t("st.periodYear", { year }) : t("st.periodRolling");
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="display-lg">Estatísticas</h1>
-        <p className="mt-2 text-muted-foreground">O que e quanto você jogou {period}.</p>
+        <h1 className="display-lg">{t("st.title")}</h1>
+        <p className="mt-2 text-muted-foreground">{t("st.subtitle", { period })}</p>
       </div>
 
       {/* O m-1 do Card anularia a margem do space-y: a div leva a margem. */}
@@ -44,14 +46,14 @@ function StatsPage() {
 
       {/* Filtro acima de tudo o que ele recorta. */}
       <NativeSelect
-        aria-label="Período"
+        aria-label={t("st.period")}
         value={year ?? ""}
         onChange={(e) =>
           navigate({ search: { year: e.target.value ? Number(e.target.value) : undefined } })
         }
         className="w-52"
       >
-        <option value="">Últimos 12 meses</option>
+        <option value="">{t("st.last12")}</option>
         {heatmap.years.map((y) => (
           <option key={y} value={y}>
             {y}
@@ -79,21 +81,22 @@ function StatsPage() {
 
 /** Atalho para o recap em slides do último período fechado. */
 function RecapCard() {
+  const { t } = useTranslation("library");
   return (
     <Card className="flex-row flex-wrap items-center justify-between gap-4">
       <div>
-        <h2 className="display-xs text-muted-foreground">Recap</h2>
-        <p className="mt-1">Seus jogos, gêneros e destaques em slides, estilo retrospectiva.</p>
+        <h2 className="display-xs text-muted-foreground">{t("st.recap")}</h2>
+        <p className="mt-1">{t("st.recapText")}</p>
       </div>
       <div className="flex flex-wrap gap-3">
         <Button asChild size="sm">
           <Link to="/recap" search={{ period: "week" }}>
-            Semana passada
+            {t("st.lastWeek")}
           </Link>
         </Button>
         <Button asChild size="sm" variant="outline">
           <Link to="/recap" search={{ period: "month" }}>
-            Mês passado
+            {t("st.lastMonth")}
           </Link>
         </Button>
       </div>
