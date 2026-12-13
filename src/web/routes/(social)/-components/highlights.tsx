@@ -1,4 +1,5 @@
 import type { GroupMemberStats, GroupMetric } from "@shared/group";
+import { useTranslation } from "react-i18next";
 import { PixelFlame, PlayIcon, TrophyIcon } from "@/components/icons";
 import { Card } from "@/components/ui/card";
 import { ProfileAvatar } from "@/features/profile/avatars";
@@ -6,15 +7,20 @@ import { metricValue } from "./group-metrics";
 
 /** Os líderes de cada métrica no período, em cartões pequenos. */
 export function Highlights({ members }: { members: GroupMemberStats[] }) {
+  const { t } = useTranslation("library");
   const leader = (metric: GroupMetric) => {
     const best = members.toSorted((a, b) => b[metric] - a[metric])[0];
     return best && best[metric] > 0 ? best : undefined;
   };
   const tiles: { metric: GroupMetric; title: string; icon: React.ReactNode }[] = [
-    { metric: "minutes", title: "Mais jogou", icon: <PlayIcon /> },
-    { metric: "finished", title: "Mais zerou", icon: <TrophyIcon /> },
-    { metric: "achievements", title: "Mais conquistas", icon: <TrophyIcon /> },
-    { metric: "streak", title: "Maior ofensiva", icon: <PixelFlame className="h-4 w-auto" /> },
+    { metric: "minutes", title: t("gp.hl.minutes"), icon: <PlayIcon /> },
+    { metric: "finished", title: t("gp.hl.finished"), icon: <TrophyIcon /> },
+    { metric: "achievements", title: t("gp.hl.achievements"), icon: <TrophyIcon /> },
+    {
+      metric: "streak",
+      title: t("gp.hl.streak"),
+      icon: <PixelFlame className="h-4 w-auto" />,
+    },
   ];
   return (
     <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
@@ -31,11 +37,11 @@ export function Highlights({ members }: { members: GroupMemberStats[] }) {
                 <ProfileAvatar avatar={who.avatar} />
                 <div className="min-w-0">
                   <p className="truncate">{who.name}</p>
-                  <p className="text-xs text-muted-foreground">{metricValue(who, metric)}</p>
+                  <p className="text-xs text-muted-foreground">{metricValue(who, metric, t)}</p>
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">Ninguém ainda</p>
+              <p className="text-sm text-muted-foreground">{t("gp.hl.none")}</p>
             )}
           </Card>
         );
