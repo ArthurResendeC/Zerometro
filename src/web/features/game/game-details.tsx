@@ -8,19 +8,19 @@ import {
   ptBrSupport,
   storeLinkKinds,
 } from "@shared/game-page";
-import {
-  ageRatingOrgLabels,
-  gameLinkLabels,
-  gameModeLabel,
-  languageLabel,
-  perspectiveLabel,
-  themeLabel,
-} from "@shared/game-labels";
 import { igdbGameUrl } from "@shared/igdb";
 import { ExternalLink } from "@/components/external-link";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { formatReleaseDate } from "@/lib/format";
+import {
+  ageRatingOrgName,
+  gameModeName,
+  languageName,
+  linkName,
+  perspectiveName,
+  themeName,
+} from "@/lib/igdb-labels";
 import { cn } from "@/lib/utils";
 
 // Coluna de detalhes da aba "Sobre": onde comprar, lançamento, português, classificação,
@@ -30,9 +30,9 @@ export function GameDetails({ game }: { game: IgdbGamePage }) {
   const stores = game.links.filter((l) => storeLinkKinds.has(l.kind));
   const otherLinks = game.links.filter((l) => !storeLinkKinds.has(l.kind));
   const facts: [string, string[]][] = [
-    ["Temas", game.themes.map(themeLabel)],
-    ["Modos", game.gameModes.map(gameModeLabel)],
-    ["Perspectiva", game.perspectives.map(perspectiveLabel)],
+    ["Temas", game.themes.map(themeName)],
+    ["Modos", game.gameModes.map(gameModeName)],
+    ["Perspectiva", game.perspectives.map(perspectiveName)],
     ["Engine", game.engines],
   ];
 
@@ -119,7 +119,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 
 function StoreLink({
   link,
-  label = gameLinkLabels[link.kind],
+  label = linkName(link.kind),
   className,
 }: {
   link: GameLink;
@@ -188,7 +188,7 @@ function Languages({ languages }: { languages: LanguageSupport[] }) {
         </summary>
         <ul className="mt-2 space-y-1">
           {languages
-            .map((l) => ({ ...l, label: languageLabel(l.name) }))
+            .map((l) => ({ ...l, label: languageName(l.name) }))
             .toSorted((a, b) => a.label.localeCompare(b.label, "pt-BR"))
             .map((l) => (
               <li key={l.name}>
@@ -235,7 +235,7 @@ function AgeRatingBadge({ rating }: { rating: AgeRating }) {
   }
   return (
     <Badge variant="outline">
-      {ageRatingOrgLabels[rating.org]} {rating.rating}
+      {ageRatingOrgName(rating.org)} {rating.rating}
     </Badge>
   );
 }

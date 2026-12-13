@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import type { GameReleaseStatus } from "@shared/game-page";
-import { gameReleaseStatusLabels } from "@shared/game-labels";
-import { genreLabel } from "@shared/genres";
+import { genreName, releaseStatusName } from "@/lib/igdb-labels";
 import { coverUrl } from "@shared/igdb";
 import { GameCover } from "@/components/game-cover";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +32,7 @@ interface GameHeroProps {
 
 export function GameHero({ game, badges, children }: GameHeroProps) {
   const studios = creditLine(game.developers ?? [], game.publishers ?? []);
-  const meta = [game.releaseYear, ...game.genres.map(genreLabel)].filter(Boolean).join(" · ");
+  const meta = [game.releaseYear, ...game.genres.map(genreName)].filter(Boolean).join(" · ");
 
   return (
     <header className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[220px_minmax(0,1fr)] md:gap-x-8">
@@ -51,7 +50,7 @@ export function GameHero({ game, badges, children }: GameHeroProps) {
         <div className="flex flex-wrap justify-center gap-1 pt-1 md:justify-start">
           {badges}
           {game.releaseStatus && (
-            <Badge variant="secondary">{gameReleaseStatusLabels[game.releaseStatus]}</Badge>
+            <Badge variant="secondary">{releaseStatusName(game.releaseStatus)}</Badge>
           )}
           {game.platforms.map((p) => (
             <Badge key={p} variant="outline">
