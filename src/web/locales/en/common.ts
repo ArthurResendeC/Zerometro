@@ -5,6 +5,17 @@ export const common = {
   save: "Save",
   saving: "Saving…",
 
+  // The library statuses, the same text on every screen (and in the StatusBadge).
+  "status.playing": "Playing",
+  "status.endless": "Endless",
+  "status.finished": "Finished",
+  "status.backlog": "Backlog",
+  "status.wishlist": "Wishlist",
+  "status.paused": "Paused",
+  "status.dropped": "Dropped",
+  "status.archived": "Archived",
+  "status.postgame": "Post-game",
+
   "date.placeholder": "mm/dd/yyyy",
   "date.openCalendar": "Open calendar",
   "date.required": "Enter the date",

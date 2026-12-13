@@ -1,15 +1,14 @@
+import { useTranslation } from "react-i18next";
 import {
   type CompletionSummary,
   completionBadgeLabels,
   type DisplayState,
-  displayStateLabels,
 } from "@shared/completions";
 import {
   accountSourceLabels,
   accountSourceShortLabels,
   completionTypeLabels,
   type GameStatus,
-  gameStatusLabels,
 } from "@shared/domain";
 import { cn } from "@/lib/utils";
 import { type LibraryItem, type LibrarySort, sortValueOf } from "@shared/library";
@@ -20,18 +19,19 @@ import { formatDate } from "@/lib/format";
 
 /** Status de um jogo (ou "Pós-jogo"): cor + ícone + texto (nunca só cor). */
 export function StatusBadge({ status, className }: { status: DisplayState; className?: string }) {
+  const { t } = useTranslation("common");
   if (status === "postgame") {
     return (
       <Badge variant="playing" className={className}>
         <PlayIcon />
-        {displayStateLabels.postgame}
+        {t("status.postgame")}
       </Badge>
     );
   }
   return (
     <Badge variant={status} className={className}>
       <StatusIcon status={status} />
-      {gameStatusLabels[status]}
+      {t(`status.${status}`)}
     </Badge>
   );
 }

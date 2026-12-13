@@ -1,8 +1,9 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
-import { gameStatuses, gameStatusLabels, gameStatusSchema } from "@shared/domain";
+import { gameStatuses, gameStatusSchema } from "@shared/domain";
 import { DEFAULT_SETTINGS } from "@shared/settings";
 import { type LibrarySort, sortDirectionSchema, sortLibraryItems } from "@shared/library";
 import { GameCard, GameGrid } from "@/components/game-card";
@@ -60,6 +61,7 @@ function toListQuery({ status, state, q }: z.infer<typeof searchSchema>) {
 }
 
 function LibraryPage() {
+  const { t } = useTranslation("library");
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data, isFetching } = useQuery(libraryListQuery(toListQuery(search)));
@@ -82,10 +84,10 @@ function LibraryPage() {
       (settings.libraryHideArchived ? archivedCount : 0)
     : 0;
   const tabs = [
-    { status: undefined, label: "Todos", count: total },
+    { status: undefined, label: t("all"), count: total },
     ...gameStatuses.map((status) => ({
       status,
-      label: gameStatusLabels[status],
+      label: t(`status.${status}`, { ns: "common" }),
       count: data?.counts[status] ?? 0,
     })),
   ];
@@ -94,11 +96,11 @@ function LibraryPage() {
     <section className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h1 className="display-lg">Biblioteca</h1>
+          <h1 className="display-lg">{t("title")}</h1>
           {/* O cabeçalho do app tem o "Jogar"; adicionar jogos fica aqui, junto da biblioteca. */}
           <Button asChild size="sm" variant="outline">
             <Link to="/add">
-              <PlusIcon /> Adicionar jogo
+              <PlusIcon /> {t("addGame")}
             </Link>
           </Button>
         </div>
@@ -108,7 +110,7 @@ function LibraryPage() {
             onChange={(q) =>
               navigate({ search: (prev) => ({ ...prev, q: q || undefined }), replace: true })
             }
-            placeholder="Filtrar por nome"
+            placeholder={t("filterByName")}
             className="w-full sm:w-64"
           />
           <SortControl
@@ -132,7 +134,7 @@ function LibraryPage() {
       </div>
 
       <QueryTabs
-        label="Status"
+        label={t("statusTabs")}
         variant="tabs"
         bleed
         // Cada status é uma entrada no histórico: o voltar do navegador volta ao anterior.
@@ -161,7 +163,7 @@ function LibraryPage() {
                 : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >
-            Só pós-jogo
+            {t("postgameOnly")}
             <span className="font-sans text-xs normal-case">{data?.postgame}</span>
           </Link>
         </div>
@@ -169,16 +171,13 @@ function LibraryPage() {
 
       {hideArchived && archivedCount > 0 && (
         <p className="text-xs text-muted-foreground">
-          {archivedCount === 1
-            ? "1 jogo arquivado fica"
-            : `${archivedCount} jogos arquivados ficam`}{" "}
-          fora de "Todos":{" "}
+          {t("archived.hidden", { count: archivedCount })}{" "}
           <Link
             to="/library"
             search={(prev) => ({ ...prev, status: "archived", state: undefined })}
             className="underline underline-offset-2"
           >
-            ver
+            {t("archived.see")}
           </Link>{" "}
           ·{" "}
           <Link
@@ -186,7 +185,7 @@ function LibraryPage() {
             search={{ section: "game" }}
             className="underline underline-offset-2"
           >
-            mudar nos Ajustes
+            {t("archived.changeInSettings")}
           </Link>
         </p>
       )}
