@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { formatBrl } from "@shared/money";
 import {
   type CostPerHourGame,
@@ -8,7 +9,7 @@ import {
   type PurchaseStats,
 } from "@shared/purchases";
 import { GameCover } from "@/components/game-cover";
-import { SegmentedToggle } from "@/components/segmented-toggle";
+import { type SegmentedOption, SegmentedToggle } from "@/components/segmented-toggle";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -18,6 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { currentLocale } from "@/lib/i18n";
 import { formatDate, formatMinutes } from "@/lib/format";
 import { BarGrid } from "./bar-grid";
 import { BarList } from "./bar-list";
@@ -32,19 +34,20 @@ const COST_ROWS = 8;
 const COST_PAGE = 10;
 
 const SERIES = [
-  { key: "bought", label: "Comprados", color: "var(--chart-2)" },
-  { key: "finished", label: "Zerados", color: "var(--primary)" },
+  { key: "bought", color: "var(--chart-2)" },
+  { key: "finished", color: "var(--primary)" },
 ] as const;
 
-const monthShort = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
-const monthLong = new Intl.DateTimeFormat("pt-BR", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const monthDate = (month: string) => new Date(`${month}-01T00:00:00Z`);
-
-const games = (count: number) => `${count} ${count === 1 ? "jogo" : "jogos"}`;
+/** Mês abreviado e por extenso, no idioma do site (criados a cada uso). */
+const intlLocale = () => (currentLocale() === "en" ? "en-US" : "pt-BR");
+const monthShortText = (month: string) =>
+  new Intl.DateTimeFormat(intlLocale(), { month: "short", timeZone: "UTC" })
+    .format(new Date(`${month}-01T00:00:00Z`))
+    .replace(".", "");
+const monthLongText = (month: string) =>
+  new Intl.DateTimeFormat(intlLocale(), { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${month}-01T00:00:00Z`),
+  );
 
 /** `person`: o nome de quem está sendo visto (sem ele, o vazio ensina a registrar compras). */
 export function PurchasesSection({
@@ -54,16 +57,17 @@ export function PurchasesSection({
   purchases: PurchaseStats;
   person?: string;
 }) {
+  const { t } = useTranslation("library");
   return (
     <section className="space-y-4" aria-labelledby="comprei-zerei">
       <h2 id="comprei-zerei" className="display-md">
-        Comprei × zerei
+        {t("pc.title")}
       </h2>
       {purchases.hasPurchases ? (
         <Purchases purchases={purchases} />
       ) : person ? (
         <Card>
-          <p className="text-sm text-muted-foreground">{person} não registrou nenhuma compra.</p>
+          <p className="text-sm text-muted-foreground">{t("pc.personNone", { who: person })}</p>
         </Card>
       ) : (
         <NoPurchases />
@@ -73,19 +77,17 @@ export function PurchasesSection({
 }
 
 function NoPurchases() {
+  const { t } = useTranslation("library");
   return (
     <Card className="gap-2">
-      <p>Nenhuma compra registrada ainda.</p>
-      <p className="text-sm text-muted-foreground">
-        Informe quando, onde e por quanto comprou cada jogo em Detalhes, na página do jogo (ou peça
-        para a IA: "comprei o Hades na Steam por 47,49"). Aqui aparecem os comprados contra os
-        zerados de cada mês e quanto cada compra custou por hora jogada.
-      </p>
+      <p>{t("pc.none")}</p>
+      <p className="text-sm text-muted-foreground">{t("pc.noneHelp")}</p>
     </Card>
   );
 }
 
 function Purchases({ purchases }: { purchases: PurchaseStats }) {
+  const { t } = useTranslation("library");
   const { bought, finished, spentCents, viaSubscription } = purchases;
   const balance = finished - bought;
   const { costPerHour } = purchases;
@@ -95,25 +97,31 @@ function Purchases({ purchases }: { purchases: PurchaseStats }) {
     <>
       <div className="grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-4">
         <StatTile
-          label="Comprados"
+          label={t("pc.bought")}
           value={bought}
-          hint={viaSubscription > 0 ? `${viaSubscription} por assinatura` : "Pela data da compra"}
+          hint={
+            viaSubscription > 0 ? t("pc.subscriptionCount", { n: viaSubscription }) : t("pc.byDate")
+          }
         />
-        <StatTile label="Zerados" value={finished} hint="Pela primeira vez (sem os replays)" />
+        <StatTile label={t("pc.finished")} value={finished} hint={t("pc.firstTime")} />
         <StatTile
-          label="Gasto"
+          label={t("pc.spent")}
           value={formatBrl(spentCents)}
-          hint={bought > 0 ? `Em ${games(bought - viaSubscription)} comprados` : "Nenhuma compra"}
+          hint={
+            bought > 0
+              ? t("pc.gamesIn", { count: bought - viaSubscription, n: bought - viaSubscription })
+              : t("pc.noPurchase")
+          }
         />
         <StatTile
-          label="Saldo da pilha"
+          label={t("pc.balance")}
           value={balance > 0 ? `+${balance}` : balance < 0 ? `−${-balance}` : "0"}
           hint={
             balance > 0
-              ? "Zerou mais do que comprou"
+              ? t("pc.balancePos")
               : balance < 0
-                ? "Comprou mais do que zerou"
-                : "Empatado"
+                ? t("pc.balanceNeg")
+                : t("pc.balanceEven")
           }
         />
       </div>
@@ -121,11 +129,8 @@ function Purchases({ purchases }: { purchases: PurchaseStats }) {
       <div className="grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
         <Card className="gap-3">
           <div>
-            <h3 className="display-xs text-muted-foreground">Por mês</h3>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Jogos que entraram na pilha (comprados ou resgatados) e que saíram dela (zerados pela
-              primeira vez).
-            </p>
+            <h3 className="display-xs text-muted-foreground">{t("pc.byMonth")}</h3>
+            <p className="mt-1 text-xs text-muted-foreground">{t("pc.byMonthHelp")}</p>
           </div>
           <MonthsChart months={purchases.byMonth} />
           {purchases.unplayed.length > 0 && <Unplayed purchases={purchases} />}
@@ -133,11 +138,14 @@ function Purchases({ purchases }: { purchases: PurchaseStats }) {
 
         <Card className="gap-4">
           <div>
-            <h3 className="display-xs text-muted-foreground">Custo por hora</h3>
+            <h3 className="display-xs text-muted-foreground">{t("pc.costTitle")}</h3>
             <p className="mt-1 text-xs text-muted-foreground">
               {purchases.averageCentsPerHour === null
-                ? `Aparece quando um jogo com preço passar de ${formatMinutes(MIN_MINUTES_FOR_COST)} jogada.`
-                : `Média de ${formatBrl(purchases.averageCentsPerHour)}/h. Todas as compras com preço, de qualquer época, com ${formatMinutes(MIN_MINUTES_FOR_COST)} ou mais jogada.`}
+                ? t("pc.costNone", { time: formatMinutes(MIN_MINUTES_FOR_COST) })
+                : t("pc.costAvg", {
+                    avg: formatBrl(purchases.averageCentsPerHour),
+                    time: formatMinutes(MIN_MINUTES_FOR_COST),
+                  })}
             </p>
           </div>
           {costPerHour.length > 0 && <CostList games={costPerHour.slice(0, COST_ROWS)} />}
@@ -148,7 +156,7 @@ function Purchases({ purchases }: { purchases: PurchaseStats }) {
               className="self-start"
               onClick={() => setShowAll(true)}
             >
-              Ver todos os {costPerHour.length}
+              {t("pc.seeAll", { n: costPerHour.length })}
             </Button>
           )}
           <Dialog open={showAll} onOpenChange={setShowAll}>
@@ -207,15 +215,15 @@ function CostList({
 
 type CostOrder = "cheap" | "expensive";
 
-const costOrders = [
-  { value: "cheap", label: "Mais baratos por hora", short: "Mais baratos" },
-  { value: "expensive", label: "Mais caros por hora", short: "Mais caros" },
-] as const;
-
 /** Todas as compras do custo por hora, de 10 em 10, nas duas ordens. */
 function CostDialogContent({ purchases }: { purchases: PurchaseStats }) {
+  const { t } = useTranslation("library");
   const [order, setOrder] = useState<CostOrder>("cheap");
   const [page, setPage] = useState(0);
+  const costOrders = [
+    { value: "cheap", label: t("pc.cheap"), short: t("pc.cheapShort") },
+    { value: "expensive", label: t("pc.expensive"), short: t("pc.expensiveShort") },
+  ] as const satisfies readonly SegmentedOption<CostOrder>[];
   const all = order === "cheap" ? purchases.costPerHour : purchases.costPerHour.toReversed();
   const pages = Math.ceil(all.length / COST_PAGE);
   const first = page * COST_PAGE;
@@ -224,18 +232,22 @@ function CostDialogContent({ purchases }: { purchases: PurchaseStats }) {
   return (
     <DialogContent className="sm:max-w-[640px]">
       <DialogHeader>
-        <DialogTitle>Custo por hora</DialogTitle>
+        <DialogTitle>{t("pc.costDialogTitle")}</DialogTitle>
         <DialogDescription>
-          {games(all.length)} com preço e {formatMinutes(MIN_MINUTES_FOR_COST)} ou mais jogada
-          {purchases.averageCentsPerHour !== null &&
-            `, média de ${formatBrl(purchases.averageCentsPerHour)}/h`}
-          .
+          {t("pc.costDialogDesc", {
+            games: t("pc.gamesWithPrice", { count: all.length, n: all.length }),
+            time: formatMinutes(MIN_MINUTES_FOR_COST),
+            avgPart:
+              purchases.averageCentsPerHour !== null
+                ? t("pc.avgPart", { avg: formatBrl(purchases.averageCentsPerHour) })
+                : "",
+          })}
         </DialogDescription>
       </DialogHeader>
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <SegmentedToggle
-          legend="Ordem"
+          legend={t("pc.order")}
           options={costOrders}
           value={order}
           onChange={(value) => {
@@ -246,17 +258,17 @@ function CostDialogContent({ purchases }: { purchases: PurchaseStats }) {
         />
         {/* Em cima da lista, para não precisar rolar até o fim para trocar de página. */}
         {pages > 1 && (
-          <nav aria-label="Páginas" className="flex items-center">
+          <nav aria-label={t("pc.pages")} className="flex items-center">
             <Button
               variant="outline"
               size="sm"
               disabled={page === 0}
               onClick={() => setPage((p) => p - 1)}
             >
-              Anterior
+              {t("pc.prev")}
             </Button>
             <span className="px-1 text-xs text-muted-foreground tabular-nums" aria-live="polite">
-              {first + 1}–{first + shown.length} de {all.length}
+              {t("pc.range", { from: first + 1, to: first + shown.length, total: all.length })}
             </span>
             <Button
               variant="outline"
@@ -264,7 +276,7 @@ function CostDialogContent({ purchases }: { purchases: PurchaseStats }) {
               disabled={page === pages - 1}
               onClick={() => setPage((p) => p + 1)}
             >
-              Próxima
+              {t("pc.next")}
             </Button>
           </nav>
         )}
@@ -278,11 +290,18 @@ function CostDialogContent({ purchases }: { purchases: PurchaseStats }) {
 
 /** Comprados e ainda nunca jogados: a pilha da vergonha. */
 function Unplayed({ purchases }: { purchases: PurchaseStats }) {
+  const { t } = useTranslation("library");
   return (
     <div className="space-y-2 border-t-(length:--rule) border-muted pt-3">
       <p className="text-xs text-muted-foreground">
-        {games(purchases.unplayed.length)} comprados e nunca jogados
-        {purchases.unplayedCents > 0 && ` (${formatBrl(purchases.unplayedCents)})`}:
+        {t("pc.unplayed", {
+          count: purchases.unplayed.length,
+          n: purchases.unplayed.length,
+          price:
+            purchases.unplayedCents > 0
+              ? t("pc.unplayedPrice", { price: formatBrl(purchases.unplayedCents) })
+              : "",
+        })}
       </p>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         {purchases.unplayed.map((game) => (
@@ -296,8 +315,7 @@ function Unplayed({ purchases }: { purchases: PurchaseStats }) {
             </Link>
             {game.acquiredOn && (
               <span className="text-xs text-muted-foreground">
-                {" "}
-                desde {formatDate(game.acquiredOn)}
+                {t("pc.since", { date: formatDate(game.acquiredOn) })}
               </span>
             )}
           </li>
@@ -310,13 +328,14 @@ function Unplayed({ purchases }: { purchases: PurchaseStats }) {
 type MonthRow = PurchaseMonth & { label: string; title: string };
 
 function MonthsTooltip({ row }: { row: MonthRow }) {
+  const { t } = useTranslation("library");
   return (
     <div className="m-0.5 space-y-1 bg-card px-2 py-1.5 pixel-frame-thin">
       <p className="text-xs text-muted-foreground">{row.title}</p>
       {SERIES.map((series) => (
         <p key={series.key} className="flex items-center gap-1.5 text-sm tabular-nums">
           <span aria-hidden className="size-2.5" style={{ background: series.color }} />
-          {series.label}: {row[series.key]}
+          {t("pc.seriesValue", { label: t(`pc.${series.key}`), n: row[series.key] })}
         </p>
       ))}
       {row.spentCents > 0 && (
@@ -327,10 +346,11 @@ function MonthsTooltip({ row }: { row: MonthRow }) {
 }
 
 function MonthsChart({ months }: { months: PurchaseMonth[] }) {
+  const { t } = useTranslation("library");
   const rows: MonthRow[] = months.map((m) => ({
     ...m,
-    label: monthShort.format(monthDate(m.month)).replace(".", ""),
-    title: monthLong.format(monthDate(m.month)),
+    label: monthShortText(m.month),
+    title: monthLongText(m.month),
   }));
   const max = Math.max(1, ...months.flatMap((m) => [m.bought, m.finished]));
   const step = max <= 4 ? 1 : max <= 8 ? 2 : 5;
@@ -342,7 +362,7 @@ function MonthsChart({ months }: { months: PurchaseMonth[] }) {
         {SERIES.map((series) => (
           <li key={series.key} className="flex items-center gap-1.5">
             <span aria-hidden className="size-3" style={{ background: series.color }} />
-            {series.label}
+            {t(`pc.${series.key}`)}
           </li>
         ))}
       </ul>
@@ -362,13 +382,13 @@ function MonthsChart({ months }: { months: PurchaseMonth[] }) {
       {/* sr-only numa div: em <table> a altura de 1px e o overflow não valem. */}
       <div className="sr-only">
         <table>
-          <caption>Jogos comprados e zerados por mês</caption>
+          <caption>{t("pc.caption")}</caption>
           <thead>
             <tr>
-              <th scope="col">Mês</th>
-              <th scope="col">Comprados</th>
-              <th scope="col">Zerados</th>
-              <th scope="col">Gasto</th>
+              <th scope="col">{t("pc.month")}</th>
+              <th scope="col">{t("pc.bought")}</th>
+              <th scope="col">{t("pc.finished")}</th>
+              <th scope="col">{t("pc.spent")}</th>
             </tr>
           </thead>
           <tbody>
