@@ -96,4 +96,12 @@ export const library = {
   "rt.backPreset": "Back to the preset weights",
   "rt.useAsDefault": "Use these weights as default",
   "rt.backMethod": "Back to the method's default",
+  // The "Add game" screen (IGDB search).
+  "add.title": "Add game",
+  "add.hint": "Search IGDB. Pick the right version.",
+  "add.placeholder": "E.g.: Persona 5 Royal",
+  "add.tooShort": "Type at least 2 letters.",
+  "add.nothingFor": "Nothing found for “{{q}}”.",
+  "add.statusOf": "Status of {{game}}",
+  "add.add": "Add",
 } satisfies Messages<typeof ptBR>;

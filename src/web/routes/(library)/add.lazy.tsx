@@ -2,7 +2,8 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { type GameStatus, gameStatuses, gameStatusLabels } from "@shared/domain";
+import { useTranslation } from "react-i18next";
+import { type GameStatus, gameStatuses } from "@shared/domain";
 import type { IgdbGameSummary } from "@shared/igdb";
 import type { LibraryItem } from "@shared/library";
 import { GameCover } from "@/components/game-cover";
@@ -18,6 +19,7 @@ import { cn } from "@/lib/utils";
 export const Route = createLazyFileRoute("/(library)/add")({ component: AddGamePage });
 
 function AddGamePage() {
+  const { t } = useTranslation("library");
   const { q = "" } = Route.useSearch();
   const navigate = Route.useNavigate();
   const search = useQuery(igdbSearchQuery(q));
@@ -30,24 +32,24 @@ function AddGamePage() {
   return (
     <section className="mx-auto max-w-3xl space-y-6">
       <div className="space-y-1">
-        <h1 className="display-lg">Adicionar jogo</h1>
-        <p className="mt-2 text-muted-foreground">Busca no IGDB. Escolha a versão certa.</p>
+        <h1 className="display-lg">{t("add.title")}</h1>
+        <p className="mt-2 text-muted-foreground">{t("add.hint")}</p>
       </div>
 
       <SearchInput
         value={q}
         onChange={(next) => navigate({ search: { q: next || undefined }, replace: true })}
-        placeholder="Ex.: Persona 5 Royal"
+        placeholder={t("add.placeholder")}
       />
 
       {tooShort ? (
-        <p className="text-sm text-muted-foreground">Digite pelo menos 2 letras.</p>
+        <p className="text-sm text-muted-foreground">{t("add.tooShort")}</p>
       ) : search.isError ? (
         <p className="text-sm text-destructive">✕ {search.error.message}</p>
       ) : !search.data ? (
         <ResultsSkeleton />
       ) : search.data.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nada encontrado para “{q}”.</p>
+        <p className="text-sm text-muted-foreground">{t("add.nothingFor", { q })}</p>
       ) : (
         <ul
           className={cn(
@@ -65,6 +67,8 @@ function AddGamePage() {
 }
 
 function ResultRow({ game, existing }: { game: IgdbGameSummary; existing?: LibraryItem }) {
+  const { t } = useTranslation("library");
+  const { t: tc } = useTranslation("common");
   const [status, setStatus] = useState<GameStatus>("backlog");
   const add = useAddToLibrary();
   const meta = [game.releaseYear, game.gameType, game.platforms.join(", ")].filter(Boolean);
@@ -98,14 +102,14 @@ function ResultRow({ game, existing }: { game: IgdbGameSummary; existing?: Libra
       ) : (
         <div className="flex shrink-0 items-center gap-1">
           <NativeSelect
-            aria-label={`Status de ${game.name}`}
+            aria-label={t("add.statusOf", { game: game.name })}
             value={status}
             onChange={(e) => setStatus(e.target.value as GameStatus)}
             className="hidden w-40 sm:block"
           >
             {gameStatuses.map((s) => (
               <option key={s} value={s}>
-                {gameStatusLabels[s]}
+                {tc(`status.${s}`)}
               </option>
             ))}
           </NativeSelect>
@@ -114,7 +118,7 @@ function ResultRow({ game, existing }: { game: IgdbGameSummary; existing?: Libra
             disabled={add.isPending}
             onClick={() => add.mutate({ igdbId: game.igdbId, status })}
           >
-            <PlusIcon /> Adicionar
+            <PlusIcon /> {t("add.add")}
           </Button>
         </div>
       )}
