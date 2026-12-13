@@ -1,12 +1,6 @@
-import { createLazyFileRoute } from "@tanstack/react-router";
-import { Link } from "@tanstack/react-router";
-import {
-  criterionGroupLabels,
-  criterionGroups,
-  presetDefs,
-  ratingCriteria,
-  ratingPresets,
-} from "@shared/rating-criteria";
+import { createLazyFileRoute, Link } from "@tanstack/react-router";
+import { useTranslation, Trans } from "react-i18next";
+import { criterionGroups, ratingCriteria, ratingPresets } from "@shared/rating-criteria";
 import { BLEND_WEIGHT, MIN_APPLICABLE_CRITERIA } from "@shared/ratings";
 import { Card } from "@/components/ui/card";
 
@@ -15,85 +9,75 @@ export const Route = createLazyFileRoute("/(info)/how-we-rate")({ component: How
 const blendPercent = Math.round(BLEND_WEIGHT.default * 100);
 
 function HowWeRatePage() {
+  const { t } = useTranslation("info");
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <header className="space-y-2">
-        <h1 className="display-lg">Como avaliamos</h1>
+        <h1 className="display-lg">{t("how.title")}</h1>
         <p className="text-muted-foreground">
-          A nota do Zerômetro mede a <strong className="text-foreground">sua experiência</strong>{" "}
-          com o jogo, não a "qualidade objetiva" dele. Cada critério é uma pergunta de 1 a 7 sobre
-          como o jogo funciona e como você se sentiu; no fim, a nota de coração diz quanto você
-          gostou no geral.
+          <Trans
+            t={t}
+            i18nKey="how.intro"
+            components={{ strong: <strong className="text-foreground" /> }}
+          />
         </p>
       </header>
 
       <Card className="space-y-3">
-        <h2 className="display-sm">A base</h2>
+        <h2 className="display-sm">{t("how.base")}</h2>
         <ul className="space-y-3 text-sm">
           <li>
-            <strong>PXI / miniPXI</strong> (Vanden Abeele et al.): mede a experiência do jogador em
-            dois níveis, o <em>funcional</em> (como o jogo funciona) e o <em>psicossocial</em> (como
-            você se sentiu). O miniPXI faz uma pergunta por construto, o que vira um passo por
-            critério aqui. É a base principal.
+            <Trans t={t} i18nKey="how.pxi" components={{ strong: <strong />, em: <em /> }} />
           </li>
           <li>
-            <strong>GameFlow</strong> (Sweetser & Wyeth, 2005): oito elementos da diversão
-            (concentração, desafio, habilidades, controle, objetivos claros, feedback, imersão e
-            interação social). Daqui vem o critério opcional Social/coop.
+            <Trans t={t} i18nKey="how.gameflow" components={{ strong: <strong /> }} />
           </li>
           <li>
-            <strong>PENS</strong> (Rigby & Ryan): competência, autonomia, relação com os outros,
-            presença e controles intuitivos. Só inspiração.
+            <Trans t={t} i18nKey="how.pens" components={{ strong: <strong /> }} />
           </li>
           <li>
-            <strong>Extras do Zerômetro</strong>: Narrativa e Parte técnica, que o PXI não cobre.
+            <Trans t={t} i18nKey="how.extras" components={{ strong: <strong /> }} />
           </li>
         </ul>
       </Card>
 
       <Card className="space-y-3">
-        <h2 className="display-sm">A conta</h2>
+        <h2 className="display-sm">{t("how.math")}</h2>
         <ul className="list-disc space-y-2 pl-5 text-sm">
-          <li>Cada nota de 1 a 7 vira 0 a 10: (nota − 1) ÷ 6 × 10.</li>
+          <li>{t("how.scale")}</li>
+          <li>{t("how.calc")}</li>
+          <li>{t("how.minCriteria", { min: MIN_APPLICABLE_CRITERIA })}</li>
           <li>
-            A nota calculada é a média ponderada pelos pesos. "Não se aplica" tira o critério da
-            conta e os pesos dos outros se redistribuem.
+            <Trans
+              t={t}
+              i18nKey="how.blend"
+              values={{ blend: blendPercent, rest: 100 - blendPercent }}
+              components={{
+                link: (
+                  <Link
+                    to="/settings"
+                    search={{ section: "game" }}
+                    className="text-info underline"
+                  />
+                ),
+              }}
+            />
           </li>
-          <li>
-            Com menos de {MIN_APPLICABLE_CRITERIA} critérios avaliados não há nota calculada: vale a
-            de coração.
-          </li>
-          <li>
-            A nota final, por padrão, mistura as duas: {blendPercent}% calculada e{" "}
-            {100 - blendPercent}% coração. Dá para usar só uma delas em{" "}
-            <Link to="/settings" search={{ section: "game" }} className="text-info underline">
-              Ajustes
-            </Link>
-            .
-          </li>
-          <li>
-            Se a calculada e a de coração ficarem 2 pontos ou mais distantes, o resumo sugere
-            revisar: às vezes um critério ficou fora do lugar, às vezes o coração tem razão.
-          </li>
-          <li>
-            Os pesos usados ficam guardados com a avaliação: mudar os pesos depois não altera notas
-            antigas.
-          </li>
+          <li>{t("how.review")}</li>
+          <li>{t("how.weights")}</li>
         </ul>
       </Card>
 
       <Card className="space-y-3">
-        <h2 className="display-sm">Tipos de jogo</h2>
-        <p className="text-sm text-muted-foreground">
-          O tipo é sugerido pelos gêneros do IGDB e ajusta os pesos (dá para trocar ao avaliar).
-        </p>
+        <h2 className="display-sm">{t("how.types")}</h2>
+        <p className="text-sm text-muted-foreground">{t("how.typesIntro")}</p>
         <dl className="space-y-2 text-sm">
           {ratingPresets
             .filter((p) => p !== "custom")
             .map((p) => (
               <div key={p}>
-                <dt className="text-foreground">{presetDefs[p].label}</dt>
-                <dd className="text-muted-foreground">{presetDefs[p].description}</dd>
+                <dt className="text-foreground">{t(`preset.${p}.label`)}</dt>
+                <dd className="text-muted-foreground">{t(`preset.${p}.description`)}</dd>
               </div>
             ))}
         </dl>
@@ -101,25 +85,33 @@ function HowWeRatePage() {
 
       {criterionGroups.map((group) => (
         <section key={group} className="space-y-3">
-          <h2 className="display-md">{criterionGroupLabels[group]}</h2>
+          <h2 className="display-md">{t(`groups.${group}`)}</h2>
           {ratingCriteria
             .filter((c) => c.group === group)
             .map((c) => (
               <Card key={c.id} className="space-y-2">
                 <div className="flex items-baseline justify-between gap-3">
                   <h3 className="display-xs">
-                    {c.label}
-                    {c.optional && <span className="text-muted-foreground"> (opcional)</span>}
+                    {t(`criteria.${c.id}.label`)}
+                    {c.optional && (
+                      <span className="text-muted-foreground"> {t("how.optional")}</span>
+                    )}
                   </h3>
-                  <span className="shrink-0 text-xs text-muted-foreground">peso {c.weight}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {t("how.weight", { weight: c.weight })}
+                  </span>
                 </div>
-                <p>{c.question}</p>
+                <p>{t(`criteria.${c.id}.question`)}</p>
                 <p className="text-sm text-muted-foreground">
-                  1 = {c.low} · 7 = {c.high}
+                  {t("how.scalePair", {
+                    low: t(`criteria.${c.id}.low`),
+                    high: t(`criteria.${c.id}.high`),
+                  })}
                 </p>
-                <p className="text-sm">{c.why}</p>
+                <p className="text-sm">{t(`criteria.${c.id}.why`)}</p>
                 <p className="text-sm text-muted-foreground">
-                  <span className="text-foreground">Exemplo:</span> {c.example}
+                  <span className="text-foreground">{t("how.example")}</span>{" "}
+                  {t(`criteria.${c.id}.example`)}
                 </p>
               </Card>
             ))}
