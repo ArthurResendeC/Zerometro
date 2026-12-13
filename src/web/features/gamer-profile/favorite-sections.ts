@@ -1,67 +1,80 @@
-import { gameModeLabel } from "@shared/game-labels";
-import { genreLabel } from "@shared/genres";
+import type { TFunction } from "i18next";
+import { genreName, gameModeName } from "@/lib/igdb-labels";
 import {
   MIN_RATED_GAMES,
   type ProfileRow,
   type ProfileSection,
   type ProfileSort,
 } from "@shared/profile";
+import { currentLocale } from "@/lib/i18n";
 import { formatMinutes } from "@/lib/format";
 
 // Os favoritos do perfil de gamer: o que entra em cada card e como cada linha se descreve.
 
+type PfT = TFunction<"library">;
+
 export interface FavoriteSectionInfo {
   section: ProfileSection;
-  title: string;
+  /** A chave do título no catálogo (o título depende do idioma). */
+  titleKey:
+    | "pf.fav.developer"
+    | "pf.fav.franchise"
+    | "pf.fav.genre"
+    | "pf.fav.mode"
+    | "pf.fav.platform";
   label?: (name: string) => string;
   /** Capas do favorito: a do jogo mais jogado, as de vários jogos (franquias) ou nenhuma. */
   covers: "one" | "many" | "none";
 }
 
 export const favoriteSections: FavoriteSectionInfo[] = [
-  { section: "developers", title: "Desenvolvedora", covers: "one" },
-  { section: "franchises", title: "Franquia", covers: "many" },
-  { section: "genres", title: "Gênero", label: genreLabel, covers: "none" },
-  { section: "gameModes", title: "Modo de jogo", label: gameModeLabel, covers: "none" },
-  { section: "platforms", title: "Plataforma", covers: "none" },
+  { section: "developers", titleKey: "pf.fav.developer", covers: "one" },
+  { section: "franchises", titleKey: "pf.fav.franchise", covers: "many" },
+  { section: "genres", titleKey: "pf.fav.genre", label: genreName, covers: "none" },
+  { section: "gameModes", titleKey: "pf.fav.mode", label: gameModeName, covers: "none" },
+  { section: "platforms", titleKey: "pf.fav.platform", covers: "none" },
 ];
 
-const plural = (count: number, word: string) => `${count} ${count === 1 ? word : `${word}s`}`;
+/** A nota no idioma do site (ex.: "8,5" em português, "8.5" em inglês). */
+const scoreText = (value: number) =>
+  value.toLocaleString(currentLocale() === "en" ? "en-US" : "pt-BR");
 
 /** O número que decide a ordem, em destaque: "32h", "4 zerados", "nota 8,5". */
-export function rowHeadline(row: ProfileRow, sort: ProfileSort): string {
+export function rowHeadline(row: ProfileRow, sort: ProfileSort, t: PfT): string {
   switch (sort) {
     case "minutes":
       return formatMinutes(row.minutes);
     case "finished":
-      return plural(row.finished, "zerado");
+      return t("pf.head.finished", { count: row.finished, n: row.finished });
     case "rating":
-      return `nota ${(row.avgRating ?? 0).toLocaleString("pt-BR")}`;
+      return t("pf.head.rating", { score: scoreText(row.avgRating ?? 0) });
   }
 }
 
 /** O resto, em texto menor: quantos jogos e o que não está no destaque. */
-export function rowDetail(row: ProfileRow, sort: ProfileSort): string {
-  const games = plural(row.games, "jogo");
+export function rowDetail(row: ProfileRow, sort: ProfileSort, t: PfT): string {
+  const games = t("pf.detail.games", { count: row.games, n: row.games });
   switch (sort) {
     case "minutes":
-      return row.finished > 0 ? `${games} · ${plural(row.finished, "zerado")}` : games;
+      return row.finished > 0
+        ? `${games} · ${t("pf.head.finished", { count: row.finished, n: row.finished })}`
+        : games;
     case "finished":
       return `${games} · ${formatMinutes(row.minutes)}`;
     case "rating":
-      return `${row.ratedGames} com nota · ${formatMinutes(row.minutes)}`;
+      return `${t("pf.detail.rated", { n: row.ratedGames })} · ${formatMinutes(row.minutes)}`;
   }
 }
 
-export function emptyFavoriteText(sort: ProfileSort, person?: string): string {
+export function emptyFavoriteText(sort: ProfileSort, t: PfT, person?: string): string {
   switch (sort) {
     case "minutes":
-      return "Nada aqui ainda.";
+      return t("pf.empty.minutes");
     case "finished":
-      return "Nenhum jogo zerado aqui ainda.";
+      return t("pf.empty.finished");
     case "rating":
       return person
-        ? `Nada com pelo menos ${MIN_RATED_GAMES} jogos com nota ainda.`
-        : `Dê nota a pelo menos ${MIN_RATED_GAMES} jogos de um mesmo item para ele entrar.`;
+        ? t("pf.empty.ratingPerson", { n: MIN_RATED_GAMES })
+        : t("pf.empty.ratingYou", { n: MIN_RATED_GAMES });
   }
 }
