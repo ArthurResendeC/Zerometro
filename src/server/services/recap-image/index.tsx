@@ -192,7 +192,7 @@ function Tile({
   );
 }
 
-function tiles(recap: Recap, tx: RecapTx) {
+function tiles(recap: Recap, tx: RecapTx, locale: Locale) {
   const [genre] = recap.topGenres;
   const third =
     recap.finished.length > 0
@@ -200,7 +200,11 @@ function tiles(recap: Recap, tx: RecapTx) {
       : { label: tx("image.tile.achievements"), value: String(recap.achievements.unlocked) };
   return [
     { label: tx("image.tile.days"), value: `${recap.playedDays}/${recap.daily.length}`, grow: 1 },
-    { label: tx("image.tile.topGenre"), value: genre ? genreLabel(genre.genre) : "—", grow: 1.7 },
+    {
+      label: tx("image.tile.topGenre"),
+      value: genre ? genreLabel(genre.genre, locale) : "—",
+      grow: 1.7,
+    },
     { ...third, grow: 1.3 },
   ];
 }
@@ -218,7 +222,7 @@ function Tiles({
 }) {
   return (
     <div style={flex({ gap })}>
-      {tiles(recap, look.tx).map((tile) => (
+      {tiles(recap, look.tx, look.locale).map((tile) => (
         <Tile
           key={tile.label}
           look={look}
@@ -476,7 +480,7 @@ function WideLayout({ recap, covers, look }: LayoutProps) {
               {genres.map((genre) => (
                 <div key={genre.genre} style={flex({ flexDirection: "column", marginTop: 22 })}>
                   <div style={flex({ justifyContent: "space-between", ...text(look, 40) })}>
-                    <span style={ellipsis}>{genreLabel(genre.genre)}</span>
+                    <span style={ellipsis}>{genreLabel(genre.genre, look.locale)}</span>
                     <span style={{ color: c.muted, marginLeft: 20 }}>
                       {formatMinutes(genre.minutes)}
                     </span>

@@ -139,7 +139,7 @@ export function registerStatsTools(server: McpServer, { deps, ctx, run, locale }
           totalMinutes: heatmap.totalMinutes,
           playedDays: heatmap.playedDays,
           genres: breakdown.genres.map(({ genre, minutes, games }) => ({
-            genre: genreLabel(genre),
+            genre: genreLabel(genre, locale),
             minutes,
             games,
           })),
@@ -244,7 +244,7 @@ export function registerStatsTools(server: McpServer, { deps, ctx, run, locale }
       const recap = getRecap(scope, { today: scope.today, timeZone: scope.timeZone, period, date });
       const result = json({
         ...recap,
-        topGenres: recap.topGenres.map((g) => ({ ...g, genre: genreLabel(g.genre) })),
+        topGenres: recap.topGenres.map((g) => ({ ...g, genre: genreLabel(g.genre, locale) })),
         profile: { ...recap.profile, title: profileTitle(recap.profile) },
       });
       if (!image) return result;

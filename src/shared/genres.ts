@@ -1,6 +1,8 @@
+import { DEFAULT_LOCALE, type Locale } from "./i18n";
+
 // Gêneros do IGDB (endpoint /genres, que é uma lista fechada) em português. O banco guarda o
-// nome original; a tradução é só na exibição. Gênero novo no IGDB aparece em inglês até
-// entrar aqui.
+// nome original; a tradução é só na exibição. Em inglês, o próprio nome do IGDB já é o rótulo.
+// Gênero novo no IGDB aparece em inglês até entrar aqui.
 
 const GENRE_LABELS: Record<string, string> = {
   Adventure: "Aventura",
@@ -28,6 +30,7 @@ const GENRE_LABELS: Record<string, string> = {
   "Visual Novel": "Visual novel",
 };
 
-export function genreLabel(igdbName: string): string {
+export function genreLabel(igdbName: string, locale: Locale = DEFAULT_LOCALE): string {
+  if (locale === "en") return igdbName;
   return GENRE_LABELS[igdbName] ?? igdbName;
 }

@@ -473,7 +473,9 @@ function GenresSlide({ recap, theme, t }: SlideProps) {
     <>
       <Kicker t={t}>Gêneros</Kicker>
       <Title t={t}>Você jogou muito</Title>
-      <div style={{ ...t.display(22, 28), marginTop: u(12) }}>{genreLabel(first.genre)}</div>
+      <div style={{ ...t.display(22, 28), marginTop: u(12) }}>
+        {genreLabel(first.genre, t.locale)}
+      </div>
 
       <div style={col({ marginTop: u(32), gap: u(16) })}>
         {recap.topGenres.map((genre, i) => (
@@ -483,7 +485,7 @@ function GenresSlide({ recap, theme, t }: SlideProps) {
             >
               <div style={flex({ alignItems: "baseline", minWidth: 0, ...ellipsis })}>
                 <span style={{ ...t.display(10, 12), marginRight: u(8) }}>{i + 1}</span>
-                {genreLabel(genre.genre)}
+                {genreLabel(genre.genre, t.locale)}
               </div>
               <span style={{ ...dim, flexShrink: 0, marginLeft: u(8) }}>
                 {formatMinutes(genre.minutes)}
@@ -702,7 +704,7 @@ function SummarySlide({ recap, covers, t }: SlideProps) {
   const stats: [string, ReactNode][] = [
     [t.tx("image.stat.time"), formatMinutes(recap.totalMinutes)],
     [t.tx("image.stat.daysPlayed"), `${recap.playedDays}/${recap.daily.length}`],
-    [t.tx("image.stat.topGenre"), topGenre ? genreLabel(topGenre.genre) : "—"],
+    [t.tx("image.stat.topGenre"), topGenre ? genreLabel(topGenre.genre, t.locale) : "—"],
     [t.tx("image.stat.games"), recap.gamesPlayed],
     [t.tx("image.stat.finished"), recap.finished.length],
     [t.tx("image.stat.achievements"), recap.achievements.unlocked],
