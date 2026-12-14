@@ -7,6 +7,7 @@ import {
   memberProfileQuery,
   memberStatsQuery,
 } from "@/features/group/queries";
+import { tNs } from "@/lib/i18n";
 
 const searchSchema = z.object({
   tab: z.enum(groupTabs).optional().catch(undefined),
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/(social)/friend/$handle")({
   },
   errorComponent: () => (
     <div className="space-y-4">
-      <p>Essa pessoa não está no grupo (ou saiu do ranking).</p>
+      <p>{tNs("misc", "friend.notInGroup")}</p>
       <Link to="/group" className="text-info underline">
         Voltar para o grupo
       </Link>

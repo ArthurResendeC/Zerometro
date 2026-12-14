@@ -31,7 +31,7 @@ import {
   toastSessionSaved,
 } from "@/features/sessions/queries";
 import { onError } from "@/lib/queries";
-import { i18n } from "@/lib/i18n";
+import { i18n, tNs } from "@/lib/i18n";
 import { statusName } from "@/lib/labels";
 
 export const timerKeys = { all: ["timer"] as const };
@@ -51,7 +51,11 @@ export const timerQuery = () =>
 /** Como `TimerActiveError` do servidor, para o "Trocar de jogo" funcionar igual offline. */
 function timerActiveError(gameName: string, startedAt: string) {
   const since = zonedParts(new Date(startedAt), DEFAULT_TIME_ZONE).time;
-  return new ApiError(409, "timer_active", `Você já está jogando ${gameName} desde ${since}`);
+  return new ApiError(
+    409,
+    "timer_active",
+    tNs("misc", "timer.activeError", { game: gameName, since }),
+  );
 }
 
 const noTimerError = () => new ApiError(404, "not_found", "Nenhum timer rodando");
@@ -147,7 +151,7 @@ export function useStartTimer() {
 }
 
 function toastStopped(result: StopTimerResult) {
-  if (result.discarded) toast.info(`Menos de 1 minuto de ${result.gameName}: sessão descartada`);
+  if (result.discarded) toast.info(tNs("misc", "timer.discarded", { game: result.gameName }));
   else toastSessionSaved(result, { noteAction: true });
 }
 
@@ -209,7 +213,7 @@ export function useStopTimer() {
         playMostImportant(["session-stop"]);
         if (!("gameName" in outcome)) return;
         if (outcome.minutes < 1) {
-          toast.info(`Menos de 1 minuto de ${outcome.gameName}: sessão descartada`);
+          toast.info(tNs("misc", "timer.discarded", { game: outcome.gameName }));
         } else {
           toastQueued(
             outcome,

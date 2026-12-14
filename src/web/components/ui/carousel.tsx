@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { tNs } from "@/lib/i18n";
 
 // Carrossel do shadcn (Embla). Diferenças do original: ícones pixelados, rótulos em português e
 // botões sem posição absoluta (quem usa decide onde ficam; no Descobrir, ao lado do título).
@@ -186,7 +187,7 @@ function CarouselPrevious({
       {...props}
     >
       <ArrowLeftIcon />
-      <span className="sr-only">Anteriores</span>
+      <span className="sr-only">{tNs("misc", "carousel.prev")}</span>
     </Button>
   );
 }
@@ -210,7 +211,7 @@ function CarouselNext({
       {...props}
     >
       <ArrowRightIcon />
-      <span className="sr-only">Próximos</span>
+      <span className="sr-only">{tNs("misc", "carousel.next")}</span>
     </Button>
   );
 }

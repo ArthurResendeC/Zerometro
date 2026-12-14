@@ -6,7 +6,7 @@ import { api, unwrap } from "@/lib/api";
 import { libraryKeys, setLibraryItem } from "@/features/library/queries";
 import { statsKeys } from "@/features/stats/queries";
 import { onError } from "@/lib/queries";
-import { i18n } from "@/lib/i18n";
+import { i18n, tNs } from "@/lib/i18n";
 import { completionTypeName, statusName } from "@/lib/labels";
 
 const completionKeys = {
@@ -78,7 +78,7 @@ export function useRemoveCompletion(gameId: number) {
     mutationFn: (id: number) =>
       unwrap(api.completions[":id"].$delete({ param: { id: String(id) } })),
     onSuccess: ({ item }) => {
-      toast.success("Conclusão apagada");
+      toast.success(tNs("misc", "completion.deleted"));
       setLibraryItem(queryClient, item);
       return invalidateCompletions(queryClient, gameId);
     },

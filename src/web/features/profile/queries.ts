@@ -11,6 +11,7 @@ import type { UpdateInstanceSettingsInput } from "@shared/instance-settings";
 import { api, unwrap } from "@/lib/api";
 import { statsKeys } from "@/features/stats/queries";
 import { authKeys, sessionQuery } from "@/lib/auth";
+import { tNs } from "@/lib/i18n";
 
 // A própria conta (/api/me) e a administração dos perfis (/api/admin, só o admin).
 
@@ -39,7 +40,7 @@ export function useChangePassword() {
     mutationFn: (input: ChangePasswordInput) => unwrap(api.me.password.$post({ json: input })),
     onSuccess: (session: AuthSession) => {
       queryClient.setQueryData(authKeys.session, session);
-      toast.success("Senha trocada. Os outros aparelhos vão pedir para entrar de novo.");
+      toast.success(tNs("misc", "profile.passwordChanged"));
     },
   });
 }
@@ -50,7 +51,7 @@ export function useSignOutEverywhere() {
     mutationFn: () => unwrap(api.me["sign-out-everywhere"].$post()),
     onSuccess: (session: AuthSession) => {
       queryClient.setQueryData(authKeys.session, session);
-      toast.success("Pronto: só este aparelho continua conectado.");
+      toast.success(tNs("misc", "profile.onlyThisDevice"));
     },
     onError,
   });

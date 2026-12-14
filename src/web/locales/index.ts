@@ -5,6 +5,7 @@ import { common as enCommon } from "./en/common";
 import { game as enGame } from "./en/game";
 import { home as enHome } from "./en/home";
 import { importGames as enImportGames } from "./en/importGames";
+import { misc as enMisc } from "./en/misc";
 import { info as enInfo } from "./en/info";
 import { offline as enOffline } from "./en/offline";
 import { pwa as enPwa } from "./en/pwa";
@@ -23,6 +24,7 @@ import { common } from "./pt-BR/common";
 import { game } from "./pt-BR/game";
 import { home } from "./pt-BR/home";
 import { importGames } from "./pt-BR/importGames";
+import { misc } from "./pt-BR/misc";
 import { info } from "./pt-BR/info";
 import { offline } from "./pt-BR/offline";
 import { pwa } from "./pt-BR/pwa";
@@ -45,6 +47,7 @@ export const ptBR = {
   game,
   home,
   importGames,
+  misc,
   info,
   library,
   offline,
@@ -68,6 +71,7 @@ export const resources = {
     game: enGame,
     home: enHome,
     importGames: enImportGames,
+    misc: enMisc,
     info: enInfo,
     library: enLibrary,
     offline: enOffline,

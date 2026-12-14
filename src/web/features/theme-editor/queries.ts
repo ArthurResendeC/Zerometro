@@ -7,6 +7,7 @@ import { itemsQuery } from "@/features/settings/queries";
 import { shopQuery } from "@/features/shop/queries";
 import { themeKeys } from "@/features/theme/queries";
 import { walletQuery } from "@/features/wallet/queries";
+import { tNs } from "@/lib/i18n";
 
 // Editor de temas: o modelo de um tema novo (cores da base), o editor de um tema existente (do
 // criador ou, para o admin, qualquer um) e as ações do ciclo de vida.
@@ -98,14 +99,7 @@ export function useSaveTheme(id: string, admin: boolean) {
 
 type Action = "publish" | "unpublish" | "variant" | "reset" | "hide" | "unhide";
 
-const actionMessages: Record<Action, string> = {
-  publish: "Tema à venda na loja",
-  unpublish: "Tema fora da loja (quem comprou continua com ele)",
-  variant: "Variante criada em rascunho",
-  reset: "Tema de volta ao padrão do repo",
-  hide: "Tema oculto da loja",
-  unhide: "Tema visível de novo (despublicado)",
-};
+const actionMessage = (action: Action) => tNs("misc", `theme.${action}`);
 
 /** As ações do ciclo de vida de um tema. */
 export function useThemeAction(id: string, admin: boolean) {
@@ -114,17 +108,17 @@ export function useThemeAction(id: string, admin: boolean) {
     mutationFn: (action: Action): Promise<ThemeEditor> => {
       const param = { param: { id } };
       if (admin) {
-        if (action === "variant") throw new Error("Variante é do criador");
+        if (action === "variant") throw new Error(tNs("misc", "theme.variantOwnerOnly"));
         return unwrap(api.admin.themes[":id"][action].$post(param));
       }
       if (action === "reset" || action === "hide" || action === "unhide") {
-        throw new Error("Só o admin");
+        throw new Error(tNs("misc", "theme.adminOnly"));
       }
       return unwrap(api.themes[":id"][action].$post(param));
     },
     onSuccess: (editor, action) => {
       refresh(editor, { paid: action === "variant" });
-      toast.success(actionMessages[action]);
+      toast.success(actionMessage(action));
     },
     onError,
   });
@@ -140,7 +134,7 @@ export function useDeleteDraft(id: string, admin: boolean) {
         : unwrap(api.themes[":id"].$delete({ param: { id } })),
     onSuccess: () => {
       refresh(null);
-      toast.success("Rascunho excluído");
+      toast.success(tNs("misc", "theme.draftDeleted"));
     },
     onError,
   });

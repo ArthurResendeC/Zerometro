@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { formatScore } from "@shared/ratings";
 import { formatDate } from "@/lib/format";
 import { completionBadgeName, completionTypeName } from "@/lib/labels";
+import { tNs } from "@/lib/i18n";
 
 /** Status de um jogo (ou "Pós-jogo"): cor + ícone + texto (nunca só cor). */
 export function StatusBadge({ status, className }: { status: DisplayState; className?: string }) {
@@ -93,11 +94,6 @@ export function CompletionBadge({
   );
 }
 
-const sortBadgeTitles: Record<LibrarySort, string> = {
-  last_session: "Última sessão",
-  started_at: "Começou a jogar",
-  rating: "Sua nota",
-};
 const sortBadgeIcons = { last_session: CalendarIcon, started_at: PlayIcon, rating: StarIcon };
 
 /** O valor que ordena a biblioteca: "📅 21/11/2026", "▶ 03/11/2026" ou "★ 8,4/10". Sem valor, nada. */
@@ -118,8 +114,8 @@ export function SortBadge({
     <Badge
       variant="secondary"
       className={className}
-      title={`${sortBadgeTitles[sort]}: ${text}`}
-      aria-label={`${sortBadgeTitles[sort]}: ${text}`}
+      title={`${tNs("misc", `sortBadge.${sort}`)}: ${text}`}
+      aria-label={`${tNs("misc", `sortBadge.${sort}`)}: ${text}`}
     >
       <Icon />
       {text}

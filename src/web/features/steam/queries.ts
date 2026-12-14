@@ -19,6 +19,7 @@ import { libraryKeys, setLibraryItem } from "@/features/library/queries";
 import { sessionKeys } from "@/features/sessions/queries";
 import { statsKeys } from "@/features/stats/queries";
 import { onError } from "@/lib/queries";
+import { tNs } from "@/lib/i18n";
 
 const steamKeys = {
   profile: ["steam", "profile"] as const,
@@ -98,15 +99,14 @@ export function useSyncSteamLibrary() {
         await new Promise((resolve) => setTimeout(resolve, STEAM_SYNC_POLL_MS));
         // oxlint-disable-next-line no-await-in-loop
         const latest = (await unwrap(api.steam.sync.$get())).run;
-        if (!latest)
-          throw new Error("O servidor reiniciou no meio da sincronização. Tente de novo.");
+        if (!latest) throw new Error(tNs("misc", "steam.restarted"));
         run = latest;
         onProgress(run);
       }
       if (run.status === "failed" || !run.result) {
         // O erro também fica nos Ajustes (ex.: até quando a Steam pediu pausa).
         void queryClient.invalidateQueries({ queryKey: steamKeys.profile });
-        throw new Error(run.error ?? "A sincronização com a Steam falhou");
+        throw new Error(run.error ?? tNs("misc", "steam.syncFailed"));
       }
       return run.result;
     },

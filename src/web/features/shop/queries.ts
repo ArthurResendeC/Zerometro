@@ -9,6 +9,7 @@ import { statsKeys } from "@/features/stats/queries";
 import { themeKeys } from "@/features/theme/queries";
 import { walletQuery } from "@/features/wallet/queries";
 import { onError } from "@/lib/queries";
+import { tNs } from "@/lib/i18n";
 
 /** Vitrine da loja (com o saldo): debaixo de `statsKeys` pelo mesmo motivo da carteira. */
 export const shopQuery = () =>
@@ -43,9 +44,9 @@ export function usePurchase() {
       if (settings) {
         queryClient.setQueryData(settingsKeys.all, settings);
         useTheme.getState().endPreview();
-        toast.success(`${name} é seu, e já está em uso`);
+        toast.success(tNs("misc", "shop.ownedInUse", { name }));
       } else {
-        toast.success(`${name} é seu: escolha em Ajustes → Aparência`);
+        toast.success(tNs("misc", "shop.ownedPick", { name }));
       }
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: walletQuery().queryKey }),

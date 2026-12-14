@@ -1,0 +1,75 @@
+// Textos soltos do site (mensagens de ações, avisos de rota e pedaços de componente) que não
+// cabem em uma área só.
+
+export const misc = {
+  "theme.publish": "Tema à venda na loja",
+  "theme.unpublish": "Tema fora da loja (quem comprou continua com ele)",
+  "theme.variant": "Variante criada em rascunho",
+  "theme.reset": "Tema de volta ao padrão do repo",
+  "theme.hide": "Tema oculto da loja",
+  "theme.unhide": "Tema visível de novo (despublicado)",
+  "theme.variantOwnerOnly": "Variante é do criador",
+  "theme.adminOnly": "Só o admin",
+  "theme.draftDeleted": "Rascunho excluído",
+  "theme.openFailed": "Não deu para abrir o tema.",
+  "theme.previewTitle": "🧪 Prévia de temas (desenvolvimento)",
+  "theme.previewHelp":
+    "Só aparece fora de produção. Mostra o tema sem salvar na conta, até você voltar.",
+
+  "psn.trophiesNone": "nenhum troféu novo",
+  "psn.trophies_one": "1 troféu novo",
+  "psn.trophies_other": "{{count}} troféus novos",
+  "psn.linked_one": "{{count}} lista de troféus ligada",
+  "psn.linked_other": "{{count}} listas de troféus ligadas",
+  "psn.sessions": "+{{time}} em sessões da PlayStation",
+  "psn.failed": "{{count}} com erro ({{names}})",
+  "psn.syncFailed": "A sincronização com a PlayStation falhou",
+  "psn.importNone": "Nenhum jogo importado",
+  "psn.importCount_one": "{{count}} jogo importado da PlayStation",
+  "psn.importCount_other": "{{count}} jogos importados da PlayStation",
+  "psn.trophiesComing": "Os troféus estão vindo agora, em segundo plano",
+  "psn.skipped_one": "{{count}} ficou de fora ({{reasons}})",
+  "psn.skipped_other": "{{count}} ficaram de fora ({{reasons}})",
+
+  "timer.activeError": "Você já está jogando {{game}} desde {{since}}",
+  "timer.discarded": "Menos de 1 minuto de {{game}}: sessão descartada",
+
+  "steam.restarted": "O servidor reiniciou no meio da sincronização. Tente de novo.",
+  "steam.syncFailed": "A sincronização com a Steam falhou",
+
+  "shop.ownedInUse": "{{name}} é seu, e já está em uso",
+  "shop.ownedPick": "{{name}} é seu: escolha em Ajustes → Aparência",
+
+  "profile.passwordChanged": "Senha trocada. Os outros aparelhos vão pedir para entrar de novo.",
+  "profile.onlyThisDevice": "Pronto: só este aparelho continua conectado.",
+
+  "game.notInLibrary": "Esse jogo não está na biblioteca.",
+  "game.loadFailed": "Não foi possível carregar o jogo.",
+  "game.backToLibrary": "Voltar para a biblioteca",
+  "rate.openFailed": "Não foi possível abrir a avaliação.",
+  "friend.notInGroup": "Essa pessoa não está no grupo (ou saiu do ranking).",
+
+  "rating.deleted": "Avaliação apagada",
+  "rating.promptHelp": "Leva uns 2 minutos, um critério por vez.",
+  "completion.deleted": "Conclusão apagada",
+  "library.offlineOrder": "Sem conexão: a ordem da fila só muda online",
+
+  "sortBadge.last_session": "Última sessão",
+  "sortBadge.started_at": "Começou a jogar",
+  "sortBadge.rating": "Sua nota",
+  "carousel.prev": "Anteriores",
+  "carousel.next": "Próximos",
+  "avatar.label": "Avatar",
+  "avatar.flame": "Chama",
+  "avatar.ghost": "Fantasma",
+  "avatar.slime": "Slime",
+  "avatar.sword": "Espada",
+  "avatar.potion": "Poção",
+  "avatar.mushroom": "Cogumelo",
+  "avatar.skull": "Caveira",
+  "avatar.cat": "Gato",
+  "avatar.star": "Estrela",
+  "avatar.heart": "Coração",
+  "avatar.controller": "Controle",
+  "avatar.crown": "Coroa",
+} as const;

@@ -14,7 +14,7 @@ import { ApiError, api, unwrap } from "@/lib/api";
 import { invalidateGameData } from "@/features/sessions/queries";
 import { statsKeys } from "@/features/stats/queries";
 import { onError } from "@/lib/queries";
-import { i18n } from "@/lib/i18n";
+import { i18n, tNs } from "@/lib/i18n";
 import { statusName } from "@/lib/labels";
 
 export const libraryKeys = {
@@ -164,7 +164,7 @@ export function useReorderQueue() {
   const listKey = [...libraryKeys.all, "list"];
   return useMutation({
     mutationFn: async (gameIds: number[]) => {
-      if (isOffline()) throw new Error("Sem conexão: a ordem da fila só muda online");
+      if (isOffline()) throw new Error(tNs("misc", "library.offlineOrder"));
       return (await unwrap(api.library.queue.$put({ json: { gameIds } }))).items;
     },
     onMutate: async (gameIds) => {

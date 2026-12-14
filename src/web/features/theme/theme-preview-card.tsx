@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { themesQuery } from "@/features/theme/queries";
 import { toThemeRef, useTheme } from "@/lib/theme";
 import { ThemeOption } from "./theme-option";
+import { tNs } from "@/lib/i18n";
 
 /**
  * Prévia de todos os temas, só em desenvolvimento: mostra sem salvar na conta (a loja vai usar a
@@ -16,10 +17,8 @@ export function ThemePreviewCard() {
   return (
     <Card>
       <div className="space-y-1">
-        <h2 className="display-xs">🧪 Prévia de temas (desenvolvimento)</h2>
-        <p className="text-sm text-muted-foreground">
-          Só aparece fora de produção. Mostra o tema sem salvar na conta, até você voltar.
-        </p>
+        <h2 className="display-xs">{tNs("misc", "theme.previewTitle")}</h2>
+        <p className="text-sm text-muted-foreground">{tNs("misc", "theme.previewHelp")}</p>
       </div>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3">
         {catalog.map((theme) => (

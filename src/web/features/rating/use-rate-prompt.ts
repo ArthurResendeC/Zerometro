@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import type { LibraryItem } from "@shared/library";
+import { tNs } from "@/lib/i18n";
 
 // "Avaliar agora?": ao zerar (história, extras ou 100%) ou abandonar um jogo, o toast oferece
 // abrir a avaliação guiada.
@@ -21,7 +22,7 @@ export function useRatePrompt(item: Pick<LibraryItem, "igdbId" | "name">) {
     action,
     prompt: () =>
       toast(`Avaliar ${item.name} agora?`, {
-        description: "Leva uns 2 minutos, um critério por vez.",
+        description: tNs("misc", "rating.promptHelp"),
         action,
         duration: 10_000,
       }),

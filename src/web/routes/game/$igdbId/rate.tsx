@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { completionsQuery } from "@/features/completions/queries";
 import { libraryByIgdbQuery } from "@/features/library/queries";
 import { ratingTemplateQuery } from "@/features/rating/queries";
+import { tNs } from "@/lib/i18n";
 
 const searchSchema = z.object({
   quick: z.coerce.boolean().optional().catch(undefined),
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/game/$igdbId/rate")({
   pendingComponent: () => <Skeleton className="h-96 w-full" />,
   errorComponent: () => (
     <div className="space-y-4">
-      <p className="text-muted-foreground">Não foi possível abrir a avaliação.</p>
+      <p className="text-muted-foreground">{tNs("misc", "rate.openFailed")}</p>
       <Button asChild variant="outline">
         <Link to="/library">Voltar para a biblioteca</Link>
       </Button>
