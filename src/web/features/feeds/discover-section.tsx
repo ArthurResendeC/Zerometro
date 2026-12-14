@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { type Feed, type FeedGame, type FeedKey, feedTitles } from "@shared/feeds";
-import { genreLabel } from "@shared/genres";
+import { useTranslation } from "react-i18next";
+import { type Feed, type FeedGame, type FeedKey } from "@shared/feeds";
 import type { LibraryItem } from "@shared/library";
 import { GameCarousel, GameCarouselCard } from "@/components/game-row";
 import { AddToLibraryButton, defaultAddStatus } from "@/components/add-to-library-button";
@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNow } from "@/hooks/use-now";
 import { formatReleaseDate } from "@/lib/format";
+import { genreName } from "@/lib/igdb-labels";
 import { feedsQuery } from "@/features/feeds/queries";
 import { libraryListQuery } from "@/features/library/queries";
 
@@ -18,6 +19,7 @@ import { libraryListQuery } from "@/features/library/queries";
  * Lista vazia some; sem nenhuma lista (IGDB não configurado), a seção inteira some.
  */
 export function DiscoverSection() {
+  const { t } = useTranslation("home");
   const feeds = useQuery(feedsQuery());
   const library = useQuery(libraryListQuery());
   // Para decidir entre "Próximos" (já lançado) e "Desejos"; datas do IGDB são em UTC.
@@ -34,18 +36,16 @@ export function DiscoverSection() {
     <section className="space-y-6" aria-labelledby="descobrir">
       <div>
         <h2 id="descobrir" className="display-md">
-          Descobrir
+          {t("discover.title")}
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Listas do IGDB, atualizadas uma vez por dia.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("discover.note")}</p>
       </div>
       {visible
         ? visible.map((feed) => (
             <FeedRow key={feed.key} feed={feed} inLibrary={inLibrary} today={today} />
           ))
         : (["top_rated", "trending", "upcoming"] as const).map((key) => (
-            <FeedRowSkeleton key={key} title={feedTitles[key]} />
+            <FeedRowSkeleton key={key} title={t(`discover.${key}`)} />
           ))}
     </section>
   );
@@ -58,8 +58,9 @@ interface FeedRowProps {
 }
 
 function FeedRow({ feed, inLibrary, today }: FeedRowProps) {
+  const { t } = useTranslation("home");
   return (
-    <GameCarousel title={feedTitles[feed.key]}>
+    <GameCarousel title={t(`discover.${feed.key}`)}>
       {feed.games.map((game, i) => (
         <FeedGameCard
           key={game.igdbId}
@@ -96,7 +97,7 @@ function FeedGameCard({
     game.releaseDate && formatReleaseDate(game.releaseDate, game.releasePrecision);
   const meta =
     feedKey === "trending"
-      ? [game.genres[0] && genreLabel(game.genres[0]), game.releaseYear].filter(Boolean).join(" · ")
+      ? [game.genres[0] && genreName(game.genres[0]), game.releaseYear].filter(Boolean).join(" · ")
       : releaseDate;
 
   return (
@@ -126,11 +127,15 @@ function FeedGameCard({
 
 /** Selo sobre a capa: nota da crítica nos bem avaliados, posição em alta. */
 function CoverTag({ feedKey, game, rank }: { feedKey: FeedKey; game: FeedGame; rank: number }) {
+  const { t } = useTranslation("home");
   if (feedKey === "top_rated" && game.criticRating !== null) {
     return (
       <Badge
         className="absolute top-1 left-1 tabular-nums"
-        title={`Nota da crítica no IGDB: ${game.criticRating} (média de ${game.criticRatingCount} análises)`}
+        title={t("discover.criticRating", {
+          score: game.criticRating,
+          count: game.criticRatingCount,
+        })}
       >
         <StarIcon /> {game.criticRating}
       </Badge>

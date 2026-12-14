@@ -286,4 +286,6 @@ export const game = {
   "sess.passingTo": " (passando para {{date}})",
   "sess.deleteBody": "{{time}} em {{day}}{{next}}. Não dá para desfazer.",
   "sess.deleteButton": "Apagar",
+  "inGroup.title": "No grupo",
+  "inGroup.you": "(você)",
 };

@@ -11,6 +11,7 @@ import { RatingWizard } from "@/features/rating/rating-wizard";
 import { completionsQuery } from "@/features/completions/queries";
 import { libraryByIgdbQuery } from "@/features/library/queries";
 import { ratingTemplateQuery, useCreateRating } from "@/features/rating/queries";
+import { currentLocale } from "@/lib/i18n";
 
 export const Route = createLazyFileRoute("/game/$igdbId/rate")({ component: RatePage });
 
@@ -74,9 +75,12 @@ function Wizard({
       saving={create.isPending}
       onSave={async (input) => {
         const { rating } = await create.mutateAsync(input);
-        toast.success(t("rt.saved", { name: item.name, score: formatScore(rating.final) }), {
-          description: rating.weighted === null ? t("rt.heartSaved") : t("rt.ratingSaved"),
-        });
+        toast.success(
+          t("rt.saved", { name: item.name, score: formatScore(rating.final, currentLocale()) }),
+          {
+            description: rating.weighted === null ? t("rt.heartSaved") : t("rt.ratingSaved"),
+          },
+        );
         onSaved();
       }}
     />

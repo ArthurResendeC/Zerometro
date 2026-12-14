@@ -8,6 +8,7 @@ import { api, unwrap } from "@/lib/api";
 import { libraryKeys, setLibraryItem } from "@/features/library/queries";
 import { statsKeys } from "@/features/stats/queries";
 import { onError } from "@/lib/queries";
+import { tNs } from "@/lib/i18n";
 
 export const ratingKeys = {
   all: ["ratings"] as const,
@@ -66,7 +67,7 @@ export function useDeleteRating() {
   return useMutation({
     mutationFn: (id: number) => unwrap(api.ratings[":id"].$delete({ param: { id: String(id) } })),
     onSuccess: ({ item }) => {
-      toast.success("Avaliação apagada");
+      toast.success(tNs("misc", "rating.deleted"));
       return invalidateRatings(queryClient, item);
     },
     onError,

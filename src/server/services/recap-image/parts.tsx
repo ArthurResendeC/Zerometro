@@ -154,6 +154,7 @@ export function Trend({ look, recap, size }: { look: RecapLook; recap: Recap; si
     recap.period,
     recap.totalMinutes,
     recap.previousMinutes,
+    look.locale,
   );
   const { c } = look;
   const color = trend === "up" ? c.up : trend === "down" ? c.down : c.muted;

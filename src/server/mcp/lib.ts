@@ -11,7 +11,7 @@ import { completionTypeLabels, gameStatusLabels, platformNameSchema } from "../.
 import { type LibraryItem, type Purchase } from "../../shared/library";
 import { type ObjectiveItem } from "../../shared/objectives";
 import { presetDefs, ratingCriteria } from "../../shared/rating-criteria";
-import { DIVERGENCE_MESSAGE, type RatingItem, ratingModeLabels } from "../../shared/ratings";
+import { divergenceMessage, type RatingItem, ratingModeLabel } from "../../shared/ratings";
 import { formatBrl } from "../../shared/money";
 import { type LogSessionResult } from "../../shared/sessions";
 import type { AppDeps } from "../app";
@@ -172,7 +172,7 @@ export function ratingSummary(rating: RatingItem | null) {
     weighted: rating.weighted === null ? null : round1(rating.weighted),
     enjoyment: rating.enjoyment,
     mode: rating.mode,
-    modeLabel: ratingModeLabels[rating.mode],
+    modeLabel: ratingModeLabel(rating.mode),
     preset: rating.preset,
     presetLabel: presetDefs[rating.preset].label,
     applicableCount: rating.applicableCount,
@@ -184,7 +184,7 @@ export function ratingSummary(rating: RatingItem | null) {
     review: rating.review,
     completionId: rating.completionId,
     createdAt: rating.createdAt,
-    ...(rating.divergent && { warning: DIVERGENCE_MESSAGE }),
+    ...(rating.divergent && { warning: divergenceMessage() }),
   };
 }
 

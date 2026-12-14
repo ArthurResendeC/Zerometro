@@ -12,6 +12,9 @@ export const shell = {
   "nav.group": "Group",
   "header.settings": "Settings ({{name}})",
   "header.logSession": "Log session",
+  "header.sound": "Sound effects",
+  "header.soundOn": "Sound on",
+  "header.soundOff": "Sound off",
   notFound: "Page not found.",
 
   "timer.playing": "Playing",

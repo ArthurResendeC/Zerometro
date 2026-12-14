@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
+import { useTranslation } from "react-i18next";
 import { isSoundPackId, soundPacks } from "@shared/items";
 import type { Settings } from "@shared/settings";
 import { Card } from "@/components/ui/card";
@@ -9,32 +10,39 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { itemsQuery, useUpdateSettings } from "@/features/settings/queries";
 import { themesQuery } from "@/features/theme/queries";
 import { ThemeOption } from "./theme-option";
+import { soundPackName } from "@/lib/labels";
 
 /** Aparência: o tema e o pacote de sons da conta, entre os que o perfil tem; mais na loja. */
 export function AppearanceCard({ settings }: { settings: Settings }) {
+  const { t } = useTranslation("settings");
   const { data: items = [] } = useQuery(itemsQuery());
   const { data: catalog = [] } = useQuery(themesQuery());
   const update = useUpdateSettings();
   const soundId = useId();
 
-  const owned = new Set(catalog.filter((t) => t.owned).map((t) => t.id));
+  const owned = new Set(catalog.filter((theme) => theme.owned).map((theme) => theme.id));
   // Um derivado só vale com a base.
-  const ownedThemes = catalog.filter((t) => t.owned && owned.has(t.baseId));
+  const ownedThemes = catalog.filter((theme) => theme.owned && owned.has(theme.baseId));
   const ownedPacks = items.flatMap((i) =>
     i.kind === "sound_pack" && isSoundPackId(i.itemId) ? [i.itemId] : [],
   );
 
-  const current = catalog.find((t) => t.id === settings.themeId);
+  const current = catalog.find((theme) => theme.id === settings.themeId);
   const themePack = current ? soundPacks[current.soundPack] : null;
+
+  let themeSoundsLabel: string = t("appearance.themeSounds");
+  if (current?.customSounds) themeSoundsLabel = t("appearance.themeOwnSounds");
+  else if (themePack)
+    themeSoundsLabel = t("appearance.themePackSounds", { pack: soundPackName(themePack.id) });
 
   return (
     <Card>
       <div className="space-y-1">
-        <h2 className="display-xs">🎨 Aparência</h2>
+        <h2 className="display-xs">{t("appearance.title")}</h2>
         <p className="text-sm text-muted-foreground">
-          O tema e os sons da sua conta, em todos os aparelhos.{" "}
+          {t("appearance.description")}{" "}
           <Link to="/shop" className="text-primary underline-offset-4 hover:underline">
-            Mais temas na loja
+            {t("appearance.moreThemes")}
           </Link>
           .
         </p>
@@ -53,7 +61,7 @@ export function AppearanceCard({ settings }: { settings: Settings }) {
       </ul>
       {ownedPacks.length > 1 && (
         <div className="space-y-2">
-          <Label htmlFor={soundId}>Sons</Label>
+          <Label htmlFor={soundId}>{t("appearance.sounds")}</Label>
           <NativeSelect
             id={soundId}
             value={settings.soundPackId ?? ""}
@@ -63,13 +71,10 @@ export function AppearanceCard({ settings }: { settings: Settings }) {
               update.mutate({ soundPackId: isSoundPackId(value) ? value : null });
             }}
           >
-            <option value="">
-              Os do tema
-              {current?.customSounds ? " (próprios)" : themePack && ` (${themePack.name})`}
-            </option>
+            <option value="">{themeSoundsLabel}</option>
             {ownedPacks.map((id) => (
               <option key={id} value={id}>
-                {soundPacks[id].name}
+                {soundPackName(id)}
               </option>
             ))}
           </NativeSelect>

@@ -14,6 +14,7 @@ import {
 } from "@/components/status-badge";
 import { XpBar } from "@/components/ui/progress";
 import { formatMinutes, formatPercent } from "@/lib/format";
+import { currentLocale } from "@/lib/i18n";
 
 interface GameCardProps {
   item: LibraryItem;
@@ -74,7 +75,7 @@ export function GameCard({
           {played ? formatMinutes(item.minutesPlayed) : (item.releaseYear ?? "—")}
           {barShown && ` · ${formatPercent(item.progress ?? 0)}`}
           {item.rating !== null && sortBadge !== "rating" && (
-            <span title={t("card.myRating")}> · ★ {formatScore(item.rating)}</span>
+            <span title={t("card.myRating")}> · ★ {formatScore(item.rating, currentLocale())}</span>
           )}
         </p>
         {barShown && (

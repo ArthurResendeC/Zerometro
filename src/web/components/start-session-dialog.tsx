@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { type LibraryItem, sortLibraryItems } from "@shared/library";
 import { GameCover } from "@/components/game-cover";
 import { ListIcon, PlayIcon, PlusIcon, SearchIcon, StarIcon } from "@/components/icons";
@@ -24,18 +25,18 @@ import { cn, normalizeForSearch } from "@/lib/utils";
 
 type PickerTab = "escolher" | "sugerir";
 
-const tabOptions: SegmentedOption<PickerTab>[] = [
-  { value: "escolher", label: "Escolher", Icon: ListIcon },
-  { value: "sugerir", label: "Me sugere", Icon: StarIcon },
-];
-
 /**
  * Botão "Jogar" do cabeçalho: escolhe um jogo da biblioteca (ou pede uma sugestão pelo tempo e
  * pelo clima) e liga o timer dele.
  */
 export function StartSessionButton({ className }: { className?: string }) {
+  const { t } = useTranslation("sessions");
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<PickerTab>("escolher");
+  const tabOptions: SegmentedOption<PickerTab>[] = [
+    { value: "escolher", label: t("start.tabPick"), Icon: ListIcon },
+    { value: "sugerir", label: t("start.tabSuggest"), Icon: StarIcon },
+  ];
 
   return (
     <>
@@ -43,24 +44,22 @@ export function StartSessionButton({ className }: { className?: string }) {
         size="sm"
         variant="outline"
         onClick={() => setOpen(true)}
-        aria-label="Começar a jogar"
+        aria-label={t("start.button")}
         className={className}
       >
         <PlayIcon />
-        <span className="hidden xl:inline">Jogar</span>
+        <span className="hidden xl:inline">{t("start.buttonLabel")}</span>
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Começar a jogar</DialogTitle>
+            <DialogTitle>{t("start.title")}</DialogTitle>
             <DialogDescription>
-              {tab === "escolher"
-                ? "Escolha o jogo e o timer começa a contar."
-                : "Diga quanto tempo você tem e o clima: o Zerômetro sugere (ou sorteia)."}
+              {tab === "escolher" ? t("start.descPick") : t("start.descSuggest")}
             </DialogDescription>
           </DialogHeader>
           <SegmentedToggle
-            legend="Como escolher"
+            legend={t("start.howToPick")}
             options={tabOptions}
             value={tab}
             onChange={setTab}
@@ -100,13 +99,14 @@ function usePlay(onDone: () => void) {
 }
 
 function SuggestTab({ onDone }: { onDone: () => void }) {
+  const { t } = useTranslation("sessions");
   const { play, active, isPending } = usePlay(onDone);
   return (
     <div className="grid min-w-0 gap-3">
       <SuggestPanel onPlay={play} disabled={isPending} />
       {active && (
         <p className="text-xs text-muted-foreground">
-          O timer de {active.gameName} está ligado: jogar outro encerra e salva essa sessão.
+          {t("start.runningSuggest", { game: active.gameName })}
         </p>
       )}
     </div>
@@ -114,6 +114,7 @@ function SuggestTab({ onDone }: { onDone: () => void }) {
 }
 
 function GamePicker({ onDone }: { onDone: () => void }) {
+  const { t } = useTranslation("sessions");
   const library = useQuery(libraryListQuery());
   const { play: playGame, active, isPending } = usePlay(onDone);
   const [query, setQuery] = useState("");
@@ -126,12 +127,12 @@ function GamePicker({ onDone }: { onDone: () => void }) {
 
   const play = (item: LibraryItem) => playGame(item.gameId);
 
-  if (library.isPending) return <p className="text-muted-foreground">Carregando…</p>;
+  if (library.isPending) return <p className="text-muted-foreground">{t("log.loading")}</p>;
 
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="text-muted-foreground">Sua biblioteca está vazia.</p>
+        <p className="text-muted-foreground">{t("start.emptyLibrary")}</p>
         <AddGameLink onClick={onDone} />
       </div>
     );
@@ -152,20 +153,20 @@ function GamePicker({ onDone }: { onDone: () => void }) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar na biblioteca"
-          aria-label="Buscar na biblioteca"
+          placeholder={t("start.search")}
+          aria-label={t("start.search")}
           className="pl-10"
         />
       </form>
 
       {active && (
         <p className="text-xs text-muted-foreground">
-          O timer de {active.gameName} está ligado: escolher outro jogo encerra e salva essa sessão.
+          {t("start.runningPick", { game: active.gameName })}
         </p>
       )}
 
       {visible.length === 0 ? (
-        <p className="py-4 text-muted-foreground">Nenhum jogo com esse nome na biblioteca.</p>
+        <p className="py-4 text-muted-foreground">{t("start.noMatch")}</p>
       ) : (
         <ul className="-mx-2 max-h-[min(24rem,55dvh)] overflow-y-auto px-2 py-1">
           {visible.map((item) => {
@@ -192,8 +193,9 @@ function GamePicker({ onDone }: { onDone: () => void }) {
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                       <StatusBadge status={item.displayState} />
                       {running
-                        ? "Jogando agora"
-                        : item.lastPlayedOn && `Última sessão ${formatDate(item.lastPlayedOn)}`}
+                        ? t("start.playingNow")
+                        : item.lastPlayedOn &&
+                          t("start.lastSession", { date: formatDate(item.lastPlayedOn) })}
                     </span>
                   </span>
                   <PlayIcon
@@ -224,10 +226,11 @@ function AddGameLink({
   onClick: () => void;
   variant?: "default" | "ghost";
 }) {
+  const { t } = useTranslation("sessions");
   return (
     <Button asChild size="sm" variant={variant}>
       <Link to="/add" onClick={onClick}>
-        <PlusIcon /> Adicionar jogo
+        <PlusIcon /> {t("start.addGame")}
       </Link>
     </Button>
   );

@@ -1,12 +1,13 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { MarkCompletedInput } from "@shared/completions";
-import { completionTypeLabels, gameStatusLabels } from "@shared/domain";
 import { useSound } from "@/features/audio/use-sound";
 import { api, unwrap } from "@/lib/api";
 import { libraryKeys, setLibraryItem } from "@/features/library/queries";
 import { statsKeys } from "@/features/stats/queries";
 import { onError } from "@/lib/queries";
+import { i18n, tNs } from "@/lib/i18n";
+import { completionTypeName, statusName } from "@/lib/labels";
 
 const completionKeys = {
   all: ["completions"] as const,
@@ -49,14 +50,21 @@ export function useMarkCompleted(
       playMostImportant(["game-finished"]);
       const where =
         item.status !== previousStatus
-          ? `movido para ${gameStatusLabels[item.status]}`
+          ? i18n.t("completion.moved", { ns: "common", status: statusName(item.status) })
           : item.displayState === "postgame"
-            ? "segue em Jogando (pós-jogo)"
+            ? i18n.t("completion.postgame", { ns: "common" })
             : null;
-      toast.success(`${item.name}: ${completionTypeLabels[completion.type]} registrada`, {
-        description: where ?? undefined,
-        ...(rateAction && { action: rateAction, duration: 10_000 }),
-      });
+      toast.success(
+        i18n.t("completion.registered", {
+          ns: "common",
+          game: item.name,
+          type: completionTypeName(completion.type),
+        }),
+        {
+          description: where ?? undefined,
+          ...(rateAction && { action: rateAction, duration: 10_000 }),
+        },
+      );
       setLibraryItem(queryClient, item);
       return invalidateCompletions(queryClient, gameId);
     },
@@ -70,7 +78,7 @@ export function useRemoveCompletion(gameId: number) {
     mutationFn: (id: number) =>
       unwrap(api.completions[":id"].$delete({ param: { id: String(id) } })),
     onSuccess: ({ item }) => {
-      toast.success("Conclusão apagada");
+      toast.success(tNs("misc", "completion.deleted"));
       setLibraryItem(queryClient, item);
       return invalidateCompletions(queryClient, gameId);
     },

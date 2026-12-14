@@ -5,7 +5,7 @@ import { formatMinutes } from "../../../shared/format";
 import { genreLabel } from "../../../shared/genres";
 import { coverUrl } from "../../../shared/igdb";
 import { type Recap, recapImageSizes } from "../../../shared/recap";
-import { periodLabel, plural, profileTitle, recapKicker } from "../../../shared/recap-text";
+import { periodLabel, profileTitle, recapKicker } from "../../../shared/recap-text";
 import { loadRecapAssets } from "./assets";
 import { createThemeFontLoader } from "./fonts";
 import {
@@ -15,6 +15,7 @@ import {
   type RecapLook,
   recapLook,
   themeFonts,
+  type RecapTx,
 } from "./look";
 import {
   BigTime,
@@ -34,6 +35,7 @@ import {
   Trend,
 } from "./parts";
 import { SlideLayout } from "./slides";
+import { DEFAULT_LOCALE, type Locale, sharedText } from "../../../shared/i18n";
 import type { RecapImageRenderer } from "./api";
 
 // Imagens do recap para compartilhar, no tema do usuário (cores, fontes e forma; ver look.ts): a
@@ -105,25 +107,29 @@ export function createRecapImageRenderer({
   }
 
   /** O visual do tema, com as fontes dele carregadas (a que não vier volta para a do Cartucho). */
-  async function loadLook(theme: LookTheme | undefined): Promise<[RecapLook, Font[]]> {
+  async function loadLook(
+    theme: LookTheme | undefined,
+    locale: Locale,
+  ): Promise<[RecapLook, Font[]]> {
     const wanted = theme ? themeFonts(theme.baseId) : [];
     const fonts = (await Promise.all(wanted.map(loadFont))).filter((f) => f !== null);
     const loaded = new Set(fonts.map((f) => fontKey({ family: f.name, weight: f.weight ?? 400 })));
-    return [recapLook(theme, (f) => isBundledFont(f) || loaded.has(fontKey(f))), fonts];
+    const look = recapLook(theme, (f) => isBundledFont(f) || loaded.has(fontKey(f)));
+    return [{ ...look, locale, tx: sharedText("recap", locale) }, fonts];
   }
 
   return {
-    async render(recap, format, theme) {
+    async render(recap, format, theme, locale = DEFAULT_LOCALE) {
       const [covers, [look, fonts]] = await Promise.all([
         loadCovers(recap.topGames),
-        loadLook(theme),
+        loadLook(theme, locale),
       ]);
       const { width, height } = recapImageSizes[format];
       const Layout = format === "story" ? StoryLayout : WideLayout;
       return toPng(<Layout recap={recap} covers={covers} look={look} />, width, height, fonts);
     },
 
-    async renderSlide(recap, slide, theme) {
+    async renderSlide(recap, slide, theme, locale = DEFAULT_LOCALE) {
       const [covers, icon, [look, fonts]] = await Promise.all([
         loadCovers([
           ...recap.topGames,
@@ -134,7 +140,7 @@ export function createRecapImageRenderer({
         recap.achievements.rarest?.iconUrl
           ? loadImage(recap.achievements.rarest.iconUrl)
           : Promise.resolve(null),
-        loadLook(theme),
+        loadLook(theme, locale),
       ]);
       const { width, height } = recapImageSizes.story;
       return toPng(
@@ -186,15 +192,15 @@ function Tile({
   );
 }
 
-function tiles(recap: Recap) {
+function tiles(recap: Recap, tx: RecapTx) {
   const [genre] = recap.topGenres;
   const third =
     recap.finished.length > 0
-      ? { label: "Zerados", value: String(recap.finished.length) }
-      : { label: "Conquistas", value: String(recap.achievements.unlocked) };
+      ? { label: tx("image.tile.finished"), value: String(recap.finished.length) }
+      : { label: tx("image.tile.achievements"), value: String(recap.achievements.unlocked) };
   return [
-    { label: "Dias", value: `${recap.playedDays}/${recap.daily.length}`, grow: 1 },
-    { label: "Gênero nº 1", value: genre ? genreLabel(genre.genre) : "—", grow: 1.7 },
+    { label: tx("image.tile.days"), value: `${recap.playedDays}/${recap.daily.length}`, grow: 1 },
+    { label: tx("image.tile.topGenre"), value: genre ? genreLabel(genre.genre) : "—", grow: 1.7 },
     { ...third, grow: 1.3 },
   ];
 }
@@ -212,7 +218,7 @@ function Tiles({
 }) {
   return (
     <div style={flex({ gap })}>
-      {tiles(recap).map((tile) => (
+      {tiles(recap, look.tx).map((tile) => (
         <Tile
           key={tile.label}
           look={look}
@@ -230,17 +236,17 @@ function Header({ look, recap, size }: { look: RecapLook; recap: Recap; size: nu
   return (
     <div style={flex({ flexDirection: "column" })}>
       <Label look={look} size={size * 0.45}>
-        {recapKicker(recap.period, recap.from)}
+        {recapKicker(recap.period, recap.from, look.locale)}
       </Label>
       <div style={{ ...text(look, size), marginTop: size * 0.2 }}>
-        {periodLabel(recap.period, recap.from, recap.to)}
+        {periodLabel(recap.period, recap.from, recap.to, look.locale)}
       </div>
     </div>
   );
 }
 
 function ProfileBand({ look, recap, size }: { look: RecapLook; recap: Recap; size: number }) {
-  const title = profileTitle(recap.profile);
+  const title = profileTitle(recap.profile, look.locale);
   if (!title) return null;
   return (
     <div
@@ -261,10 +267,10 @@ function EmptyMessage({ look, recap, size }: { look: RecapLook; recap: Recap; si
   return (
     <div style={flex({ flexDirection: "column", flexGrow: 1, justifyContent: "center" })}>
       <div style={pixel(look, size)}>
-        {recap.period === "week" ? "Nenhuma sessão nessa semana." : "Nenhuma sessão nesse mês."}
+        {look.tx(recap.period === "week" ? "image.empty.week" : "image.empty.month")}
       </div>
       <div style={{ ...text(look, size * 1.6, look.c.muted), marginTop: size }}>
-        Os controles descansaram.
+        {look.tx("image.rest")}
       </div>
     </div>
   );
@@ -338,7 +344,7 @@ function StoryLayout({ recap, covers, look }: LayoutProps) {
                     {formatMinutes(first.minutes)}
                   </div>
                   <div style={{ ...text(look, 44, c.muted), marginTop: 8 }}>
-                    {plural(first.sessions, "sessão", "sessões")}
+                    {look.tx("image.sessions", { count: first.sessions })}
                   </div>
                 </div>
               </div>

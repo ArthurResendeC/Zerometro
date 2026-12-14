@@ -8,6 +8,7 @@ import { themeTemplateQuery } from "@/features/theme-editor/queries";
 import { ThemeEditor } from "@/features/theme-editor/theme-editor";
 import { themesQuery } from "@/features/theme/queries";
 import { sessionQuery } from "@/lib/auth";
+import { themeName } from "@/lib/labels";
 
 export const Route = createLazyFileRoute("/(shop)/themes/new")({ component: NewThemePage });
 
@@ -42,11 +43,11 @@ function NewThemePage() {
         >
           {bases.map((th) => (
             <option key={th.id} value={th.id}>
-              {th.name}
+              {themeName(th)}
             </option>
           ))}
           {!owned && (
-            <option value={base}>{t("te.notOwned", { name: template.theme.name })}</option>
+            <option value={base}>{t("te.notOwned", { name: themeName(template.theme) })}</option>
           )}
         </NativeSelect>
       </label>
@@ -54,7 +55,7 @@ function NewThemePage() {
         <ThemeEditor key={base} editor={template} mode="new" admin={admin} house={house} />
       ) : (
         <p className="text-muted-foreground">
-          {t("te.needBase", { name: template.theme.name })}{" "}
+          {t("te.needBase", { name: themeName(template.theme) })}{" "}
           <Link to="/shop" className="underline">
             {t("te.seeShop")}
           </Link>

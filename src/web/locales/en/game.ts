@@ -286,4 +286,6 @@ export const game = {
   "sess.passingTo": " (continuing to {{date}})",
   "sess.deleteBody": "{{time}} on {{day}}{{next}}. This can't be undone.",
   "sess.deleteButton": "Delete",
+  "inGroup.title": "In the group",
+  "inGroup.you": "(you)",
 } satisfies Messages<typeof ptBR>;

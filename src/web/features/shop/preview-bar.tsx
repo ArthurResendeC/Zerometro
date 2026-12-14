@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { shopQuery } from "@/features/shop/queries";
 import { useTheme } from "@/lib/theme";
 import { PurchaseButton } from "./purchase-button";
+import { themeName } from "@/lib/labels";
 
 /**
  * Faixa fixa enquanto um tema está em prévia: dá para navegar pelo app inteiro com ele e, dali
@@ -22,7 +23,7 @@ export function PreviewBar() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
         <p className="mr-auto">
           <span className="text-muted-foreground">{t("sp.previewLabel")} </span>
-          {preview.name}
+          {themeName(preview)}
         </p>
         {item && !item.owned && item.price !== null && shop && (
           <PurchaseButton item={{ ...item, price: item.price }} balance={shop.balance} />

@@ -15,6 +15,7 @@ import { achievementKeys } from "@/features/achievements/queries";
 import { libraryKeys } from "@/features/library/queries";
 import { sessionKeys } from "@/features/sessions/queries";
 import { statsKeys } from "@/features/stats/queries";
+import { tNs } from "@/lib/i18n";
 
 // A PlayStation: o PSN ID de quem usa o app (/api/psn) e a credencial do servidor (/api/admin/psn,
 // só o admin).
@@ -40,17 +41,20 @@ const psnStatusQuery = () =>
   });
 
 const trophiesText = (n: number) =>
-  n === 0 ? "nenhum troféu novo" : n === 1 ? "1 troféu novo" : `${n} troféus novos`;
+  n === 0 ? tNs("misc", "psn.trophiesNone") : tNs("misc", "psn.trophies", { count: n });
 
 function psnSyncMessage(sync: PsnSync): { title: string; description?: string } {
   const minutes = sync.games.reduce((sum, g) => sum + g.sessionMinutes, 0);
   const linked = sync.games.filter((g) => g.linkedSet).length;
   const failed = sync.games.filter((g) => g.error);
   const description = [
-    linked > 0 &&
-      `${linked} ${linked === 1 ? "lista de troféus ligada" : "listas de troféus ligadas"}`,
-    minutes > 0 && `+${formatMinutes(minutes)} em sessões da PlayStation`,
-    failed.length > 0 && `${failed.length} com erro (${failed.map((g) => g.name).join(", ")})`,
+    linked > 0 && tNs("misc", "psn.linked", { count: linked }),
+    minutes > 0 && tNs("misc", "psn.sessions", { time: formatMinutes(minutes) }),
+    failed.length > 0 &&
+      tNs("misc", "psn.failed", {
+        count: failed.length,
+        names: failed.map((g) => g.name).join(", "),
+      }),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -75,7 +79,7 @@ export function usePsnStatus() {
     if (!wasRunning.current || !run) return;
     wasRunning.current = false;
     if (run.status === "failed") {
-      toast.error(run.error ?? "A sincronização com a PlayStation falhou");
+      toast.error(run.error ?? tNs("misc", "psn.syncFailed"));
       return;
     }
     if (run.result) {
@@ -142,14 +146,15 @@ export function useImportPsnGames() {
       const n = result.added.length;
       const reasons = [...new Set(result.skipped.map((s) => s.reason.toLowerCase()))];
       toast.success(
-        n === 0
-          ? "Nenhum jogo importado"
-          : `${n} ${n === 1 ? "jogo importado" : "jogos importados"} da PlayStation`,
+        n === 0 ? tNs("misc", "psn.importNone") : tNs("misc", "psn.importCount", { count: n }),
         {
           description: [
-            n > 0 && "Os troféus estão vindo agora, em segundo plano",
+            n > 0 && tNs("misc", "psn.trophiesComing"),
             result.skipped.length > 0 &&
-              `${result.skipped.length} ${result.skipped.length === 1 ? "ficou" : "ficaram"} de fora (${reasons.join("; ")})`,
+              tNs("misc", "psn.skipped", {
+                count: result.skipped.length,
+                reasons: reasons.join("; "),
+              }),
           ]
             .filter(Boolean)
             .join(" · "),

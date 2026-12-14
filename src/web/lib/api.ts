@@ -2,7 +2,7 @@ import { hc, type ClientResponse } from "hono/client";
 import type { SuccessStatusCode } from "hono/utils/http-status";
 import type { ApiErrorBody } from "@server/errors";
 import type { AppType } from "@server/app";
-import { currentLocale } from "./i18n";
+import { currentLocale, tNs } from "./i18n";
 
 // Cliente RPC tipado de ponta a ponta: api.health.$get(), api.library.$get(), etc. As mensagens da
 // API vêm no idioma do site (o dos ajustes), que pode não ser o do navegador.
@@ -46,6 +46,6 @@ export async function unwrap<R extends ClientResponse<unknown, number>>(
   throw new ApiError(
     res.status,
     body.error?.code ?? "http_error",
-    body.error?.message ?? `Erro ${res.status}`,
+    body.error?.message ?? tNs("misc", "api.error", { status: res.status }),
   );
 }

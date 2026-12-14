@@ -1,6 +1,5 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { gameStatusLabels } from "@shared/domain";
 import type {
   ListSessionsQuery,
   LogSessionInput,
@@ -22,6 +21,7 @@ import {
   requestOptions,
 } from "@/features/offline/actions";
 import { api, unwrap } from "@/lib/api";
+import { i18n } from "@/lib/i18n";
 import { formatMinutes } from "@/lib/format";
 import { libraryKeys } from "@/features/library/queries";
 import { type Outcome, queued, toastQueued } from "@/features/offline/outcome";
@@ -63,27 +63,38 @@ export function sessionSavedSounds(result: LogSessionResult): SoundName[] {
 /** Com `noteAction`, o toast oferece "Anotar onde parei" (no "Parei" do timer). */
 export function toastSessionSaved(result: LogSessionResult, { noteAction = false } = {}) {
   const { session, dayTotalMinutes, statusChangedTo } = result;
-  toast.success(`${formatMinutes(session.minutes)} de ${session.gameName} registrados`, {
-    description: [
-      `Total do dia: ${formatMinutes(dayTotalMinutes)}`,
-      statusChangedTo && `Agora em ${gameStatusLabels[statusChangedTo]}`,
-    ]
-      .filter(Boolean)
-      .join(" · "),
-    // Mais tempo na tela para dar tempo de clicar.
-    ...(noteAction && {
-      duration: 10_000,
-      action: {
-        label: "Onde parei?",
-        onClick: () =>
-          useSessionNoteDialog.getState().openFor({
-            sessionId: session.id,
-            gameName: session.gameName,
-            note: session.note ?? "",
-          }),
-      },
+  toast.success(
+    i18n.t("toast.saved", {
+      ns: "sessions",
+      time: formatMinutes(session.minutes),
+      game: session.gameName,
     }),
-  });
+    {
+      description: [
+        i18n.t("toast.dayTotal", { ns: "sessions", time: formatMinutes(dayTotalMinutes) }),
+        statusChangedTo &&
+          i18n.t("toast.nowIn", {
+            ns: "sessions",
+            status: i18n.t(`status.${statusChangedTo}`, { ns: "common" }),
+          }),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      // Mais tempo na tela para dar tempo de clicar.
+      ...(noteAction && {
+        duration: 10_000,
+        action: {
+          label: i18n.t("toast.whereStopped", { ns: "sessions" }),
+          onClick: () =>
+            useSessionNoteDialog.getState().openFor({
+              sessionId: session.id,
+              gameName: session.gameName,
+              note: session.note ?? "",
+            }),
+        },
+      }),
+    },
+  );
 }
 
 /** Sessões mudam totais da biblioteca, as estatísticas e o timer. */
@@ -135,7 +146,11 @@ export function useLogSession() {
         const game = findGame(queryClient, input.gameId);
         toastQueued(
           outcome,
-          `${formatMinutes(input.minutes)} de ${game.name} guardados no aparelho`,
+          i18n.t("toast.queued", {
+            ns: "sessions",
+            time: formatMinutes(input.minutes),
+            game: game.name,
+          }),
         );
         return;
       }
@@ -147,14 +162,14 @@ export function useLogSession() {
   });
 }
 
-export function useUpdateSession({ successMessage = "Sessão atualizada" } = {}) {
+export function useUpdateSession({ successMessage }: { successMessage?: string } = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, patch }: { id: number; patch: UpdateSessionInput }) =>
       (await unwrap(api.sessions[":id"].$patch({ param: { id: String(id) }, json: patch })))
         .session,
     onSuccess: () => {
-      toast.success(successMessage);
+      toast.success(successMessage ?? i18n.t("toast.updated", { ns: "sessions" }));
       return invalidateGameData(queryClient);
     },
     onError,
@@ -162,7 +177,7 @@ export function useUpdateSession({ successMessage = "Sessão atualizada" } = {})
 }
 
 /** "Onde parei" na última sessão de um jogo (sem saber o id da sessão). */
-export function useNoteLastSession({ successMessage = "Sessão atualizada" } = {}) {
+export function useNoteLastSession({ successMessage }: { successMessage?: string } = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ gameId, note }: { gameId: number; note: string }) =>
@@ -175,7 +190,7 @@ export function useNoteLastSession({ successMessage = "Sessão atualizada" } = {
         )
       ).session,
     onSuccess: () => {
-      toast.success(successMessage);
+      toast.success(successMessage ?? i18n.t("toast.updated", { ns: "sessions" }));
       return invalidateGameData(queryClient);
     },
     onError,
@@ -188,7 +203,9 @@ export function useDeleteSession() {
     mutationFn: async (id: number) =>
       (await unwrap(api.sessions[":id"].$delete({ param: { id: String(id) } }))).deleted,
     onSuccess: (deleted) => {
-      toast.success(`Sessão de ${formatMinutes(deleted.minutes)} apagada`);
+      toast.success(
+        i18n.t("toast.deleted", { ns: "sessions", time: formatMinutes(deleted.minutes) }),
+      );
       return invalidateGameData(queryClient);
     },
     onError,

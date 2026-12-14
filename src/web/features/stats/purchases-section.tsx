@@ -106,7 +106,7 @@ function Purchases({ purchases }: { purchases: PurchaseStats }) {
         <StatTile label={t("pc.finished")} value={finished} hint={t("pc.firstTime")} />
         <StatTile
           label={t("pc.spent")}
-          value={formatBrl(spentCents)}
+          value={formatBrl(spentCents, currentLocale())}
           hint={
             bought > 0
               ? t("pc.gamesIn", { count: bought - viaSubscription, n: bought - viaSubscription })
@@ -143,7 +143,7 @@ function Purchases({ purchases }: { purchases: PurchaseStats }) {
               {purchases.averageCentsPerHour === null
                 ? t("pc.costNone", { time: formatMinutes(MIN_MINUTES_FOR_COST) })
                 : t("pc.costAvg", {
-                    avg: formatBrl(purchases.averageCentsPerHour),
+                    avg: formatBrl(purchases.averageCentsPerHour, currentLocale()),
                     time: formatMinutes(MIN_MINUTES_FOR_COST),
                   })}
             </p>
@@ -191,8 +191,8 @@ function CostList({
         label: game.name,
         minutes: game.minutesPlayed,
         value: game.centsPerHour,
-        display: `${formatBrl(game.centsPerHour)}/h`,
-        hint: `${formatBrl(game.pricePaidCents)} · ${formatMinutes(game.minutesPlayed)}`,
+        display: `${formatBrl(game.centsPerHour, currentLocale())}/h`,
+        hint: `${formatBrl(game.pricePaidCents, currentLocale())} · ${formatMinutes(game.minutesPlayed)}`,
         leading: (
           <>
             {start !== undefined && (
@@ -239,7 +239,9 @@ function CostDialogContent({ purchases }: { purchases: PurchaseStats }) {
             time: formatMinutes(MIN_MINUTES_FOR_COST),
             avgPart:
               purchases.averageCentsPerHour !== null
-                ? t("pc.avgPart", { avg: formatBrl(purchases.averageCentsPerHour) })
+                ? t("pc.avgPart", {
+                    avg: formatBrl(purchases.averageCentsPerHour, currentLocale()),
+                  })
                 : "",
           })}
         </DialogDescription>
@@ -299,7 +301,9 @@ function Unplayed({ purchases }: { purchases: PurchaseStats }) {
           n: purchases.unplayed.length,
           price:
             purchases.unplayedCents > 0
-              ? t("pc.unplayedPrice", { price: formatBrl(purchases.unplayedCents) })
+              ? t("pc.unplayedPrice", {
+                  price: formatBrl(purchases.unplayedCents, currentLocale()),
+                })
               : "",
         })}
       </p>
@@ -339,7 +343,9 @@ function MonthsTooltip({ row }: { row: MonthRow }) {
         </p>
       ))}
       {row.spentCents > 0 && (
-        <p className="text-xs text-muted-foreground tabular-nums">{formatBrl(row.spentCents)}</p>
+        <p className="text-xs text-muted-foreground tabular-nums">
+          {formatBrl(row.spentCents, currentLocale())}
+        </p>
       )}
     </div>
   );
@@ -397,7 +403,7 @@ function MonthsChart({ months }: { months: PurchaseMonth[] }) {
                 <th scope="row">{row.title}</th>
                 <td>{row.bought}</td>
                 <td>{row.finished}</td>
-                <td>{formatBrl(row.spentCents)}</td>
+                <td>{formatBrl(row.spentCents, currentLocale())}</td>
               </tr>
             ))}
           </tbody>

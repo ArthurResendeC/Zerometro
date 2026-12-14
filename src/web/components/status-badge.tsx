@@ -1,21 +1,14 @@
 import { useTranslation } from "react-i18next";
-import {
-  type CompletionSummary,
-  completionBadgeLabels,
-  type DisplayState,
-} from "@shared/completions";
-import {
-  accountSourceLabels,
-  accountSourceShortLabels,
-  completionTypeLabels,
-  type GameStatus,
-} from "@shared/domain";
+import { type CompletionSummary, type DisplayState } from "@shared/completions";
+import { accountSourceLabels, accountSourceShortLabels, type GameStatus } from "@shared/domain";
 import { cn } from "@/lib/utils";
 import { type LibraryItem, type LibrarySort, sortValueOf } from "@shared/library";
 import { CalendarIcon, CheckIcon, PlayIcon, StarIcon, StatusIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { formatScore } from "@shared/ratings";
 import { formatDate } from "@/lib/format";
+import { completionBadgeName, completionTypeName } from "@/lib/labels";
+import { currentLocale, tNs } from "@/lib/i18n";
 
 /** Status de um jogo (ou "Pós-jogo"): cor + ícone + texto (nunca só cor). */
 export function StatusBadge({ status, className }: { status: DisplayState; className?: string }) {
@@ -87,24 +80,20 @@ export function CompletionBadge({
   completion: CompletionSummary;
   className?: string;
 }) {
+  const { t } = useTranslation("common");
   const { best, count } = completion;
-  const title = [completionTypeLabels[best], count > 1 && `zerado ${count}x`]
+  const title = [completionTypeName(best), count > 1 && t("completion.times", { count })]
     .filter(Boolean)
     .join(" · ");
   return (
     <Badge variant={best === "full" ? "full" : "finished"} className={className} title={title}>
       {best === "full" ? <StarIcon /> : <CheckIcon />}
-      {completionBadgeLabels[best]}
+      {completionBadgeName(best)}
       {count > 1 && ` ${count}x`}
     </Badge>
   );
 }
 
-const sortBadgeTitles: Record<LibrarySort, string> = {
-  last_session: "Última sessão",
-  started_at: "Começou a jogar",
-  rating: "Sua nota",
-};
 const sortBadgeIcons = { last_session: CalendarIcon, started_at: PlayIcon, rating: StarIcon };
 
 /** O valor que ordena a biblioteca: "📅 21/11/2026", "▶ 03/11/2026" ou "★ 8,4/10". Sem valor, nada. */
@@ -120,13 +109,14 @@ export function SortBadge({
   const value = sortValueOf(item, sort);
   if (value === null) return null;
   const Icon = sortBadgeIcons[sort];
-  const text = typeof value === "number" ? `${formatScore(value)}/10` : formatDate(value);
+  const text =
+    typeof value === "number" ? `${formatScore(value, currentLocale())}/10` : formatDate(value);
   return (
     <Badge
       variant="secondary"
       className={className}
-      title={`${sortBadgeTitles[sort]}: ${text}`}
-      aria-label={`${sortBadgeTitles[sort]}: ${text}`}
+      title={`${tNs("misc", `sortBadge.${sort}`)}: ${text}`}
+      aria-label={`${tNs("misc", `sortBadge.${sort}`)}: ${text}`}
     >
       <Icon />
       {text}

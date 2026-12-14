@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale, sharedText } from "./i18n";
 import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import {
@@ -18,11 +19,9 @@ export const ratingModes = ["weighted", "gut", "blend"] as const;
 export const ratingModeSchema = z.enum(ratingModes);
 export type RatingMode = z.infer<typeof ratingModeSchema>;
 
-export const ratingModeLabels: Record<RatingMode, string> = {
-  weighted: "Só a calculada",
-  gut: "Só a de coração",
-  blend: "Mistura das duas",
-};
+/** O nome de cada forma de nota final, no idioma pedido (sem idioma, português). */
+export const ratingModeLabel = (mode: RatingMode, locale: Locale = DEFAULT_LOCALE) =>
+  sharedText("ratings", locale)(`mode.${mode}`);
 
 /** Abaixo disso de critérios aplicáveis, não há nota ponderada (a final usa a de coração). */
 export const MIN_APPLICABLE_CRITERIA = 6;
@@ -182,15 +181,16 @@ export function computeRating({
 }
 
 /** Nota para exibir: 1 casa decimal, vírgula ("8,5"). */
-export function formatScore(score: number): string {
-  return (Math.round(score * 10) / 10).toLocaleString("pt-BR", {
+export function formatScore(score: number, locale: Locale = DEFAULT_LOCALE): string {
+  return (Math.round(score * 10) / 10).toLocaleString(locale === "en" ? "en-US" : "pt-BR", {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
 }
 
-export const DIVERGENCE_MESSAGE =
-  "Sua nota de coração ficou bem diferente da calculada. Quer revisar algum critério ou usar a de coração?";
+/** O aviso de que a nota de coração e a calculada divergem (sem idioma, português). */
+export const divergenceMessage = (locale: Locale = DEFAULT_LOCALE) =>
+  sharedText("ratings", locale)("divergence");
 
 // ---------------------------------------------------------------------------
 // Respostas da API

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { diffInDays } from "./dates";
 import { formatMinutes } from "./format";
 import { genreLabel } from "./genres";
+import { DEFAULT_LOCALE, type Locale, sharedText } from "./i18n";
 import { deviceOf, type LibraryItem } from "./library";
 
 // "O que jogar agora?": escolhe entre os jogos em andamento, os próximos e os pausados pelo
@@ -12,26 +13,12 @@ export const availableTimes = ["short", "medium", "long"] as const;
 export const availableTimeSchema = z.enum(availableTimes);
 export type AvailableTime = z.infer<typeof availableTimeSchema>;
 
-export const availableTimeLabels: Record<AvailableTime, string> = {
-  short: "30 min",
-  medium: "1–2h",
-  long: "Tarde toda",
-};
-
 /** Minutos que cada opção representa (para "dá para zerar hoje"). */
 const AVAILABLE_MINUTES: Record<AvailableTime, number> = { short: 30, medium: 120, long: 300 };
 
 export const moods = ["curto", "leve", "historia", "desafio", "coop"] as const;
 export const moodSchema = z.enum(moods);
 export type Mood = z.infer<typeof moodSchema>;
-
-export const moodLabels: Record<Mood, string> = {
-  curto: "Curto",
-  leve: "Leve",
-  historia: "História",
-  desafio: "Desafio",
-  coop: "Coop",
-};
 
 export interface SuggestOptions {
   available?: AvailableTime;
@@ -40,6 +27,8 @@ export interface SuggestOptions {
   platform?: string;
   /** Hoje (YYYY-MM-DD), para "jogou ontem" e "parado há 3 semanas". */
   today: string;
+  /** Idioma dos motivos (sem ele, português, como o MCP usa). */
+  locale?: Locale;
 }
 
 export interface Suggestion {
@@ -164,7 +153,13 @@ function playableOn(item: LibraryItem, platform: string): boolean {
   return device ? device === platform : item.platforms.includes(platform);
 }
 
-function score(item: LibraryItem, { available, mood, today }: SuggestOptions): Suggestion {
+function score(
+  item: LibraryItem,
+  { available, mood, today, locale = DEFAULT_LOCALE }: SuggestOptions,
+): Suggestion {
+  const tr = sharedText("suggest", locale);
+  // Em inglês, o gênero sai como o IGDB o chama; em português, o nome traduzido.
+  const genreName = (genre: string) => (locale === "en" ? genre : genreLabel(genre));
   const remaining = remainingMinutes(item);
   const reasons: [points: number, reason: string][] = [];
   let total = 0;
@@ -175,11 +170,11 @@ function score(item: LibraryItem, { available, mood, today }: SuggestOptions): S
   };
 
   // Status: o que está em andamento vem antes.
-  if (item.status === "paused") bump(0.5, "Está pausado: que tal retomar?");
+  if (item.status === "paused") bump(0.5, tr("reason.paused"));
   else if (item.status === "endless") {
     // Sem fim: não há o que zerar, mas uma partida cabe num tempo curto.
     bump(2);
-    if (available === "short") bump(1, "Sem fim: uma partida cabe em pouco tempo");
+    if (available === "short") bump(1, tr("reason.endlessShort"));
   } else bump(item.status === "playing" ? 3 : 1);
 
   // Continuidade: jogou há pouco, ou está parado há muito.
@@ -189,11 +184,15 @@ function score(item: LibraryItem, { available, mood, today }: SuggestOptions): S
       bump(
         2,
         item.lastNote
-          ? `Você parou em: ${item.lastNote.note}`
-          : `Jogou ${daysAway <= 0 ? "hoje" : daysAway === 1 ? "ontem" : `há ${daysAway} dias`}: continue no embalo`,
+          ? tr("reason.lastNote", { note: item.lastNote.note })
+          : daysAway <= 0
+            ? tr("reason.playedToday")
+            : daysAway === 1
+              ? tr("reason.playedYesterday")
+              : tr("reason.playedDaysAgo", { count: daysAway }),
       );
     } else if (daysAway >= STALE_DAYS) {
-      bump(1, `Parado há ${Math.floor(daysAway / 7)} semanas`);
+      bump(1, tr("reason.stale", { weeks: Math.floor(daysAway / 7) }));
     }
   }
 
@@ -203,19 +202,21 @@ function score(item: LibraryItem, { available, mood, today }: SuggestOptions): S
     if (remaining > 0 && remaining <= minutes) {
       bump(
         4,
-        `${item.progressGoal === "hours" ? "Dá para bater a meta hoje" : "Dá para zerar hoje"}: faltam ~${approx(remaining)}`,
+        item.progressGoal === "hours"
+          ? tr("reason.goalToday", { time: approx(remaining) })
+          : tr("reason.finishToday", { time: approx(remaining) }),
       );
     } else if (remaining <= ALMOST_DONE_MINUTES && available !== "long") {
       bump(
         2,
         remaining > 0
-          ? `Falta pouco: ~${approx(remaining)}`
-          : "Já passou do tempo estimado: deve faltar pouco",
+          ? tr("reason.almostDone", { time: approx(remaining) })
+          : tr("reason.pastEstimate"),
       );
     }
     const notStarted = item.minutesPlayed === 0;
     if (available === "short" && notStarted && remaining > LONG_GAME_MINUTES) bump(-2);
-    if (available === "long" && notStarted) bump(1, "Uma tarde boa para começar");
+    if (available === "long" && notStarted) bump(1, tr("reason.goodAfternoon"));
   }
 
   // Clima.
@@ -225,9 +226,9 @@ function score(item: LibraryItem, { available, mood, today }: SuggestOptions): S
     case "curto": {
       const main = item.timeToBeat?.mainSec ? Math.round(item.timeToBeat.mainSec / 60) : null;
       if (main !== null && main <= SHORT_GAME_MINUTES) {
-        bump(3, `Curto: ~${approx(main)} de história`);
+        bump(3, tr("reason.shortStory", { time: approx(main) }));
       } else if (remaining !== null && remaining <= ALMOST_DONE_MINUTES) {
-        bump(2, `Falta só ~${approx(remaining)}`);
+        bump(2, tr("reason.almostAll", { time: approx(remaining) }));
       } else {
         bump(-2);
       }
@@ -235,8 +236,8 @@ function score(item: LibraryItem, { available, mood, today }: SuggestOptions): S
     }
     case "leve": {
       const genre = firstOf(genres, LIGHT_GENRES);
-      if (genre) bump(3, `Leve: ${genreLabel(genre)}`);
-      else if (firstOf(themes, LIGHT_THEMES)) bump(2, "Leve e descontraído");
+      if (genre) bump(3, tr("reason.light", { genre: genreName(genre) }));
+      else if (firstOf(themes, LIGHT_THEMES)) bump(2, tr("reason.lightTheme"));
       if (firstOf(themes, HEAVY_THEMES)) bump(-3);
       break;
     }
@@ -254,17 +255,17 @@ function score(item: LibraryItem, { available, mood, today }: SuggestOptions): S
           : item.perspectives.includes("Text")
             ? 3
             : 0;
-      if (points > 0) bump(points, "Focado em história");
+      if (points > 0) bump(points, tr("reason.story"));
       break;
     }
     case "desafio": {
       const genre = firstOf(genres, CHALLENGE_GENRES);
-      if (genre) bump(3, `Desafio: ${genreLabel(genre)}`);
-      else if (firstOf(themes, CHALLENGE_THEMES)) bump(2, "Pede habilidade");
+      if (genre) bump(3, tr("reason.challenge", { genre: genreName(genre) }));
+      else if (firstOf(themes, CHALLENGE_THEMES)) bump(2, tr("reason.challengeTheme"));
       break;
     }
     case "coop":
-      bump(3, "Dá para jogar junto");
+      bump(3, tr("reason.coop"));
       break;
     case undefined:
       break;

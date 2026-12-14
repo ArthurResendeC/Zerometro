@@ -97,10 +97,10 @@ export function createIsolatedRecapImageRenderer({
   }
 
   return {
-    render: (recap, format, theme) =>
-      request({ kind: "render", recap, format, theme: plainTheme(theme) }),
-    renderSlide: (recap, slide, theme) =>
-      request({ kind: "slide", recap, slide, theme: plainTheme(theme) }),
+    render: (recap, format, theme, locale) =>
+      request({ kind: "render", recap, format, theme: plainTheme(theme), locale }),
+    renderSlide: (recap, slide, theme, locale) =>
+      request({ kind: "slide", recap, slide, theme: plainTheme(theme), locale }),
     get alive() {
       return child !== null;
     },

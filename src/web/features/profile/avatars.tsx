@@ -1,5 +1,6 @@
 import { type Avatar, avatars } from "@shared/auth";
 import { cn } from "@/lib/utils";
+import { tNs } from "@/lib/i18n";
 
 // Avatares dos perfis: sprites 8×8 em pixel art, com a paleta do app. Cada letra é uma cor e o
 // ponto é transparente (o fundo do quadrado aparece).
@@ -163,20 +164,7 @@ const drawn = Object.fromEntries(avatars.map((id) => [id, paths(sprites[id])])) 
   { color: string; d: string }[]
 >;
 
-const avatarLabels: Record<Avatar, string> = {
-  flame: "Chama",
-  ghost: "Fantasma",
-  slime: "Slime",
-  sword: "Espada",
-  potion: "Poção",
-  mushroom: "Cogumelo",
-  skull: "Caveira",
-  cat: "Gato",
-  star: "Estrela",
-  heart: "Coração",
-  controller: "Controle",
-  crown: "Coroa",
-};
+const avatarLabel = (id: Avatar) => tNs("misc", `avatar.${id}`);
 
 /** O avatar de um perfil, num quadrado com moldura (use tamanhos múltiplos de 8px). */
 export function ProfileAvatar({
@@ -219,12 +207,16 @@ export function AvatarPicker({
   name?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label="Avatar" className="grid grid-cols-6 gap-2">
+    <div
+      role="radiogroup"
+      aria-label={tNs("misc", "avatar.label")}
+      className="grid grid-cols-6 gap-2"
+    >
       {avatars.map((id) => (
         <label
           key={id}
           className="flex cursor-pointer justify-center p-1 has-checked:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-primary"
-          title={avatarLabels[id]}
+          title={avatarLabel(id)}
         >
           <input
             type="radio"
@@ -232,7 +224,7 @@ export function AvatarPicker({
             value={id}
             checked={value === id}
             onChange={() => onChange(id)}
-            aria-label={avatarLabels[id]}
+            aria-label={avatarLabel(id)}
             className="sr-only"
           />
           <ProfileAvatar

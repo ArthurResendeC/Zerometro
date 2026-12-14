@@ -1,6 +1,16 @@
 import { createInstance } from "i18next";
+import { personality as enPersonality } from "./locales/en/personality";
+import { ratings as enRatings } from "./locales/en/ratings";
+import { recap as enRecap } from "./locales/en/recap";
+import { suggest as enSuggest } from "./locales/en/suggest";
+import { themeTokens as enThemeTokens } from "./locales/en/themeTokens";
 import { server as enServer } from "./locales/en/server";
 import { validation as enValidation } from "./locales/en/validation";
+import { personality as ptPersonality } from "./locales/pt-BR/personality";
+import { ratings as ptRatings } from "./locales/pt-BR/ratings";
+import { recap as ptRecap } from "./locales/pt-BR/recap";
+import { suggest as ptSuggest } from "./locales/pt-BR/suggest";
+import { themeTokens as ptThemeTokens } from "./locales/pt-BR/themeTokens";
 import { server as ptServer } from "./locales/pt-BR/server";
 import { validation as ptValidation } from "./locales/pt-BR/validation";
 import { matchValidationMessage } from "./validation";
@@ -33,12 +43,28 @@ export const msg = (key: ServerMessageKey, params?: Message["params"]): Message 
 const i18n = createInstance();
 void i18n.init({
   resources: {
-    "pt-BR": { server: ptServer, validation: ptValidation },
-    en: { server: enServer, validation: enValidation },
+    "pt-BR": {
+      server: ptServer,
+      validation: ptValidation,
+      recap: ptRecap,
+      suggest: ptSuggest,
+      personality: ptPersonality,
+      themeTokens: ptThemeTokens,
+      ratings: ptRatings,
+    },
+    en: {
+      server: enServer,
+      validation: enValidation,
+      recap: enRecap,
+      suggest: enSuggest,
+      personality: enPersonality,
+      themeTokens: enThemeTokens,
+      ratings: enRatings,
+    },
   },
   lng: DEFAULT_LOCALE,
   fallbackLng: DEFAULT_LOCALE,
-  ns: ["server", "validation"],
+  ns: ["server", "validation", "recap", "suggest", "personality", "themeTokens", "ratings"],
   defaultNS: "server",
   // Chaves planas ("theme.notFound"), sem aninhar nem separar namespace por ":".
   keySeparator: false,
@@ -96,4 +122,17 @@ export function localizeZodError(locale: Locale, error: z.ZodError): z.ZodError 
   return new z.ZodError(
     error.issues.map((issue) => ({ ...issue, message: localizeMessage(locale, issue.message) })),
   );
+}
+
+/** Os catálogos de texto do shared (os que também saem no servidor e no MCP). */
+export type SharedTextNs = "recap" | "suggest" | "personality" | "themeTokens" | "ratings";
+
+/**
+ * Um tradutor dos textos do shared no idioma pedido (o padrão é o português, como o servidor e o
+ * MCP usam). Os nomes das chaves ficam nos catálogos de cada área.
+ */
+export function sharedText(ns: SharedTextNs, locale: Locale = DEFAULT_LOCALE) {
+  const t = i18n.t as unknown as (key: string, options: object) => string;
+  return (key: string, values?: Record<string, string | number>) =>
+    t(key, { ns, lng: locale, ...values });
 }

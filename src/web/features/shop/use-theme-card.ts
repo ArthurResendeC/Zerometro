@@ -3,6 +3,7 @@ import type { ShopItem } from "@shared/items";
 import type { ThemeSummary } from "@shared/themes";
 import { settingsQuery, useUpdateSettings } from "@/features/settings/queries";
 import { toThemeRef, useTheme } from "@/lib/theme";
+import { themeName, themeDescription } from "@/lib/labels";
 
 /** O estado de um tema na vitrine (em uso, experimentando, falta a base) e as ações dele. */
 export function useThemeCard(theme: ThemeSummary, themesById: Map<string, ThemeSummary>) {
@@ -13,8 +14,8 @@ export function useThemeCard(theme: ThemeSummary, themesById: Map<string, ThemeS
   const item: ShopItem = {
     kind: "theme",
     id: theme.id,
-    name: theme.name,
-    description: theme.description,
+    name: themeName(theme),
+    description: themeDescription(theme),
     price: theme.price,
     owned: theme.owned,
   };

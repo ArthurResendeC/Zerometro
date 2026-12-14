@@ -1,0 +1,72 @@
+import type { Messages } from "@shared/i18n/types";
+import type { sessions as ptBR } from "../pt-BR/sessions";
+
+export const sessions = {
+  "log.title": "Log session",
+  "log.editTitle": "Edit session",
+  "log.description": "How long you played and when.",
+  "log.game": "Game",
+  "log.chooseGame": "Choose the game",
+  "log.loading": "Loading…",
+  "log.time": "Time",
+  "log.start": "Start",
+  "log.end": "End",
+  "log.until": "to",
+  "log.estimated":
+    "Time estimated by the {{source}} syncs; adjust it if you remember the real one.",
+  "log.timerHint": "An end before the start counts as the next day (past midnight).",
+  "log.duration": "Duration",
+  "log.hours": "hours",
+  "log.minutes": "min",
+  "log.day": "Day",
+  "log.today": "Today",
+  "log.yesterday": "Yesterday",
+  "log.platform": "Platform",
+  "log.platformNone": "Not specified",
+  "log.platformLast": "The last one used",
+  "log.note": "Note (optional)",
+  "log.notePlaceholder": "E.g.: finished palace 3",
+  "log.saving": "Saving…",
+  "log.save": "Save",
+  "log.submit": "Log",
+  "log.submitWith": "Log {{time}}",
+
+  "start.title": "Start playing",
+  "start.button": "Start playing",
+  "start.buttonLabel": "Play",
+  "start.descPick": "Choose the game and the timer starts counting.",
+  "start.descSuggest":
+    "Tell us how much time you have and your mood: Zerômetro suggests one (or picks at random).",
+  "start.howToPick": "How to choose",
+  "start.tabPick": "Choose",
+  "start.tabSuggest": "Suggest",
+  "start.emptyLibrary": "Your library is empty.",
+  "start.search": "Search the library",
+  "start.noMatch": "No game with that name in the library.",
+  "start.runningPick":
+    "The timer for {{game}} is running: choosing another game ends it and saves that session.",
+  "start.runningSuggest":
+    "The timer for {{game}} is running: playing another one ends it and saves that session.",
+  "start.playingNow": "Playing now",
+  "start.lastSession": "Last session {{date}}",
+  "start.addGame": "Add game",
+
+  "note.title": "Where did you stop?",
+  "note.description": "Shows on the card and the game page so you remember where to pick up.",
+  "note.descriptionGame":
+    "{{game}}: shows on the card and the game page so you remember where to pick up.",
+  "note.label": "Where you stopped",
+  "note.placeholder": "E.g.: Palace 3, before the boss",
+  "note.saved": "Noted where you stopped",
+  "note.cancel": "Cancel",
+  "note.skip": "Skip",
+  "note.save": "Save",
+
+  "toast.updated": "Session updated",
+  "toast.saved": "{{time}} of {{game}} logged",
+  "toast.dayTotal": "Day total: {{time}}",
+  "toast.nowIn": "Now in {{status}}",
+  "toast.whereStopped": "Where did I stop?",
+  "toast.queued": "{{time}} of {{game}} saved on this device",
+  "toast.deleted": "{{time}} session deleted",
+} as const satisfies Messages<typeof ptBR>;

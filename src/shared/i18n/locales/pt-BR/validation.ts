@@ -69,6 +69,9 @@ export const validation = {
   "theme.nameMin": "O nome precisa de pelo menos 2 letras",
   "theme.tooMany": "Cores demais",
   "theme.unknownToken": "Token de cor desconhecido",
+  "session.durationRequired": "Informe quanto tempo jogou",
+  "session.gameRequired": "Escolha o jogo",
+  "session.max24h": "Uma sessão vai até 24h",
   "time.format": "Use o formato HH:MM",
   "timer.bothEnds": "Use endTime ou endedAt, não os dois",
 };

@@ -12,6 +12,7 @@ import {
   effectiveTimer,
 } from "./outbox-core";
 import { useOutbox, userItems } from "./outbox";
+import { tNs } from "@/lib/i18n";
 
 // Peças usadas pelos hooks de escrita (features/*/queries.ts) para decidir entre enviar agora ou pôr
 // na fila, e para montar os itens. Sem importar os queries.ts (evita import circular).
@@ -72,7 +73,7 @@ export function findGame(queryClient: QueryClient, gameId: number): GameRef {
       return { gameId, igdbId: item.igdbId, name: item.name, coverImageId: item.coverImageId };
     }
   }
-  return { gameId, igdbId: 0, name: "Jogo", coverImageId: null };
+  return { gameId, igdbId: 0, name: tNs("misc", "game.fallbackName"), coverImageId: null };
 }
 
 /** Timer mostrado agora: o do servidor (em cache) com o que está na fila aplicado por cima. */

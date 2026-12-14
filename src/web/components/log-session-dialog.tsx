@@ -1,14 +1,11 @@
 import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { vmsg } from "@shared/i18n/validation";
 import { DEFAULT_TIME_ZONE, addDays, localTimeSchema, todayIn, zonedParts } from "@shared/dates";
-import {
-  accountSourceLabels,
-  gameStatuses,
-  gameStatusLabels,
-  isAccountSession,
-} from "@shared/domain";
+import { accountSourceLabels, gameStatuses, isAccountSession } from "@shared/domain";
 import type { LibraryItem } from "@shared/library";
 import { MAX_MINUTES_PER_DAY, type PlaySessionItem } from "@shared/sessions";
 import { Button } from "@/components/ui/button";
@@ -34,16 +31,15 @@ import { useLogSessionDialog } from "@/features/sessions/log-session-dialog-stor
 
 /** Modal global de "Registrar sessão" (e edição de sessão). Montado uma vez no layout. */
 export function LogSessionDialog() {
+  const { t } = useTranslation("sessions");
   const { open, close, editing, gameId } = useLogSessionDialog();
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && close()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{editing ? "Editar sessão" : "Registrar sessão"}</DialogTitle>
-          <DialogDescription>
-            {editing ? editing.gameName : "Quanto tempo você jogou e quando."}
-          </DialogDescription>
+          <DialogTitle>{editing ? t("log.editTitle") : t("log.title")}</DialogTitle>
+          <DialogDescription>{editing ? editing.gameName : t("log.description")}</DialogDescription>
         </DialogHeader>
         {/* O conteúdo desmonta ao fechar, então o formulário sempre abre limpo. */}
         <SessionForm editing={editing} initialGameId={gameId} onDone={close} />
@@ -54,7 +50,7 @@ export function LogSessionDialog() {
 
 const formSchema = z
   .object({
-    gameId: z.string().min(1, "Escolha o jogo"),
+    gameId: z.string().min(1, vmsg("session.gameRequired")),
     hours: z.number().int().min(0).max(24),
     minutes: z.number().int().min(0).max(59),
     playedOn: dateField(),
@@ -66,11 +62,11 @@ const formSchema = z
     endTime: z.string(),
   })
   .refine((v) => v.hours * 60 + v.minutes >= 1, {
-    message: "Informe quanto tempo jogou",
+    message: vmsg("session.durationRequired"),
     path: ["minutes"],
   })
   .refine((v) => v.hours * 60 + v.minutes <= MAX_MINUTES_PER_DAY, {
-    message: "Uma sessão vai até 24h",
+    message: vmsg("session.max24h"),
     path: ["hours"],
   });
 
@@ -104,6 +100,7 @@ interface SessionFormProps {
 }
 
 function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
+  const { t } = useTranslation("sessions");
   const library = useQuery(libraryListQuery());
   const logSession = useLogSession();
   const updateSession = useUpdateSession();
@@ -181,7 +178,7 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
       <form.Field name="gameId">
         {(field) => (
           <div className="space-y-2">
-            <Label htmlFor={field.name}>Jogo</Label>
+            <Label htmlFor={field.name}>{t("log.game")}</Label>
             <NativeSelect
               id={field.name}
               value={field.state.value}
@@ -190,7 +187,7 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
               aria-invalid={field.state.meta.errors.length > 0}
             >
               <option value="" disabled>
-                {library.isPending ? "Carregando…" : "Escolha o jogo"}
+                {library.isPending ? t("log.loading") : t("log.chooseGame")}
               </option>
               <GameOptions items={items} />
             </NativeSelect>
@@ -201,13 +198,13 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
 
       {timerMode ? (
         <div className="space-y-2">
-          <Label>Horário</Label>
+          <Label>{t("log.time")}</Label>
           <div className="flex items-center gap-2">
             <form.Field name="startTime">
               {(field) => (
                 <Input
                   type="time"
-                  aria-label="Início"
+                  aria-label={t("log.start")}
                   value={field.state.value}
                   onChange={(e) => field.handleChange(e.target.value)}
                   aria-invalid={field.state.meta.errors.length > 0}
@@ -215,12 +212,12 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
                 />
               )}
             </form.Field>
-            <span className="text-muted-foreground">até</span>
+            <span className="text-muted-foreground">{t("log.until")}</span>
             <form.Field name="endTime">
               {(field) => (
                 <Input
                   type="time"
-                  aria-label="Fim"
+                  aria-label={t("log.end")}
                   value={field.state.value}
                   onChange={(e) => field.handleChange(e.target.value)}
                   aria-invalid={field.state.meta.errors.length > 0}
@@ -232,18 +229,18 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
           <p className="text-xs text-muted-foreground">
             {editing &&
               isAccountSession(editing.source) &&
-              `Horário estimado pelas sincronizações com a ${accountSourceLabels[editing.source]}; ajuste se lembrar do real. `}
-            Fim antes do início conta como o dia seguinte (passou da meia-noite).
+              `${t("log.estimated", { source: accountSourceLabels[editing.source] })} `}
+            {t("log.timerHint")}
           </p>
         </div>
       ) : (
         <div className="space-y-2">
-          <Label>Duração</Label>
+          <Label>{t("log.duration")}</Label>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <form.Field name="hours">
               {(field) => (
                 <DurationInput
-                  label="horas"
+                  label={t("log.hours")}
                   max={24}
                   value={field.state.value}
                   onChange={field.handleChange}
@@ -254,7 +251,7 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
             <form.Field name="minutes">
               {(field) => (
                 <DurationInput
-                  label="min"
+                  label={t("log.minutes")}
                   max={59}
                   value={field.state.value}
                   onChange={field.handleChange}
@@ -290,7 +287,7 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
       <form.Field name="playedOn">
         {(field) => (
           <div className="space-y-2">
-            <Label htmlFor={field.name}>Dia</Label>
+            <Label htmlFor={field.name}>{t("log.day")}</Label>
             <div className="flex flex-wrap items-center">
               <DateInput
                 id={field.name}
@@ -301,14 +298,14 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
                 className="w-full sm:w-48"
               />
               <Button type="button" variant="outline" onClick={() => field.handleChange(today)}>
-                Hoje
+                {t("log.today")}
               </Button>
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => field.handleChange(addDays(today, -1))}
               >
-                Ontem
+                {t("log.yesterday")}
               </Button>
             </div>
             <FieldErrors errors={field.state.meta.errors} />
@@ -326,13 +323,15 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
             <form.Field name="platform">
               {(field) => (
                 <div className="space-y-2">
-                  <Label htmlFor={field.name}>Plataforma</Label>
+                  <Label htmlFor={field.name}>{t("log.platform")}</Label>
                   <NativeSelect
                     id={field.name}
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value)}
                   >
-                    <option value="">{editing ? "Não informada" : "A última usada"}</option>
+                    <option value="">
+                      {editing ? t("log.platformNone") : t("log.platformLast")}
+                    </option>
                     {options.map((p) => (
                       <option key={p} value={p}>
                         {p}
@@ -349,12 +348,12 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
       <form.Field name="note">
         {(field) => (
           <div className="space-y-2">
-            <Label htmlFor={field.name}>Nota (opcional)</Label>
+            <Label htmlFor={field.name}>{t("log.note")}</Label>
             <Textarea
               id={field.name}
               value={field.state.value}
               onChange={(e) => field.handleChange(e.target.value)}
-              placeholder="Ex.: terminei o palácio 3"
+              placeholder={t("log.notePlaceholder")}
               maxLength={500}
               className="min-h-16"
             />
@@ -369,10 +368,12 @@ function SessionForm({ editing, initialGameId, onDone }: SessionFormProps) {
           {([isSubmitting, hours, minutes]) => (
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting
-                ? "Salvando…"
+                ? t("log.saving")
                 : editing
-                  ? "Salvar"
-                  : `Registrar${hours * 60 + minutes > 0 ? ` ${formatMinutes(hours * 60 + minutes)}` : ""}`}
+                  ? t("log.save")
+                  : hours * 60 + minutes > 0
+                    ? t("log.submitWith", { time: formatMinutes(hours * 60 + minutes) })
+                    : t("log.submit")}
             </Button>
           )}
         </form.Subscribe>
@@ -394,13 +395,14 @@ function platformOptions(item: LibraryItem | undefined, editing: PlaySessionItem
 
 /** Opções agrupadas por status, na ordem dos status (Jogando primeiro). */
 function GameOptions({ items }: { items: LibraryItem[] }) {
+  const { t } = useTranslation("common");
   return gameStatuses.map((status) => {
     const group = items
       .filter((i) => i.status === status)
       .toSorted((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     if (group.length === 0) return null;
     return (
-      <optgroup key={status} label={gameStatusLabels[status]}>
+      <optgroup key={status} label={t(`status.${status}`)}>
         {group.map((item) => (
           <option key={item.gameId} value={item.gameId}>
             {item.name}

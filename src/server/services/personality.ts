@@ -1,4 +1,5 @@
 import { addDays } from "../../shared/dates";
+import type { Locale } from "../../shared/i18n";
 import type { LibraryItem } from "../../shared/library";
 import {
   computePersonality,
@@ -34,6 +35,8 @@ export interface PersonalityOptions {
   today: string;
   timeZone: string;
   hidden?: HiddenSignals;
+  /** Idioma dos textos (sem ele, português). */
+  locale?: Locale;
 }
 
 /** A personalidade a partir da biblioteca (já carregada) e das sessões. */
@@ -43,7 +46,10 @@ export function getPersonality(
   options: PersonalityOptions,
 ): GamerPersonality {
   const signals = personalitySignals(scope, library, options);
-  return computePersonality(options.hidden ? redact(signals, options.hidden) : signals);
+  return computePersonality(
+    options.hidden ? redact(signals, options.hidden) : signals,
+    options.locale,
+  );
 }
 
 /** Tira os sinais escondidos: os arquétipos que dependem deles não aparecem. */

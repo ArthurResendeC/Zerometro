@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import type { CreatedInvite, InviteSummary, UserSummary } from "@shared/auth";
 import { PlusIcon } from "@/components/icons";
@@ -20,23 +21,20 @@ import {
 
 /** Só o admin: quem está na instância, convidar amigos e gerar links de senha nova. */
 export function PeopleCard() {
+  const { t } = useTranslation("account");
   const [link, setLink] = useState<{ title: string; invite: CreatedInvite } | null>(null);
 
   return (
     <Card className="gap-5">
       <div className="space-y-1">
-        <Label>🕹️ Pessoas</Label>
-        <p className="text-sm text-muted-foreground">
-          Convide amigos para terem o próprio perfil nesta instância. Cada convite é um link que
-          vale uma vez, por 7 dias. Todo mundo aqui aparece no ranking do grupo (quem não quiser
-          desliga nos ajustes dele).
-        </p>
+        <Label>{t("people.label")}</Label>
+        <p className="text-sm text-muted-foreground">{t("people.description")}</p>
       </div>
-      <InviteForm onCreated={(invite) => setLink({ title: "Convite criado", invite })} />
+      <InviteForm onCreated={(invite) => setLink({ title: t("people.inviteCreated"), invite })} />
       {link && <LinkBox {...link} onClose={() => setLink(null)} />}
       <UsersList
         onResetLink={(user, invite) =>
-          setLink({ title: `Link de senha nova para ${user.name}`, invite })
+          setLink({ title: t("people.resetTitle", { name: user.name }), invite })
         }
       />
       <PendingInvites />
@@ -45,6 +43,7 @@ export function PeopleCard() {
 }
 
 function InviteForm({ onCreated }: { onCreated: (invite: CreatedInvite) => void }) {
+  const { t } = useTranslation("account");
   const create = useCreateInvite();
   const [note, setNote] = useState("");
 
@@ -63,18 +62,18 @@ function InviteForm({ onCreated }: { onCreated: (invite: CreatedInvite) => void 
 
   return (
     <form onSubmit={submit} className="space-y-2">
-      <Label htmlFor="invite-note">Para quem é? (opcional)</Label>
+      <Label htmlFor="invite-note">{t("people.inviteFor")}</Label>
       <div className="flex flex-wrap gap-2">
         <Input
           id="invite-note"
           value={note}
           maxLength={60}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Ex.: João da faculdade"
+          placeholder={t("people.inviteExample")}
           className="min-w-0 flex-1"
         />
         <Button type="submit" disabled={create.isPending}>
-          <PlusIcon /> {create.isPending ? "Criando…" : "Criar convite"}
+          <PlusIcon /> {create.isPending ? t("people.creating") : t("people.create")}
         </Button>
       </div>
     </form>
@@ -91,17 +90,22 @@ function LinkBox({
   invite: CreatedInvite;
   onClose: () => void;
 }) {
+  const { t } = useTranslation("account");
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(invite.url);
-      toast.success("Link copiado");
+      toast.success(t("link.copied"));
     } catch {
-      toast.error("Não deu para copiar: selecione o link e copie à mão");
+      toast.error(t("link.copyFailed"));
     }
   };
   const share = async () => {
     try {
-      await navigator.share({ title: "Zerômetro", text: "Entra no Zerômetro!", url: invite.url });
+      await navigator.share({
+        title: "Zerômetro",
+        text: t("link.shareText"),
+        url: invite.url,
+      });
     } catch {
       // cancelado
     }
@@ -113,20 +117,19 @@ function LinkBox({
       <p className="text-sm font-semibold">{title}</p>
       <Input readOnly value={invite.url} onFocus={(e) => e.currentTarget.select()} />
       <p className="text-xs text-muted-foreground">
-        Vale uma vez, até {formatDate(invite.expiresAt.slice(0, 10))}. Depois de fechar, não dá para
-        ver o link de novo (só criar outro).
+        {t("link.expires", { date: formatDate(invite.expiresAt.slice(0, 10)) })}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={copy}>
-          Copiar link
+          {t("link.copy")}
         </Button>
         {canShare && (
           <Button size="sm" variant="secondary" onClick={share}>
-            Compartilhar
+            {t("link.share")}
           </Button>
         )}
         <Button size="sm" variant="ghost" onClick={onClose}>
-          Fechar
+          {t("link.close")}
         </Button>
       </div>
     </div>
@@ -138,6 +141,7 @@ function UsersList({
 }: {
   onResetLink: (user: UserSummary, invite: CreatedInvite) => void;
 }) {
+  const { t } = useTranslation("account");
   const { data: users } = useQuery(adminUsersQuery());
   const setDisabled = useSetUserDisabled();
   const resetLink = useCreateResetLink();
@@ -145,7 +149,7 @@ function UsersList({
   if (!users) return null;
   return (
     <div className="space-y-2">
-      <p className="text-sm font-semibold">Perfis ({users.length})</p>
+      <p className="text-sm font-semibold">{t("users.title", { count: users.length })}</p>
       <ul className="divide-y-(length:--rule) divide-border">
         {users.map((user) => (
           <li key={user.userId} className="flex flex-wrap items-center gap-3 py-2">
@@ -154,15 +158,19 @@ function UsersList({
               <p className="truncate">
                 {user.name}{" "}
                 <span className="text-sm text-muted-foreground">
-                  @{user.handle ?? "sem-apelido"}
+                  @{user.handle ?? t("users.noHandle")}
                 </span>
-                {user.role === "admin" && <span className="ml-2 text-xs text-primary">admin</span>}
-                {user.disabled && <span className="ml-2 text-xs text-destructive">suspenso</span>}
+                {user.role === "admin" && (
+                  <span className="ml-2 text-xs text-primary">{t("users.admin")}</span>
+                )}
+                {user.disabled && (
+                  <span className="ml-2 text-xs text-destructive">{t("users.suspended")}</span>
+                )}
               </p>
               <p className="text-xs text-muted-foreground">
                 {user.lastPlayedOn
-                  ? `Jogou por último em ${formatDate(user.lastPlayedOn)}`
-                  : "Ainda sem sessões"}
+                  ? t("users.lastPlayed", { date: formatDate(user.lastPlayedOn) })
+                  : t("users.noSessions")}
               </p>
             </div>
             {user.role !== "admin" && (
@@ -178,7 +186,7 @@ function UsersList({
                       })
                     }
                   >
-                    Senha nova
+                    {t("users.reset")}
                   </Button>
                 )}
                 <Button
@@ -189,7 +197,7 @@ function UsersList({
                     setDisabled.mutate({ userId: user.userId, disabled: !user.disabled })
                   }
                 >
-                  {user.disabled ? "Reativar" : "Suspender"}
+                  {user.disabled ? t("users.reactivate") : t("users.suspend")}
                 </Button>
               </div>
             )}
@@ -200,27 +208,27 @@ function UsersList({
   );
 }
 
-const describe = (invite: InviteSummary) =>
-  invite.kind === "reset"
-    ? `Senha nova para ${invite.user?.name ?? "alguém"}`
-    : invite.note || "Convite sem nota";
-
 function PendingInvites() {
+  const { t } = useTranslation("account");
   const { data: invites } = useQuery(adminInvitesQuery());
+  const describe = (invite: InviteSummary) =>
+    invite.kind === "reset"
+      ? t("pending.resetFor", { name: invite.user?.name ?? t("pending.someone") })
+      : invite.note || t("pending.noNote");
   const revoke = useRevokeInvite();
   const pending = invites?.filter((invite) => invite.status === "pending") ?? [];
 
   if (pending.length === 0) return null;
   return (
     <div className="space-y-2">
-      <p className="text-sm font-semibold">Links ainda não usados</p>
+      <p className="text-sm font-semibold">{t("pending.title")}</p>
       <ul className="divide-y-(length:--rule) divide-border">
         {pending.map((invite) => (
           <li key={invite.id} className="flex items-center gap-3 py-2">
             <div className="min-w-0 flex-1">
               <p className="truncate">{describe(invite)}</p>
               <p className="text-xs text-muted-foreground">
-                Vence em {formatDate(invite.expiresAt.slice(0, 10))}
+                {t("pending.expires", { date: formatDate(invite.expiresAt.slice(0, 10)) })}
               </p>
             </div>
             <Button
@@ -229,7 +237,7 @@ function PendingInvites() {
               disabled={revoke.isPending}
               onClick={() => revoke.mutate(invite.id)}
             >
-              Revogar
+              {t("pending.revoke")}
             </Button>
           </li>
         ))}

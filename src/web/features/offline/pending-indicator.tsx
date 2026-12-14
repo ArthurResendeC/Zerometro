@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { type TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { DEFAULT_TIME_ZONE, zonedParts } from "@shared/dates";
 import { GameCover } from "@/components/game-cover";
 import { TrashIcon, UploadIcon } from "@/components/icons";
@@ -26,7 +28,7 @@ import {
 import { formatDate, formatMinutes } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useOutbox, useUserOutbox } from "./outbox";
-import type { OutboxItem } from "./outbox-core";
+import { DEPENDS_FAILED_MESSAGE, type OutboxItem } from "./outbox-core";
 import { syncOutbox, useSyncing } from "./sync";
 import { useOnline } from "./use-online";
 
@@ -36,6 +38,7 @@ import { useOnline } from "./use-online";
  * e "Descartar".
  */
 export function PendingIndicator({ userId, className }: { userId: string; className?: string }) {
+  const { t } = useTranslation("offline");
   const items = useUserOutbox(userId);
   const online = useOnline();
   const syncing = useSyncing();
@@ -45,8 +48,8 @@ export function PendingIndicator({ userId, className }: { userId: string; classN
   const failed = items.filter((item) => item.status === "failed").length;
   const pending = items.length - failed;
   const label = [
-    pending > 0 && `${pending} ${pending === 1 ? "ação pendente" : "ações pendentes"}`,
-    failed > 0 && `${failed} ${failed === 1 ? "recusada" : "recusadas"}`,
+    pending > 0 && t("pending.count", { count: pending }),
+    failed > 0 && t("pending.failed", { count: failed }),
   ]
     .filter(Boolean)
     .join(", ");
@@ -73,17 +76,17 @@ export function PendingIndicator({ userId, className }: { userId: string; classN
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Pendentes</DialogTitle>
+          <DialogTitle>{t("pending.title")}</DialogTitle>
           <DialogDescription>
             {pending === 0
-              ? "O servidor não aceitou. Veja o motivo e descarte quando quiser."
+              ? t("pending.descFailed")
               : online
-                ? "Feitas sem conexão. Vão para o servidor sozinhas, em ordem."
-                : "Sem conexão agora. Ficam guardadas neste aparelho até ela voltar."}
+                ? t("pending.descOnline")
+                : t("pending.descOffline")}
           </DialogDescription>
         </DialogHeader>
         {items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Tudo enviado.</p>
+          <p className="text-sm text-muted-foreground">{t("pending.empty")}</p>
         ) : (
           <ul className="grid gap-3">
             {items.map((item) => (
@@ -95,7 +98,7 @@ export function PendingIndicator({ userId, className }: { userId: string; classN
           <DialogFooter>
             <Button type="button" disabled={!online || syncing} onClick={() => void syncOutbox()}>
               <UploadIcon />
-              {syncing ? "Enviando…" : "Enviar agora"}
+              {syncing ? t("pending.sending") : t("pending.sendNow")}
             </Button>
           </DialogFooter>
         )}
@@ -105,18 +108,25 @@ export function PendingIndicator({ userId, className }: { userId: string; classN
 }
 
 function PendingRow({ item, online }: { item: OutboxItem; online: boolean }) {
+  const { t } = useTranslation("offline");
   const discard = useOutbox((state) => state.discard);
   const { game } = item.op;
   const dependents = useOutbox(
     (state) => state.items.filter((i) => i.dependsOn === item.id).length,
   );
+  const action = describe(item, t);
+  // O motivo de uma ação que dependia de um início recusado tem texto próprio (catálogo).
+  const reason =
+    item.error === DEPENDS_FAILED_MESSAGE
+      ? t("pending.dependsFailed")
+      : (item.error ?? t("pending.unknownError"));
 
   return (
     <li className="flex items-start gap-3">
       <GameCover name={game.name} imageId={game.coverImageId} size="thumb" className="w-8" />
       <div className="min-w-0 flex-1">
         <p className="truncate">{game.name}</p>
-        <p className="text-sm text-muted-foreground">{describe(item)}</p>
+        <p className="text-sm text-muted-foreground">{action}</p>
         <p
           className={cn(
             "text-sm",
@@ -124,10 +134,10 @@ function PendingRow({ item, online }: { item: OutboxItem; online: boolean }) {
           )}
         >
           {item.status === "failed"
-            ? `Recusada: ${item.error ?? "erro desconhecido"}`
+            ? t("pending.failedReason", { reason })
             : online
-              ? "Esperando envio"
-              : "Esperando conexão"}
+              ? t("pending.waiting")
+              : t("pending.waitingConnection")}
         </p>
       </div>
       <AlertDialog>
@@ -137,23 +147,24 @@ function PendingRow({ item, online }: { item: OutboxItem; online: boolean }) {
             variant="ghost"
             size="icon"
             className="size-9 shrink-0"
-            aria-label={`Descartar: ${game.name}, ${describe(item)}`}
+            aria-label={t("pending.discardLabel", { game: game.name, action })}
           >
             <TrashIcon />
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Descartar?</AlertDialogTitle>
+            <AlertDialogTitle>{t("pending.discardTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {game.name}: {describe(item).toLowerCase()}. Não vai para o servidor e não dá para
-              desfazer.
-              {dependents > 0 && " O fim deste timer, também na fila, vai junto."}
+              {t("pending.discardText", { game: game.name, action: action.toLowerCase() })}
+              {dependents > 0 && t("pending.discardDependents")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Manter</AlertDialogCancel>
-            <AlertDialogAction onClick={() => discard(item.id)}>Descartar</AlertDialogAction>
+            <AlertDialogCancel>{t("pending.keep")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => discard(item.id)}>
+              {t("pending.discard")}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -165,19 +176,28 @@ const time = (iso: string) => zonedParts(new Date(iso), DEFAULT_TIME_ZONE).time;
 const day = (iso: string) => formatDate(zonedParts(new Date(iso), DEFAULT_TIME_ZONE).date);
 
 /** "Sessão de 30min em 20/11/2026", "Começou às 14:05", "Parou às 15:00 (55min)"… */
-function describe({ op }: OutboxItem): string {
+function describe({ op }: OutboxItem, t: TFunction<"offline">): string {
   switch (op.kind) {
     case "log":
-      return `Sessão de ${formatMinutes(op.input.minutes)} em ${formatDate(op.input.playedOn)}`;
+      return t("action.log", {
+        time: formatMinutes(op.input.minutes),
+        date: formatDate(op.input.playedOn),
+      });
     case "timer.start":
-      return `Começou às ${time(op.input.startedAt)} de ${day(op.input.startedAt)}`;
+      return t("action.timerStart", {
+        hour: time(op.input.startedAt),
+        date: day(op.input.startedAt),
+      });
     case "timer.stop": {
       const minutes = Math.round(
         (Date.parse(op.input.endedAt) - Date.parse(op.startedAt)) / 60_000,
       );
-      return `Parou às ${time(op.input.endedAt)} (${formatMinutes(minutes)})`;
+      return t("action.timerStop", {
+        hour: time(op.input.endedAt),
+        time: formatMinutes(minutes),
+      });
     }
     case "timer.cancel":
-      return "Descartou o timer";
+      return t("action.timerCancel");
   }
 }

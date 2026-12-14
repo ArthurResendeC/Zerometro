@@ -42,4 +42,28 @@ export const settings = {
   "longSession.title": "⏱️ Long session warning",
   "longSession.description":
     'When you stop a timer that has been running longer than this, Zerômetro asks "did you really play all that?" and lets you fix the time you stopped.',
+
+  "audio.title": "🔊 Audio",
+  "audio.description":
+    "Sounds when you start and stop sessions, finish games and hit milestones, in your theme's style. Turning them on or off and the volume only apply to this device.",
+  "audio.enabled": "Sound effects",
+  "audio.volume": "Volume",
+  "audio.list": "Sounds",
+  "audio.listen": "Listen",
+  "audio.listenName": "Listen: {{name}}",
+  "audio.sound.session-start": "Started playing",
+  "audio.sound.session-stop": "Stopped playing",
+  "audio.sound.game-finished": "Game finished",
+  "audio.sound.streak-milestone": "Streak milestone",
+  "audio.sound.goal-reached": "Yearly goal reached",
+  "audio.sound.roulette-tick": "Roulette spinning",
+  "audio.sound.roulette-win": "Roulette picked",
+
+  "appearance.title": "🎨 Appearance",
+  "appearance.description": "Your account's theme and sounds, on every device.",
+  "appearance.moreThemes": "More themes in the shop",
+  "appearance.sounds": "Sounds",
+  "appearance.themeSounds": "Theme's sounds",
+  "appearance.themeOwnSounds": "Theme's own (custom)",
+  "appearance.themePackSounds": "Theme's ({{pack}})",
 } as const satisfies Messages<typeof ptBR>;

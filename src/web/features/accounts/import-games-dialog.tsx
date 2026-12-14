@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
-import { type GameStatus, gameStatuses, gameStatusLabels } from "@shared/domain";
+import { useTranslation } from "react-i18next";
+import { type GameStatus, gameStatuses } from "@shared/domain";
 import { GameCover } from "@/components/game-cover";
 import { CheckIcon, SearchIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMinutes } from "@/lib/format";
+import { statusName } from "@/lib/labels";
 import { cn, normalizeForSearch } from "@/lib/utils";
 
 // "Importar jogos" de uma conta (Steam, PlayStation): os jogos da conta que ainda não estão na
@@ -80,6 +82,7 @@ export interface ImportGamesDialogProps {
 }
 
 export function ImportGamesDialog(props: ImportGamesDialogProps) {
+  const { t } = useTranslation("importGames");
   const { open, onOpenChange, busy, source } = props;
   return (
     <Dialog
@@ -93,7 +96,7 @@ export function ImportGamesDialog(props: ImportGamesDialogProps) {
           encolhe para o diálogo caber. */}
       <DialogContent className="flex flex-col sm:max-w-[720px]" showClose={!busy}>
         <DialogHeader>
-          <DialogTitle>Importar da {source}</DialogTitle>
+          <DialogTitle>{t("title", { source })}</DialogTitle>
           {/* No celular a lista precisa do espaço; a descrição fica só para leitores de tela. */}
           <DialogDescription className="max-sm:sr-only">{props.description}</DialogDescription>
         </DialogHeader>
@@ -104,27 +107,27 @@ export function ImportGamesDialog(props: ImportGamesDialogProps) {
 }
 
 function ImportProgress({ progress }: { progress: ImportGamesDialogProps["progress"] }) {
-  const text = progress?.text ?? "Adicionando os jogos…";
+  const { t } = useTranslation("importGames");
+  const text = progress?.text ?? t("progress.adding");
   const value = progress?.value ?? 0;
   return (
     <div className="space-y-2 py-4">
       <output className="block text-sm" aria-live="polite">
         {text}
       </output>
-      <Progress value={value} aria-label="Progresso da importação" />
-      <p className="text-xs text-muted-foreground">
-        Pode levar alguns minutos com muitos jogos. Deixe esta tela aberta até terminar.
-      </p>
+      <Progress value={value} aria-label={t("progress.label")} />
+      <p className="text-xs text-muted-foreground">{t("progress.wait")}</p>
     </div>
   );
 }
 
 function PreviewBody(props: ImportGamesDialogProps) {
+  const { t } = useTranslation("importGames");
   const { data, error, isPending, refetch } = props.preview;
 
   if (isPending) {
     return (
-      <div className="space-y-2" aria-label={`Carregando os jogos da ${props.source}`}>
+      <div className="space-y-2" aria-label={t("loading.label", { source: props.source })}>
         <p className="text-sm text-muted-foreground">{props.loadingText}</p>
         {[0, 1, 2, 3].map((i) => (
           <Skeleton key={i} className="h-14 w-full" />
@@ -137,7 +140,7 @@ function PreviewBody(props: ImportGamesDialogProps) {
       <div className="space-y-3">
         <p className="text-sm text-destructive">{error.message}</p>
         <Button variant="secondary" onClick={() => void refetch()}>
-          Tentar de novo
+          {t("retry")}
         </Button>
       </div>
     );
@@ -155,8 +158,6 @@ function initialSelection(preview: ImportPreviewView): Map<number, GameStatus> {
   );
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
 function ImportForm({
   view: preview,
   onSubmit,
@@ -164,6 +165,7 @@ function ImportForm({
   hidesPlaytimeHint,
   unmatchedHint,
 }: ImportGamesDialogProps & { view: ImportPreviewView }) {
+  const { t } = useTranslation("importGames");
   const [selection, setSelection] = useState(() => initialSelection(preview));
   const [showIgnored, setShowIgnored] = useState(false);
   const [query, setQuery] = useState("");
@@ -206,10 +208,10 @@ function ImportForm({
     <div className="flex min-h-0 min-w-0 flex-col gap-4">
       <p className="text-sm">
         {candidates.length === 0
-          ? "Todos os jogos da sua conta que o IGDB conhece já estão na biblioteca."
-          : plural(candidates.length, "jogo fora da biblioteca", "jogos fora da biblioteca")}
-        {ignoredCount > 0 && ` (${plural(ignoredCount, "ignorado", "ignorados")})`}
-        {inLibrary > 0 && ` · ${inLibrary} já ${inLibrary === 1 ? "está" : "estão"} aqui`}
+          ? t("summary.none")
+          : t("summary.count", { count: candidates.length })}
+        {ignoredCount > 0 && t("summary.ignored", { count: ignoredCount })}
+        {inLibrary > 0 && t("summary.inLibrary", { count: inLibrary })}
       </p>
       {hidesPlaytime && candidates.length > 0 && (
         <p className="text-sm text-muted-foreground">{hidesPlaytimeHint}</p>
@@ -224,29 +226,29 @@ function ImportForm({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filtrar pelo nome"
-                aria-label="Filtrar pelo nome"
+                placeholder={t("filter.placeholder")}
+                aria-label={t("filter.label")}
                 className="pl-9"
               />
             </div>
             <div className="flex flex-wrap gap-1">
               {!hidesPlaytime && (
                 <Button size="sm" variant="ghost" onClick={() => selectWhere((c) => c.minutes > 0)}>
-                  Com horas
+                  {t("filter.withHours")}
                 </Button>
               )}
               <Button size="sm" variant="ghost" onClick={() => selectWhere(() => true)}>
-                Todos
+                {t("filter.all")}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => selectWhere(() => false)}>
-                Nenhum
+                {t("filter.none")}
               </Button>
             </div>
           </div>
 
           <ul
             className="max-h-[min(20rem,40dvh)] min-h-20 min-w-0 flex-1 divide-y-(length:--rule) divide-border overflow-y-auto pr-1"
-            aria-label={`Jogos da ${source}`}
+            aria-label={t("list.label", { source })}
           >
             {visible.map((c) => (
               <CandidateRow
@@ -259,9 +261,7 @@ function ImportForm({
             ))}
             {visible.length === 0 && (
               <li className="py-4 text-sm text-muted-foreground">
-                {term
-                  ? "Nenhum jogo com esse nome."
-                  : "Os que faltam estão nos ignorados. Mostre-os abaixo para escolher algum."}
+                {term ? t("list.noMatch") : t("list.onlyIgnored")}
               </li>
             )}
           </ul>
@@ -273,9 +273,7 @@ function ImportForm({
               className="self-start"
               onClick={() => setShowIgnored((v) => !v)}
             >
-              {showIgnored
-                ? "Esconder os ignorados"
-                : `Mostrar os ${ignoredCount} ignorado${ignoredCount === 1 ? "" : "s"}`}
+              {showIgnored ? t("ignored.hide") : t("ignored.show", { count: ignoredCount })}
             </Button>
           )}
         </>
@@ -284,8 +282,7 @@ function ImportForm({
       {unmatched.length > 0 && (
         <details className="text-sm">
           <summary className="cursor-pointer text-muted-foreground">
-            {unmatched.length} {unmatched.length === 1 ? "item" : "itens"} da conta que o IGDB não
-            conhece
+            {t("unmatched.summary", { count: unmatched.length })}
           </summary>
           <p className="mt-2 text-xs text-muted-foreground">{unmatchedHint}</p>
           <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto pr-1">
@@ -304,14 +301,13 @@ function ImportForm({
       {candidates.length > 0 && (
         <DialogFooter className="items-center gap-y-2">
           <p className="text-xs text-muted-foreground sm:mr-auto">
-            Os desmarcados ficam ignorados e não vêm marcados da próxima vez.
-            {[...selection.values()].includes("finished") &&
-              " Os zerados entram sem data de conclusão: não contam como zerados neste mês."}
+            {t("footer.ignoredNote")}
+            {[...selection.values()].includes("finished") && t("footer.finishedNote")}
           </p>
           <Button onClick={submit} disabled={selection.size === 0}>
             {selection.size === 0
-              ? "Marque algum jogo"
-              : `Importar ${selection.size} ${selection.size === 1 ? "jogo" : "jogos"}`}
+              ? t("footer.pick")
+              : t("footer.import", { count: selection.size })}
           </Button>
         </DialogFooter>
       )}
@@ -330,8 +326,9 @@ function CandidateRow({
   onToggle: (on: boolean) => void;
   onStatus: (status: GameStatus) => void;
 }) {
+  const { t } = useTranslation("importGames");
   const checked = status !== null;
-  const meta = [...c.details, c.releaseYear, c.ignored && "ignorado"].filter(Boolean);
+  const meta = [...c.details, c.releaseYear, c.ignored && t("row.ignored")].filter(Boolean);
 
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
@@ -367,14 +364,14 @@ function CandidateRow({
       </label>
       {checked && (
         <NativeSelect
-          aria-label={`Status de ${c.name}`}
+          aria-label={t("row.statusOf", { name: c.name })}
           value={status}
           onChange={(e) => onStatus(e.target.value as GameStatus)}
           className="h-9 w-full sm:w-40"
         >
           {gameStatuses.map((s) => (
             <option key={s} value={s}>
-              {gameStatusLabels[s]}
+              {statusName(s)}
             </option>
           ))}
         </NativeSelect>
