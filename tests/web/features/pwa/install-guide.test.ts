@@ -25,49 +25,41 @@ const UA = {
 };
 
 const guide = (userAgent: string, platform = "Win32", maxTouchPoints = 0) =>
-  getInstallGuide({ userAgent, platform, maxTouchPoints });
+  getInstallGuide({ userAgent, platform, maxTouchPoints }).kind;
 
 describe("getInstallGuide", () => {
   test("iPhone no Safari: Compartilhar > Adicionar à Tela de Início", () => {
-    const { title, steps } = guide(UA.iphoneSafari, "iPhone", 5);
-    expect(title).toContain("Tela de Início");
-    expect(steps).toStartWith("Toque em Compartilhar e escolha");
+    expect(guide(UA.iphoneSafari, "iPhone", 5)).toBe("ios-safari");
   });
 
   test("iPhone fora do Safari sugere abrir no Safari", () => {
-    expect(guide(UA.iphoneChrome, "iPhone", 5).steps).toContain("abra esta página no Safari");
+    expect(guide(UA.iphoneChrome, "iPhone", 5)).toBe("ios");
   });
 
   test("iPad (que se diz Mac) é tratado como iOS pela tela de toque", () => {
-    expect(guide(UA.ipadSafari, "MacIntel", 5).title).toContain("Tela de Início");
+    expect(guide(UA.ipadSafari, "MacIntel", 5)).toBe("ios-safari");
   });
 
   test("Safari no Mac: Adicionar ao Dock", () => {
-    const { title, steps } = guide(UA.macSafari, "MacIntel", 0);
-    expect(title).toContain("Dock");
-    expect(steps).toContain("Arquivo > Adicionar ao Dock");
+    expect(guide(UA.macSafari, "MacIntel", 0)).toBe("safari");
   });
 
   test("Android: Chrome pelo botão ou menu, Firefox pelo menu dele", () => {
-    expect(guide(UA.androidChrome, "Linux armv8l", 5).steps).toContain("Instalar app");
-    expect(guide(UA.androidFirefox, "Linux armv8l", 5).steps).toContain("menu do Firefox");
+    expect(guide(UA.androidChrome, "Linux armv8l", 5)).toBe("android");
+    expect(guide(UA.androidFirefox, "Linux armv8l", 5)).toBe("android-firefox");
   });
 
   test("Chrome e Edge no computador: botão ou ícone da barra de endereço", () => {
     for (const userAgent of [UA.windowsChrome, UA.windowsEdge, UA.macChrome]) {
-      expect(guide(userAgent, userAgent === UA.macChrome ? "MacIntel" : "Win32").steps).toContain(
-        "barra de endereço",
-      );
+      expect(guide(userAgent, userAgent === UA.macChrome ? "MacIntel" : "Win32")).toBe("chrome");
     }
   });
 
   test("Firefox no computador sugere outro navegador", () => {
-    expect(guide(UA.windowsFirefox).steps).toContain("Chrome, Edge ou Safari");
+    expect(guide(UA.windowsFirefox)).toBe("firefox");
   });
 
   test("navegador desconhecido cai no texto genérico", () => {
-    expect(guide("Mozilla/5.0 (X11; Linux x86_64) Qualquer/1.0", "Linux x86_64").steps).toContain(
-      "menu do navegador",
-    );
+    expect(guide("Mozilla/5.0 (X11; Linux x86_64) Qualquer/1.0", "Linux x86_64")).toBe("other");
   });
 });

@@ -4,6 +4,8 @@ import { common as enCommon } from "./en/common";
 import { game as enGame } from "./en/game";
 import { home as enHome } from "./en/home";
 import { info as enInfo } from "./en/info";
+import { offline as enOffline } from "./en/offline";
+import { pwa as enPwa } from "./en/pwa";
 import { library as enLibrary } from "./en/library";
 import { sessions as enSessions } from "./en/sessions";
 import { settings as enSettings } from "./en/settings";
@@ -14,6 +16,8 @@ import { common } from "./pt-BR/common";
 import { game } from "./pt-BR/game";
 import { home } from "./pt-BR/home";
 import { info } from "./pt-BR/info";
+import { offline } from "./pt-BR/offline";
+import { pwa } from "./pt-BR/pwa";
 import { library } from "./pt-BR/library";
 import { sessions } from "./pt-BR/sessions";
 import { settings } from "./pt-BR/settings";
@@ -21,7 +25,20 @@ import { shell } from "./pt-BR/shell";
 
 // Os textos do site, um namespace por área. Uma área nova entra aqui nos dois idiomas.
 
-export const ptBR = { account, auth, common, game, home, info, library, sessions, shell, settings };
+export const ptBR = {
+  account,
+  auth,
+  common,
+  game,
+  home,
+  info,
+  library,
+  offline,
+  pwa,
+  sessions,
+  shell,
+  settings,
+};
 
 export const resources = {
   "pt-BR": ptBR,
@@ -33,6 +50,8 @@ export const resources = {
     home: enHome,
     info: enInfo,
     library: enLibrary,
+    offline: enOffline,
+    pwa: enPwa,
     sessions: enSessions,
     shell: enShell,
     settings: enSettings,

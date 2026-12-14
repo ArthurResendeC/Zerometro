@@ -1,5 +1,6 @@
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type * as React from "react";
+import { useTranslation } from "react-i18next";
 import { CloseIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,7 @@ function DialogContent({
   /** false: sem o X (ex.: enquanto algo que não pode parar está rodando). */
   showClose?: boolean;
 }) {
+  const { t } = useTranslation("common");
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/70 bg-scanlines [animation-timing-function:var(--ease-ui)] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
@@ -31,7 +33,7 @@ function DialogContent({
         {showClose && (
           <DialogPrimitive.Close className="absolute top-3 right-3 grid size-9 cursor-pointer place-items-center text-muted-foreground hover:bg-accent hover:text-foreground">
             <CloseIcon />
-            <span className="sr-only">Fechar</span>
+            <span className="sr-only">{t("dialog.close")}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>

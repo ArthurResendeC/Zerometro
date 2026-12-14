@@ -63,4 +63,5 @@ export const common = {
   "duration.hours": "horas",
   "duration.minutes": "min",
   "duration.range": "{{description}} De {{min}} a {{max}}.",
+  "dialog.close": "Fechar",
 } as const;

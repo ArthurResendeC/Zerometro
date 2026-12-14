@@ -63,4 +63,5 @@ export const common = {
   "duration.hours": "hours",
   "duration.minutes": "min",
   "duration.range": "{{description}} From {{min}} to {{max}}.",
+  "dialog.close": "Close",
 } as const satisfies Messages<typeof ptBR>;

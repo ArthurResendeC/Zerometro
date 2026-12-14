@@ -62,6 +62,9 @@ function fromServer(active: ActiveSession): EffectiveTimer {
   return { ...active, pending: false, target: { id: active.id } };
 }
 
+/** Motivo de uma ação recusada porque o início do mesmo timer foi recusado (texto em português; a tela troca). */
+export const DEPENDS_FAILED_MESSAGE = "O início deste timer não foi aceito pelo servidor";
+
 const sameTarget = (a: TimerTarget, b: TimerTarget) =>
   "id" in a ? "id" in b && a.id === b.id : "clientId" in b && a.clientId === b.clientId;
 
@@ -148,7 +151,7 @@ export async function syncItems(
     if (item.status !== "pending") continue;
     if (item.dependsOn && failed.has(item.dependsOn)) {
       failed.add(item.id);
-      onFailed(item, "O início deste timer não foi aceito pelo servidor");
+      onFailed(item, DEPENDS_FAILED_MESSAGE);
       continue;
     }
     try {

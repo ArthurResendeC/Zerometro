@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { reachedStreakMilestone } from "@/features/audio/sound-events";
 import { playMostImportant } from "@/features/audio/use-sound";
 import { api, unwrap } from "@/lib/api";
+import { i18n } from "@/lib/i18n";
 import { formatMinutes } from "@/lib/format";
 import { currentUserId, isOffline, requestOptions, setSyncTrigger } from "./actions";
 import { OUTBOX_STORAGE_KEY, useOutbox, userItems } from "./outbox";
@@ -156,7 +157,7 @@ function updateTimerCache(
 function announce(saved: { item: OutboxItem; session: LogSessionResult }[], failed: OutboxItem[]) {
   if (saved.length > 0) {
     const count = saved.length;
-    toast.success(count === 1 ? "Sessão sincronizada" : `${count} sessões sincronizadas`, {
+    toast.success(i18n.t("sync.saved", { ns: "offline", count }), {
       description: saved
         .map(
           ({ session }) =>
@@ -169,11 +170,8 @@ function announce(saved: { item: OutboxItem; session: LogSessionResult }[], fail
     }
   }
   if (failed.length > 0) {
-    toast.error(
-      failed.length === 1
-        ? "Uma ação feita offline não foi aceita"
-        : `${failed.length} ações feitas offline não foram aceitas`,
-      { description: "Veja o motivo em pendentes, no topo da tela." },
-    );
+    toast.error(i18n.t("sync.failed", { ns: "offline", count: failed.length }), {
+      description: i18n.t("sync.failedHint", { ns: "offline" }),
+    });
   }
 }
