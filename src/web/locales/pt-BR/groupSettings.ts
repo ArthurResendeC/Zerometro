@@ -1,0 +1,32 @@
+// Os ajustes do grupo: o que cada seção mostra aos amigos, com o nome e a explicação de cada uma.
+
+export const groupSettings = {
+  "tab.summary": "Resumo",
+  "tab.stats": "Estatísticas",
+  "tab.profile": "Perfil de gamer",
+  "section.totals": "Totais",
+  "section.totals.hint": "Horas, zerados, 100%, conquistas e biblioteca",
+  "section.playing": "Jogando",
+  "section.finished": "Zerou por último",
+  "section.ratings": "Notas",
+  "section.ratings.hint": "A nota de cada jogo, em todo lugar do grupo",
+  "section.heatmap": "Atividade",
+  "section.heatmap.hint": "Quanto jogou em cada dia",
+  "section.breakdown": "Gêneros e jogos mais jogados",
+  "section.timeline": "Linha do tempo",
+  "section.rhythm": "Ritmo",
+  "section.rhythm.hint": "Dias da semana e horários",
+  "section.records": "Recordes e zerados",
+  "section.purchases": "Comprei × zerei",
+  "section.purchases.hint": "Mostra quanto gastou e o custo por hora",
+  "section.personality": "Personalidade",
+  "section.personality.hint":
+    "O arquétipo e os traços, com os números que os explicam (ritmo, horas, notas…)",
+  "section.criteria": "Onde os jogos se destacam",
+  "section.criteria.hint": "A média dos critérios da avaliação",
+  "section.developers": "Desenvolvedoras",
+  "section.franchises": "Franquias",
+  "section.genres": "Gêneros",
+  "section.gameModes": "Modos de jogo",
+  "section.platforms": "Plataformas",
+} as const;

@@ -4,6 +4,7 @@ import { auth as enAuth } from "./en/auth";
 import { common as enCommon } from "./en/common";
 import { game as enGame } from "./en/game";
 import { home as enHome } from "./en/home";
+import { groupSettings as enGroupSettings } from "./en/groupSettings";
 import { importGames as enImportGames } from "./en/importGames";
 import { misc as enMisc } from "./en/misc";
 import { info as enInfo } from "./en/info";
@@ -23,6 +24,7 @@ import { auth } from "./pt-BR/auth";
 import { common } from "./pt-BR/common";
 import { game } from "./pt-BR/game";
 import { home } from "./pt-BR/home";
+import { groupSettings } from "./pt-BR/groupSettings";
 import { importGames } from "./pt-BR/importGames";
 import { misc } from "./pt-BR/misc";
 import { info } from "./pt-BR/info";
@@ -46,6 +48,7 @@ export const ptBR = {
   common,
   game,
   home,
+  groupSettings,
   importGames,
   misc,
   info,
@@ -70,6 +73,7 @@ export const resources = {
     common: enCommon,
     game: enGame,
     home: enHome,
+    groupSettings: enGroupSettings,
     importGames: enImportGames,
     misc: enMisc,
     info: enInfo,

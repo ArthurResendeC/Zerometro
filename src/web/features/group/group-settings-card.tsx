@@ -3,9 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  type GroupSectionInfo,
+  type GroupSection,
   groupSectionsByTab,
-  groupTabLabels,
   groupTabs,
   isSectionShared,
 } from "@shared/group-sections";
@@ -15,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useUpdateSettings } from "@/features/settings/queries";
 import { sessionQuery } from "@/lib/auth";
+import { tNs } from "@/lib/i18n";
 
 /** "Aparecer no grupo" e, seção por seção, o que os amigos veem no seu perfil do grupo. */
 export function GroupSettingsCard({ settings }: { settings: Settings }) {
@@ -60,17 +60,17 @@ export function GroupSettingsCard({ settings }: { settings: Settings }) {
               <fieldset key={tab} className="space-y-2">
                 {/* Flutuando, a legenda aceita margem como um bloco comum. */}
                 <legend className="display-xs float-left w-full pt-2 pb-2 text-muted-foreground">
-                  {groupTabLabels[tab]}
+                  {tNs("groupSettings", `tab.${tab}`)}
                 </legend>
-                {groupSectionsByTab[tab].map((info) => (
+                {groupSectionsByTab[tab].map((section) => (
                   <SectionSwitch
-                    key={info.section}
-                    info={info}
-                    checked={isSectionShared(settings.groupSections, info.section)}
+                    key={section}
+                    section={section}
+                    checked={isSectionShared(settings.groupSections, section)}
                     disabled={update.isPending}
                     onChange={(checked) =>
                       update.mutate({
-                        groupSections: { ...settings.groupSections, [info.section]: checked },
+                        groupSections: { ...settings.groupSections, [section]: checked },
                       })
                     }
                   />
@@ -93,25 +93,39 @@ export function GroupSettingsCard({ settings }: { settings: Settings }) {
   );
 }
 
+/** As seções que têm uma explicação além do nome. */
+const HINTED_SECTIONS: ReadonlySet<string> = new Set([
+  "totals",
+  "ratings",
+  "heatmap",
+  "rhythm",
+  "purchases",
+  "personality",
+  "criteria",
+]);
+
 function SectionSwitch({
-  info,
+  section,
   checked,
   disabled,
   onChange,
 }: {
-  info: GroupSectionInfo;
+  section: GroupSection;
   checked: boolean;
   disabled: boolean;
   onChange: (checked: boolean) => void;
 }) {
   const id = useId();
+  const hint = HINTED_SECTIONS.has(section)
+    ? tNs("groupSettings", `section.${section}.hint`)
+    : null;
   return (
     <div className="clear-both flex items-center justify-between gap-4">
       <div className="min-w-0">
         <Label htmlFor={id} className="font-normal">
-          {info.label}
+          {tNs("groupSettings", `section.${section}`)}
         </Label>
-        {info.hint && <p className="text-xs text-muted-foreground">{info.hint}</p>}
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       </div>
       <Switch id={id} checked={checked} disabled={disabled} onCheckedChange={onChange} />
     </div>
