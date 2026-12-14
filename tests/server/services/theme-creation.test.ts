@@ -3,6 +3,8 @@ import { and, eq } from "drizzle-orm";
 import { MAX_ACTIVE_THEMES, THEME_CREATE_FEE } from "@shared/economy";
 import { soundNames, type SoundPack } from "@shared/sounds";
 import { coinLedger, themeSales, user } from "@server/db/schema";
+import { ValidationError } from "@server/errors";
+import { translate } from "@shared/i18n";
 import { createTestContext, createTestUser } from "@tests/helpers/server";
 import type { ServiceContext } from "@server/services/infra/context";
 import { getWallet, reconcileWallet } from "@server/services/economy";
@@ -129,6 +131,24 @@ describe("criar um tema", () => {
     expect(() => outono(broke)).toThrow("Faltam 200 moedas");
     expect(listThemes(creator).filter((t) => t.kind !== "official")).toEqual([]);
     expect(balance(creator)).toBe(1000);
+  });
+
+  test("a cor que a base não tem é recusada com o nome da base no idioma da conta", () => {
+    const { creator } = setup();
+    for (const [locale, base] of [
+      ["pt-BR", "Caderno"],
+      ["en", "Notebook"],
+    ] as const) {
+      const ctx: ServiceContext = { ...creator, locale };
+      let error: unknown;
+      try {
+        outono(ctx, { colors: { "--fx-glow": "#8a3b12" } });
+      } catch (caught) {
+        error = caught;
+      }
+      expect(error).toBeInstanceOf(ValidationError);
+      expect(translate(locale, (error as ValidationError).text!)).toContain(base);
+    }
   });
 
   test("a base é sempre oficial", () => {

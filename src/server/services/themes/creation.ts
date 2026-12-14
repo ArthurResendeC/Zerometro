@@ -16,7 +16,7 @@ import {
   officialThemeText,
   type ThemeId,
 } from "../../../shared/themes";
-import { locales } from "../../../shared/i18n";
+import { type Locale, locales } from "../../../shared/i18n";
 import type { DbOrTx } from "../../db/client";
 import { coinLedger, themeSales, themes, userItems } from "../../db/schema";
 import {
@@ -97,6 +97,7 @@ function baseTheme(db: DbOrTx, baseId: ThemeId): EffectiveTheme {
 
 /** As cores do derivado: as da base (ou as atuais) com as do pedido por cima. */
 function mergeColors(
+  locale: Locale,
   base: EffectiveTheme,
   current: Record<string, string>,
   patch: Record<string, string> = {},
@@ -105,7 +106,9 @@ function mergeColors(
   const next = { ...current };
   for (const [token, value] of Object.entries(patch)) {
     if (!(token in baseTokens))
-      throw new ValidationError(msg("theme.notAColorOf", { token, base: base.name }));
+      throw new ValidationError(
+        msg("theme.notAColorOf", { token, base: themeTexts(base, locale).name }),
+      );
     next[token] = normalizeHex(value);
   }
   return next;
@@ -208,6 +211,7 @@ export function createTheme(
       description: input.description,
       price: input.price,
       colors: mergeColors(
+        ctx.locale,
         base,
         deriveColors(base.colors[base.mode] ?? {}, input.seeds ?? {}),
         input.colors,
@@ -259,7 +263,7 @@ export function updateTheme(
       data.price = patch.price;
     }
     if (patch.seeds) data.colors = deriveColors(base.colors[base.mode] ?? {}, patch.seeds);
-    if (patch.colors) data.colors = mergeColors(base, data.colors, patch.colors);
+    if (patch.colors) data.colors = mergeColors(ctx.locale, base, data.colors, patch.colors);
     if (patch.sounds !== undefined) data.sounds = patch.sounds;
     assertReadable(
       resolveDerived({ ...row, data: data as never }, base).colors[base.mode]!,
