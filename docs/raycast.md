@@ -22,17 +22,18 @@ O código fica em [`raycast/`](../raycast), como um pacote à parte do app.
 
 No Raycast, Enter faz a ação principal e ⌘K abre todas as ações do item.
 
-| Onde             | Atalho | O que faz                                                                                             |
-| ---------------- | ------ | ----------------------------------------------------------------------------------------------------- |
-| Add Game         | Enter  | **Add to Backlog**: adiciona em Próximos                                                              |
-| Add Game         | ⌘↵     | **Start Now**: adiciona em Jogando e liga o timer                                                     |
-| Add Game         | ⌘S     | **Add as…**: escolhe outro status                                                                     |
-| Search Library   | Enter  | **Start Session**: inicia a jogatina                                                                  |
-| Search Library   | ⌘D     | **Show/Hide Details**: o painel de detalhes                                                           |
-| Search Library   | ⌘S     | **Change Status**                                                                                     |
-| Search Library   | ⌘K     | **Mark as Finished** (história, + extras ou 100%), **Open Page**, **Copy Name**                       |
-| Forecast Backlog | Enter  | **Exclude from Forecast**: recalcula sem o jogo ("e se eu largar esse?"); de novo, volta para a conta |
-| Todas as listas  | ⌘R     | **Sync with Steam**: traz as horas e as conquistas do jogo; o tempo novo vira sessões                 |
+| Onde             | Atalho | O que faz                                                                                                                                             |
+| ---------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add Game         | Enter  | **Add to Backlog**: adiciona em Próximos                                                                                                              |
+| Add Game         | ⌘↵     | **Start Now**: adiciona em Jogando e liga o timer                                                                                                     |
+| Add Game         | ⌘S     | **Add as…**: escolhe outro status                                                                                                                     |
+| Start Session    | ⌘K     | **Log Session**: registra uma sessão à mão, com o jogo já escolhido                                                                                   |
+| Search Library   | Enter  | **Start Session**: inicia a jogatina                                                                                                                  |
+| Search Library   | ⌘D     | **Show/Hide Details**: o painel de detalhes                                                                                                           |
+| Search Library   | ⌘S     | **Change Status**                                                                                                                                     |
+| Search Library   | ⌘K     | **Log Session** (registra uma sessão à mão, com o jogo já escolhido), **Mark as Finished** (história, + extras ou 100%), **Open Page**, **Copy Name** |
+| Forecast Backlog | Enter  | **Exclude from Forecast**: recalcula sem o jogo ("e se eu largar esse?"); de novo, volta para a conta                                                 |
+| Todas as listas  | ⌘R     | **Sync with Steam**: traz as horas e as conquistas do jogo; o tempo novo vira sessões                                                                 |
 
 O filtro no canto da busca muda o que cada lista mostra: o status na Search Library e, na
 Forecast Backlog, se os Pausados entram e se a meta é só a história. Os jogos tirados da conta voltam
@@ -124,7 +125,7 @@ preenchido, a extensão ignora o login com o perfil.
 
 Para quem cuida da instância ou quer mexer na extensão:
 
-- **API:** a extensão usa a API REST do site (`/api/timer`, `/api/library`,
+- **API:** a extensão usa a API REST do site (`/api/timer`, `/api/library`, `/api/sessions`,
   `/api/igdb/search`, `/api/stats/forecast`). Nada é calculado na extensão: a previsão vem pronta
   do servidor, a mesma conta do `forecast_backlog` do MCP.
 - **Login (OAuth 2.1 com PKCE):** a extensão se registra sozinha na instância
