@@ -1,6 +1,7 @@
 import { createInstance } from "i18next";
 import { personality as enPersonality } from "./locales/en/personality";
 import { mcp as enMcp } from "./locales/en/mcp";
+import { criteria as enCriteria } from "./locales/en/criteria";
 import { ratings as enRatings } from "./locales/en/ratings";
 import { recap as enRecap } from "./locales/en/recap";
 import { suggest as enSuggest } from "./locales/en/suggest";
@@ -9,6 +10,7 @@ import { server as enServer } from "./locales/en/server";
 import { validation as enValidation } from "./locales/en/validation";
 import { personality as ptPersonality } from "./locales/pt-BR/personality";
 import { mcp as ptMcp } from "./locales/pt-BR/mcp";
+import { criteria as ptCriteria } from "./locales/pt-BR/criteria";
 import { ratings as ptRatings } from "./locales/pt-BR/ratings";
 import { recap as ptRecap } from "./locales/pt-BR/recap";
 import { suggest as ptSuggest } from "./locales/pt-BR/suggest";
@@ -54,6 +56,7 @@ void i18n.init({
       themeTokens: ptThemeTokens,
       ratings: ptRatings,
       mcp: ptMcp,
+      criteria: ptCriteria,
     },
     en: {
       server: enServer,
@@ -64,11 +67,22 @@ void i18n.init({
       themeTokens: enThemeTokens,
       ratings: enRatings,
       mcp: enMcp,
+      criteria: enCriteria,
     },
   },
   lng: DEFAULT_LOCALE,
   fallbackLng: DEFAULT_LOCALE,
-  ns: ["server", "validation", "recap", "suggest", "personality", "themeTokens", "ratings", "mcp"],
+  ns: [
+    "server",
+    "validation",
+    "recap",
+    "suggest",
+    "personality",
+    "themeTokens",
+    "ratings",
+    "mcp",
+    "criteria",
+  ],
   defaultNS: "server",
   // Chaves planas ("theme.notFound"), sem aninhar nem separar namespace por ":".
   keySeparator: false,
@@ -129,7 +143,14 @@ export function localizeZodError(locale: Locale, error: z.ZodError): z.ZodError 
 }
 
 /** Os catálogos de texto do shared (os que também saem no servidor e no MCP). */
-export type SharedTextNs = "recap" | "suggest" | "personality" | "themeTokens" | "ratings" | "mcp";
+export type SharedTextNs =
+  | "recap"
+  | "suggest"
+  | "personality"
+  | "themeTokens"
+  | "ratings"
+  | "mcp"
+  | "criteria";
 
 /**
  * Um tradutor dos textos do shared no idioma pedido (o padrão é o português, como o servidor e o

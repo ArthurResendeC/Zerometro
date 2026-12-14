@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import { ratingCriteria, SCORE_MAX } from "@shared/rating-criteria";
 import type { RatingScores } from "@shared/ratings";
 import { ChartTooltipBox } from "@/components/ui/chart";
@@ -13,10 +15,12 @@ interface RadarRow {
   score: number;
 }
 
-function radarRows(scores: RatingScores): RadarRow[] {
+function radarRows(scores: RatingScores, t: TFunction<"info">): RadarRow[] {
   return ratingCriteria.flatMap((c) => {
     const score = scores[c.id];
-    return typeof score === "number" ? [{ label: c.label, question: c.question, score }] : [];
+    return typeof score === "number"
+      ? [{ label: t(`criteria.${c.id}.label`), question: t(`criteria.${c.id}.question`), score }]
+      : [];
   });
 }
 
@@ -44,7 +48,8 @@ export function RatingRadar({
   caption: string;
   className?: string;
 }) {
-  const rows = radarRows(scores);
+  const { t } = useTranslation("info");
+  const rows = radarRows(scores, t);
   const tooltip = useMarkTooltip<RadarRow>();
   if (rows.length < 3) return null;
 

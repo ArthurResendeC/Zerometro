@@ -9,13 +9,13 @@ import {
   type ProfileRow,
   sortProfileRows,
 } from "../../../shared/profile";
-import { criteriaById } from "../../../shared/rating-criteria";
 import { type CriterionAverage } from "../../../shared/ratings";
 import type { GamerPersonality, PersonalityTrait } from "../../../shared/personality";
 import { getProfile } from "../../services/profile";
 import { getLeaderboard, getMemberGamerProfile, getMemberProfile } from "../../services/group";
 import { type GroupMemberGame, groupMetrics, groupPeriods } from "../../../shared/group";
-import { minutesToHours, readOnly, round1, type ToolContext } from "../lib";
+import { criterionText, minutesToHours, readOnly, round1, type ToolContext } from "../lib";
+import type { Locale } from "../../../shared/i18n";
 
 export function registerSocialTools(server: McpServer, { ctx, run, locale }: ToolContext) {
   server.registerTool(
@@ -59,7 +59,7 @@ export function registerSocialTools(server: McpServer, { ctx, run, locale }: Too
           gameModes: top("gameModes", (n) => gameModeLabel(n, locale)),
           platforms: top("platforms"),
           /** Média 1–7 de cada critério da avaliação guiada (onde os jogos se destacam). */
-          criteriaAverages: profile.criteria.map(criterionAverageSummary),
+          criteriaAverages: profile.criteria.map((a) => criterionAverageSummary(a, locale)),
           personality: personalitySummary(profile.personality),
         };
       }),
@@ -178,10 +178,10 @@ const friendRows = (list: ProfileRow[] | null, label: (name: string) => string =
     games: row.games,
   })) ?? null;
 
-function criterionAverageSummary(a: CriterionAverage) {
+function criterionAverageSummary(a: CriterionAverage, locale: Locale) {
   return {
     criterion: a.criterion,
-    label: criteriaById[a.criterion].label,
+    label: criterionText(locale)(`${a.criterion}.label`),
     average: round1(a.average),
     games: a.count,
     best: a.best && `${a.best.name}: ${a.best.score}`,
