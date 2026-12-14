@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { type AuthSession, type Avatar, MIN_PASSWORD_LENGTH } from "@shared/auth";
 import { LogOutIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -13,16 +14,20 @@ import { useChangePassword, useSignOutEverywhere, useUpdateMe } from "./queries"
 
 /** A conta nos Ajustes: nome, avatar, senha e sair (deste aparelho ou de todos). */
 export function AccountCard({ session }: { session: AuthSession }) {
+  const { t } = useTranslation("account");
   return (
     <Card className="gap-5">
       <div className="space-y-1">
-        <Label>👤 Sua conta</Label>
+        <Label>{t("card.label")}</Label>
         <p className="text-sm text-muted-foreground">
-          É assim que os amigos te veem no grupo.{" "}
+          {t("card.description")}{" "}
           {session.handle && (
-            <>
-              Você entra com <strong>@{session.handle}</strong>.
-            </>
+            <Trans
+              t={t}
+              i18nKey="card.loginAs"
+              values={{ handle: session.handle }}
+              components={{ strong: <strong className="text-foreground" /> }}
+            />
           )}
         </p>
       </div>
@@ -34,6 +39,7 @@ export function AccountCard({ session }: { session: AuthSession }) {
 }
 
 function ProfileForm({ session }: { session: AuthSession }) {
+  const { t } = useTranslation("account");
   const update = useUpdateMe();
   const [name, setName] = useState(session.name);
   const [avatar, setAvatar] = useState<Avatar>(session.avatar);
@@ -52,7 +58,7 @@ function ProfileForm({ session }: { session: AuthSession }) {
       <div className="flex items-end gap-3">
         <ProfileAvatar avatar={avatar} className="size-12" />
         <div className="min-w-0 flex-1 space-y-2">
-          <Label htmlFor="profile-name">Nome</Label>
+          <Label htmlFor="profile-name">{t("profile.name")}</Label>
           <Input
             id="profile-name"
             value={name}
@@ -63,13 +69,14 @@ function ProfileForm({ session }: { session: AuthSession }) {
       </div>
       <AvatarPicker value={avatar} onChange={setAvatar} />
       <Button type="submit" disabled={!changed || !name.trim() || update.isPending}>
-        {update.isPending ? "Salvando…" : "Salvar perfil"}
+        {update.isPending ? t("profile.saving") : t("profile.save")}
       </Button>
     </form>
   );
 }
 
 function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
+  const { t } = useTranslation("account");
   const change = useChangePassword();
   const [current, setCurrent] = useState("");
   const [password, setPassword] = useState("");
@@ -79,11 +86,11 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (password.length < MIN_PASSWORD_LENGTH) {
-      setProblem(`A senha precisa de pelo menos ${MIN_PASSWORD_LENGTH} caracteres`);
+      setProblem(t("password.tooShort", { min: MIN_PASSWORD_LENGTH }));
       return;
     }
     if (password !== confirm) {
-      setProblem("As duas senhas não são iguais");
+      setProblem(t("password.mismatch"));
       return;
     }
     setProblem(null);
@@ -103,17 +110,12 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
   return (
     <form onSubmit={submit} className="space-y-3 border-t-(length:--rule) border-border pt-4">
       <div className="space-y-1">
-        <Label>{hasPassword ? "Trocar a senha" : "Definir uma senha"}</Label>
-        {!hasPassword && (
-          <p className="text-sm text-muted-foreground">
-            Hoje você entra com o token da instância. Com uma senha, entra como @owner (o token
-            continua valendo para emergências).
-          </p>
-        )}
+        <Label>{hasPassword ? t("password.change") : t("password.set")}</Label>
+        {!hasPassword && <p className="text-sm text-muted-foreground">{t("password.setHelp")}</p>}
       </div>
       {hasPassword && (
         <div className="space-y-2">
-          <Label htmlFor="current-password">Senha atual</Label>
+          <Label htmlFor="current-password">{t("password.current")}</Label>
           <Input
             id="current-password"
             type="password"
@@ -125,7 +127,7 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="account-new-password">Senha nova</Label>
+          <Label htmlFor="account-new-password">{t("password.new")}</Label>
           <Input
             id="account-new-password"
             type="password"
@@ -135,7 +137,7 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="account-confirm-password">Repita</Label>
+          <Label htmlFor="account-confirm-password">{t("password.repeat")}</Label>
           <Input
             id="account-confirm-password"
             type="password"
@@ -155,13 +157,14 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
         variant="secondary"
         disabled={change.isPending || !password || (hasPassword && !current)}
       >
-        {change.isPending ? "Salvando…" : "Salvar senha"}
+        {change.isPending ? t("password.saving") : t("password.save")}
       </Button>
     </form>
   );
 }
 
 function SignOutButtons() {
+  const { t } = useTranslation("account");
   const router = useRouter();
   const queryClient = useQueryClient();
   const everywhere = useSignOutEverywhere();
@@ -176,13 +179,10 @@ function SignOutButtons() {
 
   return (
     <div className="space-y-2 border-t-(length:--rule) border-border pt-4">
-      <p className="text-sm text-muted-foreground">
-        O acesso vale 30 dias em cada aparelho e se renova sozinho com o uso. "Sair dos outros"
-        desconecta também os conectores de IA (é só aprovar de novo).
-      </p>
+      <p className="text-sm text-muted-foreground">{t("signout.help")}</p>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" onClick={signOut} disabled={pending}>
-          <LogOutIcon /> Sair deste aparelho
+          <LogOutIcon /> {t("signout.this")}
         </Button>
         <Button
           variant="ghost"
@@ -190,7 +190,7 @@ function SignOutButtons() {
           onClick={() => everywhere.mutate()}
           disabled={everywhere.isPending}
         >
-          Sair dos outros aparelhos
+          {t("signout.others")}
         </Button>
       </div>
     </div>
