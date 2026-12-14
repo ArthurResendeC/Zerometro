@@ -63,6 +63,8 @@ export function confirmationNeeded(wouldDelete: unknown, locale: Locale) {
 
 /** Os textos e rótulos que o MCP devolve, no idioma pedido (o da conta). */
 export const mcpText = (locale: Locale = DEFAULT_LOCALE) => sharedText("mcp", locale);
+/** Os textos dos critérios da avaliação (rótulo, pergunta, 1 e 7, exemplo) no idioma pedido. */
+export const criterionText = (locale: Locale = DEFAULT_LOCALE) => sharedText("criteria", locale);
 
 /** O rótulo de uma meta da barra: conquistas, horas ou sem barra, ou a conclusão (história, extras, 100%). */
 const progressGoalText = (t: ReturnType<typeof mcpText>, goal: ProgressGoal) =>
@@ -186,7 +188,10 @@ export function ratingSummary(rating: RatingItem | null, locale: Locale) {
     presetLabel: t(`preset.${rating.preset}.label`),
     applicableCount: rating.applicableCount,
     scores: Object.fromEntries(
-      ratingCriteria.map((c) => [c.id, { label: c.label, score: rating.scores[c.id] ?? null }]),
+      ratingCriteria.map((c) => [
+        c.id,
+        { label: criterionText(locale)(`${c.id}.label`), score: rating.scores[c.id] ?? null },
+      ]),
     ),
     weights: rating.weights,
     criterionNotes: rating.criterionNotes,

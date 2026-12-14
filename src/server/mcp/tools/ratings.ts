@@ -26,9 +26,10 @@ import {
   type ToolContext,
   write,
 } from "../lib";
-import { mcpText } from "../lib";
+import { criterionText, mcpText } from "../lib";
 
 export function registerRatingsTools(server: McpServer, { ctx, run, locale }: ToolContext) {
+  const ct = criterionText(locale);
   server.registerTool(
     "get_rating_template",
     {
@@ -68,12 +69,12 @@ export function registerRatingsTools(server: McpServer, { ctx, run, locale }: To
           criteria: ratingCriteria.map((c) => ({
             id: c.id,
             group: mcpText(locale)(`group.${c.group}`),
-            label: c.label,
-            question: c.question,
-            score1: c.low,
-            score7: c.high,
-            why: c.why,
-            example: c.example,
+            label: ct(`${c.id}.label`),
+            question: ct(`${c.id}.question`),
+            score1: ct(`${c.id}.low`),
+            score7: ct(`${c.id}.high`),
+            why: ct(`${c.id}.why`),
+            example: ct(`${c.id}.example`),
             weight: weights[c.id],
             notApplicableByDefault: notApplicable.has(c.id),
             calibration: template.calibration[c.id].map((e) => `${e.name}: ${e.score}`),
