@@ -1,19 +1,20 @@
 import { localizeMessage } from "@shared/i18n";
-import { currentLocale } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { psnNpssoSchema, type PsnCredentialStatus } from "@shared/psn";
 import { ExternalLink } from "@/components/external-link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { currentLocale, intlLocale } from "@/lib/i18n";
 import { psnCredentialQuery, useDeletePsnCredential, useSetPsnCredential } from "./queries";
 
 const SSO_COOKIE_URL = "https://ca.account.sony.com/api/v1/ssocookie";
 
 const dayAndTime = (iso: string) =>
-  new Date(iso).toLocaleString("pt-BR", {
+  new Date(iso).toLocaleString(intlLocale(), {
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",
@@ -25,16 +26,14 @@ const dayAndTime = (iso: string) =>
  * entra aqui e nunca volta para a tela; o cartão mostra só se está funcionando.
  */
 export function PsnCredentialCard() {
+  const { t } = useTranslation("psn");
   const { data: status } = useQuery(psnCredentialQuery());
   if (!status) return null;
   return (
     <Card className="gap-4">
       <div className="space-y-1">
-        <Label>🎮 PlayStation do servidor</Label>
-        <p className="text-sm text-muted-foreground">
-          A Sony não tem uma API aberta como a Steam: o Zerômetro lê os troféus e as horas de quem
-          ligar o PSN ID por meio de uma conta da PSN do próprio servidor.
-        </p>
+        <Label>{t("cred.label")}</Label>
+        <p className="text-sm text-muted-foreground">{t("cred.help")}</p>
       </div>
       {status.configured && <CredentialStatus status={status} />}
       <NpssoForm configured={status.configured} />
@@ -44,6 +43,7 @@ export function PsnCredentialCard() {
 }
 
 function CredentialStatus({ status }: { status: PsnCredentialStatus }) {
+  const { t } = useTranslation("psn");
   const remove = useDeletePsnCredential();
   return (
     <div className="space-y-2">
@@ -53,29 +53,37 @@ function CredentialStatus({ status }: { status: PsnCredentialStatus }) {
         </p>
       ) : (
         <p className="text-sm">
-          ✅ Ligada
+          {t("cred.linked")}
           {status.onlineId && (
             <>
               {" "}
-              como <strong>{status.onlineId}</strong>
+              <Trans
+                t={t}
+                i18nKey="cred.asUser"
+                values={{ id: status.onlineId }}
+                components={{ strong: <strong /> }}
+              />
             </>
           )}
-          {status.lastOkAt && <> · a Sony aceitou em {dayAndTime(status.lastOkAt)}</>}
+          {status.lastOkAt && t("cred.acceptedAt", { when: dayAndTime(status.lastOkAt) })}
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        O NPSSO costuma valer uns 2 meses; até lá, o servidor renova o acesso sozinho
-        {status.refreshExpiresAt && <> (o atual vale até {dayAndTime(status.refreshExpiresAt)})</>}.
-        Quando vencer, este cartão avisa e é só colar um novo.
+        {t("cred.renew", {
+          until: status.refreshExpiresAt
+            ? t("cred.renewUntil", { when: dayAndTime(status.refreshExpiresAt) })
+            : "",
+        })}
       </p>
       <Button variant="ghost" onClick={() => remove.mutate()} disabled={remove.isPending}>
-        Desligar
+        {t("cred.disconnect")}
       </Button>
     </div>
   );
 }
 
 function NpssoForm({ configured }: { configured: boolean }) {
+  const { t } = useTranslation("psn");
   const save = useSetPsnCredential();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +93,7 @@ function NpssoForm({ configured }: { configured: boolean }) {
     const parsed = psnNpssoSchema.safeParse(value);
     if (!parsed.success) {
       setError(
-        localizeMessage(currentLocale(), parsed.error.issues[0]?.message ?? "NPSSO inválido"),
+        localizeMessage(currentLocale(), parsed.error.issues[0]?.message ?? t("npsso.invalid")),
       );
       return;
     }
@@ -95,7 +103,7 @@ function NpssoForm({ configured }: { configured: boolean }) {
 
   return (
     <form onSubmit={submit} className="space-y-2">
-      <Label htmlFor="psn-npsso">{configured ? "Trocar o NPSSO" : "NPSSO da conta"}</Label>
+      <Label htmlFor="psn-npsso">{configured ? t("npsso.replace") : t("npsso.label")}</Label>
       <div className="flex flex-wrap gap-2">
         <Input
           id="psn-npsso"
@@ -109,7 +117,7 @@ function NpssoForm({ configured }: { configured: boolean }) {
           aria-invalid={error !== null}
         />
         <Button type="submit" disabled={save.isPending || !value.trim()}>
-          {save.isPending ? "Conferindo…" : "Salvar"}
+          {save.isPending ? t("npsso.checking") : t("npsso.save")}
         </Button>
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
@@ -118,29 +126,31 @@ function NpssoForm({ configured }: { configured: boolean }) {
 }
 
 function Instructions({ onlineId }: { onlineId: string | null }) {
-  const account = onlineId ? <strong>{onlineId}</strong> : "a conta do servidor";
+  const { t } = useTranslation("psn");
   return (
     <details className="text-sm text-muted-foreground">
-      <summary className="cursor-pointer text-foreground">Como ligar</summary>
+      <summary className="cursor-pointer text-foreground">{t("how.title")}</summary>
       <ol className="mt-2 list-decimal space-y-2 pl-5">
+        <li>{t("how.step1")}</li>
         <li>
-          Crie uma conta da PSN só para o Zerômetro. Não use a sua: o servidor guarda o acesso a ela
-          e é com ela que lê o perfil de todo mundo.
+          <Trans
+            t={t}
+            i18nKey="how.step2"
+            values={{ url: SSO_COOKIE_URL }}
+            components={{
+              link: <ExternalLink href={SSO_COOKIE_URL}>{SSO_COOKIE_URL}</ExternalLink>,
+              code: <code />,
+            }}
+          />
         </li>
+        <li>{t("how.step3")}</li>
         <li>
-          Entre no playstation.com com essa conta e, no mesmo navegador, abra{" "}
-          <ExternalLink href={SSO_COOKIE_URL}>{SSO_COOKIE_URL}</ExternalLink>. Copie o que aparecer
-          (o <code>{'{"npsso":"…"}'}</code> inteiro serve) e cole acima.
-        </li>
-        <li>
-          O NPSSO vale como a senha da conta: ele fica cifrado no banco e nunca volta para a tela.
-          Sair da conta no playstation.com invalida o NPSSO; feche a aba sem sair.
-        </li>
-        <li>
-          Privacidade de quem liga o PSN ID: com "Jogos" e "Troféus" em "Qualquer um", funciona
-          direto. Quem preferir "Somente amigos" pode mandar um pedido de amizade para {account} na
-          PSN; aceite com essa conta (no app da PlayStation) e o perfil dessa pessoa passa a ser
-          lido também.
+          <Trans
+            t={t}
+            i18nKey="how.step4"
+            values={{ account: onlineId ?? t("how.account") }}
+            components={{ strong: <strong /> }}
+          />
         </li>
       </ol>
     </details>

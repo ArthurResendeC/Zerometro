@@ -8,6 +8,7 @@ import { importGames as enImportGames } from "./en/importGames";
 import { info as enInfo } from "./en/info";
 import { offline as enOffline } from "./en/offline";
 import { pwa as enPwa } from "./en/pwa";
+import { psn as enPsn } from "./en/psn";
 import { recap as enRecap } from "./en/recap";
 import { steam as enSteam } from "./en/steam";
 import { library as enLibrary } from "./en/library";
@@ -25,6 +26,7 @@ import { importGames } from "./pt-BR/importGames";
 import { info } from "./pt-BR/info";
 import { offline } from "./pt-BR/offline";
 import { pwa } from "./pt-BR/pwa";
+import { psn } from "./pt-BR/psn";
 import { recap } from "./pt-BR/recap";
 import { steam } from "./pt-BR/steam";
 import { library } from "./pt-BR/library";
@@ -47,6 +49,7 @@ export const ptBR = {
   library,
   offline,
   pwa,
+  psn,
   recap,
   sessions,
   steam,
@@ -69,6 +72,7 @@ export const resources = {
     library: enLibrary,
     offline: enOffline,
     pwa: enPwa,
+    psn: enPsn,
     recap: enRecap,
     steam: enSteam,
     sessions: enSessions,
