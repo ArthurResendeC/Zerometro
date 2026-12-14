@@ -8,8 +8,9 @@ import {
   PlayIcon,
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import { RecapSlide, slideThemes, slideTitles } from "./recap-slides";
+import { RecapSlide, slideThemes } from "./recap-slides";
 import { ShareRecapDialog } from "./share-recap-dialog";
 import { type RecapSlideId, recapSlides } from "@shared/recap-slides";
 
@@ -22,6 +23,7 @@ import { type RecapSlideId, recapSlides } from "@shared/recap-slides";
 const TAP_MS = 300;
 
 export function RecapStory({ recap }: { recap: Recap }) {
+  const { t } = useTranslation("recap");
   const slides = useMemo(() => recapSlides(recap), [recap]);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -64,7 +66,7 @@ export function RecapStory({ recap }: { recap: Recap }) {
       <div className="flex min-h-0 w-full flex-1 items-center justify-center [container-type:size]">
         <section
           aria-roledescription="carrossel"
-          aria-label="Recap"
+          aria-label={t("story.label")}
           className={cn(
             "relative aspect-9/16 w-[min(calc(100cqw-16px),calc((100cqh-16px)*9/16),440px)] touch-manipulation overflow-hidden select-none pixel-frame pixel-frame-ink pixel-drop",
             slideThemes[current],
@@ -127,7 +129,7 @@ export function RecapStory({ recap }: { recap: Recap }) {
         <Button
           variant="outline"
           size="icon"
-          aria-label="Slide anterior"
+          aria-label={t("story.prev")}
           disabled={index === 0}
           onClick={() => go(-1)}
         >
@@ -137,20 +139,20 @@ export function RecapStory({ recap }: { recap: Recap }) {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={paused ? "Continuar" : "Pausar"}
+            aria-label={paused ? t("story.resume") : t("story.pause")}
             onClick={() => setPaused((p) => !p)}
           >
             {paused ? <PlayIcon /> : <PauseIcon />}
           </Button>
           <span className="tabular-nums">
-            <span className="max-sm:hidden">{slideTitles[current]} · </span>
+            <span className="max-sm:hidden">{t(`slide.${current}`)} · </span>
             {index + 1}/{slides.length}
           </span>
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`Imagem do slide ${slideTitles[current]}`}
-            title="Imagem deste slide"
+            aria-label={t("story.imageOf", { title: t(`slide.${current}`) })}
+            title={t("story.imageTitle")}
             onClick={() => {
               setSharing(current);
               setShareOpen(true);
@@ -162,7 +164,7 @@ export function RecapStory({ recap }: { recap: Recap }) {
         <Button
           variant="outline"
           size="icon"
-          aria-label="Próximo slide"
+          aria-label={t("story.next")}
           disabled={index === last}
           onClick={() => go(1)}
         >

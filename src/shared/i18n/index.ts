@@ -1,6 +1,8 @@
 import { createInstance } from "i18next";
+import { recap as enRecap } from "./locales/en/recap";
 import { server as enServer } from "./locales/en/server";
 import { validation as enValidation } from "./locales/en/validation";
+import { recap as ptRecap } from "./locales/pt-BR/recap";
 import { server as ptServer } from "./locales/pt-BR/server";
 import { validation as ptValidation } from "./locales/pt-BR/validation";
 import { matchValidationMessage } from "./validation";
@@ -33,12 +35,12 @@ export const msg = (key: ServerMessageKey, params?: Message["params"]): Message 
 const i18n = createInstance();
 void i18n.init({
   resources: {
-    "pt-BR": { server: ptServer, validation: ptValidation },
-    en: { server: enServer, validation: enValidation },
+    "pt-BR": { server: ptServer, validation: ptValidation, recap: ptRecap },
+    en: { server: enServer, validation: enValidation, recap: enRecap },
   },
   lng: DEFAULT_LOCALE,
   fallbackLng: DEFAULT_LOCALE,
-  ns: ["server", "validation"],
+  ns: ["server", "validation", "recap"],
   defaultNS: "server",
   // Chaves planas ("theme.notFound"), sem aninhar nem separar namespace por ":".
   keySeparator: false,
@@ -96,4 +98,13 @@ export function localizeZodError(locale: Locale, error: z.ZodError): z.ZodError 
   return new z.ZodError(
     error.issues.map((issue) => ({ ...issue, message: localizeMessage(locale, issue.message) })),
   );
+}
+
+export type RecapTextKey = keyof typeof ptRecap;
+
+/** Os textos do recap no idioma pedido (o padrão é o português, como o servidor e o MCP usam). */
+export function recapTranslator(locale: Locale) {
+  const t = i18n.t as unknown as (key: string, options: object) => string;
+  return (key: RecapTextKey, values?: Record<string, string | number>) =>
+    t(key, { ns: "recap", lng: locale, ...values });
 }

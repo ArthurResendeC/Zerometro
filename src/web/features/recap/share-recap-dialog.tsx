@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { type Recap, type RecapImageFormat, recapImageFileName } from "@shared/recap";
 import type { RecapSlideId } from "@shared/recap-slides";
 import { DownloadIcon, UploadIcon } from "@/components/icons";
@@ -15,7 +16,6 @@ import {
 import { api } from "@/lib/api";
 import { type ThemeRef, useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
-import { slideTitles } from "./recap-slides";
 
 // Imagem do recap para compartilhar: o servidor gera o PNG (o recap geral em stories ou paisagem,
 // ou um slide só, em stories) no tema que está na tela, a prévia mostra exatamente o arquivo que
@@ -23,10 +23,11 @@ import { slideTitles } from "./recap-slides";
 // folha de compartilhar do celular (Web Share com arquivo) ou baixa o arquivo quando ela não
 // existe (desktop).
 
-const formats: { value: RecapImageFormat; label: string; hint: string }[] = [
-  { value: "story", label: "Stories", hint: "9:16" },
-  { value: "wide", label: "Paisagem", hint: "16:9" },
-];
+const formats: { value: RecapImageFormat; label: "share.stories" | "share.wide"; hint: string }[] =
+  [
+    { value: "story", label: "share.stories", hint: "9:16" },
+    { value: "wide", label: "share.wide", hint: "16:9" },
+  ];
 
 /**
  * O PNG do recap. Fora da chave "stats" de propósito: tudo sob ela vai para o cache offline
@@ -89,6 +90,7 @@ export function ShareRecapDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation("recap");
   const [chosenFormat, setFormat] = useState<RecapImageFormat>("story");
   const format = slide ? "story" : chosenFormat;
   // O tema na tela (uma prévia da loja também vale, se o perfil tiver o tema; senão o servidor usa
@@ -101,17 +103,17 @@ export function ShareRecapDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{slide ? `Slide: ${slideTitles[slide]}` : "Compartilhar recap"}</DialogTitle>
+          <DialogTitle>
+            {slide ? t("share.slideTitle", { title: t(`slide.${slide}`) }) : t("share.title")}
+          </DialogTitle>
           <DialogDescription>
-            {slide
-              ? "Este slide como imagem, no formato dos stories."
-              : "Uma imagem com o resumo, para os stories ou para posts e conversas."}
+            {slide ? t("share.slideDescription") : t("share.description")}
           </DialogDescription>
         </DialogHeader>
 
         {!slide && (
           <fieldset className="flex flex-wrap gap-3">
-            <legend className="sr-only">Formato</legend>
+            <legend className="sr-only">{t("share.format")}</legend>
             {formats.map((f) => (
               <Button
                 key={f.value}
@@ -120,7 +122,7 @@ export function ShareRecapDialog({
                 aria-pressed={f.value === format}
                 onClick={() => setFormat(f.value)}
               >
-                {f.label} <span className="opacity-70 max-sm:hidden">{f.hint}</span>
+                {t(f.label)} <span className="opacity-70 max-sm:hidden">{f.hint}</span>
               </Button>
             ))}
           </fieldset>
@@ -138,23 +140,18 @@ export function ShareRecapDialog({
             <img
               src={image.data.url}
               alt={
-                slide
-                  ? `Prévia da imagem do slide ${slideTitles[slide]}`
-                  : "Prévia da imagem do recap"
+                slide ? t("share.previewSlide", { title: t(`slide.${slide}`) }) : t("share.preview")
               }
               className="size-full object-contain frame-ring"
             />
           )}
           {image.isPending && (
             <p className="animate-blink font-pixel text-(length:--display-xs) text-muted-foreground">
-              Gerando…
+              {t("share.generating")}
             </p>
           )}
           {image.isError && !image.data && (
-            <p className="p-4 text-center text-muted-foreground">
-              Não deu para gerar a imagem. Ela é feita no servidor: confira a conexão e tente de
-              novo.
-            </p>
+            <p className="p-4 text-center text-muted-foreground">{t("share.error")}</p>
           )}
         </div>
 
@@ -163,14 +160,14 @@ export function ShareRecapDialog({
             <Button asChild variant={shareable ? "outline" : "default"}>
               <a href={image.data.url} download={image.data.file.name}>
                 <DownloadIcon />
-                Baixar
+                {t("share.download")}
               </a>
             </Button>
           )}
           {shareable && image.data && (
             <Button onClick={() => void share(image.data.file)}>
               <UploadIcon />
-              Compartilhar
+              {t("share.shareButton")}
             </Button>
           )}
         </DialogFooter>

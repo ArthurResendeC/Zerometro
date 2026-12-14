@@ -1,20 +1,21 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { completionTypeLabels } from "@shared/domain";
 import { genreLabel } from "@shared/genres";
 import type { Recap } from "@shared/recap";
-import { GameCover } from "@/components/game-cover";
-import { formatMinutes } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import type { RecapSlideId } from "@shared/recap-slides";
 import {
   comparison,
   dayLabel,
   periodLabel,
-  plural,
   profileFacts,
   profileTitle,
   recapKicker,
 } from "@shared/recap-text";
-import type { RecapSlideId } from "@shared/recap-slides";
+import { GameCover } from "@/components/game-cover";
+import { currentLocale, intlLocale } from "@/lib/i18n";
+import { formatMinutes } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 // Os slides do recap. Cada um ocupa a moldura 9:16 inteira; a cor de fundo vem de `slideThemes`
 // e todo o resto usa `currentColor`, então funciona nos temas claro e escuro.
@@ -29,18 +30,6 @@ export const slideThemes: Record<RecapSlideId, string> = {
   trophies: "bg-status-paused text-status-paused-foreground",
   summary: "bg-card text-card-foreground",
   empty: "bg-card text-card-foreground",
-};
-
-export const slideTitles: Record<RecapSlideId, string> = {
-  intro: "Tempo jogado",
-  games: "Mais jogados",
-  genres: "Gêneros",
-  discoveries: "Estreias e retornos",
-  moments: "Momentos",
-  profile: "Seu perfil",
-  trophies: "Troféus",
-  summary: "Resumo",
-  empty: "Sem sessões",
 };
 
 export function RecapSlide({ id, recap }: { id: RecapSlideId; recap: Recap }) {
@@ -110,33 +99,55 @@ function Fact({ label, value, hint }: { label: string; value: ReactNode; hint?: 
   );
 }
 
-/** "da semana" / "do mês". */
-const ofPeriod = (recap: Recap) => (recap.period === "week" ? "da semana" : "do mês");
-/** "nesta semana" / "neste mês". */
-const inPeriod = (recap: Recap) => (recap.period === "week" ? "nesta semana" : "neste mês");
-const partialNote = (recap: Recap) =>
-  recap.period === "week"
-    ? "Parcial: a semana ainda não acabou."
-    : "Parcial: o mês ainda não acabou.";
+/** Quanto do período o recap cobre: o título do período e o "parcial" enquanto não acabou. */
+function usePeriodWords(recap: Recap) {
+  const { t } = useTranslation("recap");
+  return {
+    /** "da semana" / "do mês". */
+    of: t(`ofPeriod.${recap.period}`),
+    /** "nesta semana" / "neste mês". */
+    in: t(`inPeriod.${recap.period}`),
+    partial: t(`partial.${recap.period}`),
+  };
+}
 
 // ---------------------------------------------------------------------------
 // Slides
 
-const weekdayLetters = ["S", "T", "Q", "Q", "S", "S", "D"];
+/** As letras do eixo de dias (segunda a domingo). */
+const WEEKDAY_KEYS = [
+  "weekday.1",
+  "weekday.2",
+  "weekday.3",
+  "weekday.4",
+  "weekday.5",
+  "weekday.6",
+  "weekday.7",
+] as const;
 
 function IntroSlide({ recap }: { recap: Recap }) {
-  const { trend, text } = comparison(recap.period, recap.totalMinutes, recap.previousMinutes);
+  const { t } = useTranslation("recap");
+  const locale = currentLocale();
+  const { trend, text } = comparison(
+    recap.period,
+    recap.totalMinutes,
+    recap.previousMinutes,
+    locale,
+  );
   const arrow = trend === "up" ? "▲" : trend === "down" ? "▼" : "=";
   const max = Math.max(...recap.daily.map((d) => d.minutes), 1);
   const isWeek = recap.period === "week";
+  const words = usePeriodWords(recap);
 
   return (
     <>
-      <Kicker>{recapKicker(recap.period, recap.from)}</Kicker>
-      <p className="mt-1 text-lg opacity-80">{periodLabel(recap.period, recap.from, recap.to)}</p>
+      <Kicker>{recapKicker(recap.period, recap.from, locale)}</Kicker>
+      <p className="mt-1 text-lg opacity-80">
+        {periodLabel(recap.period, recap.from, recap.to, locale)}
+      </p>
 
       <div className="mt-auto">
-        <p className="display-xs opacity-80">Tempo jogado</p>
+        <p className="display-xs opacity-80">{t("intro.balance")}</p>
         <BigTime minutes={recap.totalMinutes} className="mt-3" />
         <p className="mt-3 text-lg leading-tight">
           <span aria-hidden className="mr-1.5 font-pixel text-[12px]">
@@ -169,7 +180,7 @@ function IntroSlide({ recap }: { recap: Recap }) {
           {isWeek
             ? recap.daily.map((day, i) => (
                 <span key={day.date} className="flex-1 text-center">
-                  {weekdayLetters[i]}
+                  {t(WEEKDAY_KEYS[i] ?? "weekday.1")}
                 </span>
               ))
             : [recap.from, recap.to].map((d) => <span key={d}>{Number(d.slice(8))}</span>)}
@@ -177,11 +188,11 @@ function IntroSlide({ recap }: { recap: Recap }) {
       </div>
 
       <dl className="mt-6 grid grid-cols-3 gap-3 border-t-2 border-current/30 pt-4">
-        <MiniStat label="Dias" value={`${recap.playedDays}/${recap.daily.length}`} />
-        <MiniStat label="Sessões" value={recap.sessions} />
-        <MiniStat label="Jogos" value={recap.gamesPlayed} />
+        <MiniStat label={t("intro.days")} value={`${recap.playedDays}/${recap.daily.length}`} />
+        <MiniStat label={t("intro.sessions")} value={recap.sessions} />
+        <MiniStat label={t("intro.games")} value={recap.gamesPlayed} />
       </dl>
-      {recap.inProgress && <p className="mt-3 text-sm opacity-80">{partialNote(recap)}</p>}
+      {recap.inProgress && <p className="mt-3 text-sm opacity-80">{words.partial}</p>}
     </>
   );
 }
@@ -196,12 +207,14 @@ function MiniStat({ label, value }: { label: string; value: ReactNode }) {
 }
 
 function GamesSlide({ recap }: { recap: Recap }) {
+  const { t } = useTranslation("recap");
+  const words = usePeriodWords(recap);
   const [first, ...rest] = recap.topGames;
   if (!first) return null;
   return (
     <>
-      <Kicker>Mais jogados</Kicker>
-      <Title>Seu jogo {ofPeriod(recap)}</Title>
+      <Kicker>{t("games.kicker")}</Kicker>
+      <Title>{t("games.title", { period: words.of })}</Title>
 
       <div className="mt-5 flex gap-4">
         <GameCover
@@ -214,7 +227,7 @@ function GamesSlide({ recap }: { recap: Recap }) {
           <p className="display-xs opacity-80">#1</p>
           <p className="mt-1 line-clamp-3 text-2xl leading-tight">{first.name}</p>
           <p className="mt-2 display-sm">{formatMinutes(first.minutes)}</p>
-          <p className="text-sm opacity-80">{plural(first.sessions, "sessão", "sessões")}</p>
+          <p className="text-sm opacity-80">{t("games.sessions", { count: first.sessions })}</p>
         </div>
       </div>
 
@@ -241,20 +254,21 @@ function GamesSlide({ recap }: { recap: Recap }) {
       )}
 
       <p className="mt-auto pt-4 text-sm opacity-80">
-        {plural(recap.gamesPlayed, "jogo diferente", "jogos diferentes")} {inPeriod(recap)}
+        {t("games.differentGames", { count: recap.gamesPlayed, period: words.in })}
       </p>
     </>
   );
 }
 
 function GenresSlide({ recap }: { recap: Recap }) {
+  const { t } = useTranslation("recap");
   const [first] = recap.topGenres;
   if (!first) return null;
   const max = first.minutes;
   return (
     <>
-      <Kicker>Gêneros</Kicker>
-      <Title>Você jogou muito</Title>
+      <Kicker>{t("genres.kicker")}</Kicker>
+      <Title>{t("genres.title")}</Title>
       <p className="mt-3 font-pixel text-[22px] leading-tight break-words">
         {genreLabel(first.genre)}
       </p>
@@ -276,26 +290,25 @@ function GenresSlide({ recap }: { recap: Recap }) {
         ))}
       </ol>
 
-      <p className="mt-auto pt-4 text-sm opacity-80">
-        Um jogo com vários gêneros conta em todos eles.
-      </p>
+      <p className="mt-auto pt-4 text-sm opacity-80">{t("genres.note")}</p>
     </>
   );
 }
 
 function DiscoveriesSlide({ recap }: { recap: Recap }) {
+  const { t } = useTranslation("recap");
   const fresh = recap.newGames.slice(0, 3);
   const back = recap.returningGames.slice(0, 3);
   return (
     <>
-      <Kicker>Estreias e retornos</Kicker>
-      <Title>{fresh.length > 0 ? "Novidades no controle" : "Bem-vindos de volta"}</Title>
+      <Kicker>{t("discoveries.kicker")}</Kicker>
+      <Title>{fresh.length > 0 ? t("discoveries.fresh") : t("discoveries.back")}</Title>
 
       {/* Pouco conteúdo: o corpo fica no meio do espaço que sobra. */}
       <div className="my-auto space-y-6 py-4">
         {fresh.length > 0 && (
           <section>
-            <p className="display-xs opacity-80">Primeira vez</p>
+            <p className="display-xs opacity-80">{t("discoveries.firstTime")}</p>
             <ul className="mt-3 grid grid-cols-3 gap-3">
               {fresh.map((game) => (
                 <li key={game.gameId} className="min-w-0">
@@ -307,7 +320,7 @@ function DiscoveriesSlide({ recap }: { recap: Recap }) {
             </ul>
             {recap.newGames.length > fresh.length && (
               <p className="mt-2 text-sm opacity-80">
-                E mais {recap.newGames.length - fresh.length}.
+                {t("discoveries.more", { count: recap.newGames.length - fresh.length })}
               </p>
             )}
           </section>
@@ -315,7 +328,7 @@ function DiscoveriesSlide({ recap }: { recap: Recap }) {
 
         {back.length > 0 && (
           <section>
-            <p className="display-xs opacity-80">De volta</p>
+            <p className="display-xs opacity-80">{t("discoveries.comeBack")}</p>
             <ul className="mt-3 space-y-3">
               {back.map((game) => (
                 <li key={game.gameId} className="flex items-center gap-3">
@@ -327,7 +340,9 @@ function DiscoveriesSlide({ recap }: { recap: Recap }) {
                   />
                   <div className="min-w-0">
                     <p className="truncate text-lg leading-tight">{game.name}</p>
-                    <p className="text-sm opacity-80">depois de {game.daysAway} dias parado</p>
+                    <p className="text-sm opacity-80">
+                      {t("discoveries.daysAway", { count: game.daysAway })}
+                    </p>
                   </div>
                 </li>
               ))}
@@ -340,31 +355,33 @@ function DiscoveriesSlide({ recap }: { recap: Recap }) {
 }
 
 function MomentsSlide({ recap }: { recap: Recap }) {
+  const { t } = useTranslation("recap");
+  const locale = currentLocale();
   const { bestDay, longestSession, longestRun } = recap;
   return (
     <>
-      <Kicker>Momentos</Kicker>
-      <Title>Os destaques</Title>
+      <Kicker>{t("moments.kicker")}</Kicker>
+      <Title>{t("moments.title")}</Title>
       <div className="my-auto space-y-7 py-4">
         {bestDay && (
           <Fact
-            label="Dia mais jogado"
+            label={t("moments.bestDay")}
             value={formatMinutes(bestDay.minutes)}
-            hint={dayLabel(bestDay.date)}
+            hint={dayLabel(bestDay.date, locale)}
           />
         )}
         {longestSession && (
           <Fact
-            label="Maior sessão"
+            label={t("moments.longest")}
             value={formatMinutes(longestSession.minutes)}
             hint={longestSession.name}
           />
         )}
         {longestRun >= 2 && (
           <Fact
-            label="Sequência"
-            value={plural(longestRun, "dia", "dias")}
-            hint="seguidos jogando"
+            label={t("moments.streak")}
+            value={t("moments.streakValue", { count: longestRun })}
+            hint={t("moments.streakHint")}
           />
         )}
       </div>
@@ -373,12 +390,14 @@ function MomentsSlide({ recap }: { recap: Recap }) {
 }
 
 function ProfileSlide({ recap }: { recap: Recap }) {
+  const { t } = useTranslation("recap");
+  const locale = currentLocale();
   return (
     <>
-      <Kicker>Seu perfil</Kicker>
-      <p className="mt-auto display-lg break-words">{profileTitle(recap.profile)}</p>
+      <Kicker>{t("profile.kicker")}</Kicker>
+      <p className="mt-auto display-lg break-words">{profileTitle(recap.profile, locale)}</p>
       <ul className="mt-6 space-y-2 text-xl leading-tight">
-        {profileFacts(recap.profile).map((fact) => (
+        {profileFacts(recap.profile, locale).map((fact) => (
           <li key={fact} className="flex gap-2">
             <span aria-hidden className="font-pixel text-[10px] leading-[24px]">
               ▶
@@ -387,35 +406,33 @@ function ProfileSlide({ recap }: { recap: Recap }) {
           </li>
         ))}
       </ul>
-      <p className="mt-auto pt-4 text-sm opacity-80">
-        O horário vem das sessões de timer e da Steam.
-      </p>
+      <p className="mt-auto pt-4 text-sm opacity-80">{t("profile.note")}</p>
     </>
   );
 }
 
-const rarityFormat = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 /** Abaixo disso, a conquista é rara de verdade: "só 4,2% dos jogadores". */
 const RARE_PERCENT = 20;
 
-function rarityText(rarity: number): string {
-  const value = `${rarityFormat.format(rarity)}% dos jogadores`;
-  return rarity < RARE_PERCENT ? `só ${value}` : `${value} têm`;
-}
-
 function TrophiesSlide({ recap }: { recap: Recap }) {
+  const { t } = useTranslation("recap");
   const { finished, achievements } = recap;
   const shown = finished.slice(0, 3);
+  const rarity = achievements.rarest?.rarity ?? 0;
+  const rarityValue = new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 1 }).format(
+    rarity,
+  );
+  const playersValue = t("trophies.playersValue", { value: rarityValue });
   return (
     <>
-      <Kicker>Troféus</Kicker>
-      <Title>{finished.length > 0 ? "Missão cumprida" : "Conquistas"}</Title>
+      <Kicker>{t("trophies.kicker")}</Kicker>
+      <Title>{finished.length > 0 ? t("trophies.done") : t("trophies.achievements")}</Title>
 
       <div className="my-auto space-y-6 py-4">
         {shown.length > 0 && (
           <section>
             <p className="display-xs opacity-80">
-              {plural(finished.length, "jogo zerado", "jogos zerados")}
+              {t("trophies.finished", { count: finished.length })}
             </p>
             <ul className="mt-3 grid grid-cols-3 gap-3">
               {shown.map((game) => (
@@ -432,8 +449,8 @@ function TrophiesSlide({ recap }: { recap: Recap }) {
         {achievements.unlocked > 0 && (
           <section>
             <p className="display-xs opacity-80">
-              {plural(achievements.unlocked, "conquista", "conquistas")} em{" "}
-              {plural(achievements.games, "jogo", "jogos")}
+              {t("trophies.unlocked", { count: achievements.unlocked })}{" "}
+              {t("trophies.inGames", { count: achievements.games })}
             </p>
             {achievements.rarest && (
               <div className="mt-3 flex items-center gap-3 bg-current/10 p-3">
@@ -445,12 +462,15 @@ function TrophiesSlide({ recap }: { recap: Recap }) {
                   />
                 )}
                 <div className="min-w-0">
-                  <p className="display-xs opacity-80">A mais rara</p>
+                  <p className="display-xs opacity-80">{t("trophies.rarest")}</p>
                   <p className="mt-1 line-clamp-2 text-lg leading-tight">
                     {achievements.rarest.title}
                   </p>
                   <p className="text-sm leading-tight opacity-80">
-                    {achievements.rarest.gameName} · {rarityText(achievements.rarest.rarity)}
+                    {achievements.rarest.gameName} ·{" "}
+                    {rarity < RARE_PERCENT
+                      ? t("trophies.rare", { value: playersValue })
+                      : t("trophies.common", { value: playersValue })}
                   </p>
                 </div>
               </div>
@@ -463,12 +483,16 @@ function TrophiesSlide({ recap }: { recap: Recap }) {
 }
 
 function SummarySlide({ recap }: { recap: Recap }) {
+  const { t } = useTranslation("recap");
+  const locale = currentLocale();
   const [topGame] = recap.topGames;
   const [topGenre] = recap.topGenres;
   return (
     <>
-      <Kicker>{recapKicker(recap.period, recap.from)}</Kicker>
-      <p className="mt-1 text-lg opacity-80">{periodLabel(recap.period, recap.from, recap.to)}</p>
+      <Kicker>{recapKicker(recap.period, recap.from, locale)}</Kicker>
+      <p className="mt-1 text-lg opacity-80">
+        {periodLabel(recap.period, recap.from, recap.to, locale)}
+      </p>
 
       {topGame && (
         <div className="mt-5 flex items-center gap-4">
@@ -479,19 +503,25 @@ function SummarySlide({ recap }: { recap: Recap }) {
             className="w-20 shrink-0"
           />
           <div className="min-w-0">
-            <p className="display-xs opacity-80">Jogo nº 1</p>
+            <p className="display-xs opacity-80">{t("summary.topGame")}</p>
             <p className="mt-1 line-clamp-2 text-xl leading-tight">{topGame.name}</p>
           </div>
         </div>
       )}
 
       <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5">
-        <SummaryStat label="Tempo" value={formatMinutes(recap.totalMinutes)} />
-        <SummaryStat label="Dias jogados" value={`${recap.playedDays}/${recap.daily.length}`} />
-        <SummaryStat label="Gênero nº 1" value={topGenre ? genreLabel(topGenre.genre) : "—"} />
-        <SummaryStat label="Jogos" value={recap.gamesPlayed} />
-        <SummaryStat label="Zerados" value={recap.finished.length} />
-        <SummaryStat label="Conquistas" value={recap.achievements.unlocked} />
+        <SummaryStat label={t("summary.time")} value={formatMinutes(recap.totalMinutes)} />
+        <SummaryStat
+          label={t("summary.daysPlayed")}
+          value={`${recap.playedDays}/${recap.daily.length}`}
+        />
+        <SummaryStat
+          label={t("summary.topGenre")}
+          value={topGenre ? genreLabel(topGenre.genre) : "—"}
+        />
+        <SummaryStat label={t("summary.games")} value={recap.gamesPlayed} />
+        <SummaryStat label={t("summary.finished")} value={recap.finished.length} />
+        <SummaryStat label={t("summary.achievements")} value={recap.achievements.unlocked} />
       </dl>
 
       <p className="mt-auto pt-4 font-pixel text-[12px]">
@@ -511,18 +541,20 @@ function SummaryStat({ label, value }: { label: string; value: ReactNode }) {
 }
 
 function EmptySlide({ recap }: { recap: Recap }) {
+  const { t } = useTranslation("recap");
+  const locale = currentLocale();
   const isWeek = recap.period === "week";
   return (
     <>
-      <Kicker>{recapKicker(recap.period, recap.from)}</Kicker>
-      <p className="mt-1 text-lg opacity-80">{periodLabel(recap.period, recap.from, recap.to)}</p>
-      <p className="mt-auto display-md">
-        {isWeek ? "Nenhuma sessão nessa semana." : "Nenhuma sessão nesse mês."}
+      <Kicker>{recapKicker(recap.period, recap.from, locale)}</Kicker>
+      <p className="mt-1 text-lg opacity-80">
+        {periodLabel(recap.period, recap.from, recap.to, locale)}
       </p>
+      <p className="mt-auto display-md">{isWeek ? t("empty.week") : t("empty.month")}</p>
       <p className="mt-4 mb-auto text-xl leading-tight opacity-80">
         {recap.inProgress
-          ? `Ainda dá tempo: ${isWeek ? "a semana" : "o mês"} não acabou.`
-          : "Os controles descansaram. Veja outro período nas setas acima."}
+          ? t("empty.stillTime", { period: t(isWeek ? "empty.periodWeek" : "empty.periodMonth") })
+          : t("empty.rest")}
       </p>
     </>
   );

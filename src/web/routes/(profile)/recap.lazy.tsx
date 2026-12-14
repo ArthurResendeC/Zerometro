@@ -1,5 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon, UploadIcon } from "@/components/icons";
@@ -9,11 +10,13 @@ import { ShareRecapDialog } from "@/features/recap/share-recap-dialog";
 import { recapPeriods } from "@shared/recap";
 import { periodLabel } from "@shared/recap-text";
 import { recapQuery } from "@/features/recap/queries";
+import { currentLocale } from "@/lib/i18n";
 
 export const Route = createLazyFileRoute("/(profile)/recap")({ component: RecapPage });
 
 /** Tela cheia por cima do app, como os stories: a moldura usa toda a altura que sobra. */
 function RecapPage() {
+  const { t } = useTranslation("recap");
   const search = Route.useSearch();
   const period = search.period ?? "week";
   const { data: recap } = useSuspenseQuery(recapQuery(period, search.date));
@@ -26,9 +29,9 @@ function RecapPage() {
     <div className="fixed inset-0 z-50 flex flex-col bg-background">
       <header className="mx-auto w-full max-w-xl px-4 pt-3">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="display-sm">Recap</h1>
+          <h1 className="display-sm">{t("title")}</h1>
           <fieldset className="flex gap-3">
-            <legend className="sr-only">Período</legend>
+            <legend className="sr-only">{t("periodLabel")}</legend>
             {recapPeriods.map((param) => (
               <Button
                 key={param}
@@ -37,7 +40,7 @@ function RecapPage() {
                 aria-pressed={param === period}
                 onClick={() => navigate({ search: { period: param } })}
               >
-                {param === "week" ? "Semana" : "Mês"}
+                {param === "week" ? t("week") : t("month")}
               </Button>
             ))}
           </fieldset>
@@ -45,12 +48,12 @@ function RecapPage() {
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Compartilhar como imagem"
+              aria-label={t("shareImage")}
               onClick={() => setSharing(true)}
             >
               <UploadIcon />
             </Button>
-            <Button asChild variant="ghost" size="icon" aria-label="Fechar o recap">
+            <Button asChild variant="ghost" size="icon" aria-label={t("closeRecap")}>
               <Link to="/stats">
                 <CloseIcon />
               </Link>
@@ -62,20 +65,20 @@ function RecapPage() {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={period === "week" ? "Semana anterior" : "Mês anterior"}
+            aria-label={period === "week" ? t("prevWeek") : t("prevMonth")}
             disabled={!recap.previous}
             onClick={() => goTo(recap.previous)}
           >
             <ArrowLeftIcon />
           </Button>
           <p className="min-w-0 text-center text-lg" aria-live="polite">
-            {periodLabel(recap.period, recap.from, recap.to)}
-            {recap.inProgress && <span className="text-muted-foreground"> (em andamento)</span>}
+            {periodLabel(recap.period, recap.from, recap.to, currentLocale())}
+            {recap.inProgress && <span className="text-muted-foreground"> {t("inProgress")}</span>}
           </p>
           <Button
             variant="ghost"
             size="icon"
-            aria-label={period === "week" ? "Próxima semana" : "Próximo mês"}
+            aria-label={period === "week" ? t("nextWeek") : t("nextMonth")}
             disabled={!recap.next}
             onClick={() => goTo(recap.next)}
           >

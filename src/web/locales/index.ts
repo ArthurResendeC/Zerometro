@@ -6,6 +6,7 @@ import { home as enHome } from "./en/home";
 import { info as enInfo } from "./en/info";
 import { offline as enOffline } from "./en/offline";
 import { pwa as enPwa } from "./en/pwa";
+import { recap as enRecap } from "./en/recap";
 import { library as enLibrary } from "./en/library";
 import { sessions as enSessions } from "./en/sessions";
 import { settings as enSettings } from "./en/settings";
@@ -18,6 +19,7 @@ import { home } from "./pt-BR/home";
 import { info } from "./pt-BR/info";
 import { offline } from "./pt-BR/offline";
 import { pwa } from "./pt-BR/pwa";
+import { recap } from "./pt-BR/recap";
 import { library } from "./pt-BR/library";
 import { sessions } from "./pt-BR/sessions";
 import { settings } from "./pt-BR/settings";
@@ -35,6 +37,7 @@ export const ptBR = {
   library,
   offline,
   pwa,
+  recap,
   sessions,
   shell,
   settings,
@@ -52,6 +55,7 @@ export const resources = {
     library: enLibrary,
     offline: enOffline,
     pwa: enPwa,
+    recap: enRecap,
     sessions: enSessions,
     shell: enShell,
     settings: enSettings,
