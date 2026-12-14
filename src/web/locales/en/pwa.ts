@@ -6,6 +6,11 @@ export const pwa = {
   "install.button": "Install",
   "install.later": "Not now",
 
+  "update.title": "New version of Zerômetro",
+  "update.description": "Refresh to see the latest changes.",
+  "update.button": "Refresh",
+  "update.later": "Later",
+
   "guide.iosTitle": "Zerômetro on the Home Screen",
   "guide.iosDescription": "Open it as an app, full screen, straight from the flame icon.",
   "guide.iosSafariSteps": "Tap Share and choose Add to Home Screen.",

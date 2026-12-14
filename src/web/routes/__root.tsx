@@ -20,6 +20,7 @@ import { SoundToggle } from "@/features/audio/sound-toggle";
 import { OfflineBanner } from "@/features/offline/offline-banner";
 import { PendingIndicator } from "@/features/offline/pending-indicator";
 import { InstallAppToast } from "@/features/pwa/install-toast";
+import { AppUpdateToast } from "@/features/pwa/update-toast";
 import { useSteamAutoSync } from "@/features/steam/use-steam-auto-sync";
 import { ProfileAvatar } from "@/features/profile/avatars";
 import type { AuthSession } from "@/lib/auth";
@@ -140,6 +141,7 @@ function SignedInLayout({ session: initial }: { session: AuthSession }) {
       <SessionNoteDialog />
       <Toaster position="bottom-right" />
       <InstallAppToast />
+      <AppUpdateToast />
     </div>
   );
 }

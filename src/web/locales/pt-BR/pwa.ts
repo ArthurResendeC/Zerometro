@@ -5,6 +5,11 @@ export const pwa = {
   "install.button": "Instalar",
   "install.later": "Agora não",
 
+  "update.title": "Nova versão do Zerômetro",
+  "update.description": "Atualize para ver as últimas mudanças.",
+  "update.button": "Atualizar",
+  "update.later": "Depois",
+
   "guide.iosTitle": "Zerômetro na Tela de Início",
   "guide.iosDescription": "Abra como app, em tela cheia, direto do ícone da chama.",
   "guide.iosSafariSteps": "Toque em Compartilhar e escolha Adicionar à Tela de Início.",
