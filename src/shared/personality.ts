@@ -1,5 +1,6 @@
 import { formatMinutes } from "./format";
 import { formatBrl } from "./money";
+import { DEFAULT_LOCALE, type Locale, sharedText } from "./i18n";
 
 // Personalidade de gamer: a partir de alguns números do perfil (os "sinais"), cada arquétipo diz
 // se combina com a pessoa e com que força (0,5 a 1). O mais forte vira a personalidade e os
@@ -118,9 +119,11 @@ export function strength(value: number, start: number, full: number): number | n
   return 0.5 + 0.5 * Math.min(1, progress);
 }
 
-const pct = (share: number) => `${Math.round(share * 100)}%`;
-const hours = (minutes: number) => formatMinutes(Math.round(minutes));
-const games = (n: number) => `${n} ${n === 1 ? "jogo" : "jogos"}`;
+const tr = (locale: Locale) => sharedText("personality", locale);
+const countGames = (locale: Locale, n: number) => tr(locale)("count.games", { count: n });
+
+const pctOf = (share: number) => `${Math.round(share * 100)}%`;
+const hoursOf = (minutes: number) => formatMinutes(Math.round(minutes));
 
 function when(score: number | null, fact: () => string): { score: number; fact: string } | null {
   return score === null ? null : { score, fact: fact() };
@@ -129,39 +132,44 @@ function when(score: number | null, fact: () => string): { score: number; fact: 
 const finishRate = (s: PersonalitySignals) =>
   s.gamesStarted > 0 ? s.gamesFinished / s.gamesStarted : 0;
 
-/** A ordem desempata: em força igual, ganha o que vem antes. */
-const archetypes: Archetype[] = [
-  {
-    id: "hardcore",
-    title: "Hardcore Gamer",
-    emoji: "🎮",
-    description: "Joga muito e todo dia: o controle quase não esfria.",
-    match: (s) =>
-      when(
-        strength(s.recentDailyMinutes, 120, 300),
-        () => `Média de ${hours(s.recentDailyMinutes)} por dia nos últimos 90 dias.`,
+type T = (key: string, values?: Record<string, string | number>) => string;
+
+/**
+ * Os arquétipos no idioma pedido. A ordem desempata: em força igual, ganha o que vem antes.
+ * Os textos ficam no catálogo `personality` (`./i18n`); os números são formatados no idioma.
+ */
+function archetypesFor(locale: Locale): Archetype[] {
+  const t: T = tr(locale);
+  const pct = pctOf;
+  const hours = hoursOf;
+  const games = (n: number) => countGames(locale, n);
+  const numberLocale = locale === "en" ? "en-US" : "pt-BR";
+  const archetype = (id: ArchetypeId, emoji: string, match: Archetype["match"]): Archetype => ({
+    id,
+    emoji,
+    title: t(`${id}.title`),
+    description: t(`${id}.description`),
+    match,
+  });
+
+  return [
+    archetype("hardcore", "🎮", (s) =>
+      when(strength(s.recentDailyMinutes, 120, 300), () =>
+        t("hardcore.fact", { time: hours(s.recentDailyMinutes) }),
       ),
-  },
-  {
-    id: "completionist",
-    title: "Completista",
-    emoji: "🏁",
-    description: "Começou, termina. Jogo pela metade incomoda.",
-    match: (s) =>
+    ),
+    archetype("completionist", "🏁", (s) =>
       s.gamesFinished < 5
         ? null
-        : when(
-            strength(finishRate(s), 0.6, 0.9),
-            () =>
-              `Zerou ${s.gamesFinished} dos ${s.gamesStarted} jogos que começou (${pct(finishRate(s))}).`,
+        : when(strength(finishRate(s), 0.6, 0.9), () =>
+            t("completionist.fact", {
+              finished: s.gamesFinished,
+              started: s.gamesStarted,
+              pct: pct(finishRate(s)),
+            }),
           ),
-  },
-  {
-    id: "trophyHunter",
-    title: "Caçador de conquistas",
-    emoji: "🏆",
-    description: "Créditos finais são só o começo: falta aquela conquista rara.",
-    match: ({ achievements: a, fullCompletions }) => {
+    ),
+    archetype("trophyHunter", "🏆", ({ achievements: a, fullCompletions }) => {
       if (!a || a.games < 3) return null;
       const score = Math.max(
         strength(a.avgUnlocked, 0.6, 0.95) ?? 0,
@@ -169,147 +177,80 @@ const archetypes: Archetype[] = [
       );
       return when(score || null, () =>
         a.perfect > 0
-          ? `${games(a.perfect)} com todas as conquistas; média de ${pct(a.avgUnlocked)} por jogo.`
-          : `Média de ${pct(a.avgUnlocked)} das conquistas em ${games(a.games)}.`,
+          ? t("trophyHunter.perfect", { games: games(a.perfect), pct: pct(a.avgUnlocked) })
+          : t("trophyHunter.average", { pct: pct(a.avgUnlocked), games: games(a.games) }),
       );
-    },
-  },
-  {
-    id: "explorer",
-    title: "Explorador",
-    emoji: "🧭",
-    description: "Prova de tudo um pouco: o que vale é a primeira impressão.",
-    match: (s) =>
+    }),
+    archetype("explorer", "🧭", (s) =>
       finishRate(s) > 0.35
         ? null
-        : when(
-            strength(s.gamesStarted, 12, 40),
-            () => `Começou ${s.gamesStarted} jogos e zerou ${s.gamesFinished}.`,
+        : when(strength(s.gamesStarted, 12, 40), () =>
+            t("explorer.fact", { started: s.gamesStarted, finished: s.gamesFinished }),
           ),
-  },
-  {
-    id: "eclectic",
-    title: "Eclético",
-    emoji: "🎨",
-    description: "Não tem gênero favorito: RPG hoje, corrida amanhã, puzzle depois.",
-    match: (s) =>
+    ),
+    archetype("eclectic", "🎨", (s) =>
       s.genreCount < 6
         ? null
-        : when(
-            strength(s.genreSpread, 0.75, 0.92),
-            () => `As horas se espalham por ${s.genreCount} gêneros, sem um dominante.`,
+        : when(strength(s.genreSpread, 0.75, 0.92), () =>
+            t("eclectic.fact", { count: s.genreCount }),
           ),
-  },
-  {
-    id: "authentic",
-    title: "Autêntico",
-    emoji: "💎",
-    description: "Garimpa os independentes: estúdio pequeno, ideia grande.",
-    match: (s) =>
+    ),
+    archetype("authentic", "💎", (s) =>
       s.gamesStarted < 3
         ? null
-        : when(
-            strength(s.indieShare, 0.4, 0.8),
-            () => `${pct(s.indieShare)} das horas em jogos independentes.`,
+        : when(strength(s.indieShare, 0.4, 0.8), () =>
+            t("authentic.fact", { pct: pct(s.indieShare) }),
           ),
-  },
-  {
-    id: "nostalgic",
-    title: "Nostálgico",
-    emoji: "🕹️",
-    description: "Clássico é clássico: os jogos antigos continuam na rotação.",
-    match: (s) =>
+    ),
+    archetype("nostalgic", "🕹️", (s) =>
       s.gamesStarted < 3
         ? null
-        : when(
-            strength(s.retroShare, 0.35, 0.75),
-            () => `${pct(s.retroShare)} das horas em jogos com 10 anos ou mais (ou emulados).`,
+        : when(strength(s.retroShare, 0.35, 0.75), () =>
+            t("nostalgic.fact", { pct: pct(s.retroShare) }),
           ),
-  },
-  {
-    id: "trendy",
-    title: "Antenado",
-    emoji: "📡",
-    description: "Joga o que acabou de sair, enquanto todo mundo ainda está falando.",
-    match: (s) =>
+    ),
+    archetype("trendy", "📡", (s) =>
       s.gamesStarted < 3
         ? null
-        : when(
-            strength(s.freshShare, 0.45, 0.85),
-            () => `${pct(s.freshShare)} das horas em jogos jogados até 1 ano depois do lançamento.`,
+        : when(strength(s.freshShare, 0.45, 0.85), () =>
+            t("trendy.fact", { pct: pct(s.freshShare) }),
           ),
-  },
-  {
-    id: "loyal",
-    title: "Fiel",
-    emoji: "💍",
-    description: "Tem um jogo do coração e volta para ele sempre.",
-    match: ({ topGame, gamesStarted }) =>
+    ),
+    archetype("loyal", "💍", ({ topGame, gamesStarted }) =>
       !topGame || gamesStarted < 2
         ? null
-        : when(
-            strength(topGame.share, 0.4, 0.8),
-            () => `${pct(topGame.share)} de todas as horas em ${topGame.name}.`,
+        : when(strength(topGame.share, 0.4, 0.8), () =>
+            t("loyal.fact", { pct: pct(topGame.share), name: topGame.name }),
           ),
-  },
-  {
-    id: "social",
-    title: "Social",
-    emoji: "👥",
-    description: "Jogo bom é com gente: partidas online, co-op e servidores cheios.",
-    match: (s) =>
+    ),
+    archetype("social", "👥", (s) =>
       s.gamesStarted < 2
         ? null
-        : when(
-            strength(s.multiplayerShare, 0.4, 0.8),
-            () => `${pct(s.multiplayerShare)} das horas em jogos multiplayer ou sem fim.`,
+        : when(strength(s.multiplayerShare, 0.4, 0.8), () =>
+            t("social.fact", { pct: pct(s.multiplayerShare) }),
           ),
-  },
-  {
-    id: "epic",
-    title: "Aventureiro de longas jornadas",
-    emoji: "🐉",
-    description: "Jogo de 80 horas não assusta: quanto maior o mundo, melhor.",
-    match: (s) =>
+    ),
+    archetype("epic", "🐉", (s) =>
       s.longGameShare === null
         ? null
-        : when(
-            strength(s.longGameShare, 0.5, 0.9),
-            () => `${pct(s.longGameShare!)} das horas em jogos de 40h ou mais.`,
+        : when(strength(s.longGameShare, 0.5, 0.9), () =>
+            t("epic.fact", { pct: pct(s.longGameShare ?? 0) }),
           ),
-  },
-  {
-    id: "shortStory",
-    title: "Contista",
-    emoji: "📖",
-    description: "Prefere histórias curtas e bem contadas a épicos sem fim.",
-    match: ({ shortFinished: f }) =>
+    ),
+    archetype("shortStory", "📖", ({ shortFinished: f }) =>
       !f || f.count < 4
         ? null
-        : when(strength(f.share, 0.6, 0.9), () => `${pct(f.share)} dos zerados duram até 10h.`),
-  },
-  {
-    id: "marathoner",
-    title: "Maratonista",
-    emoji: "🏃",
-    description: "Quando senta para jogar, é para valer: sessões longas.",
-    match: ({ medianSessionMinutes: m }) =>
-      m === null ? null : when(strength(m, 120, 240), () => `A sessão típica dura ${hours(m)}.`),
-  },
-  {
-    id: "sprinter",
-    title: "Partidas rápidas",
-    emoji: "⚡",
-    description: "Joga em doses curtas, encaixadas no dia.",
-    match: ({ medianSessionMinutes: m }) =>
-      m === null ? null : when(strength(m, 40, 15), () => `A sessão típica dura ${hours(m)}.`),
-  },
-  {
-    id: "owl",
-    title: "Coruja",
-    emoji: "🦉",
-    description: "O melhor horário para jogar é quando a casa dorme.",
-    match: ({ rhythm: r }) => {
+        : when(strength(f.share, 0.6, 0.9), () => t("shortStory.fact", { pct: pct(f.share) })),
+    ),
+    archetype("marathoner", "🏃", ({ medianSessionMinutes: m }) =>
+      m === null
+        ? null
+        : when(strength(m, 120, 240), () => t("session.typical", { time: hours(m) })),
+    ),
+    archetype("sprinter", "⚡", ({ medianSessionMinutes: m }) =>
+      m === null ? null : when(strength(m, 40, 15), () => t("session.typical", { time: hours(m) })),
+    ),
+    archetype("owl", "🦉", ({ rhythm: r }) => {
       if (!r) return null;
       const score = Math.max(
         strength(r.dawnShare, 0.15, 0.4) ?? 0,
@@ -317,116 +258,80 @@ const archetypes: Archetype[] = [
       );
       return when(score || null, () =>
         r.dawnShare >= 0.15
-          ? `${pct(r.dawnShare)} do tempo cronometrado entre meia-noite e 6h.`
-          : `${pct(r.nightShare + r.dawnShare)} do tempo cronometrado depois das 18h.`,
+          ? t("owl.dawn", { pct: pct(r.dawnShare) })
+          : t("owl.night", { pct: pct(r.nightShare + r.dawnShare) }),
       );
-    },
-  },
-  {
-    id: "earlyBird",
-    title: "Madrugador",
-    emoji: "🌅",
-    description: "Joga de manhã, antes do mundo acordar.",
-    match: ({ rhythm: r }) =>
+    }),
+    archetype("earlyBird", "🌅", ({ rhythm: r }) =>
       !r
         ? null
-        : when(
-            strength(r.morningShare, 0.35, 0.6),
-            () => `${pct(r.morningShare)} do tempo cronometrado entre 6h e meio-dia.`,
+        : when(strength(r.morningShare, 0.35, 0.6), () =>
+            t("earlyBird.fact", { pct: pct(r.morningShare) }),
           ),
-  },
-  {
-    id: "weekendWarrior",
-    title: "Guerreiro de fim de semana",
-    emoji: "⚔️",
-    description: "Durante a semana, a vida; no sábado e no domingo, o jogo.",
-    match: ({ weekendShare: w }) =>
+    ),
+    archetype("weekendWarrior", "⚔️", ({ weekendShare: w }) =>
       w === null
         ? null
-        : when(strength(w, 0.55, 0.85), () => `${pct(w)} das horas no fim de semana.`),
-  },
-  {
-    id: "steady",
-    title: "Constante",
-    emoji: "🔥",
-    description: "Um pouco todo dia: a ofensiva é sagrada.",
-    match: ({ bestStreakDays: d }) =>
-      when(strength(d, 21, 100), () => `Recorde de ${d} dias seguidos de ofensiva.`),
-  },
-  {
-    id: "critic",
-    title: "Crítico exigente",
-    emoji: "🧐",
-    description: "Nota alta tem que ser merecida.",
-    match: ({ ratings: r }) =>
+        : when(strength(w, 0.55, 0.85), () => t("weekendWarrior.fact", { pct: pct(w) })),
+    ),
+    archetype("steady", "🔥", ({ bestStreakDays: d }) =>
+      when(strength(d, 21, 100), () => t("steady.fact", { days: d })),
+    ),
+    archetype("critic", "🧐", ({ ratings: r }) =>
       !r || r.count < 5
         ? null
-        : when(
-            strength(r.average, 6.5, 4.5),
-            () => `Nota média de ${r.average.toLocaleString("pt-BR")} em ${r.count} avaliações.`,
+        : when(strength(r.average, 6.5, 4.5), () =>
+            t("ratings.fact", {
+              average: r.average.toLocaleString(numberLocale),
+              count: r.count,
+            }),
           ),
-  },
-  {
-    id: "enthusiast",
-    title: "Entusiasta",
-    emoji: "😍",
-    description: "Sabe escolher o que joga, e quase tudo vira favorito.",
-    match: ({ ratings: r }) =>
+    ),
+    archetype("enthusiast", "😍", ({ ratings: r }) =>
       !r || r.count < 5
         ? null
-        : when(
-            strength(r.average, 8.5, 9.5),
-            () => `Nota média de ${r.average.toLocaleString("pt-BR")} em ${r.count} avaliações.`,
+        : when(strength(r.average, 8.5, 9.5), () =>
+            t("ratings.fact", {
+              average: r.average.toLocaleString(numberLocale),
+              count: r.count,
+            }),
           ),
-  },
-  {
-    id: "collector",
-    title: "Colecionador",
-    emoji: "📚",
-    description: "A fila de próximos cresce mais rápido do que dá para jogar.",
-    match: (s) =>
+    ),
+    archetype("collector", "📚", (s) =>
       s.backlog < 10
         ? null
-        : when(
-            strength(s.backlog / Math.max(1, s.gamesStarted), 1, 3),
-            () => `${games(s.backlog)} na fila de próximos, para ${s.gamesStarted} já jogados.`,
+        : when(strength(s.backlog / Math.max(1, s.gamesStarted), 1, 3), () =>
+            t("collector.fact", { games: games(s.backlog), started: s.gamesStarted }),
           ),
-  },
-  {
-    id: "bargainHunter",
-    title: "Caçador de promoções",
-    emoji: "🏷️",
-    description: "Jogo bom é jogo bom e barato: espera a promoção certa.",
-    match: ({ purchases: p }) =>
+    ),
+    archetype("bargainHunter", "🏷️", ({ purchases: p }) =>
       !p || p.count < 5
         ? null
-        : when(
-            strength(p.avgCents, 3000, 500),
-            () => `Pagou em média ${formatBrl(p.avgCents)} por jogo (${p.count} compras).`,
+        : when(strength(p.avgCents, 3000, 500), () =>
+            t("bargainHunter.fact", { price: formatBrl(p.avgCents), count: p.count }),
           ),
-  },
-  {
-    id: "casual",
-    title: "Casual",
-    emoji: "☕",
-    description: "Jogo é respiro, não obrigação: um pouco quando dá.",
+    ),
     // Só como último recurso: força fixa no mínimo, e só para quem jogou algo.
-    match: (s) =>
+    archetype("casual", "☕", (s) =>
       s.gamesStarted < 1 || s.recentDailyMinutes > 30
         ? null
         : {
             score: 0.5,
             fact:
               s.recentDailyMinutes > 0
-                ? `Média de ${hours(s.recentDailyMinutes)} por dia nos últimos 90 dias.`
-                : `${games(s.gamesStarted)} jogados, sem pressa.`,
+                ? t("hardcore.fact", { time: hours(s.recentDailyMinutes) })
+                : t("casual.fact", { games: games(s.gamesStarted) }),
           },
-  },
-];
+    ),
+  ];
+}
 
 /** A personalidade: o arquétipo mais forte e os próximos como traços. */
-export function computePersonality(signals: PersonalitySignals): GamerPersonality {
-  const matches = archetypes.flatMap((archetype, order) => {
+export function computePersonality(
+  signals: PersonalitySignals,
+  locale: Locale = DEFAULT_LOCALE,
+): GamerPersonality {
+  const matches = archetypesFor(locale).flatMap((archetype, order) => {
     const match = archetype.match(signals);
     if (!match) return [];
     const { id, title, emoji, description } = archetype;
