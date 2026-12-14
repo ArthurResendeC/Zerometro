@@ -8,12 +8,11 @@ import {
   comparison,
   dayLabel,
   periodLabel,
-  plural,
   profileFacts,
   profileTitle,
   recapKicker,
 } from "../../../shared/recap-text";
-import type { RecapLook } from "./look";
+import type { RecapLook, RecapTx } from "./look";
 import { Cover, type Covers, ellipsis, flex, IMAGE_SCALE, radius, Root } from "./parts";
 
 // A imagem de cada slide do recap (stories 1080×1920), espelhando os slides da web
@@ -47,6 +46,8 @@ function slideStyles(look: RecapLook) {
   const display = scaled(look.display, look.displayScale);
   const body = scaled(look.body, look.textScale);
   return {
+    tx: look.tx,
+    locale: look.locale,
     look,
     display,
     body,
@@ -149,7 +150,7 @@ function Footer({ recap, theme, t }: { recap: Recap; theme: Theme; t: SlideStyle
       })}
     >
       <div style={flex(t.displaySm)}>Zerômetro</div>
-      <div style={{ ...t.textSm, ...dim }}>{footerPeriod(recap)}</div>
+      <div style={{ ...t.textSm, ...dim }}>{footerPeriod(recap, t)}</div>
     </div>
   );
 }
@@ -160,9 +161,11 @@ function Caps({ t, children, style }: { t: SlideStyles; children: string; style?
 }
 
 /** "Semana de 9 a 15 de nov." / "Outubro de 2026". */
-function footerPeriod(recap: Recap): string {
-  const label = periodLabel(recap.period, recap.from, recap.to);
-  return recap.period === "week" ? `Semana de ${label}` : label[0]!.toUpperCase() + label.slice(1);
+function footerPeriod(recap: Recap, t: SlideStyles): string {
+  const label = periodLabel(recap.period, recap.from, recap.to, t.locale);
+  return recap.period === "week"
+    ? t.tx("image.footer.week", { period: label })
+    : label[0]!.toUpperCase() + label.slice(1);
 }
 
 function Kicker({ t, children }: { t: SlideStyles; children: string }) {
@@ -301,20 +304,20 @@ function CoverGrid<T extends { gameId: number; name: string; coverImageId: strin
   );
 }
 
-const ofPeriod = (recap: Recap) => (recap.period === "week" ? "da semana" : "do mês");
-const inPeriod = (recap: Recap) => (recap.period === "week" ? "nesta semana" : "neste mês");
-const partialNote = (recap: Recap) =>
-  recap.period === "week"
-    ? "Parcial: a semana ainda não acabou."
-    : "Parcial: o mês ainda não acabou.";
+const ofPeriod = (recap: Recap, tx: RecapTx) => tx(`image.of.${recap.period}`);
+const inPeriod = (recap: Recap, tx: RecapTx) => tx(`image.in.${recap.period}`);
+const partialNote = (recap: Recap, tx: RecapTx) => tx(`image.partial.${recap.period}`);
 
 // ---------------------------------------------------------------------------
 // Slides
 
-const weekdayLetters = ["S", "T", "Q", "Q", "S", "S", "D"];
-
 function IntroSlide({ recap, theme, t }: SlideProps) {
-  const { trend, text } = comparison(recap.period, recap.totalMinutes, recap.previousMinutes);
+  const { trend, text } = comparison(
+    recap.period,
+    recap.totalMinutes,
+    recap.previousMinutes,
+    t.locale,
+  );
   const max = Math.max(...recap.daily.map((d) => d.minutes), 1);
   const isWeek = recap.period === "week";
   const gap = isWeek ? u(8) : u(1);
@@ -322,13 +325,13 @@ function IntroSlide({ recap, theme, t }: SlideProps) {
 
   return (
     <>
-      <Kicker t={t}>{recapKicker(recap.period, recap.from)}</Kicker>
+      <Kicker t={t}>{recapKicker(recap.period, recap.from, t.locale)}</Kicker>
       <div style={{ ...t.textLg, ...dim, marginTop: u(4) }}>
-        {periodLabel(recap.period, recap.from, recap.to)}
+        {periodLabel(recap.period, recap.from, recap.to, t.locale)}
       </div>
 
       <div style={col({ marginTop: "auto" })}>
-        <Caps t={t}>Tempo jogado</Caps>
+        <Caps t={t}>{t.tx("image.introTime")}</Caps>
         <BigTime t={t} minutes={recap.totalMinutes} style={{ marginTop: u(12) }} />
         <div style={flex({ ...t.textLg, alignItems: "center", marginTop: u(12) })}>
           <Arrow dir={trend} size={12} />
@@ -370,7 +373,7 @@ function IntroSlide({ recap, theme, t }: SlideProps) {
                   key={day.date}
                   style={{ flexGrow: 1, flexBasis: 0, display: "flex", justifyContent: "center" }}
                 >
-                  {weekdayLetters[i]}
+                  {t.tx(`image.weekday.${i + 1}`)}
                 </span>
               ))
             : [recap.from, recap.to].map((d) => <span key={d}>{Number(d.slice(8))}</span>)}
@@ -385,12 +388,16 @@ function IntroSlide({ recap, theme, t }: SlideProps) {
           borderTop: `${u(2)}px solid ${alpha(theme.fg, 0.3)}`,
         })}
       >
-        <MiniStat t={t} label="Dias" value={`${recap.playedDays}/${recap.daily.length}`} />
-        <MiniStat t={t} label="Sessões" value={recap.sessions} />
-        <MiniStat t={t} label="Jogos" value={recap.gamesPlayed} />
+        <MiniStat
+          t={t}
+          label={t.tx("image.tile.days")}
+          value={`${recap.playedDays}/${recap.daily.length}`}
+        />
+        <MiniStat t={t} label={t.tx("image.sessionsLabel")} value={recap.sessions} />
+        <MiniStat t={t} label={t.tx("image.stat.games")} value={recap.gamesPlayed} />
       </div>
       {recap.inProgress && (
-        <div style={{ ...t.textSm, ...dim, marginTop: u(12) }}>{partialNote(recap)}</div>
+        <div style={{ ...t.textSm, ...dim, marginTop: u(12) }}>{partialNote(recap, t.tx)}</div>
       )}
     </>
   );
@@ -410,8 +417,8 @@ function GamesSlide({ recap, covers, t }: SlideProps) {
   if (!first) return null;
   return (
     <>
-      <Kicker t={t}>Mais jogados</Kicker>
-      <Title t={t}>Seu jogo {ofPeriod(recap)}</Title>
+      <Kicker t={t}>{t.tx("image.kicker.games")}</Kicker>
+      <Title t={t}>{t.tx("image.yourGame", { period: ofPeriod(recap, t.tx) })}</Title>
 
       <div style={flex({ marginTop: u(20), gap: u(16) })}>
         <Cover
@@ -425,7 +432,9 @@ function GamesSlide({ recap, covers, t }: SlideProps) {
           <Caps t={t}>#1</Caps>
           <div style={{ ...t.text2xl, ...clamp(3), marginTop: u(4) }}>{first.name}</div>
           <div style={{ ...t.displaySm, marginTop: u(8) }}>{formatMinutes(first.minutes)}</div>
-          <div style={{ ...t.textSm, ...dim }}>{plural(first.sessions, "sessão", "sessões")}</div>
+          <div style={{ ...t.textSm, ...dim }}>
+            {t.tx("image.sessions", { count: first.sessions })}
+          </div>
         </div>
       </div>
 
@@ -451,7 +460,7 @@ function GamesSlide({ recap, covers, t }: SlideProps) {
       )}
 
       <div style={{ ...t.textSm, ...dim, marginTop: "auto", paddingTop: u(16) }}>
-        {plural(recap.gamesPlayed, "jogo diferente", "jogos diferentes")} {inPeriod(recap)}
+        {t.tx("image.differentGames", { count: recap.gamesPlayed, period: inPeriod(recap, t.tx) })}
       </div>
     </>
   );
@@ -486,7 +495,7 @@ function GenresSlide({ recap, theme, t }: SlideProps) {
       </div>
 
       <div style={{ ...t.textSm, ...dim, marginTop: "auto", paddingTop: u(16) }}>
-        Um jogo com vários gêneros conta em todos eles.
+        {t.tx("image.genresNote")}
       </div>
     </>
   );
@@ -497,13 +506,13 @@ function DiscoveriesSlide({ recap, covers, t }: SlideProps) {
   const back = recap.returningGames.slice(0, 3);
   return (
     <>
-      <Kicker t={t}>Estreias e retornos</Kicker>
-      <Title t={t}>{fresh.length > 0 ? "Novidades no controle" : "Bem-vindos de volta"}</Title>
+      <Kicker t={t}>{t.tx("image.kicker.discoveries")}</Kicker>
+      <Title t={t}>{fresh.length > 0 ? t.tx("image.title.fresh") : t.tx("image.title.back")}</Title>
 
       <div style={col({ marginTop: "auto", marginBottom: "auto", gap: u(24) })}>
         {fresh.length > 0 && (
           <div style={col()}>
-            <Caps t={t}>Primeira vez</Caps>
+            <Caps t={t}>{t.tx("image.firstTime")}</Caps>
             <CoverGrid
               t={t}
               covers={covers}
@@ -520,7 +529,7 @@ function DiscoveriesSlide({ recap, covers, t }: SlideProps) {
 
         {back.length > 0 && (
           <div style={col()}>
-            <Caps t={t}>De volta</Caps>
+            <Caps t={t}>{t.tx("image.comeBack")}</Caps>
             <div style={col({ marginTop: u(12), gap: u(12) })}>
               {back.map((game) => (
                 <div key={game.gameId} style={flex({ alignItems: "center", gap: u(12) })}>
@@ -549,21 +558,21 @@ function MomentsSlide({ recap, t }: SlideProps) {
   const { bestDay, longestSession, longestRun } = recap;
   return (
     <>
-      <Kicker t={t}>Momentos</Kicker>
-      <Title t={t}>Os destaques</Title>
+      <Kicker t={t}>{t.tx("image.kicker.moments")}</Kicker>
+      <Title t={t}>{t.tx("image.title.moments")}</Title>
       <div style={col({ marginTop: "auto", marginBottom: "auto", gap: u(28) })}>
         {bestDay && (
           <Fact
             t={t}
-            label="Dia mais jogado"
+            label={t.tx("image.bestDay")}
             value={formatMinutes(bestDay.minutes)}
-            hint={dayLabel(bestDay.date)}
+            hint={dayLabel(bestDay.date, t.locale)}
           />
         )}
         {longestSession && (
           <Fact
             t={t}
-            label="Maior sessão"
+            label={t.tx("image.longest")}
             value={formatMinutes(longestSession.minutes)}
             hint={longestSession.name}
           />
@@ -571,9 +580,9 @@ function MomentsSlide({ recap, t }: SlideProps) {
         {longestRun >= 2 && (
           <Fact
             t={t}
-            label="Sequência"
-            value={plural(longestRun, "dia", "dias")}
-            hint="seguidos jogando"
+            label={t.tx("image.moreStreak")}
+            value={t.tx("image.days", { count: longestRun })}
+            hint={t.tx("image.streakHint")}
           />
         )}
       </div>
@@ -584,10 +593,12 @@ function MomentsSlide({ recap, t }: SlideProps) {
 function ProfileSlide({ recap, t }: SlideProps) {
   return (
     <>
-      <Kicker t={t}>Seu perfil</Kicker>
-      <div style={{ ...t.displayLg, marginTop: "auto" }}>{profileTitle(recap.profile)}</div>
+      <Kicker t={t}>{t.tx("image.kicker.profile")}</Kicker>
+      <div style={{ ...t.displayLg, marginTop: "auto" }}>
+        {profileTitle(recap.profile, t.locale)}
+      </div>
       <div style={col({ ...t.textXl, marginTop: u(24), gap: u(8) })}>
-        {profileFacts(recap.profile).map((fact) => (
+        {profileFacts(recap.profile, t.locale).map((fact) => (
           <div key={fact} style={flex({ alignItems: "flex-start" })}>
             <Arrow dir="right" size={10} style={{ marginTop: u(9) }} />
             {fact}
@@ -595,19 +606,22 @@ function ProfileSlide({ recap, t }: SlideProps) {
         ))}
       </div>
       <div style={{ ...t.textSm, ...dim, marginTop: "auto", paddingTop: u(16) }}>
-        O horário vem das sessões de timer e da Steam.
+        {t.tx("image.profileNote")}
       </div>
     </>
   );
 }
 
-const rarityFormat = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 /** Abaixo disso, a conquista é rara de verdade: "só 4,2% dos jogadores". */
 const RARE_PERCENT = 20;
 
-function rarityText(rarity: number): string {
-  const value = `${rarityFormat.format(rarity)}% dos jogadores`;
-  return rarity < RARE_PERCENT ? `só ${value}` : `${value} têm`;
+function rarityText(rarity: number, t: SlideStyles): string {
+  const value = t.tx("image.rarity.value", {
+    value: new Intl.NumberFormat(t.locale === "en" ? "en-US" : "pt-BR", {
+      maximumFractionDigits: 1,
+    }).format(rarity),
+  });
+  return t.tx(rarity < RARE_PERCENT ? "image.rarity.rare" : "image.rarity.common", { value });
 }
 
 function TrophiesSlide({ recap, covers, theme, achievementIcon, t }: SlideProps) {
@@ -616,13 +630,15 @@ function TrophiesSlide({ recap, covers, theme, achievementIcon, t }: SlideProps)
   const rarest = achievements.rarest;
   return (
     <>
-      <Kicker t={t}>Troféus</Kicker>
-      <Title t={t}>{finished.length > 0 ? "Missão cumprida" : "Conquistas"}</Title>
+      <Kicker t={t}>{t.tx("image.kicker.trophies")}</Kicker>
+      <Title t={t}>
+        {finished.length > 0 ? t.tx("image.title.done") : t.tx("image.title.achievements")}
+      </Title>
 
       <div style={col({ marginTop: "auto", marginBottom: "auto", gap: u(24) })}>
         {shown.length > 0 && (
           <div style={col()}>
-            <Caps t={t}>{plural(finished.length, "jogo zerado", "jogos zerados")}</Caps>
+            <Caps t={t}>{t.tx("image.finishedGames", { count: finished.length })}</Caps>
             <CoverGrid
               t={t}
               covers={covers}
@@ -635,7 +651,10 @@ function TrophiesSlide({ recap, covers, theme, achievementIcon, t }: SlideProps)
         {achievements.unlocked > 0 && (
           <div style={col()}>
             <Caps t={t}>
-              {`${plural(achievements.unlocked, "conquista", "conquistas")} em ${plural(achievements.games, "jogo", "jogos")}`}
+              {t.tx("image.achievementsIn", {
+                achievements: t.tx("image.achievementsCount", { count: achievements.unlocked }),
+                games: t.tx("image.gamesCount", { count: achievements.games }),
+              })}
             </Caps>
             {rarest && (
               <div
@@ -662,10 +681,10 @@ function TrophiesSlide({ recap, covers, theme, achievementIcon, t }: SlideProps)
                   />
                 )}
                 <div style={col({ flexGrow: 1, flexBasis: 0, minWidth: 0 })}>
-                  <Caps t={t}>A mais rara</Caps>
+                  <Caps t={t}>{t.tx("image.rarest")}</Caps>
                   <div style={{ ...t.textLg, ...clamp(2), marginTop: u(4) }}>{rarest.title}</div>
                   <div style={{ ...t.textSm, ...dim }}>
-                    {rarest.gameName} · {rarityText(rarest.rarity)}
+                    {rarest.gameName} · {rarityText(rarest.rarity, t)}
                   </div>
                 </div>
               </div>
@@ -681,18 +700,18 @@ function SummarySlide({ recap, covers, t }: SlideProps) {
   const [topGame] = recap.topGames;
   const [topGenre] = recap.topGenres;
   const stats: [string, ReactNode][] = [
-    ["Tempo", formatMinutes(recap.totalMinutes)],
-    ["Dias jogados", `${recap.playedDays}/${recap.daily.length}`],
-    ["Gênero nº 1", topGenre ? genreLabel(topGenre.genre) : "—"],
-    ["Jogos", recap.gamesPlayed],
-    ["Zerados", recap.finished.length],
-    ["Conquistas", recap.achievements.unlocked],
+    [t.tx("image.stat.time"), formatMinutes(recap.totalMinutes)],
+    [t.tx("image.stat.daysPlayed"), `${recap.playedDays}/${recap.daily.length}`],
+    [t.tx("image.stat.topGenre"), topGenre ? genreLabel(topGenre.genre) : "—"],
+    [t.tx("image.stat.games"), recap.gamesPlayed],
+    [t.tx("image.stat.finished"), recap.finished.length],
+    [t.tx("image.stat.achievements"), recap.achievements.unlocked],
   ];
   return (
     <>
-      <Kicker t={t}>{recapKicker(recap.period, recap.from)}</Kicker>
+      <Kicker t={t}>{recapKicker(recap.period, recap.from, t.locale)}</Kicker>
       <div style={{ ...t.textLg, ...dim, marginTop: u(4) }}>
-        {periodLabel(recap.period, recap.from, recap.to)}
+        {periodLabel(recap.period, recap.from, recap.to, t.locale)}
       </div>
 
       {topGame && (
@@ -729,17 +748,19 @@ function EmptySlide({ recap, t }: SlideProps) {
   const isWeek = recap.period === "week";
   return (
     <>
-      <Kicker t={t}>{recapKicker(recap.period, recap.from)}</Kicker>
+      <Kicker t={t}>{recapKicker(recap.period, recap.from, t.locale)}</Kicker>
       <div style={{ ...t.textLg, ...dim, marginTop: u(4) }}>
-        {periodLabel(recap.period, recap.from, recap.to)}
+        {periodLabel(recap.period, recap.from, recap.to, t.locale)}
       </div>
       <div style={{ ...t.displayMd, marginTop: "auto" }}>
-        {isWeek ? "Nenhuma sessão nessa semana." : "Nenhuma sessão nesse mês."}
+        {t.tx(isWeek ? "image.empty.week" : "image.empty.month")}
       </div>
       <div style={{ ...t.textXl, ...dim, marginTop: u(16), marginBottom: "auto" }}>
         {recap.inProgress
-          ? `Ainda dá tempo: ${isWeek ? "a semana" : "o mês"} não acabou.`
-          : "Os controles descansaram."}
+          ? t.tx("image.stillTime", {
+              period: t.tx(isWeek ? "image.period.week" : "image.period.month"),
+            })
+          : t.tx("image.rest")}
       </div>
     </>
   );

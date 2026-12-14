@@ -2,6 +2,7 @@ import { officialColors, type ColorTokens } from "../../../shared/theme-colors";
 import type { RecapSlideId } from "../../../shared/recap-slides";
 import { DEFAULT_THEME, type OfficialThemeId, officialThemeIds } from "../../../shared/themes";
 import { PIXEL_FONT, TEXT_FONT } from "./assets";
+import type { Locale } from "../../../shared/i18n";
 
 // O visual das imagens do recap no tema do usuário: as cores saem dos tokens do tema (os mesmos
 // do CSS gerado pelo servidor) e a tipografia e a forma, da base dele (src/web/themes/<base>.css).
@@ -215,7 +216,13 @@ export const baseTypography: Record<OfficialThemeId, BaseTypography> = {
 };
 
 /** O visual pronto para desenhar: cores, as fontes (já carregadas) e as escalas. */
+export type RecapTx = (key: string, values?: Record<string, string | number>) => string;
+
 export interface RecapLook {
+  /** O idioma das palavras da imagem (sem ele, português). */
+  locale: Locale;
+  /** O tradutor dos textos do recap (catálogo `recap` do shared). */
+  tx: RecapTx;
   c: RecapPalette;
   display: ThemeFont;
   body: ThemeFont;
@@ -283,7 +290,7 @@ export function paletteFor(tokens: ColorTokens): RecapPalette {
 export function recapLook(
   theme: LookTheme | undefined,
   loaded: (font: ThemeFont) => boolean = () => true,
-): RecapLook {
+): Omit<RecapLook, "locale" | "tx"> {
   const type = typographyFor(theme?.baseId ?? DEFAULT_THEME);
   const tokens = (theme && theme.colors[theme.mode]) ?? DEFAULT_TOKENS;
   const display = loaded(type.display) ? type.display : PIXEL;

@@ -5,7 +5,7 @@ import type { UserScope } from "../infra/context";
 import { getSettings } from "../settings";
 import { canUseTheme, getTheme } from "../themes";
 import type { LookTheme } from "./look";
-import { msg } from "../../../shared/i18n";
+import { type Locale, msg } from "../../../shared/i18n";
 
 // O que o servidor usa das imagens do recap, sem carregar o desenho: o Satori (com o yoga em wasm)
 // e os layouts só são importados no processo filho (recap-worker.ts) e nos testes. Importar o
@@ -17,12 +17,14 @@ export interface RecapImageRenderer {
     recap: Recap,
     format: RecapImageFormat,
     theme?: LookTheme,
+    locale?: Locale,
   ): Promise<Uint8Array<ArrayBuffer>>;
   /** Um slide do recap, em stories (9:16). */
   renderSlide(
     recap: Recap,
     slide: RecapSlideId,
     theme?: LookTheme,
+    locale?: Locale,
   ): Promise<Uint8Array<ArrayBuffer>>;
 }
 
@@ -39,12 +41,17 @@ export function recapImageTheme(scope: UserScope, requested?: string): LookTheme
 export function renderRecapImage(
   renderer: RecapImageRenderer,
   recap: Recap,
-  { format, slide, theme }: { format: RecapImageFormat; slide?: RecapSlideId; theme?: LookTheme },
+  {
+    format,
+    slide,
+    theme,
+    locale,
+  }: { format: RecapImageFormat; slide?: RecapSlideId; theme?: LookTheme; locale?: Locale },
 ): Promise<Uint8Array<ArrayBuffer>> {
-  if (!slide) return renderer.render(recap, format, theme);
+  if (!slide) return renderer.render(recap, format, theme, locale);
   // Um slide sem dados no período não aparece no recap: também não vira imagem.
   if (!recapSlides(recap).includes(slide)) {
     throw new NotFoundError(msg("recap.slideNotFound", { slide }));
   }
-  return renderer.renderSlide(recap, slide, theme);
+  return renderer.renderSlide(recap, slide, theme, locale);
 }

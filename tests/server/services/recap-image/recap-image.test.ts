@@ -73,6 +73,19 @@ function recap(overrides: Partial<Recap> = {}): Recap {
 }
 
 describe("imagem do recap", () => {
+  test("o idioma muda os textos da imagem, do geral e dos slides", async () => {
+    const renderer = createRecapImageRenderer({ fetch: async () => new Response(null) });
+    const en = await renderer.render(recap(), "story", undefined, "en");
+    expect(pngSize(en)).toEqual({ width: 1080, height: 1920 });
+    expect(pngSize(await renderer.renderSlide(recap(), "games", undefined, "en"))).toEqual({
+      width: 1080,
+      height: 1920,
+    });
+    // Sem idioma, português (como antes): as duas imagens não são iguais byte a byte.
+    const pt = await renderer.render(recap(), "story");
+    expect(Buffer.compare(Buffer.from(en), Buffer.from(pt))).not.toBe(0);
+  });
+
   test("stories e paisagem, com capas baixadas uma vez só (cache)", async () => {
     const fetched: string[] = [];
     const renderer = createRecapImageRenderer({

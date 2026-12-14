@@ -16,6 +16,7 @@ import {
 import { api } from "@/lib/api";
 import { type ThemeRef, useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { currentLocale } from "@/lib/i18n";
 
 // Imagem do recap para compartilhar: o servidor gera o PNG (o recap geral em stories ou paisagem,
 // ou um slide só, em stories) no tema que está na tela, a prévia mostra exatamente o arquivo que
@@ -51,7 +52,10 @@ function recapImageQuery(
           ...(slide ? { slide } : { format }),
         },
       });
-      const res = await fetch(href, { signal });
+      const res = await fetch(href, {
+        signal,
+        headers: { "Accept-Language": currentLocale() },
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const name = recapImageFileName(recap, slide ?? format);
       const file = new File([await res.blob()], name, { type: "image/png" });

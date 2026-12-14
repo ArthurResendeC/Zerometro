@@ -144,8 +144,3 @@ export function profileFacts(profile: RecapProfile, locale: Locale = DEFAULT_LOC
 function percent(ratio: number): string {
   return `${Math.round(ratio * 100)}%`;
 }
-
-/** "1 jogo" / "3 jogos" (só em português: os slides usam as chaves plurais do site). */
-export function plural(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
-}

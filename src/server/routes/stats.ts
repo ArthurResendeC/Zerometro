@@ -87,6 +87,7 @@ export function createStatsRoutes(deps: AppDeps) {
           format,
           slide,
           theme: recapImageTheme(ctx, theme),
+          locale: ctx.locale,
         });
         const name = recapImageFileName(recap, slide ?? format);
         return c.body(png, 200, {
