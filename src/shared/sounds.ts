@@ -15,17 +15,6 @@ export const soundNames = [
 ] as const;
 export type SoundName = (typeof soundNames)[number];
 
-/** Nome de cada som na tela de ajustes e no editor. */
-export const soundLabels: Record<SoundName, string> = {
-  "session-start": "Começou a jogar",
-  "session-stop": "Parou de jogar",
-  "game-finished": "Jogo zerado",
-  "streak-milestone": "Marco da ofensiva",
-  "goal-reached": "Meta do ano batida",
-  "roulette-tick": "Roleta girando",
-  "roulette-win": "Roleta escolheu",
-};
-
 /** Volume máximo de um som (os pacotes do app ficam entre 0,1 e 0,3). */
 export const SOUND_VOLUME_MAX = 0.5;
 /** Duração máxima de um som, em segundos. */

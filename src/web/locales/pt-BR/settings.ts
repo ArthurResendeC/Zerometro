@@ -42,4 +42,28 @@ export const settings = {
   "longSession.title": "⏱️ Aviso de sessão longa",
   "longSession.description":
     'Ao parar um timer ligado há mais que isso, o Zerômetro pergunta "jogou tudo isso mesmo?" e deixa corrigir o horário em que você parou.',
+
+  "audio.title": "🔊 Áudio",
+  "audio.description":
+    "Sons ao começar e parar sessões, zerar jogos e bater marcos, no estilo do seu tema. Ligar, desligar e o volume valem só para este aparelho.",
+  "audio.enabled": "Efeitos sonoros",
+  "audio.volume": "Volume",
+  "audio.list": "Sons",
+  "audio.listen": "Ouvir",
+  "audio.listenName": "Ouvir: {{name}}",
+  "audio.sound.session-start": "Começou a jogar",
+  "audio.sound.session-stop": "Parou de jogar",
+  "audio.sound.game-finished": "Jogo zerado",
+  "audio.sound.streak-milestone": "Marco da ofensiva",
+  "audio.sound.goal-reached": "Meta do ano batida",
+  "audio.sound.roulette-tick": "Roleta girando",
+  "audio.sound.roulette-win": "Roleta escolheu",
+
+  "appearance.title": "🎨 Aparência",
+  "appearance.description": "O tema e os sons da sua conta, em todos os aparelhos.",
+  "appearance.moreThemes": "Mais temas na loja",
+  "appearance.sounds": "Sons",
+  "appearance.themeSounds": "Os do tema",
+  "appearance.themeOwnSounds": "Os do tema (próprios)",
+  "appearance.themePackSounds": "Os do tema ({{pack}})",
 } as const;

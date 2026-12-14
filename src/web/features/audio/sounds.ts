@@ -9,7 +9,7 @@ import cartucho from "./packs/cartucho.json";
 // outros chegam sob demanda. Um tema criado por um perfil pode ter sons próprios, que vêm do
 // servidor. Cada som é gerado uma vez por pacote, no primeiro play, e fica em cache.
 
-export { soundLabels, soundNames } from "@shared/sounds";
+export { soundNames } from "@shared/sounds";
 export type { SoundName, SoundPack };
 
 /** Carregadores dos pacotes (o do tema base já está no bundle). */

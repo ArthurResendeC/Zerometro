@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import type { Stats, StreakStats } from "@shared/stats";
 import { GameCard, GameGrid } from "@/components/game-card";
 import { GameCover } from "@/components/game-cover";
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Dashboard() {
+  const { t } = useTranslation("home");
   const { data: playing } = useSuspenseQuery(playingQuery);
   const { data: stats } = useSuspenseQuery(statsQuery());
   const { data: heatmap } = useSuspenseQuery(heatmapQuery());
@@ -38,29 +40,29 @@ function Dashboard() {
     <div className="space-y-10">
       <section className="space-y-4">
         <div>
-          <h1 className="display-lg">Início</h1>
-          <p className="mt-2 text-muted-foreground">Quanto falta pra zerar?</p>
+          <h1 className="display-lg">{t("title")}</h1>
+          <p className="mt-2 text-muted-foreground">{t("subtitle")}</p>
         </div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-4">
           <StreakCard streak={stats.streak} />
           <StatCard
-            label="Hoje"
+            label={t("stat.today")}
             value={formatMinutes(stats.todayMinutes)}
-            hint={`Esta semana: ${formatMinutes(stats.thisWeekMinutes)}`}
+            hint={t("stat.thisWeek", { time: formatMinutes(stats.thisWeekMinutes) })}
           />
           <StatCard
-            label="Média diária"
+            label={t("stat.dailyAverage")}
             value={formatMinutes(stats.last30Days.perDay)}
             hint={
               stats.last30Days.playedDays > 0
-                ? `${formatMinutes(stats.last30Days.perPlayedDay)} nos dias jogados`
-                : "Últimos 30 dias"
+                ? t("stat.perPlayedDay", { time: formatMinutes(stats.last30Days.perPlayedDay) })
+                : t("stat.last30Days")
             }
           />
           <StatCard
-            label="Média semanal"
+            label={t("stat.weeklyAverage")}
             value={formatMinutes(stats.weeklyAverageMinutes)}
-            hint={`Total: ${formatMinutes(stats.totalMinutes)}`}
+            hint={t("stat.total", { time: formatMinutes(stats.totalMinutes) })}
           />
         </div>
         {/* O m-1 do Card anularia a margem do space-y: a div leva a margem. */}
@@ -72,17 +74,17 @@ function Dashboard() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="display-md">Jogando agora</h2>
+        <h2 className="display-md">{t("playing.title")}</h2>
         {playing.items.length === 0 ? (
           <Card className="items-start gap-3 p-6">
-            <p className="text-muted-foreground">Nenhum jogo em andamento.</p>
+            <p className="text-muted-foreground">{t("playing.empty")}</p>
             <div className="flex flex-wrap">
               <Button asChild>
-                <Link to="/add">Adicionar jogo</Link>
+                <Link to="/add">{t("playing.add")}</Link>
               </Button>
               <Button asChild variant="outline">
                 <Link to="/library" search={{ status: "backlog" }}>
-                  Ver próximos
+                  {t("playing.upNext")}
                 </Link>
               </Button>
             </div>
@@ -123,38 +125,40 @@ function StatCard({ label, value, hint }: { label: string; value: ReactNode; hin
 }
 
 function StreakCard({ streak }: { streak: StreakStats }) {
+  const { t } = useTranslation("home");
   const lit = streak.current > 0;
+  const time = formatMinutes(streak.todayRemainingMinutes);
   const status = streak.todayCounts
-    ? "Hoje já conta ✓"
+    ? t("streak.today")
     : streak.atRisk
-      ? `Jogue mais ${formatMinutes(streak.todayRemainingMinutes)} hoje para manter`
-      : `Jogue ${formatMinutes(streak.todayRemainingMinutes)} hoje para começar`;
+      ? t("streak.atRisk", { time })
+      : t("streak.start", { time });
 
   return (
     <Card className={cn("gap-2", streak.atRisk && "[--px-frame-color:var(--primary)]")}>
-      <p className="display-xs text-muted-foreground">Ofensiva</p>
+      <p className="display-xs text-muted-foreground">{t("streak.title")}</p>
       <p className="flex items-end gap-3">
         <PixelFlame lit={lit} className="h-8 w-6.5 sm:h-10 sm:w-8" />
         <span className="display-lg tabular-nums sm:display-xl">{streak.current}</span>
-        <span className="text-muted-foreground">{streak.current === 1 ? "dia" : "dias"}</span>
+        <span className="text-muted-foreground">{t("streak.days", { count: streak.current })}</span>
       </p>
       <p className={cn("text-xs", streak.atRisk ? "text-primary" : "text-muted-foreground")}>
         {status}
       </p>
       <p className="text-xs text-muted-foreground">
-        Recorde: {streak.best} {streak.best === 1 ? "dia" : "dias"} · mín.{" "}
-        {formatMinutes(streak.minMinutes)}/dia
+        {t("streak.best", { count: streak.best, min: formatMinutes(streak.minMinutes) })}
       </p>
     </Card>
   );
 }
 
 function TopGames({ games }: { games: Stats["topGames"] }) {
+  const { t } = useTranslation("home");
   const max = games[0]?.minutes ?? 1;
 
   return (
     <section className="space-y-4">
-      <h2 className="display-md">Mais jogados nos últimos 30 dias</h2>
+      <h2 className="display-md">{t("top.title")}</h2>
       <ol className="space-y-3">
         {games.map((game) => (
           <li key={game.gameId}>

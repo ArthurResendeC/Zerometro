@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { VolumeOffIcon, VolumeOnIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -6,6 +7,7 @@ import { useSound } from "./use-sound";
 
 /** Liga/desliga os efeitos sonoros (no cabeçalho). Ao ligar, toca uma prévia. */
 export function SoundToggle({ className }: { className?: string }) {
+  const { t } = useTranslation("shell");
   const enabled = useAudioSettings((s) => s.enabled);
   const setEnabled = useAudioSettings((s) => s.setEnabled);
   const { play } = useSound();
@@ -17,8 +19,8 @@ export function SoundToggle({ className }: { className?: string }) {
       variant="ghost"
       size="icon"
       aria-pressed={enabled}
-      aria-label="Efeitos sonoros"
-      title={enabled ? "Som ligado" : "Som desligado"}
+      aria-label={t("header.sound")}
+      title={enabled ? t("header.soundOn") : t("header.soundOff")}
       className={cn("size-9", !enabled && "text-muted-foreground", className)}
       onClick={() => {
         setEnabled(!enabled);
