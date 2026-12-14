@@ -1,6 +1,5 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { gameStatusLabels } from "@shared/domain";
 import type {
   StartTimerInput,
   StartTimerResult,
@@ -32,6 +31,8 @@ import {
   toastSessionSaved,
 } from "@/features/sessions/queries";
 import { onError } from "@/lib/queries";
+import { i18n } from "@/lib/i18n";
+import { statusName } from "@/lib/labels";
 
 export const timerKeys = { all: ["timer"] as const };
 
@@ -122,7 +123,7 @@ export function useStartTimer() {
         ]);
         toast.success(`Valendo! Bom jogo de ${result.active.gameName}`, {
           description: result.statusChangedTo
-            ? `Agora em ${gameStatusLabels[result.statusChangedTo]}`
+            ? i18n.t("status.nowIn", { ns: "common", status: statusName(result.statusChangedTo) })
             : undefined,
         });
       }

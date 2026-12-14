@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { completionTypeLabels } from "@shared/domain";
 import { genreLabel } from "@shared/genres";
 import type { Recap } from "@shared/recap";
 import type { RecapSlideId } from "@shared/recap-slides";
@@ -13,6 +12,7 @@ import {
   recapKicker,
 } from "@shared/recap-text";
 import { GameCover } from "@/components/game-cover";
+import { completionTypeName } from "@/lib/labels";
 import { currentLocale, intlLocale } from "@/lib/i18n";
 import { formatMinutes } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -439,7 +439,7 @@ function TrophiesSlide({ recap }: { recap: Recap }) {
                 <li key={game.gameId} className="min-w-0">
                   <GameCover name={game.name} imageId={game.coverImageId} size="cover_big" />
                   <p className="mt-2 line-clamp-2 text-sm leading-tight">{game.name}</p>
-                  <p className="text-sm opacity-80">{completionTypeLabels[game.type]}</p>
+                  <p className="text-sm opacity-80">{completionTypeName(game.type)}</p>
                 </li>
               ))}
             </ul>

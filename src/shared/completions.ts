@@ -173,10 +173,5 @@ export function estimateProgress({
 }
 
 /** Texto curto dos selos: "Zerado", "Zerado+", "100%". */
-export const completionBadgeLabels: Record<CompletionType, string> = {
-  main: "Zerado",
-  extras: "Zerado+",
-  full: "100%",
-};
 
 /** "30% das conquistas", "45% da história", "60% rumo à história + extras", "50% da meta"… */

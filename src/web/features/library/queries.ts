@@ -1,6 +1,5 @@
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { gameStatusLabels } from "@shared/domain";
 import type {
   AddToLibraryInput,
   LibraryItem,
@@ -15,6 +14,8 @@ import { ApiError, api, unwrap } from "@/lib/api";
 import { invalidateGameData } from "@/features/sessions/queries";
 import { statsKeys } from "@/features/stats/queries";
 import { onError } from "@/lib/queries";
+import { i18n } from "@/lib/i18n";
+import { statusName } from "@/lib/labels";
 
 export const libraryKeys = {
   all: ["library"] as const,
@@ -82,7 +83,13 @@ export function useAddToLibrary() {
     mutationFn: async (input: AddToLibraryInput) =>
       (await unwrap(api.library.$post({ json: input }))).item,
     onSuccess: (item) => {
-      toast.success(`${item.name} adicionado em ${gameStatusLabels[item.status]}`);
+      toast.success(
+        i18n.t("status.addedTo", {
+          ns: "common",
+          name: item.name,
+          status: statusName(item.status),
+        }),
+      );
       setLibraryItem(queryClient, item);
       return queryClient.invalidateQueries({ queryKey: libraryKeys.all });
     },

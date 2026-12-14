@@ -28,4 +28,10 @@ export const home = {
   "playing.upNext": "See what's next",
 
   "top.title": "Most played in the last 30 days",
+  "discover.title": "Discover",
+  "discover.note": "IGDB lists, updated once a day.",
+  "discover.top_rated": "Well-reviewed releases",
+  "discover.trending": "Trending",
+  "discover.upcoming": "Upcoming releases",
+  "discover.criticRating": "IGDB critic score: {{score}} (average of {{count}} reviews)",
 } as const satisfies Messages<typeof ptBR>;

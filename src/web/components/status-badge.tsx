@@ -1,21 +1,13 @@
 import { useTranslation } from "react-i18next";
-import {
-  type CompletionSummary,
-  completionBadgeLabels,
-  type DisplayState,
-} from "@shared/completions";
-import {
-  accountSourceLabels,
-  accountSourceShortLabels,
-  completionTypeLabels,
-  type GameStatus,
-} from "@shared/domain";
+import { type CompletionSummary, type DisplayState } from "@shared/completions";
+import { accountSourceLabels, accountSourceShortLabels, type GameStatus } from "@shared/domain";
 import { cn } from "@/lib/utils";
 import { type LibraryItem, type LibrarySort, sortValueOf } from "@shared/library";
 import { CalendarIcon, CheckIcon, PlayIcon, StarIcon, StatusIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { formatScore } from "@shared/ratings";
 import { formatDate } from "@/lib/format";
+import { completionBadgeName, completionTypeName } from "@/lib/labels";
 
 /** Status de um jogo (ou "Pós-jogo"): cor + ícone + texto (nunca só cor). */
 export function StatusBadge({ status, className }: { status: DisplayState; className?: string }) {
@@ -87,14 +79,15 @@ export function CompletionBadge({
   completion: CompletionSummary;
   className?: string;
 }) {
+  const { t } = useTranslation("common");
   const { best, count } = completion;
-  const title = [completionTypeLabels[best], count > 1 && `zerado ${count}x`]
+  const title = [completionTypeName(best), count > 1 && t("completion.times", { count })]
     .filter(Boolean)
     .join(" · ");
   return (
     <Badge variant={best === "full" ? "full" : "finished"} className={className} title={title}>
       {best === "full" ? <StarIcon /> : <CheckIcon />}
-      {completionBadgeLabels[best]}
+      {completionBadgeName(best)}
       {count > 1 && ` ${count}x`}
     </Badge>
   );

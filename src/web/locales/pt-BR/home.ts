@@ -27,4 +27,10 @@ export const home = {
   "playing.upNext": "Ver próximos",
 
   "top.title": "Mais jogados nos últimos 30 dias",
+  "discover.title": "Descobrir",
+  "discover.note": "Listas do IGDB, atualizadas uma vez por dia.",
+  "discover.top_rated": "Lançamentos bem avaliados",
+  "discover.trending": "Em alta",
+  "discover.upcoming": "Próximos lançamentos",
+  "discover.criticRating": "Nota da crítica no IGDB: {{score}} (média de {{count}} análises)",
 } as const;

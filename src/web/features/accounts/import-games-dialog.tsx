@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from "react";
-import { type GameStatus, gameStatuses, gameStatusLabels } from "@shared/domain";
+import { type GameStatus, gameStatuses } from "@shared/domain";
 import { GameCover } from "@/components/game-cover";
 import { CheckIcon, SearchIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMinutes } from "@/lib/format";
 import { cn, normalizeForSearch } from "@/lib/utils";
+import { statusName } from "@/lib/labels";
 
 // "Importar jogos" de uma conta (Steam, PlayStation): os jogos da conta que ainda não estão na
 // biblioteca. Vêm marcados os que têm horas (e não foram ignorados antes); o que ficar desmarcado
@@ -374,7 +375,7 @@ function CandidateRow({
         >
           {gameStatuses.map((s) => (
             <option key={s} value={s}>
-              {gameStatusLabels[s]}
+              {statusName(s)}
             </option>
           ))}
         </NativeSelect>
