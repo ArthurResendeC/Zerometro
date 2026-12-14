@@ -17,7 +17,7 @@ import { getLeaderboard, getMemberGamerProfile, getMemberProfile } from "../../s
 import { type GroupMemberGame, groupMetrics, groupPeriods } from "../../../shared/group";
 import { minutesToHours, readOnly, round1, type ToolContext } from "../lib";
 
-export function registerSocialTools(server: McpServer, { ctx, run }: ToolContext) {
+export function registerSocialTools(server: McpServer, { ctx, run, locale }: ToolContext) {
   server.registerTool(
     "get_profile",
     {
@@ -55,8 +55,8 @@ export function registerSocialTools(server: McpServer, { ctx, run }: ToolContext
           totalHours: Math.round((profile.totalMinutes / 60) * 10) / 10,
           developers: top("developers"),
           franchises: top("franchises"),
-          genres: top("genres", genreLabel),
-          gameModes: top("gameModes", gameModeLabel),
+          genres: top("genres", (n) => genreLabel(n, locale)),
+          gameModes: top("gameModes", (n) => gameModeLabel(n, locale)),
           platforms: top("platforms"),
           /** Média 1–7 de cada critério da avaliação guiada (onde os jogos se destacam). */
           criteriaAverages: profile.criteria.map(criterionAverageSummary),
@@ -152,7 +152,7 @@ export function registerSocialTools(server: McpServer, { ctx, run }: ToolContext
               completedOn: g.completedOn,
             })) ?? null,
           ratings: profile.ratings?.map((g) => ({ name: g.name, rating: g.rating })) ?? null,
-          genres: friendRows(gamer.genres, genreLabel),
+          genres: friendRows(gamer.genres, (n) => genreLabel(n, locale)),
           franchises: friendRows(gamer.franchises),
           personality: gamer.personality && personalitySummary(gamer.personality),
           developers: friendRows(gamer.developers),

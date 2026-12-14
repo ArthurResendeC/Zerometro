@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "./i18n";
 import type { AgeRatingOrg, GameLinkKind, GameReleaseStatus } from "./game-page";
 
 // Rótulos em português para os dados da página do jogo. Temas, modos e perspectivas são
@@ -53,7 +54,8 @@ export function themeLabel(igdbName: string): string {
   return THEME_LABELS[igdbName] ?? igdbName;
 }
 
-export function gameModeLabel(igdbName: string): string {
+export function gameModeLabel(igdbName: string, locale: Locale = DEFAULT_LOCALE): string {
+  if (locale === "en") return igdbName;
   return GAME_MODE_LABELS[igdbName] ?? igdbName;
 }
 
