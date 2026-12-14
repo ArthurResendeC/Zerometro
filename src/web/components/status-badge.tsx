@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { formatScore } from "@shared/ratings";
 import { formatDate } from "@/lib/format";
 import { completionBadgeName, completionTypeName } from "@/lib/labels";
-import { tNs } from "@/lib/i18n";
+import { currentLocale, tNs } from "@/lib/i18n";
 
 /** Status de um jogo (ou "Pós-jogo"): cor + ícone + texto (nunca só cor). */
 export function StatusBadge({ status, className }: { status: DisplayState; className?: string }) {
@@ -109,7 +109,8 @@ export function SortBadge({
   const value = sortValueOf(item, sort);
   if (value === null) return null;
   const Icon = sortBadgeIcons[sort];
-  const text = typeof value === "number" ? `${formatScore(value)}/10` : formatDate(value);
+  const text =
+    typeof value === "number" ? `${formatScore(value, currentLocale())}/10` : formatDate(value);
   return (
     <Badge
       variant="secondary"

@@ -1,12 +1,16 @@
 // Dinheiro em reais, guardado em centavos (inteiro) para não somar com erro de ponto flutuante.
 
+import { DEFAULT_LOCALE, type Locale } from "./i18n";
+
 /** Até R$ 99.999,99 por jogo. */
 export const MAX_PRICE_CENTS = 9_999_999;
 
-const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-
 /** 5990 → "R$ 59,90" (com espaço normal, para não quebrar a busca e os testes). */
-export function formatBrl(cents: number): string {
+export function formatBrl(cents: number, locale: Locale = DEFAULT_LOCALE): string {
+  const brl = new Intl.NumberFormat(locale === "en" ? "en-US" : "pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
   return brl.format(cents / 100).replace(/\s/u, " ");
 }
 

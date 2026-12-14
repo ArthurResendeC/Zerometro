@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { DEFAULT_TIME_ZONE, todayIn } from "@shared/dates";
 import type { LibraryItem } from "@shared/library";
 import { type CriterionId, presetDefs } from "@shared/rating-criteria";
-import { formatScore, type RatingItem, ratingModeLabels } from "@shared/ratings";
+import { formatScore, type RatingItem, ratingModeLabel } from "@shared/ratings";
 import { StarIcon, TrashIcon } from "@/components/icons";
 import {
   AlertDialog,
@@ -25,7 +25,7 @@ import { useRatingDrafts } from "@/features/rating/rating-draft-store";
 import { formatCompletion, formatDate } from "@/lib/format";
 import { completionsQuery } from "@/features/completions/queries";
 import { gameRatingsQuery, useDeleteRating } from "@/features/rating/queries";
-import { tNs } from "@/lib/i18n";
+import { currentLocale, tNs } from "@/lib/i18n";
 
 // Seção "Avaliação" da página do jogo: a avaliação atual (radar, as três notas, review) e o
 // botão para avaliar.
@@ -99,23 +99,23 @@ function CurrentRating({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs text-muted-foreground">{t("review.final")}</p>
-          <p className="display-xl tabular-nums">{formatScore(rating.final)}</p>
+          <p className="display-xl tabular-nums">{formatScore(rating.final, currentLocale())}</p>
         </div>
         <dl className="flex gap-4 text-sm">
           <div>
             <dt className="text-xs text-muted-foreground">{t("review.weighted")}</dt>
             <dd className="tabular-nums">
-              {rating.weighted === null ? "—" : formatScore(rating.weighted)}
+              {rating.weighted === null ? "—" : formatScore(rating.weighted, currentLocale())}
             </dd>
           </div>
           <div>
             <dt className="text-xs text-muted-foreground">{t("review.heart")}</dt>
-            <dd className="tabular-nums">{formatScore(rating.enjoyment)}</dd>
+            <dd className="tabular-nums">{formatScore(rating.enjoyment, currentLocale())}</dd>
           </div>
         </dl>
       </div>
       <p className="text-xs text-muted-foreground">
-        {dateOf(rating.createdAt)} · {ratingModeLabels[rating.mode]}
+        {dateOf(rating.createdAt)} · {ratingModeLabel(rating.mode, currentLocale())}
         {rating.applicableCount > 0 && ` · ${presetDefs[rating.preset].label}`}
         {playthrough && ` · ${playthrough}`}
       </p>
@@ -157,7 +157,7 @@ function DeleteRatingButton({ rating }: { rating: RatingItem }) {
           <AlertDialogTitle>{t("review.deleteTitle")}</AlertDialogTitle>
           <AlertDialogDescription>
             {t("review.deleteBody", {
-              score: formatScore(rating.final),
+              score: formatScore(rating.final, currentLocale()),
               date: dateOf(rating.createdAt),
             })}
           </AlertDialogDescription>

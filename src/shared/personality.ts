@@ -308,7 +308,7 @@ function archetypesFor(locale: Locale): Archetype[] {
       !p || p.count < 5
         ? null
         : when(strength(p.avgCents, 3000, 500), () =>
-            t("bargainHunter.fact", { price: formatBrl(p.avgCents), count: p.count }),
+            t("bargainHunter.fact", { price: formatBrl(p.avgCents, locale), count: p.count }),
           ),
     ),
     // Só como último recurso: força fixa no mínimo, e só para quem jogou algo.

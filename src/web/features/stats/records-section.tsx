@@ -161,7 +161,8 @@ function FinishedRow({ game }: { game: FinishedGame }) {
             {formatDate(game.completedOn)}
             {game.type !== "main" && ` · ${t(`fr.done.${game.type}`)}`}
             {game.replays > 0 && ` · ${t("rc.replay")}`}
-            {game.rating !== null && t("rc.rating", { score: formatScore(game.rating) })}
+            {game.rating !== null &&
+              t("rc.rating", { score: formatScore(game.rating, currentLocale()) })}
           </p>
         </div>
         <div className="shrink-0 text-right text-xs text-muted-foreground tabular-nums">

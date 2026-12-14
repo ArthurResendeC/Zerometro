@@ -12,7 +12,7 @@ import {
 import {
   enjoymentSchema,
   MIN_APPLICABLE_CRITERIA,
-  ratingModeLabels,
+  ratingModeLabel,
   ratingModeSchema,
   ratingReviewSchema,
   ratingScoresSchema,
@@ -64,7 +64,7 @@ export function registerRatingsTools(server: McpServer, { ctx }: ToolContext) {
               description: presetDefs[p].description,
             })),
           mode: template.mode,
-          modeLabel: ratingModeLabels[template.mode],
+          modeLabel: ratingModeLabel(template.mode),
           blendWeight: template.blendWeight,
           minApplicableCriteria: MIN_APPLICABLE_CRITERIA,
           criteria: ratingCriteria.map((c) => ({

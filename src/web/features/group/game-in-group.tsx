@@ -5,7 +5,7 @@ import type { GroupGameEntry } from "@shared/group";
 import { formatScore } from "@shared/ratings";
 import { Card } from "@/components/ui/card";
 import { ProfileAvatar } from "@/features/profile/avatars";
-import { i18n } from "@/lib/i18n";
+import { currentLocale, i18n } from "@/lib/i18n";
 import { formatMinutes } from "@/lib/format";
 import { gameInGroupQuery } from "./queries";
 
@@ -59,7 +59,7 @@ function summary(entry: GroupGameEntry): string {
     entry.achievements &&
       entry.achievements.total > 0 &&
       `🏆\u00a0${entry.achievements.unlocked}/${entry.achievements.total}`,
-    entry.rating !== null && `★\u00a0${formatScore(entry.rating)}`,
+    entry.rating !== null && `★\u00a0${formatScore(entry.rating, currentLocale())}`,
   ]
     .filter(Boolean)
     .join(" · ");

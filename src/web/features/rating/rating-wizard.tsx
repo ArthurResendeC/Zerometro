@@ -597,10 +597,14 @@ function SummaryStep({
         <dl className="grid grid-cols-3 gap-2 text-center">
           <ScoreTile
             label={t("rt.calc")}
-            value={result.weighted === null ? "—" : formatScore(result.weighted)}
+            value={result.weighted === null ? "—" : formatScore(result.weighted, currentLocale())}
           />
-          <ScoreTile label={t("rt.heart")} value={formatScore(result.gut)} />
-          <ScoreTile label={t("rt.final")} value={formatScore(result.final)} highlight />
+          <ScoreTile label={t("rt.heart")} value={formatScore(result.gut, currentLocale())} />
+          <ScoreTile
+            label={t("rt.final")}
+            value={formatScore(result.final, currentLocale())}
+            highlight
+          />
         </dl>
 
         {result.weighted === null && (
