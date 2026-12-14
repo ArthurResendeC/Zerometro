@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <b>Português</b> · <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/Bun-1.4-ff7a1a?style=flat-square&labelColor=1c1a29&logo=bun&logoColor=f4ecdc" alt="Bun 1.4">
   <img src="https://img.shields.io/badge/React-TanStack-3ec7e0?style=flat-square&labelColor=1c1a29&logo=react&logoColor=f4ecdc" alt="React + TanStack">
   <img src="https://img.shields.io/badge/SQLite-Drizzle-6bd66b?style=flat-square&labelColor=1c1a29&logo=sqlite&logoColor=f4ecdc" alt="SQLite + Drizzle">
@@ -224,26 +228,26 @@ Depois de entrar com o token, defina a sua senha em **Ajustes → Sua conta** e 
 
 Outras tarefas (`bun run` lista todas):
 
-| Tarefa                                | O que faz                                                                        |
-| ------------------------------------- | -------------------------------------------------------------------------------- |
-| `bun run check`                       | formatação + lint + typecheck + testes + knip (código e dependências sem uso)    |
-| `bun run test`                        | testes de unidade e de servidor (`tests/`, sem navegador)                        |
-| `bun run test:e2e`                    | testes no navegador (`tests/e2e`): sobe o servidor num banco novo e usa o Chrome |
-| `bun run token`                       | gera um token de acesso novo                                                     |
-| `bun run fmt` / `bun run lint:fix`    | formata (oxfmt) e corrige lint (oxlint)                                          |
-| `bun run build` / `bun run start`     | build de produção em `dist/` e execução                                          |
-| `bun run db:generate`                 | gera migration a partir do schema                                                |
-| `bun run db:studio`                   | abre o Drizzle Studio                                                            |
-| `bun run mcp:inspect`                 | abre o MCP Inspector                                                             |
-| `bun run igdb:smoke [termo]`          | testa busca e tempo para zerar no IGDB real                                      |
-| `bun run achievements:smoke [perfil]` | testa as conquistas na Steam e no RA (e a sincronização, com um perfil da Steam) |
-| `bun run psn:smoke [<PSN ID>]`        | testa a PSN real com o `PSN_NPSSO` do `.env` (só para desenvolvimento)           |
-| `bun run psn:demo`                    | sobe um demo com a biblioteca e os troféus da PSN em `data/psn-demo.db`          |
-| `bun run demo`                        | sobe com dados de exemplo em `data/demo.db` (com três amigos no grupo)           |
-| `bun run demo:capture`                | congela as páginas de jogo do demo (IGDB real)                                   |
-| `bun run demo:capture-achievements`   | congela as conquistas do demo (Steam real)                                       |
-| `bun run readme:shots [telas]`        | refaz os prints do README num demo novo (precisa de um Chromium headless)        |
-| `bun run icons`                       | gera os ícones PNG do app (PWA e iOS)                                            |
+| Tarefa                                | O que faz                                                                                                                          |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run check`                       | formatação + lint + typecheck + testes + knip (código e dependências sem uso)                                                      |
+| `bun run test`                        | testes de unidade e de servidor (`tests/`, sem navegador)                                                                          |
+| `bun run test:e2e`                    | testes no navegador (`tests/e2e`): sobe o servidor num banco novo e usa o Chrome                                                   |
+| `bun run token`                       | gera um token de acesso novo                                                                                                       |
+| `bun run fmt` / `bun run lint:fix`    | formata (oxfmt) e corrige lint (oxlint)                                                                                            |
+| `bun run build` / `bun run start`     | build de produção em `dist/` e execução                                                                                            |
+| `bun run db:generate`                 | gera migration a partir do schema                                                                                                  |
+| `bun run db:studio`                   | abre o Drizzle Studio                                                                                                              |
+| `bun run mcp:inspect`                 | abre o MCP Inspector                                                                                                               |
+| `bun run igdb:smoke [termo]`          | testa busca e tempo para zerar no IGDB real                                                                                        |
+| `bun run achievements:smoke [perfil]` | testa as conquistas na Steam e no RA (e a sincronização, com um perfil da Steam)                                                   |
+| `bun run psn:smoke [<PSN ID>]`        | testa a PSN real com o `PSN_NPSSO` do `.env` (só para desenvolvimento)                                                             |
+| `bun run psn:demo`                    | sobe um demo com a biblioteca e os troféus da PSN em `data/psn-demo.db`                                                            |
+| `bun run demo`                        | sobe com dados de exemplo em `data/demo.db` (com três amigos no grupo)                                                             |
+| `bun run demo:capture`                | congela as páginas de jogo do demo (IGDB real)                                                                                     |
+| `bun run demo:capture-achievements`   | congela as conquistas do demo (Steam real)                                                                                         |
+| `bun run readme:shots [telas]`        | refaz os prints do README num demo novo (precisa de um Chromium headless); `--lang en` para os do [README em inglês](README.en.md) |
+| `bun run icons`                       | gera os ícones PNG do app (PWA e iOS)                                                                                              |
 
 ### Variáveis de ambiente
 

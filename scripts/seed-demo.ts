@@ -22,6 +22,7 @@ import {
   objectives,
   playSessions,
   ratings,
+  user,
   userAchievementSets,
 } from "../src/server/db/schema";
 import { presetWeights, type RatingPreset } from "../src/shared/rating-criteria";
@@ -43,6 +44,8 @@ import { saveGamePage } from "../src/server/services/game-pages";
 import type { IgdbGamePage } from "../src/shared/game-page";
 import { GAMES, type GameKey, type GameRow } from "./demo-library";
 import { DEMO_PASSWORD, seedDemoFriends } from "./seed-demo-friends";
+import { setKv } from "../src/server/services/infra/kv";
+import type { Locale } from "../src/shared/i18n";
 import { seedDemoMeta } from "./seed-demo-meta";
 // Listas da home (IGDB, nov/2026) congeladas: o demo roda sem credenciais do IGDB.
 import demoFeeds from "./demo-feeds.json";
@@ -58,6 +61,11 @@ if (!basename(path).includes("demo")) {
 }
 
 const TZ = DEFAULT_TIME_ZONE;
+
+// DEMO_LOCALE=en: os textos do demo (notas, objetivos, reviews) em inglês e todas as contas com o
+// site em inglês, para os prints do README em inglês (`bun run readme:shots --lang en`).
+const LOCALE: Locale = process.env.DEMO_LOCALE === "en" ? "en" : "pt-BR";
+const tr = (ptBR: string, en: string) => (LOCALE === "en" ? en : ptBR);
 const now = new Date();
 const today = todayIn(TZ, now);
 
@@ -93,7 +101,10 @@ const LIBRARY: Record<GameKey, EntrySpec> = {
   eldenRing: {
     status: "playing",
     platform: "PS5",
-    notes: "Build de força com Greatsword. Falta a Malenia.",
+    notes: tr(
+      "Build de força com Greatsword. Falta a Malenia.",
+      "Strength build with a Greatsword. Malenia left.",
+    ),
     purchase: { store: "PlayStation Store", price: 229.9 },
   },
   clairObscur: {
@@ -105,13 +116,13 @@ const LIBRARY: Record<GameKey, EntrySpec> = {
   persona5: {
     status: "playing",
     platform: "PS5",
-    notes: "Rota da Makoto.",
+    notes: tr("Rota da Makoto.", "Makoto route."),
     purchase: { store: "PlayStation Store", price: 149.9 },
   },
   bg3: {
     status: "playing",
     platform: "PC",
-    notes: "Campanha co-op, ato 2.",
+    notes: tr("Campanha co-op, ato 2.", "Co-op campaign, act 2."),
     priorHours: 25,
     purchase: { store: "Steam", price: 199.99 },
   },
@@ -125,14 +136,14 @@ const LIBRARY: Record<GameKey, EntrySpec> = {
     status: "playing",
     platform: "Switch",
     goal: "extras",
-    notes: "Faltam os B-sides.",
+    notes: tr("Faltam os B-sides.", "B-sides left."),
     purchase: { store: "eShop", price: 36.99 },
   },
   hollowKnight: { status: "finished", platform: "Switch" },
   outerWilds: {
     status: "finished",
     platform: "PC",
-    notes: "Jogar sem spoiler, sempre.",
+    notes: tr("Jogar sem spoiler, sempre.", "No spoilers, ever."),
   },
   discoElysium: {
     status: "finished",
@@ -143,12 +154,12 @@ const LIBRARY: Record<GameKey, EntrySpec> = {
     status: "finished",
     platform: "Switch",
     emulatedOn: "PC",
-    purchase: { store: "Mídia física", price: 299 },
+    purchase: { store: tr("Mídia física", "Physical copy"), price: 299 },
   },
   stardew: {
     status: "paused",
     platform: "PC",
-    notes: "Ano 2, primavera. Voltar no co-op.",
+    notes: tr("Ano 2, primavera. Voltar no co-op.", "Year 2, spring. Back to co-op."),
     purchase: { store: "Steam", price: 24.99 },
   },
   deathStranding: {
@@ -210,7 +221,10 @@ const DEMO_RATINGS: Partial<Record<GameKey, RatingSpec>> = {
     preset: "platformer",
     scores: [7, 6, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6],
     enjoyment: 10,
-    review: "A melhor run é sempre a próxima. Cada morte conta um pouco mais da história.",
+    review: tr(
+      "A melhor run é sempre a próxima. Cada morte conta um pouco mais da história.",
+      "The best run is always the next one. Every death tells a bit more of the story.",
+    ),
   },
   celeste: { preset: "platformer", scores: [7, 6, 6, 7, 6, 7, 7, 6, 6, 3, 7, 6], enjoyment: 9 },
   hollowKnight: {
@@ -222,7 +236,10 @@ const DEMO_RATINGS: Partial<Record<GameKey, RatingSpec>> = {
     preset: "default",
     scores: [4, 5, 6, 5, 6, 6, 5, 7, 7, 7, 7, 7],
     enjoyment: 10,
-    review: "Nenhum jogo me deixou tão curioso. Vou lembrar desse final por muito tempo.",
+    review: tr(
+      "Nenhum jogo me deixou tão curioso. Vou lembrar desse final por muito tempo.",
+      "No game ever made me this curious. I'll remember that ending for a long time.",
+    ),
   },
   discoElysium: { preset: "rpg", scores: [5, 5, 5, 4, 6, 6, 5, 7, 7, 7, 7, 7], enjoyment: 9 },
   zeldaTotk: { preset: "default", scores: [6, 5, 6, 5, 6, 4, 6, 7, 6, 7, 5, 4], enjoyment: 8 },
@@ -446,10 +463,10 @@ db.transaction((tx) => {
 
   // "Onde parei": a nota da última sessão de alguns jogos em andamento.
   const lastNotes: Partial<Record<GameKey, string>> = {
-    eldenRing: "Castelo Tempestade, antes da Margit",
-    persona5: "Palácio 3, na sala do cofre",
-    bg3: "Ato 2, Torres da Lua",
-    stardew: "Primavera do ano 2, falta o galinheiro",
+    eldenRing: tr("Castelo Tempestade, antes da Margit", "Stormveil Castle, before Margit"),
+    persona5: tr("Palácio 3, na sala do cofre", "Palace 3, in the vault room"),
+    bg3: tr("Ato 2, Torres da Lua", "Act 2, Moonrise Towers"),
+    stardew: tr("Primavera do ano 2, falta o galinheiro", "Spring of year 2, still need the coop"),
   };
   for (const [game, note] of Object.entries(lastNotes) as [GameKey, string][]) {
     const last = sessions
@@ -480,14 +497,14 @@ db.transaction((tx) => {
 
   // Objetivos: Celeste em pós-jogo, o 100% do Hades e as sementes Korok do Zelda.
   const demoObjectives: [GameKey, string, number, number][] = [
-    ["celeste", "Lados B de todos os capítulos", 8, 3],
-    ["celeste", "Morangos", 175, 142],
-    ["celeste", "Corações de cristal", 8, 8],
-    ["celeste", "Capítulo 9: Adeus", 1, 0],
-    ["hades", "Todas as armas infernais", 6, 6],
-    ["hades", "Epílogo", 1, 1],
-    ["zeldaTotk", "Sementes Korok", 1000, 412],
-    ["zeldaTotk", "Todos os santuários", 152, 152],
+    ["celeste", tr("Lados B de todos os capítulos", "B-sides of every chapter"), 8, 3],
+    ["celeste", tr("Morangos", "Strawberries"), 175, 142],
+    ["celeste", tr("Corações de cristal", "Crystal hearts"), 8, 8],
+    ["celeste", tr("Capítulo 9: Adeus", "Chapter 9: Farewell"), 1, 0],
+    ["hades", tr("Todas as armas infernais", "All Infernal Arms"), 6, 6],
+    ["hades", tr("Epílogo", "Epilogue"), 1, 1],
+    ["zeldaTotk", tr("Sementes Korok", "Korok seeds"), 1000, 412],
+    ["zeldaTotk", tr("Todos os santuários", "All shrines"), 152, 152],
   ];
   for (const [index, [key, title, target, progress]] of demoObjectives.entries()) {
     tx.insert(objectives)
@@ -563,6 +580,13 @@ for (const { game, set } of demoAchievements as { game: GameKey; set: FetchedAch
 }
 
 const friends = seedDemoFriends(db, { today, now, tz: TZ });
+if (LOCALE !== "pt-BR") {
+  // O dono vem das migrations como "Dono".
+  db.update(user).set({ name: "Owner" }).where(eq(user.id, OWNER_ID)).run();
+  for (const { id } of db.select({ id: user.id }).from(user).all()) {
+    setKv(db, `settings:${id}`, JSON.stringify({ locale: LOCALE }));
+  }
+}
 // As sessões entraram direto no banco: reparte as que atravessaram a meia-noite.
 const crossedMidnight = splitSessionsAtMidnight(db, TZ);
 

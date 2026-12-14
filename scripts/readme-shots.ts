@@ -1,4 +1,5 @@
 // Prints do README: `bun run readme:shots` (todos) ou `bun run readme:shots ajustes jogo`.
+// Com `--lang en`, os do README em inglês: demo com os textos e o site em inglês, em docs/readme/en/.
 //
 // Sobe um demo novo num diretório temporário (o mesmo seed do `bun run demo`), liga uma conta
 // Steam fictícia, roda o servidor numa porta livre, captura as telas num Chromium headless (via
@@ -16,9 +17,42 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import { INSTALL_TOAST_DISMISSED_KEY } from "../src/web/features/pwa/install-toast";
+import { LOCALE_STORAGE_KEY } from "../src/web/lib/i18n";
+import type { Locale } from "../src/shared/i18n";
+import { game as gamePt } from "../src/web/locales/pt-BR/game";
+import { game as gameEn } from "../src/web/locales/en/game";
+import { library as libraryPt } from "../src/web/locales/pt-BR/library";
+import { library as libraryEn } from "../src/web/locales/en/library";
+import { sessions as sessionsPt } from "../src/web/locales/pt-BR/sessions";
+import { sessions as sessionsEn } from "../src/web/locales/en/sessions";
+import { shell as shellPt } from "../src/web/locales/pt-BR/shell";
+import { shell as shellEn } from "../src/web/locales/en/shell";
 
 const ROOT = join(import.meta.dir, "..");
-const OUT_DIR = join(ROOT, "docs/readme");
+
+// `--lang en` em qualquer posição; o resto dos argumentos são os nomes dos prints.
+const args = process.argv.slice(2);
+const langAt = args.indexOf("--lang");
+const LOCALE: Locale = langAt !== -1 && args[langAt + 1] === "en" ? "en" : "pt-BR";
+if (langAt !== -1) args.splice(langAt, 2);
+const OUT_DIR = join(ROOT, LOCALE === "en" ? "docs/readme/en" : "docs/readme");
+
+/** Os textos da tela que os prints usam para achar botões e onde cortar, no idioma do print. */
+const ui = (() => {
+  const [game, library, sessions, shell] =
+    LOCALE === "en"
+      ? [gameEn, libraryEn, sessionsEn, shellEn]
+      : [gamePt, libraryPt, sessionsPt, shellPt];
+  return {
+    videos: game["about.videos"],
+    objectivesHint: game["obj.hint"],
+    logSession: shell["header.logSession"],
+    yesterday: sessions["log.yesterday"],
+    finishedRecently: library["fr.s.recent"],
+    showInGroup: library["ajs.group.title"].replace(/^🏆\s*/u, ""),
+    sessionNote: LOCALE === "en" ? "Beat Rennala!" : "Derrotei a Rennala!",
+  };
+})();
 const BASE_URL = "http://localhost";
 
 // ---------------------------------------------------------------------------------------------
@@ -64,7 +98,7 @@ const shots: Shot[] = [
     capture: async (page) =>
       single(
         await page.shoot(`/game/${ELDEN_RING}?tab=about`, DESKTOP, {
-          cropBelow: `[...document.querySelectorAll("h2")].find(h => h.textContent.trim() === "Vídeos")?.closest("section")`,
+          cropBelow: `[...document.querySelectorAll("h2")].find(h => h.textContent.trim() === ${JSON.stringify(ui.videos)})?.closest("section")`,
           cropPadding: 1,
         }),
       ),
@@ -86,7 +120,7 @@ const shots: Shot[] = [
     capture: async (page) =>
       single(
         await page.shoot(`/game/${CELESTE}?tab=my-game`, DESKTOP, {
-          cropBelow: `[...document.querySelectorAll("p")].find(p => p.textContent.includes("Alvo 1 vira uma caixinha"))?.closest(".pixel-frame")`,
+          cropBelow: `[...document.querySelectorAll("p")].find(p => p.textContent.includes(${JSON.stringify(ui.objectivesHint)}))?.closest(".pixel-frame")`,
         }),
       ),
   },
@@ -102,11 +136,11 @@ const shots: Shot[] = [
       single(
         await page.shoot("/", DESKTOP, {
           prepare: async () => {
-            await page.click(`[aria-label="Registrar sessão"]`);
+            await page.click(`[aria-label="${ui.logSession}"]`);
             await page.wait(800);
             await page.fill(`[role=dialog] input[inputmode=numeric]`, ["1", "30"]);
-            await page.clickText("[role=dialog] button", "Ontem");
-            await page.fill(`[role=dialog] textarea`, ["Derrotei a Rennala!"]);
+            await page.clickText("[role=dialog] button", ui.yesterday);
+            await page.fill(`[role=dialog] textarea`, [ui.sessionNote]);
           },
         }),
       ),
@@ -154,7 +188,7 @@ const shots: Shot[] = [
     capture: async (page) =>
       single(
         await page.shoot("/friend/bia", DESKTOP, {
-          cropBelow: `[...document.querySelectorAll("h2")].find(h => h.textContent.trim() === "Zerou por último")?.closest("section")`,
+          cropBelow: `[...document.querySelectorAll("h2")].find(h => h.textContent.trim() === ${JSON.stringify(ui.finishedRecently)})?.closest("section")`,
         }),
       ),
   },
@@ -164,7 +198,7 @@ const shots: Shot[] = [
     capture: async (page) =>
       single(
         await page.shoot("/settings?section=social", DESKTOP, {
-          cropBelow: `[...document.querySelectorAll("label")].find(l => l.textContent.includes("Aparecer no grupo"))?.closest("[data-slot=card]")`,
+          cropBelow: `[...document.querySelectorAll("label")].find(l => l.textContent.includes(${JSON.stringify(ui.showInGroup)}))?.closest("[data-slot=card]")`,
           cropPadding: 28,
         }),
       ),
@@ -327,8 +361,10 @@ class Page {
     // Sem o convite para instalar o app por cima da tela.
     await this.send("Page.navigate", { url: `${this.origin}/` });
     await this.wait(300);
+    // E no idioma do print, já antes do login (depois dele, vale o dos ajustes do demo).
     await this.evaluate(
-      `localStorage.setItem(${JSON.stringify(INSTALL_TOAST_DISMISSED_KEY)}, "true")`,
+      `localStorage.setItem(${JSON.stringify(INSTALL_TOAST_DISMISSED_KEY)}, "true");
+       localStorage.setItem(${JSON.stringify(LOCALE_STORAGE_KEY)}, ${JSON.stringify(LOCALE)})`,
     );
     await this.send("Page.navigate", { url: `${this.origin}${path}` });
     await this.wait(4000);
@@ -369,15 +405,20 @@ class Page {
 
 function findChrome(): string {
   if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
-  const cache = join(homedir(), ".cache/ms-playwright");
-  if (existsSync(cache)) {
+  // O cache do Playwright: ~/.cache no Linux, ~/Library/Caches no macOS.
+  for (const cache of ["~/.cache", "~/Library/Caches"].map((dir) =>
+    join(homedir(), dir.slice(2), "ms-playwright"),
+  )) {
+    if (!existsSync(cache)) continue;
     const shells = readdirSync(cache)
       .filter((dir) => dir.startsWith("chromium_headless_shell-"))
       .toSorted()
       .toReversed();
     for (const dir of shells) {
-      const bin = join(cache, dir, "chrome-headless-shell-linux64/chrome-headless-shell");
-      if (existsSync(bin)) return bin;
+      for (const platform of ["linux64", "mac-arm64", "mac-x64"]) {
+        const bin = join(cache, dir, `chrome-headless-shell-${platform}/chrome-headless-shell`);
+        if (existsSync(bin)) return bin;
+      }
     }
   }
   for (const name of ["chromium", "chromium-browser", "google-chrome"]) {
@@ -484,7 +525,7 @@ function freePort(): number {
 
 // ---------------------------------------------------------------------------------------------
 
-const wanted = process.argv.slice(2);
+const wanted = args;
 const unknown = wanted.filter((name) => !shots.some((s) => s.name === name));
 if (unknown.length > 0) {
   console.error(`Prints desconhecidos: ${unknown.join(", ")}`);
@@ -500,7 +541,12 @@ const dbPath = join(workDir, "readme-demo.db");
 const token = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("hex");
 const port = freePort();
 const origin = `${BASE_URL}:${port}`;
-const env = { DATABASE_PATH: dbPath, ZEROMETRO_TOKEN: token, PUBLIC_URL: origin };
+const env = {
+  DATABASE_PATH: dbPath,
+  ZEROMETRO_TOKEN: token,
+  PUBLIC_URL: origin,
+  DEMO_LOCALE: LOCALE,
+};
 
 let server: ReturnType<typeof Bun.spawn> | undefined;
 let chrome: ReturnType<typeof Bun.spawn> | undefined;
