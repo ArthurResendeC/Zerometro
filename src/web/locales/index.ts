@@ -4,10 +4,12 @@ import { auth as enAuth } from "./en/auth";
 import { common as enCommon } from "./en/common";
 import { game as enGame } from "./en/game";
 import { home as enHome } from "./en/home";
+import { importGames as enImportGames } from "./en/importGames";
 import { info as enInfo } from "./en/info";
 import { offline as enOffline } from "./en/offline";
 import { pwa as enPwa } from "./en/pwa";
 import { recap as enRecap } from "./en/recap";
+import { steam as enSteam } from "./en/steam";
 import { library as enLibrary } from "./en/library";
 import { sessions as enSessions } from "./en/sessions";
 import { suggest as enSuggest } from "./en/suggest";
@@ -19,10 +21,12 @@ import { auth } from "./pt-BR/auth";
 import { common } from "./pt-BR/common";
 import { game } from "./pt-BR/game";
 import { home } from "./pt-BR/home";
+import { importGames } from "./pt-BR/importGames";
 import { info } from "./pt-BR/info";
 import { offline } from "./pt-BR/offline";
 import { pwa } from "./pt-BR/pwa";
 import { recap } from "./pt-BR/recap";
+import { steam } from "./pt-BR/steam";
 import { library } from "./pt-BR/library";
 import { sessions } from "./pt-BR/sessions";
 import { suggest } from "./pt-BR/suggest";
@@ -38,12 +42,14 @@ export const ptBR = {
   common,
   game,
   home,
+  importGames,
   info,
   library,
   offline,
   pwa,
   recap,
   sessions,
+  steam,
   suggest,
   shell,
   settings,
@@ -58,11 +64,13 @@ export const resources = {
     common: enCommon,
     game: enGame,
     home: enHome,
+    importGames: enImportGames,
     info: enInfo,
     library: enLibrary,
     offline: enOffline,
     pwa: enPwa,
     recap: enRecap,
+    steam: enSteam,
     sessions: enSessions,
     suggest: enSuggest,
     shell: enShell,

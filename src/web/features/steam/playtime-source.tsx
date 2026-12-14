@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { type AccountSource, accountSourceLabels, type PlaytimeSource } from "@shared/domain";
 import { type LibraryItem, syncedPlaytime } from "@shared/library";
 import { DownloadIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { formatMinutes } from "@/lib/format";
+import { intlLocale, tNs } from "@/lib/i18n";
 import { useUpdateLibraryEntry } from "@/features/library/queries";
 import { steamProfileQuery, useSyncSteamGame } from "@/features/steam/queries";
 import { cn } from "@/lib/utils";
@@ -16,7 +18,10 @@ function accountsLabel(item: LibraryItem): string {
 
 /** "19/11" no fuso do aparelho. */
 const shortDay = (iso: string) =>
-  new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+  new Date(iso).toLocaleDateString(intlLocale(), { day: "2-digit", month: "2-digit" });
+
+/** Os textos da Steam no idioma atual (o `explain` e os totais não são componentes). */
+const tt = (key: string, options?: Record<string, string | number>) => tNs("steam", key, options);
 
 /**
  * De onde vem o tempo jogado do jogo: as sessões daqui (com o tempo antes do Zerômetro) ou as
@@ -25,6 +30,7 @@ const shortDay = (iso: string) =>
  * contas e com o botão de sincronizar desligado.
  */
 export function PlaytimeSourceControl({ item }: { item: LibraryItem }) {
+  const { t } = useTranslation("steam");
   const { data } = useQuery(steamProfileQuery());
   const sync = useSyncSteamGame(item.gameId);
   const update = useUpdateLibraryEntry(item.gameId);
@@ -40,7 +46,7 @@ export function PlaytimeSourceControl({ item }: { item: LibraryItem }) {
       ? ["sessions"]
       : ["sessions", "accounts"];
   const labels: Record<PlaytimeSource, string> = {
-    sessions: "Sessões",
+    sessions: t("playtime.sessions"),
     accounts: accountsLabel(item),
   };
 
@@ -61,9 +67,9 @@ export function PlaytimeSourceControl({ item }: { item: LibraryItem }) {
   return (
     <div className="space-y-2 border-t-(length:--rule) border-border pt-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="display-xs text-muted-foreground">Tempo jogado vem de</span>
+        <span className="display-xs text-muted-foreground">{t("playtime.label")}</span>
         <fieldset className="inline-flex bg-background pixel-frame-thin" disabled={busy}>
-          <legend className="sr-only">Tempo jogado vem de</legend>
+          <legend className="sr-only">{t("playtime.label")}</legend>
           {sources.map((source) => (
             <button
               key={source}
@@ -87,9 +93,9 @@ export function PlaytimeSourceControl({ item }: { item: LibraryItem }) {
             variant="ghost"
             onClick={() => sync.mutate()}
             disabled={busy || notOnSteam}
-            title={notOnSteam ? "Esse jogo não está na Steam" : undefined}
+            title={notOnSteam ? t("playtime.notOnSteam") : undefined}
           >
-            <DownloadIcon /> {sync.isPending ? "Sincronizando…" : "Sincronizar com a Steam"}
+            <DownloadIcon /> {sync.isPending ? t("playtime.syncing") : t("playtime.sync")}
           </Button>
         )}
       </div>
@@ -104,7 +110,11 @@ function accountTotals(item: LibraryItem): string[] {
     const synced = syncedPlaytime(item, source);
     return synced
       ? [
-          `${accountSourceLabels[source]} ${formatMinutes(synced.minutes)} (${shortDay(synced.syncedAt)})`,
+          tt("playtime.accountTotal", {
+            source: accountSourceLabels[source],
+            time: formatMinutes(synced.minutes),
+            day: shortDay(synced.syncedAt),
+          }),
         ]
       : [];
   });
@@ -118,21 +128,17 @@ function explain(item: LibraryItem): string {
   );
   if (item.playtimeSource === "accounts" && item.accounts.some((a) => a.beforeMinutes !== null)) {
     const outside = Math.max(0, item.minutesPlayed - inAccounts);
-    return (
-      `Pelo total das contas${totals.length > 0 ? ` (${totals.join(" · ")})` : ""}` +
-      `${outside > 0 ? `, mais ${formatMinutes(outside)} fora delas` : ""}. ` +
-      "O que você jogar nas contas daqui em diante vira sessão e conta na ofensiva e nas " +
-      "estatísticas, descontado o que o timer registrar na mesma plataforma."
-    );
+    const base =
+      totals.length > 0
+        ? tt("playtime.accountsTotals", { totals: totals.join(" · ") })
+        : tt("playtime.accounts");
+    return `${base}${outside > 0 ? tt("playtime.accountsOutside", { time: formatMinutes(outside) }) : ""}. ${tt("playtime.accountsExplain")}`;
   }
-  const manual =
-    item.priorMinutes > 0
-      ? "Pelas sessões daqui, somadas ao tempo de antes do Zerômetro."
-      : "Pelas sessões registradas aqui.";
+  const manual = item.priorMinutes > 0 ? tt("playtime.manualWithPrior") : tt("playtime.manual");
   if (totals.length === 0) {
     return item.onSteam === false
-      ? `${manual} Esse jogo não está na Steam (pelo IGDB).`
-      : `${manual} Sincronize para ver o tempo na Steam.`;
+      ? `${manual} ${tt("playtime.notOnSteamIgdb")}`
+      : `${manual} ${tt("playtime.syncFirst")}`;
   }
-  return `${manual} Nas contas: ${totals.join(" · ")}.`;
+  return `${manual} ${tt("playtime.inAccounts", { totals: totals.join(" · ") })}`;
 }

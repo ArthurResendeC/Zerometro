@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import type { LibraryItem } from "@shared/library";
 import { RefreshIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -11,16 +12,17 @@ import { cn } from "@/lib/utils";
  * na Steam (pelo IGDB).
  */
 export function SteamSyncIconButton({ item }: { item: LibraryItem }) {
+  const { t } = useTranslation("importGames");
   const { data } = useQuery(steamProfileQuery());
   const sync = useSyncSteamGame(item.gameId);
   if (!data?.enabled || !data.profile) return null;
 
   const notOnSteam = item.onSteam === false;
   const label = notOnSteam
-    ? "Esse jogo não está na Steam"
+    ? t("sync.notOnSteam")
     : sync.isPending
-      ? "Sincronizando com a Steam…"
-      : "Sincronizar com a Steam";
+      ? t("sync.syncing")
+      : t("sync.label");
 
   return (
     <Button

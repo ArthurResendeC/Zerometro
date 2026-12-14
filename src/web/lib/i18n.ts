@@ -77,3 +77,11 @@ export async function setLocale(locale: Locale): Promise<void> {
   if (typeof document !== "undefined") document.documentElement.lang = locale;
   if (locale !== i18n.language) await i18n.changeLanguage(locale);
 }
+
+/**
+ * Traduz fora de componente (funções puras, toasts), num namespace pelo nome. A chave não é
+ * conferida pelo TypeScript aqui: quem chama confere o nome dela no catálogo daquele namespace.
+ */
+export function tNs(ns: string, key: string, options?: Record<string, unknown>): string {
+  return (i18n.t as unknown as (key: string, options: object) => string)(key, { ns, ...options });
+}

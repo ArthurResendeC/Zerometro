@@ -1,0 +1,48 @@
+import type { Messages } from "@shared/i18n/types";
+import type { steam as ptBR } from "../pt-BR/steam";
+
+export const steam = {
+  "msg.unlocks.none": "no new achievements",
+  "msg.unlocks_one": "1 new achievement",
+  "msg.unlocks_other": "{{count}} new achievements",
+  "msg.sessions": "+{{time}} in Steam sessions",
+  "msg.steamTime": "{{time}} on Steam",
+  "msg.notOnSteam": "This game isn't on Steam",
+  "msg.notInAccount": "This game isn't in your Steam account",
+  "msg.notInAccountHint": "Borrowed games (Family Sharing) don't show up in the account.",
+  "msg.synced": "Synced with Steam",
+  "msg.linkedSet": "The Steam achievement list was linked to the game.",
+  "msg.hiddenTime":
+    'If you\'ve played it, your profile may be hiding the time: under Privacy, uncheck "Always keep my total game playtime private".',
+  "msg.libraryNone": "No game in the library is in your Steam account",
+  "msg.libraryCount_one": "{{count}} game synced",
+  "msg.libraryCount_other": "{{count}} games synced",
+  "msg.failed": "{{count}} with errors ({{names}})",
+  "msg.auto": "Steam: {{unlocks}}",
+  "msg.autoGame": "{{name}} (+{{count}})",
+  "msg.autoMore_one": " and {{count}} more game",
+  "msg.autoMore_other": " and {{count}} more games",
+  "msg.importNone": "No games imported",
+  "msg.importCount_one": "{{count}} game imported from Steam",
+  "msg.importCount_other": "{{count}} games imported from Steam",
+  "msg.importInterrupted": "Achievements for some games were left for the next automatic sync",
+  "msg.importSkipped_one": "{{count}} was left out ({{reasons}})",
+  "msg.importSkipped_other": "{{count}} were left out ({{reasons}})",
+
+  "playtime.label": "Playtime comes from",
+  "playtime.sessions": "Sessions",
+  "playtime.sync": "Sync with Steam",
+  "playtime.syncing": "Syncing…",
+  "playtime.notOnSteam": "This game isn't on Steam",
+  "playtime.accountTotal": "{{source}} {{time}} ({{day}})",
+  "playtime.manualWithPrior": "From the sessions here, added to the time from before Zerômetro.",
+  "playtime.manual": "From the sessions logged here.",
+  "playtime.syncFirst": "Sync to see the time on Steam.",
+  "playtime.notOnSteamIgdb": "This game isn't on Steam (per IGDB).",
+  "playtime.inAccounts": "On the accounts: {{totals}}.",
+  "playtime.accounts": "From the accounts' total",
+  "playtime.accountsExplain":
+    "What you play on the accounts from now on becomes a session and counts toward the streak and stats, minus what the timer logs on the same platform.",
+  "playtime.accountsTotals": "From the accounts' total ({{totals}})",
+  "playtime.accountsOutside": ", plus {{time}} outside them",
+} as const satisfies Messages<typeof ptBR>;

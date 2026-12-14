@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { SteamImportPreview } from "@shared/steam";
 import { ImportGamesDialog, type ImportPreviewView } from "@/features/accounts/import-games-dialog";
+import { tNs } from "@/lib/i18n";
 import { formatDate, formatMinutes } from "@/lib/format";
 import {
   type SteamImportProgress,
@@ -9,23 +11,26 @@ import {
   useImportSteamGames,
 } from "@/features/steam/queries";
 
+const importT = (key: string, options?: Record<string, string | number>) =>
+  tNs("importGames", key, options);
+
 /** A prévia da Steam no formato comum do diálogo. */
 function toView(preview: SteamImportPreview): ImportPreviewView {
   return {
     candidates: preview.candidates.map((c) => ({
       id: c.appId,
       name: c.name,
-      altName: c.steamName && `Na Steam: ${c.steamName}`,
+      altName: c.steamName && importT("row.altName", { store: "Steam", name: c.steamName }),
       coverImageId: c.coverImageId,
       releaseYear: c.releaseYear,
       minutes: c.minutes,
       details: [
         c.minutes > 0
-          ? `${formatMinutes(c.minutes)} na Steam`
-          : !preview.hidesPlaytime && "Nunca jogado",
+          ? importT("row.steamTime", { time: formatMinutes(c.minutes) })
+          : !preview.hidesPlaytime && importT("row.neverPlayed"),
         c.lastPlayedAt
-          ? `jogou em ${formatDate(c.lastPlayedAt.slice(0, 10))}`
-          : c.recentMinutes > 0 && "jogou nas últimas 2 semanas",
+          ? importT("row.playedOn", { date: formatDate(c.lastPlayedAt.slice(0, 10)) })
+          : c.recentMinutes > 0 && importT("row.recentTwoWeeks"),
       ],
       suggestedStatus: c.suggestedStatus,
       ignored: c.ignored,
@@ -51,6 +56,7 @@ export function SteamImportDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation("importGames");
   const importGames = useImportSteamGames();
   const [progress, setProgress] = useState<SteamImportProgress | null>(null);
   const preview = useQuery({
@@ -66,15 +72,15 @@ export function SteamImportDialog({
       open={open}
       onOpenChange={onOpenChange}
       source="Steam"
-      description="Os jogos da sua conta que ainda não estão aqui. Eles entram com o tempo da Steam, e as conquistas vêm junto."
-      loadingText="Lendo a sua conta Steam e buscando no IGDB…"
-      hidesPlaytimeHint='A sua Steam esconde o tempo de jogo, então nada veio marcado. Marque os que quiser, ou em Privacidade desmarque "Sempre manter meu tempo total de jogo privado".'
-      unmatchedHint="Costumam ser ferramentas, trilhas sonoras ou testes. Se algum for jogo, adicione pela busca."
+      description={t("steam.description")}
+      loadingText={t("steam.loading")}
+      hidesPlaytimeHint={t("steam.hidesPlaytime")}
+      unmatchedHint={t("steam.unmatched")}
       preview={preview}
       busy={importGames.isPending}
       progress={
         progress && {
-          text: `Buscando conquistas e horas: ${progress.done} de ${progress.total}`,
+          text: t("progress.text", { done: progress.done, total: progress.total }),
           value: progress.total > 0 ? (progress.done / progress.total) * 100 : 0,
         }
       }

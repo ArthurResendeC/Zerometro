@@ -1,0 +1,63 @@
+// O diálogo "Importar jogos" (Steam e PlayStation): a prévia, a seleção e o progresso.
+
+export const importGames = {
+  title: "Importar da {{source}}",
+  "progress.text": "Buscando conquistas e horas: {{done}} de {{total}}",
+  "progress.adding": "Adicionando os jogos…",
+  "progress.label": "Progresso da importação",
+  "progress.wait":
+    "Pode levar alguns minutos com muitos jogos. Deixe esta tela aberta até terminar.",
+  "loading.label": "Carregando os jogos da {{source}}",
+  retry: "Tentar de novo",
+  "summary.none": "Todos os jogos da sua conta que o IGDB conhece já estão na biblioteca.",
+  "summary.count_one": "{{count}} jogo fora da biblioteca",
+  "summary.count_other": "{{count}} jogos fora da biblioteca",
+  "summary.ignored_one": " ({{count}} ignorado)",
+  "summary.ignored_other": " ({{count}} ignorados)",
+  "summary.inLibrary_one": " · {{count}} já está aqui",
+  "summary.inLibrary_other": " · {{count}} já estão aqui",
+  "filter.label": "Filtrar pelo nome",
+  "filter.placeholder": "Filtrar pelo nome",
+  "filter.withHours": "Com horas",
+  "filter.all": "Todos",
+  "filter.none": "Nenhum",
+  "list.label": "Jogos da {{source}}",
+  "list.noMatch": "Nenhum jogo com esse nome.",
+  "list.onlyIgnored": "Os que faltam estão nos ignorados. Mostre-os abaixo para escolher algum.",
+  "ignored.hide": "Esconder os ignorados",
+  "ignored.show_one": "Mostrar o {{count}} ignorado",
+  "ignored.show_other": "Mostrar os {{count}} ignorados",
+  "unmatched.summary_one": "{{count}} item da conta que o IGDB não conhece",
+  "unmatched.summary_other": "{{count}} itens da conta que o IGDB não conhece",
+  "footer.ignoredNote": "Os desmarcados ficam ignorados e não vêm marcados da próxima vez.",
+  "footer.finishedNote":
+    " Os zerados entram sem data de conclusão: não contam como zerados neste mês.",
+  "footer.pick": "Marque algum jogo",
+  "footer.import_one": "Importar {{count}} jogo",
+  "footer.import_other": "Importar {{count}} jogos",
+  "row.ignored": "ignorado",
+  "row.statusOf": "Status de {{name}}",
+  "row.altName": "Na {{store}}: {{name}}",
+  "row.steamTime": "{{time}} na Steam",
+  "row.psnTime": "{{time}} no {{platform}}",
+  "row.neverPlayed": "Nunca jogado",
+  "row.playedOn": "jogou em {{date}}",
+  "row.recentTwoWeeks": "jogou nas últimas 2 semanas",
+  "row.trophies": "{{percent}}% dos troféus",
+  "steam.description":
+    "Os jogos da sua conta que ainda não estão aqui. Eles entram com o tempo da Steam, e as conquistas vêm junto.",
+  "steam.loading": "Lendo a sua conta Steam e buscando no IGDB…",
+  "steam.hidesPlaytime":
+    'A sua Steam esconde o tempo de jogo, então nada veio marcado. Marque os que quiser, ou em Privacidade desmarque "Sempre manter meu tempo total de jogo privado".',
+  "steam.unmatched":
+    "Costumam ser ferramentas, trilhas sonoras ou testes. Se algum for jogo, adicione pela busca.",
+  "psn.description":
+    "Os jogos do PS4 e do PS5 da sua conta que ainda não estão aqui. Eles entram com o tempo da PlayStation, e os troféus vêm em seguida.",
+  "psn.loading": "Lendo a sua conta da PlayStation e buscando no IGDB…",
+  "psn.unmatched":
+    "O IGDB não achou esses pelo nome nem pela PlayStation Store. Se algum for jogo, adicione pela busca.",
+  "psn.platformFallback": "PlayStation",
+  "sync.notOnSteam": "Esse jogo não está na Steam",
+  "sync.syncing": "Sincronizando com a Steam…",
+  "sync.label": "Sincronizar com a Steam",
+} as const;

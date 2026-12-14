@@ -1,8 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import type { PsnImportPreview } from "@shared/psn";
 import { ImportGamesDialog, type ImportPreviewView } from "@/features/accounts/import-games-dialog";
+import { tNs } from "@/lib/i18n";
 import { formatDate, formatMinutes } from "@/lib/format";
 import { psnImportPreviewQuery, useImportPsnGames } from "./queries";
+
+const importT = (key: string, options?: Record<string, string | number>) =>
+  tNs("importGames", key, options);
 
 /** A prévia da PSN no formato comum do diálogo. */
 function toView(preview: PsnImportPreview): ImportPreviewView {
@@ -10,14 +15,19 @@ function toView(preview: PsnImportPreview): ImportPreviewView {
     candidates: preview.candidates.map((c) => ({
       id: c.conceptId,
       name: c.name,
-      altName: c.psnName && `Na PSN: ${c.psnName}`,
+      altName: c.psnName && importT("row.altName", { store: "PSN", name: c.psnName }),
       coverImageId: c.coverImageId,
       releaseYear: c.releaseYear,
       minutes: c.minutes,
       details: [
-        c.minutes > 0 ? `${formatMinutes(c.minutes)} no ${c.platform ?? "PlayStation"}` : null,
-        `jogou em ${formatDate(c.lastPlayedAt.slice(0, 10))}`,
-        c.trophyProgress !== null && `${c.trophyProgress}% dos troféus`,
+        c.minutes > 0
+          ? importT("row.psnTime", {
+              time: formatMinutes(c.minutes),
+              platform: c.platform ?? importT("psn.platformFallback"),
+            })
+          : null,
+        importT("row.playedOn", { date: formatDate(c.lastPlayedAt.slice(0, 10)) }),
+        c.trophyProgress !== null && importT("row.trophies", { percent: c.trophyProgress }),
       ],
       suggestedStatus: c.suggestedStatus,
       ignored: c.ignored,
@@ -39,6 +49,7 @@ export function PsnImportDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation("importGames");
   const importGames = useImportPsnGames();
   const preview = useQuery({
     ...psnImportPreviewQuery(),
@@ -52,9 +63,9 @@ export function PsnImportDialog({
       open={open}
       onOpenChange={onOpenChange}
       source="PlayStation"
-      description="Os jogos do PS4 e do PS5 da sua conta que ainda não estão aqui. Eles entram com o tempo da PlayStation, e os troféus vêm em seguida."
-      loadingText="Lendo a sua conta da PlayStation e buscando no IGDB…"
-      unmatchedHint="O IGDB não achou esses pelo nome nem pela PlayStation Store. Se algum for jogo, adicione pela busca."
+      description={t("psn.description")}
+      loadingText={t("psn.loading")}
+      unmatchedHint={t("psn.unmatched")}
       preview={preview}
       busy={importGames.isPending}
       progress={null}
