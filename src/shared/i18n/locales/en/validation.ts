@@ -70,6 +70,9 @@ export const validation = {
   "theme.nameMin": "The name needs at least 2 letters",
   "theme.tooMany": "Too many colors",
   "theme.unknownToken": "Unknown color token",
+  "session.durationRequired": "Enter how long you played",
+  "session.gameRequired": "Choose the game",
+  "session.max24h": "A session goes up to 24h",
   "time.format": "Use the format HH:MM",
   "timer.bothEnds": "Use endTime or endedAt, not both",
 } satisfies Messages<typeof ptBR>;

@@ -4,6 +4,7 @@ import { game as enGame } from "./en/game";
 import { home as enHome } from "./en/home";
 import { info as enInfo } from "./en/info";
 import { library as enLibrary } from "./en/library";
+import { sessions as enSessions } from "./en/sessions";
 import { settings as enSettings } from "./en/settings";
 import { shell as enShell } from "./en/shell";
 import { auth } from "./pt-BR/auth";
@@ -12,12 +13,13 @@ import { game } from "./pt-BR/game";
 import { home } from "./pt-BR/home";
 import { info } from "./pt-BR/info";
 import { library } from "./pt-BR/library";
+import { sessions } from "./pt-BR/sessions";
 import { settings } from "./pt-BR/settings";
 import { shell } from "./pt-BR/shell";
 
 // Os textos do site, um namespace por área. Uma área nova entra aqui nos dois idiomas.
 
-export const ptBR = { auth, common, game, home, info, library, shell, settings };
+export const ptBR = { auth, common, game, home, info, library, sessions, shell, settings };
 
 export const resources = {
   "pt-BR": ptBR,
@@ -28,6 +30,7 @@ export const resources = {
     home: enHome,
     info: enInfo,
     library: enLibrary,
+    sessions: enSessions,
     shell: enShell,
     settings: enSettings,
   },
