@@ -2,9 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { criteriaHighlights, MIN_CRITERION_GAMES } from "@shared/profile";
 import type { CriterionAverage } from "@shared/ratings";
-import { criteriaById, SCORE_MAX } from "@shared/rating-criteria";
+import { SCORE_MAX } from "@shared/rating-criteria";
 import { Card } from "@/components/ui/card";
 import { currentLocale } from "@/lib/i18n";
+import { tNs } from "@/lib/i18n";
 
 const score = (value: number) =>
   value.toLocaleString(currentLocale() === "en" ? "en-US" : "pt-BR", {
@@ -50,7 +51,7 @@ export function ValuesCard({
             <span className="display-xs text-muted-foreground">
               {t("pf.values.rank", { n: index + 1 })}
             </span>
-            <span>{criteriaById[c.criterion].label}</span>
+            <span>{tNs("info", `criteria.${c.criterion}.label`)}</span>
             <span className="text-sm text-muted-foreground tabular-nums">
               {score(c.average)} · {t("pf.values.games", { count: c.count, n: c.count })}
             </span>
@@ -60,7 +61,9 @@ export function ValuesCard({
       {weakest && (
         <p className="text-sm text-muted-foreground">
           {t("pf.values.weakest")}{" "}
-          <span className="text-foreground">{criteriaById[weakest.criterion].label}</span>{" "}
+          <span className="text-foreground">
+            {tNs("info", `criteria.${weakest.criterion}.label`)}
+          </span>{" "}
           {t("pf.values.weakDetail", {
             avg: score(weakest.average),
             count: t("pf.values.games", { count: weakest.count, n: weakest.count }),

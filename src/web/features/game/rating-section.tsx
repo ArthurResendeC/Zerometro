@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { DEFAULT_TIME_ZONE, todayIn } from "@shared/dates";
 import type { LibraryItem } from "@shared/library";
-import { criteriaById, type CriterionId, presetDefs } from "@shared/rating-criteria";
+import { type CriterionId, presetDefs } from "@shared/rating-criteria";
 import { formatScore, type RatingItem, ratingModeLabels } from "@shared/ratings";
 import { StarIcon, TrashIcon } from "@/components/icons";
 import {
@@ -25,6 +25,7 @@ import { useRatingDrafts } from "@/features/rating/rating-draft-store";
 import { formatCompletion, formatDate } from "@/lib/format";
 import { completionsQuery } from "@/features/completions/queries";
 import { gameRatingsQuery, useDeleteRating } from "@/features/rating/queries";
+import { tNs } from "@/lib/i18n";
 
 // Seção "Avaliação" da página do jogo: a avaliação atual (radar, as três notas, review) e o
 // botão para avaliar.
@@ -126,7 +127,9 @@ function CurrentRating({
         <dl className="space-y-1 text-sm">
           {notes.map(([id, text]) => (
             <div key={id}>
-              <dt className="inline text-muted-foreground">{criteriaById[id].label}: </dt>
+              <dt className="inline text-muted-foreground">
+                {tNs("info", `criteria.${id}.label`)}:{" "}
+              </dt>
               <dd className="inline">{text}</dd>
             </div>
           ))}
