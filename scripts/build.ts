@@ -29,7 +29,7 @@ const result = await Bun.build({
   plugins: [tailwind],
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
-    "process.env.ZEROMETRO_BUILD_ID": JSON.stringify(buildId),
+    ZEROMETRO_BUILD_ID: JSON.stringify(buildId),
   },
 });
 
