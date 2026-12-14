@@ -40,6 +40,31 @@ jobs:
 
       - run: bun run build
 
+  # Testes no navegador (tests/e2e): o Chromium do Playwright, com as bibliotecas do sistema que ele pede.
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: bun
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun playwright-core install --with-deps chromium
+
+      - run: bun run test:e2e
+
   # A extensão do Raycast (raycast/): pacote npm à parte, com o lint e o typecheck dela.
   raycast:
     name: raycast
