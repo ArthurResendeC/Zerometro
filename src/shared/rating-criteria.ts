@@ -24,12 +24,7 @@ export const criterionIdSchema = z.enum(criterionIds);
 export type CriterionId = z.infer<typeof criterionIdSchema>;
 
 export const criterionGroups = ["functional", "psychosocial"] as const;
-export type CriterionGroup = (typeof criterionGroups)[number];
-
-export const criterionGroupLabels: Record<CriterionGroup, string> = {
-  functional: "Como o jogo funciona",
-  psychosocial: "Como você se sentiu",
-};
+type CriterionGroup = (typeof criterionGroups)[number];
 
 /** Escala de cada critério: 1 a 7. */
 export const SCORE_MIN = 1;

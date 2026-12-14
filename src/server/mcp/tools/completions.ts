@@ -11,12 +11,12 @@ import {
   destructive,
   gameRefSchema,
   gameSummary,
-  run,
   type ToolContext,
   write,
 } from "../lib";
+import { mcpText } from "../lib";
 
-export function registerCompletionsTools(server: McpServer, { ctx }: ToolContext) {
+export function registerCompletionsTools(server: McpServer, { ctx, run, locale }: ToolContext) {
   // -------------------------------------------------------------------------
   // Conclusões e objetivos
 
@@ -52,11 +52,11 @@ export function registerCompletionsTools(server: McpServer, { ctx }: ToolContext
           moveToFinished: move_to_finished,
         });
         return {
-          completion: completionSummary(completion),
-          game: gameSummary(item),
+          completion: completionSummary(completion, locale),
+          game: gameSummary(item, locale),
           previousStatus,
           ...(item.displayState === "postgame" && {
-            hint: "O jogo continua em Jogando (pós-jogo). Se o usuário parou de jogar, use set_status com finished (não duplica a conclusão).",
+            hint: mcpText(locale)("completion.stillPlayingHint"),
           }),
         };
       }),
@@ -77,9 +77,10 @@ export function registerCompletionsTools(server: McpServer, { ctx }: ToolContext
     ({ completion_id, confirm }) =>
       run(() => {
         const scope = ctx();
-        if (confirm !== true) return confirmationNeeded(getCompletion(scope, completion_id));
+        if (confirm !== true)
+          return confirmationNeeded(getCompletion(scope, completion_id), locale);
         const { removed, item } = removeCompletion(scope, completion_id);
-        return { removed: completionSummary(removed), game: gameSummary(item) };
+        return { removed: completionSummary(removed, locale), game: gameSummary(item, locale) };
       }),
   );
 }

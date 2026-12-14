@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
+import type { Locale } from "../../../shared/i18n";
 import { z } from "zod";
 import { gameStatusSchema } from "../../../shared/domain";
 import { getLibraryItem, resolveLibraryGame } from "../../services/library";
@@ -15,13 +16,16 @@ import {
   gameSummary,
   hours,
   readOnly,
-  run,
   SYNC_WAIT_MS,
   type ToolContext,
   write,
 } from "../lib";
+import { mcpText } from "../lib";
 
-export function registerSteamTools(server: McpServer, { ctx, steamDeps }: ToolContext) {
+export function registerSteamTools(
+  server: McpServer,
+  { ctx, steamDeps, run, locale }: ToolContext,
+) {
   server.registerTool(
     "sync_steam",
     {
@@ -43,16 +47,16 @@ export function registerSteamTools(server: McpServer, { ctx, steamDeps }: ToolCo
         if (game !== undefined) {
           const { gameId } = resolveLibraryGame(scope, game);
           const sync = await syncSteamGame(scope, steamDeps(), gameId);
-          return { sync, game: gameSummary(getLibraryItem(scope, gameId)) };
+          return { sync, game: gameSummary(getLibraryItem(scope, gameId), locale) };
         }
         if (progress) {
           const last = getSteamLibrarySyncRun(scope);
           return last
-            ? librarySyncRunSummary(last)
-            : { status: null, message: "Nenhuma sincronização de todos os jogos desde o boot." };
+            ? librarySyncRunSummary(last, locale)
+            : { status: null, message: mcpText(locale)("sync.noLibrarySince") };
         }
         startSteamLibrarySync(scope, steamDeps());
-        return librarySyncRunSummary((await waitForSteamLibrarySync(scope, SYNC_WAIT_MS))!);
+        return librarySyncRunSummary((await waitForSteamLibrarySync(scope, SYNC_WAIT_MS))!, locale);
       }),
   );
 
@@ -160,8 +164,7 @@ export function registerSteamTools(server: McpServer, { ctx, steamDeps }: ToolCo
                 ...(achievementsRun.error
                   ? { error: achievementsRun.error }
                   : {
-                      message:
-                        "As conquistas continuam chegando em segundo plano. Chame sync_steam com progress: true para acompanhar.",
+                      message: mcpText(locale)("sync.achievementsArriving", { tool: "sync_steam" }),
                     }),
               },
             }),
@@ -171,14 +174,13 @@ export function registerSteamTools(server: McpServer, { ctx, steamDeps }: ToolCo
 }
 
 /** O "Sincronizar tudo" para a IA: o andamento, o erro ou só os jogos que têm o que contar. */
-function librarySyncRunSummary(syncRun: SteamLibrarySyncRun) {
+function librarySyncRunSummary(syncRun: SteamLibrarySyncRun, locale: Locale) {
   if (syncRun.status === "running") {
     return {
       status: syncRun.status,
       done: syncRun.done,
       total: syncRun.total,
-      message:
-        "Continua em segundo plano. Chame sync_steam com progress: true para ver o andamento e o resultado.",
+      message: mcpText(locale)("sync.running", { tool: "sync_steam" }),
     };
   }
   if (syncRun.status === "failed" || !syncRun.result) {

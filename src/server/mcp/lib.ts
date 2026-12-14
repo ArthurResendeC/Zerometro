@@ -1,23 +1,21 @@
 // Helpers compartilhados das tools do MCP: formatação de resposta, erros e resumos.
 
 import { z } from "zod";
-import { type AchievementSetItem, achievementSourceLabels } from "../../shared/achievements";
-import {
-  type CompletionItem,
-  displayStateLabels,
-  progressGoalLabels,
-} from "../../shared/completions";
-import { completionTypeLabels, gameStatusLabels, platformNameSchema } from "../../shared/domain";
+import { type AchievementSetItem } from "../../shared/achievements";
+import { type CompletionItem, type ProgressGoal } from "../../shared/completions";
+import { platformNameSchema } from "../../shared/domain";
 import { type LibraryItem, type Purchase } from "../../shared/library";
 import { type ObjectiveItem } from "../../shared/objectives";
-import { presetDefs, ratingCriteria } from "../../shared/rating-criteria";
+import { ratingCriteria } from "../../shared/rating-criteria";
 import { divergenceMessage, type RatingItem, ratingModeLabel } from "../../shared/ratings";
 import { formatBrl } from "../../shared/money";
+import { DEFAULT_LOCALE, type Locale, sharedText } from "../../shared/i18n";
 import { type LogSessionResult } from "../../shared/sessions";
 import type { AppDeps } from "../app";
 import { AppError, TimerActiveError } from "../errors";
 import { createContext, type ServiceContext } from "../services/infra/context";
 import { getPsnProfile, getPsnSyncState } from "../services/psn/account";
+import { getSettings } from "../services/settings";
 
 export type McpDeps = Pick<
   AppDeps,
@@ -55,13 +53,22 @@ export const confirmSchema = z
   .optional()
   .describe("true só depois de o usuário confirmar; sem isso, a tool só mostra o que apagaria");
 
-export function confirmationNeeded(wouldDelete: unknown) {
+export function confirmationNeeded(wouldDelete: unknown, locale: Locale) {
   return {
     confirmationNeeded: true,
     wouldDelete,
-    message: "Nada foi apagado. Confirme com o usuário e chame de novo com confirm: true.",
+    message: mcpText(locale)("confirm.nothingDeleted"),
   };
 }
+
+/** Os textos e rótulos que o MCP devolve, no idioma pedido (o da conta). */
+export const mcpText = (locale: Locale = DEFAULT_LOCALE) => sharedText("mcp", locale);
+
+/** O rótulo de uma meta da barra: conquistas, horas ou sem barra, ou a conclusão (história, extras, 100%). */
+const progressGoalText = (t: ReturnType<typeof mcpText>, goal: ProgressGoal) =>
+  goal === "achievements" || goal === "hours" || goal === "none"
+    ? t(`goal.${goal}`)
+    : t(`completion.${goal}`);
 
 /** Resposta de tool em JSON (o cliente mostra ao modelo como texto). */
 export function json(data: unknown) {
@@ -69,16 +76,16 @@ export function json(data: unknown) {
 }
 
 /** Erros de domínio viram resultado com `isError`, para o modelo ler e corrigir a chamada. */
-export async function run<T>(fn: () => T | Promise<T>) {
+async function runIn<T>(locale: Locale, fn: () => T | Promise<T>) {
   try {
     return json(await fn());
   } catch (error) {
     if (!(error instanceof AppError)) throw error;
-    const hint =
-      error instanceof TimerActiveError
-        ? " Pergunte ao usuário se quer encerrar essa sessão e começar a nova; se sim, chame de novo com replaceActive: true."
-        : "";
-    return { isError: true, content: [{ type: "text" as const, text: error.message + hint }] };
+    const hint = error instanceof TimerActiveError ? mcpText(locale)("timer.replaceHint") : "";
+    return {
+      isError: true,
+      content: [{ type: "text" as const, text: error.messageIn(locale) + hint }],
+    };
   }
 }
 
@@ -94,12 +101,13 @@ export function sessionLogged(result: LogSessionResult) {
 }
 
 /** Resumo de um jogo da biblioteca, sem os campos que só servem à interface. */
-export function gameSummary(item: LibraryItem) {
+export function gameSummary(item: LibraryItem, locale: Locale) {
+  const t = mcpText(locale);
   return {
     gameId: item.gameId,
     name: item.name,
     status: item.status,
-    statusLabel: gameStatusLabels[item.status],
+    statusLabel: t(`status.${item.status}`),
     platformPlayed: item.platformPlayed,
     /** Onde roda a emulação (null = nativo). */
     emulatedOn: item.emulatedOn,
@@ -115,20 +123,17 @@ export function gameSummary(item: LibraryItem) {
     /** false: não está na Steam (sync_steam e o tempo da Steam não valem); null: não conferido. */
     onSteam: item.onSteam,
     displayState: item.displayState,
-    displayStateLabel:
-      item.displayState === "postgame"
-        ? displayStateLabels.postgame
-        : gameStatusLabels[item.displayState],
+    displayStateLabel: t(`status.${item.displayState}`),
     /** Até onde chegou (null se nunca zerou). Independe do status: pós-jogo = jogando + zerado. */
     completion: item.completion && {
       ...item.completion,
-      bestLabel: completionTypeLabels[item.completion.best],
+      bestLabel: t(`completion.${item.completion.best}`),
     },
     /** Progresso rumo à meta (null = sem barra). Sem a conclusão marcada, não passa de 99%. */
     progressPercent: item.progress === null ? null : Math.round(item.progress * 100),
     /** Meta da barra: achievements (conquistas), main/extras/full (tempo do IGDB), hours ou none. */
     progressGoal: item.progressGoal,
-    progressGoalLabel: progressGoalLabels[item.progressGoal],
+    progressGoalLabel: progressGoalText(t, item.progressGoal),
     /** false = a meta padrão (conquistas, se segue uma lista; senão história, e sem fim = none). */
     progressGoalCustom: item.progressGoalCustom,
     progressTargetMinutes: item.progressTargetMinutes,
@@ -145,15 +150,18 @@ export function gameSummary(item: LibraryItem) {
     /** "Onde parei": a nota da última sessão que tem nota, com o dia (null se nenhuma tem). */
     lastNote: item.lastNote && { note: item.lastNote.note, playedOn: item.lastNote.playedOn },
     /** Compra (null se nada foi informado); o preço vai em reais e formatado. */
-    purchase: item.purchase && purchaseSummary(item.purchase),
+    purchase: item.purchase && purchaseSummary(item.purchase, locale),
   };
 }
 
-function purchaseSummary({ acquiredOn, pricePaidCents, store, viaSubscription }: Purchase) {
+function purchaseSummary(
+  { acquiredOn, pricePaidCents, store, viaSubscription }: Purchase,
+  locale: Locale,
+) {
   return {
     acquiredOn,
     price: pricePaidCents === null ? null : reais(pricePaidCents),
-    priceLabel: pricePaidCents === null ? null : formatBrl(pricePaidCents),
+    priceLabel: pricePaidCents === null ? null : formatBrl(pricePaidCents, locale),
     store,
     viaSubscription,
   };
@@ -164,17 +172,18 @@ export const reais = (cents: number) => cents / 100;
 export const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /** Avaliação para o modelo: notas por critério com o nome, e as três notas em 1 casa. */
-export function ratingSummary(rating: RatingItem | null) {
+export function ratingSummary(rating: RatingItem | null, locale: Locale) {
   if (!rating) return null;
+  const t = mcpText(locale);
   return {
     id: rating.id,
     final: round1(rating.final),
     weighted: rating.weighted === null ? null : round1(rating.weighted),
     enjoyment: rating.enjoyment,
     mode: rating.mode,
-    modeLabel: ratingModeLabel(rating.mode),
+    modeLabel: ratingModeLabel(rating.mode, locale),
     preset: rating.preset,
-    presetLabel: presetDefs[rating.preset].label,
+    presetLabel: t(`preset.${rating.preset}.label`),
     applicableCount: rating.applicableCount,
     scores: Object.fromEntries(
       ratingCriteria.map((c) => [c.id, { label: c.label, score: rating.scores[c.id] ?? null }]),
@@ -184,7 +193,7 @@ export function ratingSummary(rating: RatingItem | null) {
     review: rating.review,
     completionId: rating.completionId,
     createdAt: rating.createdAt,
-    ...(rating.divergent && { warning: divergenceMessage() }),
+    ...(rating.divergent && { warning: divergenceMessage(locale) }),
   };
 }
 
@@ -198,8 +207,14 @@ export function hours(seconds: number | null): number | null {
   return seconds === null ? null : Math.round((seconds / 3600) * 10) / 10;
 }
 
-export function completionSummary({ id, type, completedOn, note }: CompletionItem) {
-  return { id, type, typeLabel: completionTypeLabels[type], completedOn, note };
+export function completionSummary({ id, type, completedOn, note }: CompletionItem, locale: Locale) {
+  return {
+    id,
+    type,
+    typeLabel: mcpText(locale)(`completion.${type}`),
+    completedOn,
+    note,
+  };
 }
 
 export function objectiveSummary(o: ObjectiveItem) {
@@ -214,11 +229,11 @@ export function objectiveSummary(o: ObjectiveItem) {
   };
 }
 
-export function setSummary(set: AchievementSetItem) {
+export function setSummary(set: AchievementSetItem, locale: Locale) {
   return {
     setId: set.id,
     source: set.source,
-    sourceLabel: achievementSourceLabels[set.source],
+    sourceLabel: mcpText(locale)(`source.${set.source}`),
     title: set.title,
     platform: set.platform,
     url: set.url,
@@ -231,8 +246,14 @@ export function setSummary(set: AchievementSetItem) {
 /** Tudo que as tools precisam: as dependências e os helpers que montam o escopo do usuário. */
 export type ToolContext = ReturnType<typeof createToolContext>;
 
+/**
+ * O idioma das respostas é o da conta (`settings.locale`; sem escolha, o português). O servidor
+ * MCP é montado a cada requisição, então uma troca de idioma nos ajustes vale na próxima chamada.
+ */
 export function createToolContext(deps: McpDeps, userId: string) {
-  const ctx = (): ServiceContext => createContext(deps.db, deps.clock, "mcp", userId);
+  const locale: Locale = getSettings({ db: deps.db, userId }).locale ?? DEFAULT_LOCALE;
+  const ctx = (): ServiceContext => createContext(deps.db, deps.clock, "mcp", userId, locale);
+  const run = <T>(fn: () => T | Promise<T>) => runIn(locale, fn);
   const steamDeps = () => ({
     catalog: deps.achievements,
     igdb: deps.igdb,
@@ -251,5 +272,5 @@ export function createToolContext(deps: McpDeps, userId: string) {
       lastError: state?.lastError?.message ?? null,
     };
   };
-  return { deps, ctx, steamDeps, psnDeps, psnStatus };
+  return { deps, ctx, locale, run, steamDeps, psnDeps, psnStatus };
 }
