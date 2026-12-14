@@ -15,7 +15,12 @@ import { renderThemeCss } from "@shared/theme-css";
 import type { ThemeEditor as ThemeEditorData } from "@shared/theme-data";
 import { deriveColors, type SeedName, seedLabels, seedNames, seedsOf } from "@shared/theme-derive";
 import { OFFICIAL_PRICE_MAX, THEME_DESCRIPTION_MAX, THEME_NAME_MAX } from "@shared/theme-schema";
-import { colorGroupLabels, colorGroups, colorTokenInfo } from "@shared/theme-tokens";
+import {
+  colorGroupLabel,
+  colorGroups,
+  colorTokenInfo,
+  colorTokenLabel,
+} from "@shared/theme-tokens";
 import { CoinIcon } from "@/components/icons";
 import { SegmentedToggle } from "@/components/segmented-toggle";
 import { Button } from "@/components/ui/button";
@@ -33,6 +38,7 @@ import { ColorInput } from "./color-input";
 import { ConfirmButton } from "./confirm-button";
 import { SoundsEditor } from "./sounds-editor";
 import { useCreateTheme, useDeleteDraft, useSaveTheme, useThemeAction } from "./queries";
+import { currentLocale } from "@/lib/i18n";
 
 // Editor de temas, o mesmo para três casos: um tema novo (a partir das cores de um oficial), um
 // derivado (do criador, ou de qualquer perfil para o admin) e um oficial (só o admin). As cores
@@ -355,7 +361,11 @@ function priceError(price: number | null, userTheme: boolean, t: ThemeT): string
 function pairLabel(pair: string, t: ThemeT): string {
   return pair
     .split(" / ")
-    .map((token) => colorTokenInfo[`--${token}`]?.label.toLowerCase() ?? token)
+    .map((token) =>
+      colorTokenInfo[`--${token}`]
+        ? colorTokenLabel(`--${token}`, currentLocale()).toLowerCase()
+        : token,
+    )
     .join(` ${t("te.on")} `);
 }
 
@@ -441,7 +451,7 @@ function AdvancedColors({
         return (
           <fieldset key={group} className="grid gap-3">
             <legend className="mb-2 display-xs text-muted-foreground">
-              {colorGroupLabels[group]}
+              {colorGroupLabel(group, currentLocale())}
             </legend>
             {fields.map((field) => {
               const value = colors[field.token] ?? field.value;

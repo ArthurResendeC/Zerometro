@@ -2,11 +2,13 @@ import { createInstance } from "i18next";
 import { personality as enPersonality } from "./locales/en/personality";
 import { recap as enRecap } from "./locales/en/recap";
 import { suggest as enSuggest } from "./locales/en/suggest";
+import { themeTokens as enThemeTokens } from "./locales/en/themeTokens";
 import { server as enServer } from "./locales/en/server";
 import { validation as enValidation } from "./locales/en/validation";
 import { personality as ptPersonality } from "./locales/pt-BR/personality";
 import { recap as ptRecap } from "./locales/pt-BR/recap";
 import { suggest as ptSuggest } from "./locales/pt-BR/suggest";
+import { themeTokens as ptThemeTokens } from "./locales/pt-BR/themeTokens";
 import { server as ptServer } from "./locales/pt-BR/server";
 import { validation as ptValidation } from "./locales/pt-BR/validation";
 import { matchValidationMessage } from "./validation";
@@ -45,6 +47,7 @@ void i18n.init({
       recap: ptRecap,
       suggest: ptSuggest,
       personality: ptPersonality,
+      themeTokens: ptThemeTokens,
     },
     en: {
       server: enServer,
@@ -52,11 +55,12 @@ void i18n.init({
       recap: enRecap,
       suggest: enSuggest,
       personality: enPersonality,
+      themeTokens: enThemeTokens,
     },
   },
   lng: DEFAULT_LOCALE,
   fallbackLng: DEFAULT_LOCALE,
-  ns: ["server", "validation", "recap", "suggest", "personality"],
+  ns: ["server", "validation", "recap", "suggest", "personality", "themeTokens"],
   defaultNS: "server",
   // Chaves planas ("theme.notFound"), sem aninhar nem separar namespace por ":".
   keySeparator: false,
@@ -117,7 +121,7 @@ export function localizeZodError(locale: Locale, error: z.ZodError): z.ZodError 
 }
 
 /** Os catálogos de texto do shared (os que também saem no servidor e no MCP). */
-export type SharedTextNs = "recap" | "suggest" | "personality";
+export type SharedTextNs = "recap" | "suggest" | "personality" | "themeTokens";
 
 /**
  * Um tradutor dos textos do shared no idioma pedido (o padrão é o português, como o servidor e o
