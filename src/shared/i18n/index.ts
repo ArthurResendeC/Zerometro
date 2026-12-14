@@ -8,6 +8,9 @@ import { suggest as enSuggest } from "./locales/en/suggest";
 import { themeTokens as enThemeTokens } from "./locales/en/themeTokens";
 import { server as enServer } from "./locales/en/server";
 import { validation as enValidation } from "./locales/en/validation";
+import { igdb as enIgdb } from "./locales/en/igdb";
+import { labels as enLabels } from "./locales/en/labels";
+import { store as enStore } from "./locales/en/store";
 import { personality as ptPersonality } from "./locales/pt-BR/personality";
 import { mcp as ptMcp } from "./locales/pt-BR/mcp";
 import { criteria as ptCriteria } from "./locales/pt-BR/criteria";
@@ -17,6 +20,9 @@ import { suggest as ptSuggest } from "./locales/pt-BR/suggest";
 import { themeTokens as ptThemeTokens } from "./locales/pt-BR/themeTokens";
 import { server as ptServer } from "./locales/pt-BR/server";
 import { validation as ptValidation } from "./locales/pt-BR/validation";
+import { igdb as ptIgdb } from "./locales/pt-BR/igdb";
+import { labels as ptLabels } from "./locales/pt-BR/labels";
+import { store as ptStore } from "./locales/pt-BR/store";
 import { matchValidationMessage } from "./validation";
 import { z } from "zod";
 
@@ -57,6 +63,9 @@ void i18n.init({
       ratings: ptRatings,
       mcp: ptMcp,
       criteria: ptCriteria,
+      igdb: ptIgdb,
+      labels: ptLabels,
+      store: ptStore,
     },
     en: {
       server: enServer,
@@ -68,6 +77,9 @@ void i18n.init({
       ratings: enRatings,
       mcp: enMcp,
       criteria: enCriteria,
+      igdb: enIgdb,
+      labels: enLabels,
+      store: enStore,
     },
   },
   lng: DEFAULT_LOCALE,
@@ -82,6 +94,9 @@ void i18n.init({
     "ratings",
     "mcp",
     "criteria",
+    "igdb",
+    "labels",
+    "store",
   ],
   defaultNS: "server",
   // Chaves planas ("theme.notFound"), sem aninhar nem separar namespace por ":".
@@ -150,7 +165,10 @@ export type SharedTextNs =
   | "themeTokens"
   | "ratings"
   | "mcp"
-  | "criteria";
+  | "criteria"
+  | "igdb"
+  | "labels"
+  | "store";
 
 /**
  * Um tradutor dos textos do shared no idioma pedido (o padrão é o português, como o servidor e o

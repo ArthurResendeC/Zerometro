@@ -9,7 +9,7 @@ import { ItemNotOwnedError, NotFoundError } from "../errors";
 import { logActivity } from "./activity";
 import type { ServiceContext, UserScope } from "./infra/context";
 import { ownsItem } from "./items";
-import { canUseTheme, getTheme } from "./themes";
+import { canUseTheme, getTheme, themeTexts } from "./themes";
 import { getKv, setKv } from "./infra/kv";
 import { msg } from "../../shared/i18n";
 
@@ -50,15 +50,16 @@ export function updateSettings(ctx: ServiceContext, patch: UpdateSettingsInput):
     const theme = getTheme(ctx.db, patch.themeId);
     if (!theme) throw new NotFoundError(msg("theme.notFound"));
     const base = theme.baseId !== theme.id ? getTheme(ctx.db, theme.baseId) : undefined;
+    const { name } = themeTexts(theme, ctx.locale);
     throw new ItemNotOwnedError(
       ownsItem(ctx, "theme", theme.id) && base
-        ? msg("settings.needsBaseTheme", { name: theme.name, base: base.name })
-        : msg("settings.themeNotOwned", { name: theme.name }),
+        ? msg("settings.needsBaseTheme", { name, base: themeTexts(base, ctx.locale).name })
+        : msg("settings.themeNotOwned", { name }),
     );
   }
   if (patch.soundPackId && !ownsItem(ctx, "sound_pack", patch.soundPackId)) {
     throw new ItemNotOwnedError(
-      msg("settings.soundPackNotOwned", { name: soundPackName(patch.soundPackId) }),
+      msg("settings.soundPackNotOwned", { name: soundPackName(patch.soundPackId, ctx.locale) }),
     );
   }
   const settings = { ...getSettings(ctx), ...patch };

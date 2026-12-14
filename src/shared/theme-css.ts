@@ -37,11 +37,11 @@ export function normalizeHex(value: string): string {
  * Lança se o id, o modo, algum token ou alguma cor não forem válidos.
  */
 export function renderThemeCss(id: string, mode: ThemeMode, tokens: ColorTokens): string {
-  if (!THEME_ID_PATTERN.test(id)) throw new Error(`Id de tema inválido: ${id}`);
-  if (!themeModes.includes(mode)) throw new Error(`Modo inválido: ${mode}`);
+  if (!THEME_ID_PATTERN.test(id)) throw new Error(`Invalid theme id: ${id}`);
+  if (!themeModes.includes(mode)) throw new Error(`Invalid mode: ${mode}`);
   const lines = Object.entries(tokens).map(([name, value]) => {
-    if (!isColorTokenName(name)) throw new Error(`Token desconhecido: ${name}`);
-    if (!HEX_COLOR.test(value)) throw new Error(`Cor inválida em ${name}: ${value}`);
+    if (!isColorTokenName(name)) throw new Error(`Unknown token: ${name}`);
+    if (!HEX_COLOR.test(value)) throw new Error(`Invalid color in ${name}: ${value}`);
     return `  ${name}: ${normalizeHex(value)};`;
   });
   return `:root[data-theme="${id}"][data-mode="${mode}"] {\n${lines.join("\n")}\n}\n`;

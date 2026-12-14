@@ -405,7 +405,12 @@ export function getMemberGamerProfile(
     ...(shared.has("purchases") ? [] : (["purchases"] as const)),
     ...(shared.has("rhythm") ? [] : (["rhythm"] as const)),
   ]);
-  const profile = getProfile(scope, { today: ctx.today, timeZone: ctx.timeZone, hidden });
+  const profile = getProfile(scope, {
+    today: ctx.today,
+    timeZone: ctx.timeZone,
+    hidden,
+    locale: ctx.locale,
+  });
   // Sem as notas, a média por linha também revelaria o gosto: sai junto.
   const rows = (list: ProfileRow[]) =>
     ratingsShared ? list : list.map((row) => ({ ...row, avgRating: null, ratedGames: 0 }));

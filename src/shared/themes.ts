@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale, sharedText } from "./i18n";
 import { vmsg } from "./i18n/validation";
 // Temas do Zerômetro. Os oficiais nascem aqui (o seed): o servidor grava cada um no banco no
 // boot (`syncOfficialThemes`), e o admin pode sobrescrever preço, textos e cores sem deploy. Os
@@ -59,6 +60,7 @@ export type ThemeMode = (typeof themeModes)[number];
 /** Metadados de um tema oficial (o que o admin pode sobrescrever, menos `id`, `modes` e `fontsHref`). */
 export interface OfficialThemeDef {
   id: OfficialThemeId;
+  /** Nome e descrição em português (o seed); no idioma da conta, `officialThemeText`. */
   name: string;
   description: string;
   category: ThemeCategory;
@@ -77,8 +79,8 @@ export interface OfficialThemeDef {
   price: number | null;
   /** O pacote de som que acompanha o tema (quem tem o tema leva o pacote junto). */
   soundPack: SoundPackId;
-  /** Rótulo, no editor, de cada cor de efeito (--fx-*) do tema. */
-  fxLabels?: Record<string, string>;
+  /** As cores de efeito (--fx-*) do tema; o rótulo de cada uma no editor sai de `officialFxLabels`. */
+  fxTokens?: readonly string[];
 }
 
 const gf = (families: string) => `https://fonts.googleapis.com/css2?${families}&display=swap`;
@@ -87,12 +89,9 @@ const gf = (families: string) => `https://fonts.googleapis.com/css2?${families}&
 // (paleta) custa menos; os icônicos, mais. Os sazonais só ficam à venda na temporada. O Platina vai
 // ser prêmio de insígnia (platinar jogos); por ora, só concedido pelo admin. Os pacotes de som:
 // bipes para os retrô, senoides para os sóbrios e graves secos para os dramáticos.
-export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
+const themeDefs: Record<OfficialThemeId, Omit<OfficialThemeDef, "name" | "description">> = {
   cartucho: {
     id: "cartucho",
-    name: "Cartucho",
-    description:
-      "O clássico do Zerômetro: moldura em degrau, fonte pixelada e laranja de cartucho.",
     category: "retro",
     tier: "complete",
     modes: ["dark", "light"],
@@ -104,8 +103,6 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
   },
   minimal: {
     id: "minimal",
-    name: "Minimal",
-    description: "Limpo e moderno: cantos arredondados, sombras suaves e tipografia sem serifa.",
     category: "modern",
     tier: "complete",
     modes: ["dark"],
@@ -118,8 +115,6 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
   },
   "ladrao-fantasma": {
     id: "ladrao-fantasma",
-    name: "Ladrão Fantasma",
-    description: "Vermelho, preto e branco, painéis recortados e títulos inclinados. Roube a cena.",
     category: "iconic",
     tier: "legendary",
     modes: ["dark"],
@@ -132,9 +127,6 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
   },
   fosforo: {
     id: "fosforo",
-    name: "Fósforo",
-    description:
-      "Monitor de tubo: verde fosforescente no preto, linhas de varredura e brilho no texto.",
     category: "retro",
     tier: "complete",
     modes: ["dark"],
@@ -148,8 +140,6 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
   // ficam só nos gráficos e no calor, onde quatro tons não bastam para separar as séries.
   tijolinho: {
     id: "tijolinho",
-    name: "Tijolinho",
-    description: "Só quatro tons de verde-oliva, como a telinha do portátil de 1989.",
     category: "retro",
     tier: "palette",
     modes: ["light"],
@@ -161,8 +151,6 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
   },
   fliperama: {
     id: "fliperama",
-    name: "Fliperama",
-    description: "Neon rosa e ciano no gabinete escuro, com brilho nas molduras. Insira uma ficha.",
     category: "retro",
     tier: "complete",
     modes: ["dark"],
@@ -174,8 +162,6 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
   },
   "janela-azul": {
     id: "janela-azul",
-    name: "Janela Azul",
-    description: "Caixas de menu em degradê azul com borda branca, como nos RPGs clássicos.",
     category: "retro",
     tier: "complete",
     modes: ["dark"],
@@ -184,15 +170,10 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
     fontsHref: gf("family=DotGothic16"),
     price: 250,
     soundPack: "cartucho",
-    fxLabels: {
-      "--fx-bar-top": "Degradê das janelas (topo)",
-      "--fx-bar-bottom": "Degradê das janelas (base)",
-    },
+    fxTokens: ["--fx-bar-top", "--fx-bar-bottom"],
   },
   "minimal-claro": {
     id: "minimal-claro",
-    name: "Minimal Claro",
-    description: "O Minimal de dia: fundo claro, cantos arredondados e sombras suaves.",
     category: "modern",
     tier: "palette",
     modes: ["light"],
@@ -201,14 +182,10 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
     fontsHref: gf("family=Inter:wght@400;500;600;700;800"),
     price: 150,
     soundPack: "minimal",
-    fxLabels: {
-      "--fx-shadow": "Sombras",
-    },
+    fxTokens: ["--fx-shadow"],
   },
   "alto-contraste": {
     id: "alto-contraste",
-    name: "Alto Contraste",
-    description: "Preto, branco e amarelo, com letra grande e fonte feita para ler fácil. Grátis.",
     category: "modern",
     tier: "complete",
     modes: ["dark"],
@@ -220,8 +197,6 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
   },
   caderno: {
     id: "caderno",
-    name: "Caderno",
-    description: "Diário de jogos: papel pautado, tinta azul e letra serifada.",
     category: "modern",
     tier: "complete",
     modes: ["light"],
@@ -232,16 +207,10 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
     ),
     price: 250,
     soundPack: "minimal",
-    fxLabels: {
-      "--fx-margin": "Linha da margem",
-      "--fx-highlight": "Marca-texto",
-    },
+    fxTokens: ["--fx-margin", "--fx-highlight"],
   },
   "costa-neon": {
     id: "costa-neon",
-    name: "Costa Neon",
-    description:
-      "Pôr do sol tropical: degradê rosa e laranja, vidro fosco e cantos bem arredondados.",
     category: "iconic",
     tier: "complete",
     modes: ["dark"],
@@ -250,18 +219,10 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
     fontsHref: gf("family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800"),
     price: 400,
     soundPack: "ladrao-fantasma",
-    fxLabels: {
-      "--fx-sunset-1": "Pôr do sol: laranja",
-      "--fx-sunset-2": "Pôr do sol: amarelo",
-      "--fx-sunset-3": "Pôr do sol: coral",
-      "--fx-sunset-4": "Pôr do sol: pêssego",
-    },
+    fxTokens: ["--fx-sunset-1", "--fx-sunset-2", "--fx-sunset-3", "--fx-sunset-4"],
   },
   cinzas: {
     id: "cinzas",
-    name: "Cinzas",
-    description:
-      "Ouro velho no escuro, letras de pedra gravada e nenhuma pressa. Prepare-se para desistir.",
     category: "iconic",
     tier: "complete",
     modes: ["dark"],
@@ -273,8 +234,6 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
   },
   "reino-esquecido": {
     id: "reino-esquecido",
-    name: "Reino Esquecido",
-    description: "Um reino subterrâneo: preto azulado, branco pálido e molduras finas e delicadas.",
     category: "iconic",
     tier: "complete",
     modes: ["dark"],
@@ -283,14 +242,10 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
     fontsHref: gf("family=Marcellus+SC&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400"),
     price: 400,
     soundPack: "minimal",
-    fxLabels: {
-      "--fx-mist": "Névoa",
-    },
+    fxTokens: ["--fx-mist"],
   },
   "noite-neon": {
     id: "noite-neon",
-    name: "Noite Neon",
-    description: "Cidade do futuro: amarelo de alerta, ciano, cantos cortados e títulos com falha.",
     category: "iconic",
     tier: "complete",
     modes: ["dark"],
@@ -299,14 +254,10 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
     fontsHref: gf("family=Rajdhani:wght@500;600;700"),
     price: 400,
     soundPack: "ladrao-fantasma",
-    fxLabels: {
-      "--fx-glitch": "Falha dos títulos",
-    },
+    fxTokens: ["--fx-glitch"],
   },
   submundo: {
     id: "submundo",
-    name: "Submundo",
-    description: "Fuja do submundo: vermelho de brasa, dourado e gregas nas bordas.",
     category: "iconic",
     tier: "complete",
     modes: ["dark"],
@@ -315,14 +266,10 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
     fontsHref: gf("family=Forum&family=Spectral:ital,wght@0,400;0,600;1,400"),
     price: 400,
     soundPack: "ladrao-fantasma",
-    fxLabels: {
-      "--fx-ember": "Brasas",
-    },
+    fxTokens: ["--fx-ember"],
   },
   "pedra-antiga": {
     id: "pedra-antiga",
-    name: "Pedra Antiga",
-    description: "Tecnologia ancestral: ardósia escura e traços turquesa que brilham.",
     category: "iconic",
     tier: "complete",
     modes: ["dark"],
@@ -334,9 +281,6 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
   },
   "mesa-de-cartas": {
     id: "mesa-de-cartas",
-    name: "Mesa de Cartas",
-    description:
-      "Feltro verde-azulado, naipes de baralho, fichas vermelhas e azuis e fonte de pixel.",
     category: "iconic",
     tier: "complete",
     modes: ["dark"],
@@ -346,14 +290,10 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
     fontsHref: null,
     price: 400,
     soundPack: "cartucho",
-    fxLabels: {
-      "--fx-shadow": "Sombras",
-    },
+    fxTokens: ["--fx-shadow"],
   },
   fazendinha: {
     id: "fazendinha",
-    name: "Fazendinha",
-    description: "Vida no campo: pergaminho, molduras de madeira e tons quentes de fim de tarde.",
     category: "iconic",
     tier: "complete",
     modes: ["light"],
@@ -364,14 +304,10 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
     ),
     price: 400,
     soundPack: "cartucho",
-    fxLabels: {
-      "--fx-wood": "Veios da madeira",
-    },
+    fxTokens: ["--fx-wood"],
   },
   ilha: {
     id: "ilha",
-    name: "Ilha",
-    description: "Férias na ilha: pastel, tudo redondinho e botões que quicam.",
     category: "iconic",
     tier: "complete",
     modes: ["light"],
@@ -380,15 +316,10 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
     fontsHref: gf("family=Nunito:ital,wght@0,500;0,700;0,800;0,900;1,500"),
     price: 400,
     soundPack: "minimal",
-    fxLabels: {
-      "--fx-dots-1": "Bolinhas (1)",
-      "--fx-dots-2": "Bolinhas (2)",
-    },
+    fxTokens: ["--fx-dots-1", "--fx-dots-2"],
   },
   platina: {
     id: "platina",
-    name: "Platina",
-    description: "Para quem platina: prata polida, troféus e um brilho metálico nas molduras.",
     category: "exclusive",
     tier: "complete",
     modes: ["dark"],
@@ -397,17 +328,10 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
     fontsHref: gf("family=Sora:wght@400;500;600;700;800"),
     price: null,
     soundPack: "minimal",
-    fxLabels: {
-      "--fx-shine": "Brilho do metal",
-      "--fx-sheen": "Reflexo",
-      "--fx-metal-dark": "Metal escuro",
-    },
+    fxTokens: ["--fx-shine", "--fx-sheen", "--fx-metal-dark"],
   },
   abobora: {
     id: "abobora",
-    name: "Abóbora",
-    description:
-      "Tema de Halloween: laranja de abóbora, roxo de bruxa e verde de poção. Só em outubro.",
     category: "exclusive",
     tier: "complete",
     modes: ["dark"],
@@ -417,16 +341,10 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
     season: [10],
     price: 300,
     soundPack: "cartucho",
-    fxLabels: {
-      "--fx-glow": "Brilho roxo",
-      "--fx-sparkle": "Pontinhos de luz",
-    },
+    fxTokens: ["--fx-glow", "--fx-sparkle"],
   },
   "noite-feliz": {
     id: "noite-feliz",
-    name: "Noite Feliz",
-    description:
-      "Tema de Natal: verde pinheiro, vermelho de laço, dourado e neve caindo. Só em dezembro.",
     category: "exclusive",
     tier: "complete",
     modes: ["dark"],
@@ -436,12 +354,32 @@ export const officialThemes: Record<OfficialThemeId, OfficialThemeDef> = {
     season: [12],
     price: 300,
     soundPack: "minimal",
-    fxLabels: {
-      "--fx-gold": "Dourado",
-      "--fx-snow": "Neve e listras",
-    },
+    fxTokens: ["--fx-gold", "--fx-snow"],
   },
 };
+
+/** Nome e descrição de um tema oficial no idioma pedido (catálogo `store`). */
+export function officialThemeText(id: OfficialThemeId, locale: Locale = DEFAULT_LOCALE) {
+  const t = sharedText("store", locale);
+  return { name: t(`theme.${id}.name`), description: t(`theme.${id}.description`) };
+}
+
+/** O rótulo, no editor, de cada cor de efeito (--fx-*) de um tema oficial, no idioma pedido. */
+export function officialFxLabels(
+  id: string,
+  locale: Locale = DEFAULT_LOCALE,
+): Record<string, string> {
+  if (!isOfficialThemeId(id)) return {};
+  const t = sharedText("store", locale);
+  return Object.fromEntries(
+    (themeDefs[id].fxTokens ?? []).map((token) => [token, t(`theme.${id}.fx.${token}`)]),
+  );
+}
+
+export const officialThemes = Object.fromEntries(
+  officialThemeIds.map((id) => [id, { ...themeDefs[id], ...officialThemeText(id) }]),
+) as Record<OfficialThemeId, OfficialThemeDef>;
+
 export function isOfficialThemeId(value: unknown): value is OfficialThemeId {
   return typeof value === "string" && (officialThemeIds as readonly string[]).includes(value);
 }

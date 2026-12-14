@@ -9,7 +9,7 @@ import {
   emulationTargets,
   MAX_PRIOR_MINUTES,
   priorMinutesSchema,
-  storeSuggestions,
+  storeSuggestionsIn,
   subscriptionSuggestions,
   type UpdateLibraryEntryInput,
 } from "@shared/library";
@@ -43,6 +43,7 @@ import { PlaytimeSourceControl } from "@/features/steam/playtime-source";
 import { SteamSyncIconButton } from "@/features/steam/sync-game-button";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate, formatHoursFromSeconds, formatMinutes, formatPercent } from "@/lib/format";
+import { currentLocale } from "@/lib/i18n";
 import { useRemoveFromLibrary, useUpdateLibraryEntry } from "@/features/library/queries";
 import { SessionsTimeline } from "./sessions-timeline";
 import { useLogSessionDialog } from "@/features/sessions/log-session-dialog-store";
@@ -556,7 +557,10 @@ function EntryForm({
                         onChange={(e) => field.handleChange(e.target.value)}
                       />
                       <datalist id={storeListId}>
-                        {(viaSubscription ? subscriptionSuggestions : storeSuggestions).map((s) => (
+                        {(viaSubscription
+                          ? subscriptionSuggestions
+                          : storeSuggestionsIn(currentLocale())
+                        ).map((s) => (
                           <option key={s} value={s}>
                             {s}
                           </option>

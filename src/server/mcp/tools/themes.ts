@@ -10,7 +10,7 @@ import {
   themeSeedsSchema,
 } from "../../../shared/theme-schema";
 import { colorFields } from "../../../shared/theme-tokens";
-import { isOfficialThemeId, officialThemes, themeIdSchema } from "../../../shared/themes";
+import { officialFxLabels, themeIdSchema } from "../../../shared/themes";
 import { THEME_CREATE_FEE, THEME_CREATOR_SHARE, THEME_PRICE } from "../../../shared/economy";
 import {
   createTheme,
@@ -91,13 +91,11 @@ export function registerThemesTools(server: McpServer, { ctx, run }: ToolContext
         const theme = getVisibleTheme(scope, themeId);
         if (!theme) throw new NotFoundError(msg("theme.notFound"));
         const summary = listThemes(scope).find((t) => t.id === themeId);
-        const fxLabels = isOfficialThemeId(theme.baseId)
-          ? officialThemes[theme.baseId].fxLabels
-          : undefined;
+        const fxLabels = officialFxLabels(theme.baseId, scope.locale);
         return {
           theme: summary ?? { id: theme.id, name: theme.name, baseId: theme.baseId },
           mode: theme.mode,
-          colors: colorFields(theme.colors[theme.mode] ?? {}, fxLabels).map((c) => ({
+          colors: colorFields(theme.colors[theme.mode] ?? {}, fxLabels, scope.locale).map((c) => ({
             token: c.token,
             label: c.label,
             group: c.group,

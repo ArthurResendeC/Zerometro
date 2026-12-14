@@ -159,7 +159,7 @@ function score(
 ): Suggestion {
   const tr = sharedText("suggest", locale);
   // Em inglês, o gênero sai como o IGDB o chama; em português, o nome traduzido.
-  const genreName = (genre: string) => (locale === "en" ? genre : genreLabel(genre));
+  const genreName = (genre: string) => genreLabel(genre, locale);
   const remaining = remainingMinutes(item);
   const reasons: [points: number, reason: string][] = [];
   let total = 0;

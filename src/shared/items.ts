@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale, sharedText } from "./i18n";
 import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import { freeThemeIds, isOfficialThemeId, officialThemes } from "./themes";
@@ -21,26 +22,11 @@ export const soundPackIds = ["cartucho", "minimal", "ladrao-fantasma"] as const;
 export type SoundPackId = (typeof soundPackIds)[number];
 export const DEFAULT_SOUND_PACK: SoundPackId = "cartucho";
 
-export const soundPacks: Record<
-  SoundPackId,
-  { id: SoundPackId; name: string; description: string }
-> = {
-  cartucho: {
-    id: "cartucho",
-    name: "8 bits do Cartucho",
-    description: "Bipes e arpejos de console antigo.",
-  },
-  minimal: {
-    id: "minimal",
-    name: "Toques do Minimal",
-    description: "Senoides suaves, como notificações discretas.",
-  },
-  "ladrao-fantasma": {
-    id: "ladrao-fantasma",
-    name: "Golpes do Ladrão Fantasma",
-    description: "Dente de serra seco e graves com impacto.",
-  },
-};
+/** Nome e descrição de um pacote de som no idioma pedido (catálogo `store`). */
+export function soundPackText(id: SoundPackId, locale: Locale = DEFAULT_LOCALE) {
+  const t = sharedText("store", locale);
+  return { name: t(`pack.${id}.name`), description: t(`pack.${id}.description`) };
+}
 
 export function isSoundPackId(value: unknown): value is SoundPackId {
   return typeof value === "string" && (soundPackIds as readonly string[]).includes(value);
@@ -115,7 +101,7 @@ export const purchaseSchema = z.object({
 });
 export type PurchaseInput = z.infer<typeof purchaseSchema>;
 
-/** Nome de um pacote de som (o dos temas vem do catálogo). */
-export function soundPackName(id: string): string {
-  return isSoundPackId(id) ? soundPacks[id].name : id;
+/** Nome de um pacote de som no idioma pedido (o dos temas vem do catálogo de temas). */
+export function soundPackName(id: string, locale: Locale = DEFAULT_LOCALE): string {
+  return isSoundPackId(id) ? soundPackText(id, locale).name : id;
 }

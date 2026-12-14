@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale, sharedText } from "./i18n";
 import { z } from "zod";
 import { addDays, isoDateSchema, startOfWeek } from "./dates";
 import { type RecapSlideId, recapSlideIds } from "./recap-slides";
@@ -40,8 +41,10 @@ export const recapImageQuerySchema = recapQuerySchema.extend({
 export function recapImageFileName(
   recap: { period: RecapPeriod; from: string },
   variant: RecapImageFormat | RecapSlideId,
+  locale: Locale = DEFAULT_LOCALE,
 ): string {
-  return `zerometro-recap-${recap.period === "week" ? "semana" : "mes"}-${recap.from}-${variant}.png`;
+  const period = sharedText("recap", locale)(`file.${recap.period}`);
+  return `zerometro-recap-${period}-${recap.from}-${variant}.png`;
 }
 
 /** Primeiro e último dia (inclusos) da semana ou do mês que contém `date`. */

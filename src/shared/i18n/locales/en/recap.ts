@@ -97,4 +97,7 @@ export const recap = {
   "image.weekday.6": "S",
   "image.weekday.7": "S",
   "image.footer.week": "Week of {{period}}",
+
+  "file.week": "week",
+  "file.month": "month",
 } as const satisfies Messages<typeof ptBR>;

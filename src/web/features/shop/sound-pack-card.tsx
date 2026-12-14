@@ -1,4 +1,3 @@
-import { tNs } from "@/lib/i18n";
 import { useTranslation } from "react-i18next";
 import { isSoundPackId, type ShopItem } from "@shared/items";
 import { PlayIcon } from "@/components/icons";
@@ -7,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { useAudioSettings } from "@/features/audio/audio-settings-store";
 import { packSource, previewSound } from "@/features/audio/sounds";
 import { PurchaseButton } from "./purchase-button";
-import { soundPackName } from "@/lib/labels";
+import { soundPackDescription, soundPackName } from "@/lib/labels";
 
 /** Um pacote de sons avulso: ouvir e comprar. */
 export function SoundPackCard({ item, balance }: { item: ShopItem; balance: number }) {
@@ -20,7 +19,7 @@ export function SoundPackCard({ item, balance }: { item: ShopItem; balance: numb
     <Card className="h-full p-3">
       <div className="space-y-1">
         <h3 className="display-xs">{soundPackName(pack)}</h3>
-        <p className="text-sm text-muted-foreground">{tNs("misc", `pack.${pack}.description`)}</p>
+        <p className="text-sm text-muted-foreground">{soundPackDescription(pack)}</p>
       </div>
       <div className="mt-auto flex flex-wrap items-center">
         <Button

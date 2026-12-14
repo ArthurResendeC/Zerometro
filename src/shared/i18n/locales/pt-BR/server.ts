@@ -183,6 +183,7 @@ export const server = {
   "theme.forSaleNeedsPrice": "Um tema à venda precisa de preço",
   "theme.hiddenByAdmin": "O admin tirou este tema da loja",
   "theme.setPriceToPublish": "Defina um preço para publicar",
+  "theme.priceRange": "O preço vai de {{min}} a {{max}} moedas",
   "theme.notForSale": "Este tema não está à venda",
   "theme.onlyDraftDelete": "Só dá para excluir um rascunho; despublique o tema para tirar da loja",
   "theme.alreadySold": "Este tema já foi vendido: despublique em vez de excluir",

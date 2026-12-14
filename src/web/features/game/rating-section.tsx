@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { DEFAULT_TIME_ZONE, todayIn } from "@shared/dates";
 import type { LibraryItem } from "@shared/library";
-import { type CriterionId, presetDefs } from "@shared/rating-criteria";
+import type { CriterionId } from "@shared/rating-criteria";
 import { formatScore, type RatingItem, ratingModeLabel } from "@shared/ratings";
 import { StarIcon, TrashIcon } from "@/components/icons";
 import {
@@ -116,7 +116,7 @@ function CurrentRating({
       </div>
       <p className="text-xs text-muted-foreground">
         {dateOf(rating.createdAt)} · {ratingModeLabel(rating.mode, currentLocale())}
-        {rating.applicableCount > 0 && ` · ${presetDefs[rating.preset].label}`}
+        {rating.applicableCount > 0 && ` · ${tNs("info", `preset.${rating.preset}.label`)}`}
         {playthrough && ` · ${playthrough}`}
       </p>
 

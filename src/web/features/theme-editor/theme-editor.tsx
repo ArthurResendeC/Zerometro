@@ -13,7 +13,7 @@ import { contrastProblems, MIN_TEXT_CONTRAST } from "@shared/theme-contrast";
 import type { SoundPack } from "@shared/sounds";
 import { renderThemeCss } from "@shared/theme-css";
 import type { ThemeEditor as ThemeEditorData } from "@shared/theme-data";
-import { deriveColors, type SeedName, seedLabels, seedNames, seedsOf } from "@shared/theme-derive";
+import { deriveColors, type SeedName, seedLabel, seedNames, seedsOf } from "@shared/theme-derive";
 import { OFFICIAL_PRICE_MAX, THEME_DESCRIPTION_MAX, THEME_NAME_MAX } from "@shared/theme-schema";
 import {
   colorGroupLabel,
@@ -273,7 +273,7 @@ function ThemeEditorForm({ editor, mode, admin, house = false }: ThemeEditorProp
             {seedNames.map((seed) => (
               <ColorInput
                 key={seed}
-                label={seedLabels[seed]}
+                label={seedLabel(seed, currentLocale())}
                 value={seeds[seed]}
                 onChange={(value) => setSeed(seed, value)}
               />

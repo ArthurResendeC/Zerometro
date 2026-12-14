@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { completionTypeLabels } from "../../../shared/domain";
+import { completionTypeLabel } from "../../../shared/domain";
 import { formatMinutes } from "../../../shared/format";
 import { genreLabel } from "../../../shared/genres";
 import type { Recap } from "../../../shared/recap";
@@ -645,7 +645,7 @@ function TrophiesSlide({ recap, covers, theme, achievementIcon, t }: SlideProps)
               t={t}
               covers={covers}
               games={shown}
-              caption={(g) => completionTypeLabels[g.type]}
+              caption={(g) => completionTypeLabel(g.type, t.locale)}
             />
           </div>
         )}

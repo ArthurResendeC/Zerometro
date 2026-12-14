@@ -1,8 +1,8 @@
 import {
   ageRatingOrgLabels,
-  gameLinkLabels,
+  gameLinkLabel,
   gameModeLabel,
-  gameReleaseStatusLabels,
+  gameReleaseStatusLabel,
   languageLabel,
   perspectiveLabel,
   themeLabel,
@@ -11,60 +11,19 @@ import { genreLabel } from "@shared/genres";
 import type { AgeRatingOrg, GameLinkKind, GameReleaseStatus } from "@shared/game-page";
 import { currentLocale } from "@/lib/i18n";
 
-// Os nomes que vêm do IGDB (gêneros, temas, modos, perspectivas, idiomas) são em inglês. No site
-// em português, mostramos a tradução do shared; no inglês, o próprio nome do IGDB. Os rótulos
-// que são do Zerômetro (status de lançamento e de links) têm a versão em inglês aqui.
+// Os nomes que vêm do IGDB (gêneros, temas, modos, perspectivas, idiomas) e os rótulos da página do
+// jogo, no idioma atual do site. Os textos ficam no catálogo `igdb` do shared.
 
-const inPortuguese = () => currentLocale() === "pt-BR";
-
-export const genreName = (igdbName: string) => (inPortuguese() ? genreLabel(igdbName) : igdbName);
-export const themeName = (igdbName: string) => (inPortuguese() ? themeLabel(igdbName) : igdbName);
-export const gameModeName = (igdbName: string) =>
-  inPortuguese() ? gameModeLabel(igdbName) : igdbName;
-export const perspectiveName = (igdbName: string) =>
-  inPortuguese() ? perspectiveLabel(igdbName) : igdbName;
-export const languageName = (igdbName: string) =>
-  inPortuguese() ? languageLabel(igdbName) : igdbName;
-
-const RELEASE_STATUS_EN: Record<GameReleaseStatus, string> = {
-  alpha: "Alpha",
-  beta: "Beta",
-  early_access: "Early access",
-  offline: "Offline",
-  cancelled: "Cancelled",
-  rumored: "Rumored",
-  delisted: "Delisted",
-};
+export const genreName = (igdbName: string) => genreLabel(igdbName, currentLocale());
+export const themeName = (igdbName: string) => themeLabel(igdbName, currentLocale());
+export const gameModeName = (igdbName: string) => gameModeLabel(igdbName, currentLocale());
+export const perspectiveName = (igdbName: string) => perspectiveLabel(igdbName, currentLocale());
+export const languageName = (igdbName: string) => languageLabel(igdbName, currentLocale());
 
 export const releaseStatusName = (status: GameReleaseStatus) =>
-  inPortuguese() ? gameReleaseStatusLabels[status] : RELEASE_STATUS_EN[status];
+  gameReleaseStatusLabel(status, currentLocale());
 
-const LINK_EN: Record<GameLinkKind, string> = {
-  steam: "Steam",
-  playstation: "PlayStation Store",
-  xbox: "Xbox Store",
-  nintendo: "Nintendo eShop",
-  epic: "Epic Games Store",
-  gog: "GOG",
-  itch: "itch.io",
-  gamejolt: "Game Jolt",
-  app_store: "App Store",
-  google_play: "Google Play",
-  official: "Official site",
-  wiki: "Wiki",
-  wikipedia: "Wikipedia",
-  reddit: "Reddit",
-  discord: "Discord",
-  youtube: "YouTube",
-  twitch: "Twitch",
-  twitter: "X (Twitter)",
-  bluesky: "Bluesky",
-  instagram: "Instagram",
-  facebook: "Facebook",
-};
-
-export const linkName = (kind: GameLinkKind) =>
-  inPortuguese() ? gameLinkLabels[kind] : LINK_EN[kind];
+export const linkName = (kind: GameLinkKind) => gameLinkLabel(kind, currentLocale());
 
 /** ClassInd, PEGI e ESRB são siglas iguais nos dois idiomas. */
 export const ageRatingOrgName = (org: AgeRatingOrg) => ageRatingOrgLabels[org];
