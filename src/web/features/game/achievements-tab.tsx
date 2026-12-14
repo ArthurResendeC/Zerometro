@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useDeferredValue, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import {
   type AchievementItem,
   type AchievementSetCandidate,
@@ -49,6 +50,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { XpBar } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { intlLocale } from "@/lib/i18n";
 import { formatDate, formatPercent } from "@/lib/format";
 import {
   type AchievementChange,
@@ -66,18 +68,15 @@ import { CompleteDialog } from "./completions-section";
 // Aba "Conquistas" da página do jogo: as listas da Steam e do RetroAchievements que o jogo
 // segue, marcadas à mão. As listas (nomes, ícones, raridade) vêm da fonte e são só leitura.
 
-const filters = { all: "Todas", missing: "Faltando", unlocked: "Desbloqueadas" } as const;
-type Filter = keyof typeof filters;
-const sorts = {
-  source: "Ordem da lista",
-  rarest: "Mais raras primeiro",
-  common: "Mais comuns primeiro",
-} as const;
-type Sort = keyof typeof sorts;
+const filterKeys = ["all", "missing", "unlocked"] as const;
+type Filter = (typeof filterKeys)[number];
+const sortKeys = ["source", "rarest", "common"] as const;
+type Sort = (typeof sortKeys)[number];
 /** Listas grandes (300+) aparecem aos poucos. */
 const PAGE_SIZE = 60;
 
 export function AchievementsTab({ item }: { item: LibraryItem }) {
+  const { t } = useTranslation("achievements");
   const { data } = useQuery(achievementsQuery(item.gameId));
   const change = useAchievementChange(item.gameId);
   const refresh = useRefreshAchievements(item.gameId);
@@ -118,7 +117,7 @@ export function AchievementsTab({ item }: { item: LibraryItem }) {
     <div className="space-y-6">
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="display-md">Conquistas</h2>
+          <h2 className="display-md">{t("title")}</h2>
           {data.sets.length > 0 && (
             <div className="flex flex-wrap justify-end">
               {canSyncSteam && (
@@ -130,10 +129,11 @@ export function AchievementsTab({ item }: { item: LibraryItem }) {
                 >
                   <DownloadIcon />{" "}
                   {steamSync.isPending ? (
-                    "Sincronizando…"
+                    t("sync.syncing")
                   ) : (
                     <>
-                      Sincronizar<span className="hidden sm:inline"> com a Steam</span>
+                      {t("sync.short")}
+                      <span className="hidden sm:inline">{t("sync.withSteamShort")}</span>
                     </>
                   )}
                 </Button>
@@ -144,11 +144,11 @@ export function AchievementsTab({ item }: { item: LibraryItem }) {
                 disabled={refresh.isPending}
                 onClick={() => refresh.mutate()}
               >
-                Atualizar listas
+                {t("refresh.lists")}
               </Button>
               {anySource && (
                 <Button size="sm" variant="outline" onClick={() => setLinking(true)}>
-                  <PlusIcon /> Ligar outra lista
+                  <PlusIcon /> {t("link.another")}
                 </Button>
               )}
             </div>
@@ -159,10 +159,7 @@ export function AchievementsTab({ item }: { item: LibraryItem }) {
           <Overview summary={data.summary} source={leadingSet(data.sets)?.source ?? null} />
         ) : (
           <Card className="gap-4">
-            <p className="text-sm text-muted-foreground">
-              Ligue a lista de conquistas da Steam ou do RetroAchievements e marque o que já
-              conseguiu. Os nomes, ícones e a raridade vêm da fonte.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("link.intro")}</p>
             {canSyncSteam && (
               <div className="flex flex-wrap items-center gap-3">
                 <Button
@@ -170,13 +167,10 @@ export function AchievementsTab({ item }: { item: LibraryItem }) {
                   onClick={() => steamSync.mutate()}
                   aria-describedby="steam-sync-help"
                 >
-                  <DownloadIcon />{" "}
-                  {steamSync.isPending ? "Sincronizando…" : "Sincronizar com a Steam"}
+                  <DownloadIcon /> {steamSync.isPending ? t("sync.syncing") : t("sync.withSteam")}
                 </Button>
                 <p id="steam-sync-help" className="text-sm text-muted-foreground">
-                  {notOnSteam
-                    ? "Esse jogo não está na Steam (pelo IGDB)."
-                    : "Liga a lista da Steam e traz o que você já desbloqueou na sua conta."}
+                  {notOnSteam ? t("sync.notOnSteam") : t("sync.help")}
                 </p>
               </div>
             )}
@@ -214,7 +208,7 @@ export function AchievementsTab({ item }: { item: LibraryItem }) {
       <Dialog open={linking} onOpenChange={setLinking}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Ligar lista de conquistas</DialogTitle>
+            <DialogTitle>{t("link.title")}</DialogTitle>
             <DialogDescription>{item.name}</DialogDescription>
           </DialogHeader>
           {linking && (
@@ -226,13 +220,15 @@ export function AchievementsTab({ item }: { item: LibraryItem }) {
       <AlertDialog open={suggestFull} onOpenChange={setSuggestFull}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Todas as conquistas desbloqueadas!</AlertDialogTitle>
-            <AlertDialogDescription>Marcar {item.name} como 100%?</AlertDialogDescription>
+            <AlertDialogTitle>{t("complete.allTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("complete.question", { game: item.name })}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Agora não</AlertDialogCancel>
+            <AlertDialogCancel>{t("complete.later")}</AlertDialogCancel>
             <AlertDialogAction onClick={() => setCompleteWith("full")}>
-              Marcar 100%
+              {t("complete.mark")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -243,25 +239,18 @@ export function AchievementsTab({ item }: { item: LibraryItem }) {
 }
 
 function NotConfigured() {
+  const { t } = useTranslation("achievements");
   return (
     <section className="space-y-3">
-      <h2 className="display-md">Conquistas</h2>
+      <h2 className="display-md">{t("title")}</h2>
       <Card>
         <p className="text-sm text-muted-foreground">
-          As conquistas da Steam e do RetroAchievements não estão configuradas neste servidor.
-          Defina <code>STEAM_WEB_API_KEY</code> e/ou <code>RA_API_KEY</code> (veja o README).
-          Enquanto isso, dá para acompanhar o que falta em <b>Objetivos</b>, na aba de sessões.
+          <Trans t={t} i18nKey="notConfigured.text" components={{ code: <code />, b: <b /> }} />
         </p>
       </Card>
     </section>
   );
 }
-
-/** De onde vêm os pontos do resumo (a Steam não tem). */
-const pointsLabels: Partial<Record<AchievementSource, string>> = {
-  retroachievements: "pontos no RetroAchievements",
-  psn: "pontos de troféus na PlayStation",
-};
 
 /** O resumo é o da lista mais adiantada (`leadingSet`), e os pontos são os da fonte dela. */
 function Overview({
@@ -271,8 +260,15 @@ function Overview({
   summary: AchievementsSummary;
   source: AchievementSource | null;
 }) {
+  const { t } = useTranslation("achievements");
   const { total, unlocked, points, pointsUnlocked } = summary;
   const ratio = total > 0 ? unlocked / total : 0;
+  const pointsLabel =
+    source === "retroachievements"
+      ? t("overview.pointsRA")
+      : source === "psn"
+        ? t("overview.pointsPSN")
+        : null;
   return (
     <Card className="gap-2">
       <div className="flex items-center gap-3">
@@ -280,15 +276,15 @@ function Overview({
           value={ratio * 100}
           cells={20}
           tone={total > 0 && unlocked === total ? "finished" : "info"}
-          label="Conquistas desbloqueadas"
+          label={t("overview.label")}
         />
         <span className="display-xs whitespace-nowrap tabular-nums">
           {unlocked}/{total} · {formatPercent(ratio)}
         </span>
       </div>
-      {points > 0 && source && pointsLabels[source] && (
+      {points > 0 && pointsLabel && (
         <p className="text-xs text-muted-foreground tabular-nums">
-          {pointsUnlocked} de {points} {pointsLabels[source]}
+          {t("overview.points", { unlocked: pointsUnlocked, total: points, label: pointsLabel })}
         </p>
       )}
     </Card>
@@ -305,11 +301,12 @@ interface ToolbarProps {
 }
 
 function Toolbar({ filter, onFilter, search, onSearch, sort, onSort }: ToolbarProps) {
+  const { t } = useTranslation("achievements");
   return (
     <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
       <fieldset className="inline-flex bg-background pixel-frame-thin">
-        <legend className="sr-only">Mostrar</legend>
-        {(Object.keys(filters) as Filter[]).map((f) => (
+        <legend className="sr-only">{t("filter.label")}</legend>
+        {filterKeys.map((f) => (
           <button
             key={f}
             type="button"
@@ -322,14 +319,14 @@ function Toolbar({ filter, onFilter, search, onSearch, sort, onSort }: ToolbarPr
                 : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >
-            {filters[f]}
+            {t(`filter.${f}`)}
           </button>
         ))}
       </fieldset>
       <div className="relative min-w-0 flex-1 basis-48">
         <Input
-          aria-label="Buscar conquista"
-          placeholder="Buscar conquista"
+          aria-label={t("search.label")}
+          placeholder={t("search.placeholder")}
           value={search}
           onChange={(e) => onSearch(e.target.value)}
           className="h-10 pl-9"
@@ -337,14 +334,14 @@ function Toolbar({ filter, onFilter, search, onSearch, sort, onSort }: ToolbarPr
         <SearchIcon className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground" />
       </div>
       <NativeSelect
-        aria-label="Ordenar"
+        aria-label={t("sort.label")}
         value={sort}
         onChange={(e) => onSort(e.target.value as Sort)}
         className="h-10 w-auto"
       >
-        {(Object.keys(sorts) as Sort[]).map((s) => (
+        {sortKeys.map((s) => (
           <option key={s} value={s}>
-            {sorts[s]}
+            {t(`sort.${s}`)}
           </option>
         ))}
       </NativeSelect>
@@ -380,6 +377,7 @@ interface SetCardProps {
 }
 
 function SetCard({ gameId, set, filter, search, sort, onChange }: SetCardProps) {
+  const { t } = useTranslation("achievements");
   const [shown, setShown] = useState(PAGE_SIZE);
   const deferredSearch = useDeferredValue(search);
   const list = visible(set, filter, deferredSearch, sort);
@@ -388,26 +386,27 @@ function SetCard({ gameId, set, filter, search, sort, onChange }: SetCardProps) 
   const missing = active.filter((a) => !a.unlockedAt).map((a) => a.id);
 
   return (
-    <section className="space-y-3" aria-label={`Conquistas: ${label}`}>
+    <section className="space-y-3" aria-label={t("set.label", { source: label })}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h3 className="flex flex-wrap items-center gap-2 display-sm">
             <Badge variant="outline">{label}</Badge>
-            <span className="min-w-0">{set.title ?? "Lista da Steam"}</span>
+            <span className="min-w-0">{set.title ?? t("set.steamTitle")}</span>
           </h3>
           <p className="mt-1 text-xs text-muted-foreground tabular-nums">
             {set.platform && `${set.platform} · `}
             {set.unlocked}/{set.total}
-            {set.points > 0 && ` · ${set.pointsUnlocked}/${set.points} pts`}
+            {set.points > 0 &&
+              ` · ${t("set.points", { unlocked: set.pointsUnlocked, total: set.points })}`}
           </p>
         </div>
         <div className="flex flex-wrap justify-end">
           <BulkButton
-            title={missing.length > 0 ? "Marcar todas" : "Desmarcar todas"}
+            title={missing.length > 0 ? t("bulk.markAll") : t("bulk.unmarkAll")}
             question={
               missing.length > 0
-                ? `Marcar as ${missing.length} conquistas que faltam como desbloqueadas?`
-                : `Desmarcar as ${active.length} conquistas desta lista?`
+                ? t("bulk.markMissing", { count: missing.length })
+                : t("bulk.unmarkList", { count: active.length })
             }
             onConfirm={() =>
               onChange(
@@ -423,7 +422,7 @@ function SetCard({ gameId, set, filter, search, sort, onChange }: SetCardProps) 
 
       <Card className="gap-0 py-2">
         {list.length === 0 ? (
-          <p className="py-2 text-sm text-muted-foreground">Nenhuma conquista aqui.</p>
+          <p className="py-2 text-sm text-muted-foreground">{t("set.none")}</p>
         ) : (
           <ol className="divide-y-(length:--rule) divide-border">
             {list.slice(0, shown).map((a) => (
@@ -438,19 +437,12 @@ function SetCard({ gameId, set, filter, search, sort, onChange }: SetCardProps) 
             className="mt-2 self-center"
             onClick={() => setShown((n) => n + PAGE_SIZE)}
           >
-            Mostrar mais ({list.length - shown})
+            {t("set.more", { count: list.length - shown })}
           </Button>
         )}
       </Card>
     </section>
   );
-}
-
-const rarityFormat = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
-
-function formatRarity(rarity: number): string {
-  if (rarity > 0 && rarity < 0.1) return "<0,1% dos jogadores";
-  return `${rarityFormat.format(rarity)}% dos jogadores`;
 }
 
 const unlockedDay = (iso: string) => formatDate(zonedParts(new Date(iso), DEFAULT_TIME_ZONE).date);
@@ -462,16 +454,29 @@ function AchievementRow({
   achievement: AchievementItem;
   onChange: (change: AchievementChange) => void;
 }) {
+  const { t } = useTranslation("achievements");
   const [revealed, setRevealed] = useState(false);
   const unlocked = a.unlockedAt !== null;
   const secret = a.hidden && !unlocked && !revealed;
   const icon = unlocked ? a.iconUrl : (a.iconLockedUrl ?? a.iconUrl);
+  const rarityText =
+    a.rarity === null
+      ? null
+      : a.rarity > 0 && a.rarity < 0.1
+        ? t("row.rarityLow", { value: new Intl.NumberFormat(intlLocale()).format(0.1) })
+        : t("row.rarity", {
+            value: new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 1 }).format(
+              a.rarity,
+            ),
+          });
   const meta = [
-    a.rarity !== null && formatRarity(a.rarity),
-    a.points !== null && `${a.points} pts`,
+    rarityText,
+    a.points !== null && t("row.points", { points: a.points }),
     a.unlockedAt &&
-      `desbloqueada em ${unlockedDay(a.unlockedAt)}${a.origin === "sync" ? " (sincronizada)" : ""}`,
-    a.removed && "removida da fonte",
+      (a.origin === "sync"
+        ? t("row.unlockedOnSynced", { day: unlockedDay(a.unlockedAt) })
+        : t("row.unlockedOn", { day: unlockedDay(a.unlockedAt) })),
+    a.removed && t("row.removed"),
   ].filter(Boolean);
 
   return (
@@ -481,7 +486,7 @@ function AchievementRow({
           type="checkbox"
           checked={unlocked}
           onChange={(e) => onChange({ ids: [a.id], unlocked: e.target.checked })}
-          aria-label={secret ? "Conquista secreta" : a.title}
+          aria-label={secret ? t("row.secret") : a.title}
           className="peer sr-only"
         />
         <span
@@ -522,7 +527,7 @@ function AchievementRow({
             <span
               className={cn("block text-sm text-muted-foreground", secret && "blur-sm select-none")}
             >
-              {a.description ?? "Conquista secreta: a fonte não mostra a descrição."}
+              {a.description ?? t("row.secretNoDescription")}
             </span>
           )}
           {meta.length > 0 && (
@@ -534,7 +539,7 @@ function AchievementRow({
       </label>
       {secret && (
         <Button variant="ghost" size="sm" className="shrink-0" onClick={() => setRevealed(true)}>
-          Mostrar spoiler
+          {t("row.showSpoiler")}
         </Button>
       )}
     </li>
@@ -550,6 +555,7 @@ function BulkButton({
   question: string;
   onConfirm: () => void;
 }) {
+  const { t } = useTranslation("achievements");
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -563,7 +569,7 @@ function BulkButton({
           <AlertDialogDescription>{question}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogCancel>{t("bulk.cancel")}</AlertDialogCancel>
           <AlertDialogAction onClick={onConfirm}>{title}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -572,25 +578,31 @@ function BulkButton({
 }
 
 function UnlinkButton({ gameId, set }: { gameId: number; set: AchievementSetItem }) {
+  const { t } = useTranslation("achievements");
   const unlink = useUnlinkAchievementSet(gameId);
   const label = achievementSourceLabels[set.source];
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-9" aria-label={`Desligar ${label}`}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-9"
+          aria-label={t("unlink.button", { source: label })}
+        >
           <TrashIcon />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Desligar a lista da {label}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Ela some deste jogo. Os desbloqueios ficam guardados e voltam se você ligar de novo.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{t("unlink.title", { source: label })}</AlertDialogTitle>
+          <AlertDialogDescription>{t("unlink.text")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={() => unlink.mutate(set.id)}>Desligar</AlertDialogAction>
+          <AlertDialogCancel>{t("unlink.cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={() => unlink.mutate(set.id)}>
+            {t("unlink.confirm")}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -608,6 +620,7 @@ interface SetPickerProps {
 
 /** Sugestões (Steam pelo IGDB, RA pelo nome), busca no RA e "colar id ou URL". */
 function SetPicker({ item, sources, onLinked }: SetPickerProps) {
+  const { t } = useTranslation("achievements");
   const [query, setQuery] = useState<{ q?: string; consoleId?: number }>({});
   const candidates = useQuery(achievementCandidatesQuery(item.gameId, query));
   const link = useLinkAchievementSet(item.gameId);
@@ -618,7 +631,7 @@ function SetPicker({ item, sources, onLinked }: SetPickerProps) {
   return (
     <div className="space-y-5">
       <div className="space-y-2">
-        <h3 className="display-xs text-muted-foreground">Sugestões</h3>
+        <h3 className="display-xs text-muted-foreground">{t("picker.suggestions")}</h3>
         {candidates.isPending ? (
           <Skeleton className="h-14 w-full" />
         ) : candidates.isError ? (
@@ -636,11 +649,9 @@ function SetPicker({ item, sources, onLinked }: SetPickerProps) {
           </ul>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Nenhuma lista encontrada
             {sources.retroachievements && result?.consoles.length === 0
-              ? " (a plataforma do jogo não tem console no RetroAchievements: escolha um abaixo)"
-              : ""}
-            .
+              ? t("picker.noneConsole")
+              : t("picker.none")}
           </p>
         )}
         {result?.errors.map((e) => (
@@ -671,10 +682,11 @@ function CandidateRow({
   pending: boolean;
   onLink: () => void;
 }) {
+  const { t } = useTranslation("achievements");
   const details = [
     c.platform,
-    c.achievementsCount !== null && `${c.achievementsCount} conquistas`,
-    c.points && `${c.points} pts`,
+    c.achievementsCount !== null && t("picker.conquests", { count: c.achievementsCount }),
+    c.points && t("picker.pointsShort", { points: c.points }),
   ].filter(Boolean);
   return (
     <li className="flex items-center gap-3 py-2">
@@ -696,13 +708,13 @@ function CandidateRow({
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2">
           <Badge variant="outline">{achievementSourceLabels[c.source]}</Badge>
-          {c.subset && <Badge variant="secondary">Extra</Badge>}
-          <span className="min-w-0">{c.title ?? "Sem nome"}</span>
+          {c.subset && <Badge variant="secondary">{t("picker.extra")}</Badge>}
+          <span className="min-w-0">{c.title ?? t("picker.noName")}</span>
         </p>
         <p className="text-xs text-muted-foreground">{details.join(" · ")}</p>
       </div>
       <Button size="sm" variant="outline" disabled={pending || c.linked} onClick={onLink}>
-        {c.linked ? "Ligada" : "Ligar"}
+        {c.linked ? t("picker.link") : t("picker.linkButton")}
       </Button>
     </li>
   );
@@ -717,6 +729,7 @@ function RaSearch({
   defaultConsoleId: number | undefined;
   onSearch: (query: { q?: string; consoleId?: number }) => void;
 }) {
+  const { t } = useTranslation("achievements");
   const [name, setName] = useState(defaultName);
   const [consoleId, setConsoleId] = useState<string>("");
   const submit = (e: FormEvent) => {
@@ -729,21 +742,21 @@ function RaSearch({
   };
   return (
     <form onSubmit={submit} className="space-y-2">
-      <h3 className="display-xs text-muted-foreground">Buscar no RetroAchievements</h3>
+      <h3 className="display-xs text-muted-foreground">{t("picker.searchRA")}</h3>
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-0 flex-1 basis-44 space-y-2">
-          <Label htmlFor="ra-name">Nome</Label>
+          <Label htmlFor="ra-name">{t("picker.name")}</Label>
           <Input id="ra-name" value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="ra-console">Console</Label>
+          <Label htmlFor="ra-console">{t("picker.console")}</Label>
           <NativeSelect
             id="ra-console"
             value={consoleId || String(defaultConsoleId ?? "")}
             onChange={(e) => setConsoleId(e.target.value)}
             className="w-auto"
           >
-            {defaultConsoleId === undefined && <option value="">Escolha…</option>}
+            {defaultConsoleId === undefined && <option value="">{t("picker.choose")}</option>}
             {RA_CONSOLES.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -752,7 +765,7 @@ function RaSearch({
           </NativeSelect>
         </div>
         <Button type="submit" variant="outline" className="mb-1">
-          <SearchIcon /> Buscar
+          <SearchIcon /> {t("picker.search")}
         </Button>
       </div>
     </form>
@@ -768,6 +781,7 @@ function PasteId({
   pending: boolean;
   onLink: (source: AchievementSource, id: string) => void;
 }) {
+  const { t } = useTranslation("achievements");
   const enabled = achievementSources.filter((s) => sources[s]);
   const [source, setSource] = useState<AchievementSource>(enabled[0] ?? "steam");
   const [id, setId] = useState("");
@@ -780,11 +794,11 @@ function PasteId({
       }}
       className="space-y-2"
     >
-      <h3 className="display-xs text-muted-foreground">Colar o id ou a URL</h3>
+      <h3 className="display-xs text-muted-foreground">{t("picker.pasteTitle")}</h3>
       <div className="flex flex-wrap items-end gap-2">
         {enabled.length > 1 && (
           <NativeSelect
-            aria-label="Fonte"
+            aria-label={t("picker.source")}
             value={source}
             onChange={(e) => setSource(e.target.value as AchievementSource)}
             className="mb-0 w-auto"
@@ -797,14 +811,14 @@ function PasteId({
           </NativeSelect>
         )}
         <Input
-          aria-label="Id ou URL do jogo na fonte"
+          aria-label={t("picker.idLabel")}
           value={id}
           onChange={(e) => setId(e.target.value)}
           placeholder={SOURCE_PLACEHOLDERS[source]}
           className="min-w-0 flex-1 basis-56"
         />
         <Button type="submit" variant="outline" disabled={pending || !id.trim()}>
-          Ligar
+          {t("picker.link.submit")}
         </Button>
       </div>
     </form>
@@ -819,21 +833,21 @@ const SOURCE_PLACEHOLDERS: Record<AchievementSource, string> = {
 
 /** Crédito das fontes (exigência dos termos) e aviso de que não há afiliação. */
 function Credits({ sets }: { sets: AchievementSetItem[] }) {
+  const { t } = useTranslation("achievements");
   return (
     <p className="text-xs text-muted-foreground">
       {sets.map((set) => (
         <span key={set.id} className="mr-3 inline-block">
           {set.url ? (
             <ExternalLink href={set.url} className="underline underline-offset-2">
-              Conquistas: {achievementSourceLabels[set.source]}
+              {t("credits.achievements", { source: achievementSourceLabels[set.source] })}
             </ExternalLink>
           ) : (
-            <>Troféus: {achievementSourceLabels[set.source]}</>
+            t("credits.trophies", { source: achievementSourceLabels[set.source] })
           )}
         </span>
       ))}
-      Nomes, descrições, ícones e raridade vêm das fontes (Steam, RetroAchievements, PlayStation). O
-      Zerômetro não é afiliado à Valve, ao RetroAchievements nem à Sony.
+      {t("credits.text")}
     </p>
   );
 }

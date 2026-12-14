@@ -1,4 +1,5 @@
 import { account as enAccount } from "./en/account";
+import { achievements as enAchievements } from "./en/achievements";
 import { auth as enAuth } from "./en/auth";
 import { common as enCommon } from "./en/common";
 import { game as enGame } from "./en/game";
@@ -13,6 +14,7 @@ import { suggest as enSuggest } from "./en/suggest";
 import { settings as enSettings } from "./en/settings";
 import { shell as enShell } from "./en/shell";
 import { account } from "./pt-BR/account";
+import { achievements } from "./pt-BR/achievements";
 import { auth } from "./pt-BR/auth";
 import { common } from "./pt-BR/common";
 import { game } from "./pt-BR/game";
@@ -31,6 +33,7 @@ import { shell } from "./pt-BR/shell";
 
 export const ptBR = {
   account,
+  achievements,
   auth,
   common,
   game,
@@ -50,6 +53,7 @@ export const resources = {
   "pt-BR": ptBR,
   en: {
     account: enAccount,
+    achievements: enAchievements,
     auth: enAuth,
     common: enCommon,
     game: enGame,
