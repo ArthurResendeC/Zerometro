@@ -10,6 +10,10 @@ import {
 
 rmSync("./dist", { recursive: true, force: true });
 
+// Id desta build: o aviso de "nova versão" compara o da página aberta com o do servidor (ver
+// src/shared/build-id.ts). Com commit conhecido usa o SHA; senão, o horário do build.
+const buildId = process.env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 12) || Date.now().toString(36);
+
 const result = await Bun.build({
   // O processo filho das imagens do recap (src/server/services/recap-image/worker.ts) vira dist/recap-worker.js.
   entrypoints: ["./src/server/index.ts", "./src/server/services/recap-image/recap-worker.ts"],
@@ -23,7 +27,10 @@ const result = await Bun.build({
   minify: true,
   sourcemap: "linked",
   plugins: [tailwind],
-  define: { "process.env.NODE_ENV": JSON.stringify("production") },
+  define: {
+    "process.env.NODE_ENV": JSON.stringify("production"),
+    ZEROMETRO_BUILD_ID: JSON.stringify(buildId),
+  },
 });
 
 if (!result.success) {

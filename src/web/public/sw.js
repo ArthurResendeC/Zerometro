@@ -61,8 +61,10 @@ self.addEventListener("fetch", (event) => {
     if (BYPASS.some((prefix) => url.pathname.startsWith(prefix))) return;
     if (request.mode === "navigate") {
       event.respondWith(navigate(event));
-    } else if (/\.[a-z0-9]+$/i.test(url.pathname)) {
+    } else if (HASHED_ASSET.test(url.pathname)) {
       event.respondWith(cacheFirst(request));
+    } else if (/\.[a-z0-9]+$/i.test(url.pathname)) {
+      event.respondWith(networkFirst(request));
     }
   } else if (FONT_HOSTS.has(url.hostname)) {
     event.respondWith(staleWhileRevalidate(event, request, FONT_CACHE));
@@ -161,6 +163,21 @@ async function cacheFirst(request) {
     await assets.put(request, response.clone());
   }
   return response;
+}
+
+/**
+ * Arquivo sem hash no nome (ex.: /offline.html, ícones): a rede primeiro, para não ficar preso numa
+ * versão antiga; sem rede, o que estiver guardado.
+ */
+async function networkFirst(request) {
+  const assets = await caches.open(ASSET_CACHE);
+  try {
+    const response = await fetch(request);
+    if (response.ok) await assets.put(request, response.clone());
+    return response;
+  } catch {
+    return (await assets.match(request)) ?? Response.error();
+  }
 }
 
 /** Fontes: responde do cache na hora e atualiza em segundo plano. */

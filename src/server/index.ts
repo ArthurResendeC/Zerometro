@@ -16,6 +16,7 @@ import { startPsnSyncJob } from "./services/psn/sync";
 import { createSteamFromEnv, createSteamGate } from "./services/steam";
 import { startSteamSyncJob } from "./services/steam/sync-job";
 import { createSteamUserFromEnv } from "./services/steam/user";
+import { BUILD_ID } from "../shared/build-id";
 import { PUBLIC_DIR, createLegacyRedirects, createPublicRoutes } from "./static";
 import index from "../web/index.html";
 
@@ -84,6 +85,9 @@ const server = Bun.serve({
   // sincronização da Steam por até 20s). As tarefas longas rodam em segundo plano de qualquer jeito.
   idleTimeout: 60,
   routes: {
+    // Id da build em execução: a página compara com o dela e avisa quando há versão nova.
+    "/api/version": () =>
+      Response.json({ build: BUILD_ID }, { headers: { "Cache-Control": "no-store" } }),
     "/api/*": (req) => app.fetch(req),
     "/mcp": root.mcp,
     ...root.oauth,
