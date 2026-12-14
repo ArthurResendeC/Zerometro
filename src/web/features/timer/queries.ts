@@ -58,7 +58,7 @@ function timerActiveError(gameName: string, startedAt: string) {
   );
 }
 
-const noTimerError = () => new ApiError(404, "not_found", "Nenhum timer rodando");
+const noTimerError = () => new ApiError(404, "not_found", tNs("misc", "timer.none"));
 
 type StartOutcome =
   | Outcome<StartTimerResult>

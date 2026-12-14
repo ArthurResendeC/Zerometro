@@ -1,5 +1,6 @@
 import type { ThemeSummary } from "@shared/themes";
 import { cn } from "@/lib/utils";
+import { themeName, themeDescription } from "@/lib/labels";
 
 /** Um tema para escolher: nome e descrição, com a moldura na cor primária quando ativo. */
 export function ThemeOption({
@@ -8,7 +9,7 @@ export function ThemeOption({
   disabled,
   onSelect,
 }: {
-  theme: Pick<ThemeSummary, "name" | "description">;
+  theme: Pick<ThemeSummary, "id" | "name" | "description">;
   active: boolean;
   disabled?: boolean;
   onSelect: () => void;
@@ -24,8 +25,8 @@ export function ThemeOption({
         active && "[--px-frame-color:var(--primary)] bg-accent",
       )}
     >
-      <span className="display-xs">{theme.name}</span>
-      <span className="text-sm text-muted-foreground">{theme.description}</span>
+      <span className="display-xs">{themeName(theme)}</span>
+      <span className="text-sm text-muted-foreground">{themeDescription(theme)}</span>
     </button>
   );
 }

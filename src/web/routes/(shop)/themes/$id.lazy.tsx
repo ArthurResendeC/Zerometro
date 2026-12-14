@@ -7,6 +7,7 @@ import { themeEditorQuery } from "@/features/theme-editor/queries";
 import { ThemeEditor } from "@/features/theme-editor/theme-editor";
 import { themesQuery } from "@/features/theme/queries";
 import { sessionQuery } from "@/lib/auth";
+import { themeName } from "@/lib/labels";
 
 export const Route = createLazyFileRoute("/(shop)/themes/$id")({ component: EditThemePage });
 
@@ -30,7 +31,7 @@ function EditThemePage() {
         >
           <ArrowLeftIcon /> {admin && !theme.mine ? t("te.settings") : t("te.shop")}
         </Link>
-        <h1 className="mt-2 display-lg">{theme.name}</h1>
+        <h1 className="mt-2 display-lg">{themeName(theme)}</h1>
         <p className="mt-2 text-muted-foreground">
           {theme.kind === "official"
             ? t("te.officialSub")

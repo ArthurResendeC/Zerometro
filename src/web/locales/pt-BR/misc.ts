@@ -46,6 +46,9 @@ export const misc = {
   "game.notInLibrary": "Esse jogo não está na biblioteca.",
   "game.loadFailed": "Não foi possível carregar o jogo.",
   "game.backToLibrary": "Voltar para a biblioteca",
+  "timer.none": "Nenhum timer rodando",
+  "api.error": "Erro {{status}}",
+  "game.fallbackName": "Jogo",
   "rate.openFailed": "Não foi possível abrir a avaliação.",
   "friend.notInGroup": "Essa pessoa não está no grupo (ou saiu do ranking).",
 
@@ -72,4 +75,75 @@ export const misc = {
   "avatar.heart": "Coração",
   "avatar.controller": "Controle",
   "avatar.crown": "Coroa",
+
+  // Temas oficiais e pacotes de som (nomes e descrições).
+  "theme.cartucho.name": "Cartucho",
+  "theme.cartucho.description":
+    "O clássico do Zerômetro: moldura em degrau, fonte pixelada e laranja de cartucho.",
+  "theme.minimal.name": "Minimal",
+  "theme.minimal.description":
+    "Limpo e moderno: cantos arredondados, sombras suaves e tipografia sem serifa.",
+  "theme.ladrao-fantasma.name": "Ladrão Fantasma",
+  "theme.ladrao-fantasma.description":
+    "Vermelho, preto e branco, painéis recortados e títulos inclinados. Roube a cena.",
+  "theme.fosforo.name": "Fósforo",
+  "theme.fosforo.description":
+    "Monitor de tubo: verde fosforescente no preto, linhas de varredura e brilho no texto.",
+  "theme.tijolinho.name": "Tijolinho",
+  "theme.tijolinho.description":
+    "Só quatro tons de verde-oliva, como a telinha do portátil de 1989.",
+  "theme.fliperama.name": "Fliperama",
+  "theme.fliperama.description":
+    "Neon rosa e ciano no gabinete escuro, com brilho nas molduras. Insira uma ficha.",
+  "theme.janela-azul.name": "Janela Azul",
+  "theme.janela-azul.description":
+    "Caixas de menu em degradê azul com borda branca, como nos RPGs clássicos.",
+  "theme.minimal-claro.name": "Minimal Claro",
+  "theme.minimal-claro.description":
+    "O Minimal de dia: fundo claro, cantos arredondados e sombras suaves.",
+  "theme.alto-contraste.name": "Alto Contraste",
+  "theme.alto-contraste.description":
+    "Preto, branco e amarelo, com letra grande e fonte feita para ler fácil. Grátis.",
+  "theme.caderno.name": "Caderno",
+  "theme.caderno.description": "Diário de jogos: papel pautado, tinta azul e letra serifada.",
+  "theme.costa-neon.name": "Costa Neon",
+  "theme.costa-neon.description":
+    "Pôr do sol tropical: degradê rosa e laranja, vidro fosco e cantos bem arredondados.",
+  "theme.cinzas.name": "Cinzas",
+  "theme.cinzas.description":
+    "Ouro velho no escuro, letras de pedra gravada e nenhuma pressa. Prepare-se para desistir.",
+  "theme.reino-esquecido.name": "Reino Esquecido",
+  "theme.reino-esquecido.description":
+    "Um reino subterrâneo: preto azulado, branco pálido e molduras finas e delicadas.",
+  "theme.noite-neon.name": "Noite Neon",
+  "theme.noite-neon.description":
+    "Cidade do futuro: amarelo de alerta, ciano, cantos cortados e títulos com falha.",
+  "theme.submundo.name": "Submundo",
+  "theme.submundo.description": "Fuja do submundo: vermelho de brasa, dourado e gregas nas bordas.",
+  "theme.pedra-antiga.name": "Pedra Antiga",
+  "theme.pedra-antiga.description":
+    "Tecnologia ancestral: ardósia escura e traços turquesa que brilham.",
+  "theme.mesa-de-cartas.name": "Mesa de Cartas",
+  "theme.mesa-de-cartas.description":
+    "Feltro verde-azulado, naipes de baralho, fichas vermelhas e azuis e fonte de pixel.",
+  "theme.fazendinha.name": "Fazendinha",
+  "theme.fazendinha.description":
+    "Vida no campo: pergaminho, molduras de madeira e tons quentes de fim de tarde.",
+  "theme.ilha.name": "Ilha",
+  "theme.ilha.description": "Férias na ilha: pastel, tudo redondinho e botões que quicam.",
+  "theme.platina.name": "Platina",
+  "theme.platina.description":
+    "Para quem platina: prata polida, troféus e um brilho metálico nas molduras.",
+  "theme.abobora.name": "Abóbora",
+  "theme.abobora.description":
+    "Tema de Halloween: laranja de abóbora, roxo de bruxa e verde de poção. Só em outubro.",
+  "theme.noite-feliz.name": "Noite Feliz",
+  "theme.noite-feliz.description":
+    "Tema de Natal: verde pinheiro, vermelho de laço, dourado e neve caindo. Só em dezembro.",
+  "pack.cartucho.name": "8 bits do Cartucho",
+  "pack.cartucho.description": "Bipes e arpejos de console antigo.",
+  "pack.minimal.name": "Toques do Minimal",
+  "pack.minimal.description": "Senoides suaves, como notificações discretas.",
+  "pack.ladrao-fantasma.name": "Golpes do Ladrão Fantasma",
+  "pack.ladrao-fantasma.description": "Dente de serra seco e graves com impacto.",
 } as const;

@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { PurchaseButton } from "./purchase-button";
 import { ThemeSwatch } from "./theme-swatch";
 import { useThemeCard } from "./use-theme-card";
+import { themeName, themeDescription } from "@/lib/labels";
 
 interface ThemeCardProps {
   theme: ThemeSummary;
@@ -22,7 +23,7 @@ export function ThemeCard({ theme, balance, themesById }: ThemeCardProps) {
     <Card className="h-full p-3">
       <ThemeSwatch colors={theme.swatch} />
       <div className="space-y-1">
-        <h3 className="display-sm">{theme.name}</h3>
+        <h3 className="display-sm">{themeName(theme)}</h3>
         {theme.kind !== "official" && (
           <p className="text-sm">
             {theme.creator ? t("sp.byHandle", { handle: theme.creator.handle }) : t("sp.houseMade")}
@@ -39,7 +40,7 @@ export function ThemeCard({ theme, balance, themesById }: ThemeCardProps) {
             )}
           </p>
         )}
-        <p className="text-sm text-muted-foreground">{theme.description}</p>
+        <p className="text-sm text-muted-foreground">{themeDescription(theme)}</p>
       </div>
       <div className="mt-auto flex flex-wrap items-center">
         {theme.owned ? (

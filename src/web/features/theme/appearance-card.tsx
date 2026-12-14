@@ -10,6 +10,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { itemsQuery, useUpdateSettings } from "@/features/settings/queries";
 import { themesQuery } from "@/features/theme/queries";
 import { ThemeOption } from "./theme-option";
+import { soundPackName } from "@/lib/labels";
 
 /** Aparência: o tema e o pacote de sons da conta, entre os que o perfil tem; mais na loja. */
 export function AppearanceCard({ settings }: { settings: Settings }) {
@@ -31,7 +32,8 @@ export function AppearanceCard({ settings }: { settings: Settings }) {
 
   let themeSoundsLabel: string = t("appearance.themeSounds");
   if (current?.customSounds) themeSoundsLabel = t("appearance.themeOwnSounds");
-  else if (themePack) themeSoundsLabel = t("appearance.themePackSounds", { pack: themePack.name });
+  else if (themePack)
+    themeSoundsLabel = t("appearance.themePackSounds", { pack: soundPackName(themePack.id) });
 
   return (
     <Card>
@@ -72,7 +74,7 @@ export function AppearanceCard({ settings }: { settings: Settings }) {
             <option value="">{themeSoundsLabel}</option>
             {ownedPacks.map((id) => (
               <option key={id} value={id}>
-                {soundPacks[id].name}
+                {soundPackName(id)}
               </option>
             ))}
           </NativeSelect>

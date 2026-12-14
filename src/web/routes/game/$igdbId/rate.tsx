@@ -32,7 +32,7 @@ export const Route = createFileRoute("/game/$igdbId/rate")({
     <div className="space-y-4">
       <p className="text-muted-foreground">{tNs("misc", "rate.openFailed")}</p>
       <Button asChild variant="outline">
-        <Link to="/library">Voltar para a biblioteca</Link>
+        <Link to="/library">{tNs("misc", "game.backToLibrary")}</Link>
       </Button>
     </div>
   ),
