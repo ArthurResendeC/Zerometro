@@ -1,8 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import {
-  criterionGroupLabels,
-  presetDefs,
   presetNotApplicable,
   presetWeights,
   ratingCriteria,
@@ -25,12 +23,12 @@ import {
   gameSummary,
   ratingSummary,
   readOnly,
-  run,
   type ToolContext,
   write,
 } from "../lib";
+import { mcpText } from "../lib";
 
-export function registerRatingsTools(server: McpServer, { ctx }: ToolContext) {
+export function registerRatingsTools(server: McpServer, { ctx, run, locale }: ToolContext) {
   server.registerTool(
     "get_rating_template",
     {
@@ -54,22 +52,22 @@ export function registerRatingsTools(server: McpServer, { ctx }: ToolContext) {
         const notApplicable = new Set(presetNotApplicable(preset));
         return {
           game: item && { gameId: item.gameId, name: item.name },
-          scale: "1 a 7 em cada critério (como o miniPXI); null = não se aplica",
+          scale: mcpText(locale)("ratings.scale"),
           suggestedPreset: preset,
           presets: ratingPresets
             .filter((p) => p !== "custom")
             .map((p) => ({
               id: p,
-              label: presetDefs[p].label,
-              description: presetDefs[p].description,
+              label: mcpText(locale)(`preset.${p}.label`),
+              description: mcpText(locale)(`preset.${p}.description`),
             })),
           mode: template.mode,
-          modeLabel: ratingModeLabel(template.mode),
+          modeLabel: ratingModeLabel(template.mode, locale),
           blendWeight: template.blendWeight,
           minApplicableCriteria: MIN_APPLICABLE_CRITERIA,
           criteria: ratingCriteria.map((c) => ({
             id: c.id,
-            group: criterionGroupLabels[c.group],
+            group: mcpText(locale)(`group.${c.group}`),
             label: c.label,
             question: c.question,
             score1: c.low,
@@ -80,8 +78,8 @@ export function registerRatingsTools(server: McpServer, { ctx }: ToolContext) {
             notApplicableByDefault: notApplicable.has(c.id),
             calibration: template.calibration[c.id].map((e) => `${e.name}: ${e.score}`),
           })),
-          enjoyment: "No geral, quanto você gostou? 0 a 10, em passos de 0,5",
-          latestRating: ratingSummary(template.latest),
+          enjoyment: mcpText(locale)("ratings.enjoyment"),
+          latestRating: ratingSummary(template.latest, locale),
         };
       }),
   );
@@ -129,11 +127,11 @@ export function registerRatingsTools(server: McpServer, { ctx }: ToolContext) {
           completionId: completion_id,
         });
         return {
-          rating: ratingSummary(rating),
-          game: gameSummary(updated),
+          rating: ratingSummary(rating, locale),
+          game: gameSummary(updated, locale),
           ...(rating.weighted === null &&
             rating.mode !== "gut" && {
-              hint: `Com menos de ${MIN_APPLICABLE_CRITERIA} critérios avaliados não há nota calculada: a final é a de coração.`,
+              hint: mcpText(locale)("ratings.belowMinHint", { min: MIN_APPLICABLE_CRITERIA }),
             }),
         };
       }),
@@ -154,7 +152,7 @@ export function registerRatingsTools(server: McpServer, { ctx }: ToolContext) {
         const item = resolveLibraryGame(scope, game);
         return {
           game: { gameId: item.gameId, name: item.name },
-          latest: ratingSummary(getLatestRating(scope, item.gameId)),
+          latest: ratingSummary(getLatestRating(scope, item.gameId), locale),
         };
       }),
   );

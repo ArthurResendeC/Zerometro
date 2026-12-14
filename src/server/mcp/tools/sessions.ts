@@ -18,13 +18,12 @@ import {
   gameRefSchema,
   platformArg,
   readOnly,
-  run,
   sessionLogged,
   type ToolContext,
   write,
 } from "../lib";
 
-export function registerSessionsTools(server: McpServer, { ctx }: ToolContext) {
+export function registerSessionsTools(server: McpServer, { ctx, run, locale }: ToolContext) {
   server.registerTool(
     "list_sessions",
     {
@@ -90,7 +89,7 @@ export function registerSessionsTools(server: McpServer, { ctx }: ToolContext) {
     ({ session_id, confirm }) =>
       run(() => {
         const scope = ctx();
-        if (confirm !== true) return confirmationNeeded(getSession(scope, session_id));
+        if (confirm !== true) return confirmationNeeded(getSession(scope, session_id), locale);
         return { deleted: deleteSession(scope, session_id) };
       }),
   );

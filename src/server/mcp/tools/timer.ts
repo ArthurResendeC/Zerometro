@@ -8,13 +8,12 @@ import {
   gameRefSchema,
   platformArg,
   readOnly,
-  run,
   sessionLogged,
   type ToolContext,
   write,
 } from "../lib";
 
-export function registerTimerTools(server: McpServer, { ctx }: ToolContext) {
+export function registerTimerTools(server: McpServer, { ctx, run }: ToolContext) {
   server.registerTool(
     "get_active_session",
     {

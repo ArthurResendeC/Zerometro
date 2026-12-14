@@ -1,9 +1,9 @@
 import type { McpServer } from "@modelcontextprotocol/server";
+import type { Locale } from "../../../shared/i18n";
 import { z } from "zod";
 import {
   type AchievementItem,
   type AchievementWriteResult,
-  achievementSourceLabels,
   achievementSourceSchema,
 } from "../../../shared/achievements";
 import { isoDateSchema } from "../../../shared/dates";
@@ -15,9 +15,13 @@ import {
   setAchievementUnlocked,
 } from "../../services/achievements";
 import { resolveLibraryGame } from "../../services/library";
-import { gameRefSchema, readOnly, run, setSummary, type ToolContext, write } from "../lib";
+import { gameRefSchema, readOnly, setSummary, type ToolContext, write } from "../lib";
+import { mcpText } from "../lib";
 
-export function registerAchievementsTools(server: McpServer, { deps, ctx }: ToolContext) {
+export function registerAchievementsTools(
+  server: McpServer,
+  { deps, ctx, run, locale }: ToolContext,
+) {
   server.registerTool(
     "list_achievements",
     {
@@ -47,13 +51,13 @@ export function registerAchievementsTools(server: McpServer, { deps, ctx }: Tool
           name: item.name,
           summary: data.summary,
           sets: data.sets.map((set) => ({
-            ...setSummary(set),
+            ...setSummary(set, locale),
             achievements: set.achievements
               .filter((a) => matchesFilter(a, filter))
               .map((a) => achievementSummary(a, reveal_secrets === true)),
           })),
           ...(data.sets.length === 0 && {
-            hint: "O jogo não segue nenhuma lista: use link_achievement_set.",
+            hint: mcpText(locale)("achievements.noListHint"),
           }),
         };
       }),
@@ -114,12 +118,18 @@ export function registerAchievementsTools(server: McpServer, { deps, ctx }: Tool
                   }),
                 ),
               errors: found.errors,
-              message: `Nada foi ligado. Mostre as opções ao usuário e chame de novo com external_id (${achievementSourceLabels[source]}).`,
+              message: mcpText(locale)("achievements.nothingLinked", {
+                source: mcpText(locale)(`source.${source}`),
+              }),
             };
           }
         }
         const result = await linkSet(scope, deps.achievements, item.gameId, { source, id });
-        return { linked: true, summary: result.summary, sets: result.sets.map(setSummary) };
+        return {
+          linked: true,
+          summary: result.summary,
+          sets: result.sets.map((x) => setSummary(x, locale)),
+        };
       }),
   );
 
@@ -148,7 +158,7 @@ export function registerAchievementsTools(server: McpServer, { deps, ctx }: Tool
           unlocked,
           ...(date && { unlockedOn: date }),
         });
-        return achievementWritten(result);
+        return achievementWritten(result, locale);
       }),
   );
 }
@@ -173,14 +183,14 @@ function achievementSummary(a: AchievementItem, revealSecrets = true) {
   };
 }
 
-function achievementWritten(result: AchievementWriteResult) {
+function achievementWritten(result: AchievementWriteResult, locale: Locale) {
   return {
     achievements: result.achievements.map((a) => achievementSummary(a)),
     summary: result.summary,
     allDoneNow: result.allDoneNow,
     suggestFullCompletion: result.suggestFullCompletion,
     ...(result.suggestFullCompletion && {
-      hint: "Todas as conquistas desbloqueadas: pergunte se o usuário quer marcar o jogo como 100% (mark_completed com type full).",
+      hint: mcpText(locale)("achievements.allDoneHint"),
     }),
   };
 }

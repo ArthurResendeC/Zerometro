@@ -1,10 +1,10 @@
 import type { McpServer } from "@modelcontextprotocol/server";
+import type { Locale } from "../../../shared/i18n";
 import { z } from "zod";
 import { addDays, isoDateSchema } from "../../../shared/dates";
 import { MAX_GOAL_MINUTES, progressGoals } from "../../../shared/completions";
 import {
   completionTypeSchema,
-  gameStatusLabels,
   gameStatusSchema,
   playtimeSourceSchema,
 } from "../../../shared/domain";
@@ -38,10 +38,8 @@ import {
   type BacklogForecast,
   DEFAULT_FORECAST_STATUSES,
   forecastStatusSchema,
-  planLevelLabels,
   WEEKEND_WEIGHT_MAX,
   WEEKEND_WEIGHT_MIN,
-  weekdayLabels,
 } from "../../../shared/forecast";
 import { formatMinutes } from "../../../shared/format";
 import { listObjectives } from "../../services/objectives";
@@ -55,14 +53,14 @@ import {
   objectiveSummary,
   ratingSummary,
   readOnly,
-  run,
   setSummary,
   type ToolContext,
   write,
 } from "../lib";
+import { mcpText } from "../lib";
 import { msg } from "../../../shared/i18n";
 
-export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolContext) {
+export function registerLibraryTools(server: McpServer, { deps, ctx, run, locale }: ToolContext) {
   server.registerTool(
     "search_igdb",
     {
@@ -103,7 +101,11 @@ export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolConte
     ({ status, display_state, query, sort, order }) =>
       run(() => {
         const items = listLibrary(ctx(), { status, displayState: display_state, q: query });
-        return { games: (sort ? sortLibraryItems(items, sort, order) : items).map(gameSummary) };
+        return {
+          games: (sort ? sortLibraryItems(items, sort, order) : items).map((x) =>
+            gameSummary(x, locale),
+          ),
+        };
       }),
   );
 
@@ -121,7 +123,7 @@ export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolConte
         const scope = ctx();
         const item = resolveLibraryGame(scope, game);
         return {
-          ...gameSummary(item),
+          ...gameSummary(item, locale),
           genres: item.genres,
           platforms: item.platforms,
           notes: item.notes,
@@ -132,11 +134,11 @@ export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolConte
           },
           sessionsCount: item.sessionsCount,
           /** Avaliação atual (a mais recente), com as notas por critério; null sem avaliação. */
-          latestRating: ratingSummary(getLatestRating(scope, item.gameId)),
-          completions: listCompletions(scope, item.gameId).map(completionSummary),
+          latestRating: ratingSummary(getLatestRating(scope, item.gameId), locale),
+          completions: listCompletions(scope, item.gameId).map((x) => completionSummary(x, locale)),
           objectives: listObjectives(scope, item.gameId).map(objectiveSummary),
           achievementSets: listGameAchievements(scope, deps.achievements, item.gameId).sets.map(
-            setSummary,
+            (set) => setSummary(set, locale),
           ),
           recentSessions: listSessions(scope, { gameId: item.gameId, limit: 10 }).map(
             ({ id, playedOn, minutes, nextDayMinutes, source, note }) => ({
@@ -188,9 +190,9 @@ export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolConte
         });
         if (random) {
           const picked = pickSuggestion(pool);
-          return { picked: picked && suggestionSummary(picked), poolSize: pool.length };
+          return { picked: picked && suggestionSummary(picked, locale), poolSize: pool.length };
         }
-        return { suggestions: top.map(suggestionSummary) };
+        return { suggestions: top.map((x) => suggestionSummary(x, locale)) };
       }),
   );
 
@@ -248,7 +250,7 @@ export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolConte
           goal,
           exclude: exclude?.map((ref) => resolveLibraryGame(scope, ref).gameId),
         });
-        return forecastSummary(forecast);
+        return forecastSummary(forecast, locale);
       }),
   );
 
@@ -342,6 +344,7 @@ export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolConte
             emulatedOn,
             priorMinutes,
           }),
+          locale,
         ),
       ),
   );
@@ -372,7 +375,7 @@ export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolConte
           ...(platform !== undefined && { platformPlayed: platform }),
           ...(emulatedOn !== undefined && { emulatedOn }),
         });
-        return gameSummary(item);
+        return gameSummary(item, locale);
       }),
   );
 
@@ -392,7 +395,10 @@ export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolConte
       run(() => {
         const scope = ctx();
         const { gameId } = resolveLibraryGame(scope, game);
-        return gameSummary(updateLibraryEntry(scope, gameId, { priorMinutes: minutes }).item);
+        return gameSummary(
+          updateLibraryEntry(scope, gameId, { priorMinutes: minutes }).item,
+          locale,
+        );
       }),
   );
 
@@ -447,7 +453,7 @@ export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolConte
           ...(store !== undefined && { store }),
           ...(viaSubscription !== undefined && { viaSubscription }),
         });
-        return gameSummary(item);
+        return gameSummary(item, locale);
       }),
   );
 
@@ -474,7 +480,7 @@ export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolConte
           ...(startedAt && { startedAt }),
           ...(finishedAt && { finishedAt }),
         });
-        return { ...gameSummary(item), previousStatus };
+        return { ...gameSummary(item, locale), previousStatus };
       }),
   );
 
@@ -507,7 +513,7 @@ export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolConte
           progressGoal: goal === "default" ? null : goal,
           ...(goalHours !== undefined && { progressGoalMinutes: Math.round(goalHours * 60) }),
         });
-        return gameSummary(item);
+        return gameSummary(item, locale);
       }),
   );
 
@@ -527,13 +533,16 @@ export function registerLibraryTools(server: McpServer, { deps, ctx }: ToolConte
       run(() => {
         const scope = ctx();
         const { gameId } = resolveLibraryGame(scope, game);
-        return gameSummary(updateLibraryEntry(scope, gameId, { playtimeSource: source }).item);
+        return gameSummary(
+          updateLibraryEntry(scope, gameId, { playtimeSource: source }).item,
+          locale,
+        );
       }),
   );
 }
 
 /** A previsão do backlog para o modelo: minutos arredondados e rótulos em português. */
-function forecastSummary(f: BacklogForecast) {
+function forecastSummary(f: BacklogForecast, locale: Locale) {
   const round = Math.round;
   return {
     today: f.today,
@@ -549,7 +558,10 @@ function forecastSummary(f: BacklogForecast) {
       weekendAverageMinutes: round(f.habit.weekendAverage),
       weekendWeight: f.habit.weekendWeight,
       perWeekday: Object.fromEntries(
-        weekdayLabels.map((label, w) => [label, round(f.habit.perWeekday[w]!)]),
+        [0, 1, 2, 3, 4, 5, 6].map((w) => [
+          mcpText(locale)(`weekday.${w}`),
+          round(f.habit.perWeekday[w]!),
+        ]),
       ),
     },
     finish: f.finish,
@@ -591,19 +603,19 @@ function forecastSummary(f: BacklogForecast) {
       habitMinutes: round(f.plan.habitMinutes),
       intensity: f.plan.intensity === null ? null : Math.round(f.plan.intensity * 100) / 100,
       level: f.plan.level,
-      levelLabel: planLevelLabels[f.plan.level],
+      levelLabel: mcpText(locale)(`plan.${f.plan.level}`),
       fitsByHabit: f.plan.fitsByHabit,
     },
   };
 }
 
 /** Uma sugestão do "o que jogar agora?", com os motivos. */
-function suggestionSummary({ item, reasons, remainingMinutes }: Suggestion) {
+function suggestionSummary({ item, reasons, remainingMinutes }: Suggestion, locale: Locale) {
   return {
     gameId: item.gameId,
     name: item.name,
     status: item.status,
-    statusLabel: gameStatusLabels[item.status],
+    statusLabel: mcpText(locale)(`status.${item.status}`),
     platformPlayed: item.platformPlayed,
     reasons,
     remainingMinutes,

@@ -1,15 +1,17 @@
 import type { McpServer } from "@modelcontextprotocol/server";
+import type { Locale } from "../../../shared/i18n";
 import { z } from "zod";
 import { gameStatusSchema } from "../../../shared/domain";
 import { psnOnlineIdSchema, type PsnSyncRun } from "../../../shared/psn";
 import { linkPsnProfile } from "../../services/psn/account";
 import { importPsnGames, previewPsnImport } from "../../services/psn/import";
 import { getPsnSyncRun, startPsnSync, waitForPsnSync } from "../../services/psn/sync";
-import { minutesToHours, readOnly, run, SYNC_WAIT_MS, type ToolContext, write } from "../lib";
+import { minutesToHours, readOnly, SYNC_WAIT_MS, type ToolContext, write } from "../lib";
+import { mcpText } from "../lib";
 
 export function registerPsnTools(
   server: McpServer,
-  { deps, ctx, psnDeps, psnStatus }: ToolContext,
+  { deps, ctx, psnDeps, psnStatus, run, locale }: ToolContext,
 ) {
   server.registerTool(
     "link_psn",
@@ -50,11 +52,11 @@ export function registerPsnTools(
         if (progress) {
           const last = getPsnSyncRun(scope);
           return last
-            ? psnSyncRunSummary(last)
-            : { status: null, message: "Nenhuma sincronização com a PlayStation desde o boot." };
+            ? psnSyncRunSummary(last, locale)
+            : { status: null, message: mcpText(locale)("sync.noPsnSince") };
         }
         startPsnSync(scope, psnDeps());
-        return psnSyncRunSummary((await waitForPsnSync(scope, SYNC_WAIT_MS))!);
+        return psnSyncRunSummary((await waitForPsnSync(scope, SYNC_WAIT_MS))!, locale);
       }),
   );
 
@@ -141,21 +143,20 @@ export function registerPsnTools(
           added: result.added.map(({ gameId, name, status }) => ({ gameId, name, status })),
           skipped: result.skipped,
           ignored: result.ignored,
-          ...(trophies && { trophies: psnSyncRunSummary(trophies) }),
+          ...(trophies && { trophies: psnSyncRunSummary(trophies, locale) }),
         };
       }),
   );
 }
 
 /** A rodada da PlayStation para a IA: o andamento, o erro ou só os jogos em que algo mudou. */
-function psnSyncRunSummary(syncRun: PsnSyncRun) {
+function psnSyncRunSummary(syncRun: PsnSyncRun, locale: Locale) {
   if (syncRun.status === "running") {
     return {
       status: syncRun.status,
       done: syncRun.done,
       total: syncRun.total,
-      message:
-        "Continua em segundo plano. Chame sync_psn com progress: true para ver o andamento e o resultado.",
+      message: mcpText(locale)("sync.running", { tool: "sync_psn" }),
     };
   }
   if (syncRun.status === "failed" || !syncRun.result) {

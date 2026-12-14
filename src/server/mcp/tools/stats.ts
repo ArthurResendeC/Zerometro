@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
+import type { Locale } from "../../../shared/i18n";
 import { z } from "zod";
 import { isoDateSchema } from "../../../shared/dates";
-import { completionTypeLabels, gameStatusLabels } from "../../../shared/domain";
 import { feedKeys, feedTitles } from "../../../shared/feeds";
 import { genreLabel } from "../../../shared/genres";
 import { recapImageFormats, recapPeriods } from "../../../shared/recap";
@@ -25,9 +25,10 @@ import {
 import { getTimeline } from "../../services/timeline";
 import { getPurchaseStats } from "../../services/purchases";
 import type { PurchaseStats } from "../../../shared/purchases";
-import { json, readOnly, reais, run, type ToolContext } from "../lib";
+import { json, readOnly, reais, type ToolContext } from "../lib";
+import { mcpText } from "../lib";
 
-export function registerStatsTools(server: McpServer, { deps, ctx }: ToolContext) {
+export function registerStatsTools(server: McpServer, { deps, ctx, run, locale }: ToolContext) {
   server.registerTool(
     "get_feeds",
     {
@@ -166,7 +167,7 @@ export function registerStatsTools(server: McpServer, { deps, ctx }: ToolContext
            * Comprei × zerei no período (pela data da compra; zerados = primeira vez) e o custo
            * por hora de todas as compras com preço. Valores em reais.
            */
-          purchases: purchasesSummary(purchases),
+          purchases: purchasesSummary(purchases, locale),
         };
       }),
   );
@@ -199,14 +200,14 @@ export function registerStatsTools(server: McpServer, { deps, ctx }: ToolContext
             igdbId: game.igdbId,
             name: game.name,
             status: game.status,
-            statusLabel: gameStatusLabels[game.status],
+            statusLabel: mcpText(locale)(`status.${game.status}`),
             minutes: game.minutes,
             spans: game.spans,
             pauses: timelinePauses(game.spans),
             completions: game.completions.map(({ completedOn, type }) => ({
               completedOn,
               type,
-              typeLabel: completionTypeLabels[type],
+              typeLabel: mcpText(locale)(`completion.${type}`),
             })),
           })),
         };
@@ -254,7 +255,10 @@ export function registerStatsTools(server: McpServer, { deps, ctx }: ToolContext
           content: [
             {
               type: "text" as const,
-              text: `O slide "${slide}" não existe no recap desse período. Slides disponíveis: ${slides.join(", ")}.`,
+              text: mcpText(locale)("recap.slideNotFound", {
+                slide,
+                slides: slides.join(", "),
+              }),
             },
           ],
         };
@@ -279,13 +283,13 @@ export function registerStatsTools(server: McpServer, { deps, ctx }: ToolContext
 }
 
 /** Comprei × zerei e custo por hora, em reais, sem capas nem ids do IGDB. */
-function purchasesSummary(stats: PurchaseStats) {
+function purchasesSummary(stats: PurchaseStats, locale: Locale) {
   return {
     hasPurchases: stats.hasPurchases,
     bought: stats.bought,
     viaSubscription: stats.viaSubscription,
     spent: reais(stats.spentCents),
-    spentLabel: formatBrl(stats.spentCents),
+    spentLabel: formatBrl(stats.spentCents, locale),
     finishedFirstTime: stats.finished,
     byMonth: stats.byMonth
       .filter((m) => m.bought > 0 || m.finished > 0)
@@ -302,7 +306,7 @@ function purchasesSummary(stats: PurchaseStats) {
       price: reais(game.pricePaidCents),
       minutesPlayed: game.minutesPlayed,
       perHour: reais(game.centsPerHour),
-      perHourLabel: `${formatBrl(game.centsPerHour)}/h`,
+      perHourLabel: `${formatBrl(game.centsPerHour, locale)}/h`,
     })),
     averagePerHour: stats.averageCentsPerHour === null ? null : reais(stats.averageCentsPerHour),
     /** Comprados e ainda nunca jogados (de qualquer data). */

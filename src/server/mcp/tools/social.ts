@@ -15,9 +15,9 @@ import type { GamerPersonality, PersonalityTrait } from "../../../shared/persona
 import { getProfile } from "../../services/profile";
 import { getLeaderboard, getMemberGamerProfile, getMemberProfile } from "../../services/group";
 import { type GroupMemberGame, groupMetrics, groupPeriods } from "../../../shared/group";
-import { minutesToHours, readOnly, round1, run, type ToolContext } from "../lib";
+import { minutesToHours, readOnly, round1, type ToolContext } from "../lib";
 
-export function registerSocialTools(server: McpServer, { ctx }: ToolContext) {
+export function registerSocialTools(server: McpServer, { ctx, run }: ToolContext) {
   server.registerTool(
     "get_profile",
     {

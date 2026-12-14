@@ -21,10 +21,10 @@ import {
 import { getVisibleTheme, listThemes } from "../../services/themes";
 import { NotFoundError } from "../../errors";
 import { getWallet } from "../../services/economy";
-import { readOnly, run, type ToolContext, write } from "../lib";
+import { readOnly, type ToolContext, write } from "../lib";
 import { msg } from "../../../shared/i18n";
 
-export function registerThemesTools(server: McpServer, { ctx }: ToolContext) {
+export function registerThemesTools(server: McpServer, { ctx, run }: ToolContext) {
   // -------------------------------------------------------------------------------------------
   // Temas (os oficiais e os criados pelos perfis do grupo)
 

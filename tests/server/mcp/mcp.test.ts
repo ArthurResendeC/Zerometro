@@ -1204,3 +1204,27 @@ describe("temas", () => {
     expect(broke.text).toContain("Faltam 100 moedas");
   });
 });
+
+describe("idioma da conta", () => {
+  test("sem escolha, as respostas saem em português; com o inglês nos ajustes, saem em inglês", async () => {
+    await t.request("/api/library", json({ igdbId: 114283, status: "playing" }));
+    const client = await connect(t, await authorize(t));
+
+    const pt = await callJson(client, "list_library");
+    expect(pt.text).toContain('"statusLabel": "Jogando"');
+
+    await t.request("/api/settings", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ locale: "en" }),
+    });
+    const en = await callJson(client, "list_library");
+    expect(en.text).toContain('"statusLabel": "Playing"');
+    expect(en.text).not.toContain("Jogando");
+
+    const error = await callJson(client, "forecast_backlog", { deadline: "2026-12-18", days: 30 });
+    expect(error.isError).toBe(true);
+    expect(error.text).toBe("Pass deadline or days, not both");
+    await client.close();
+  });
+});

@@ -635,13 +635,6 @@ function buildPlan(
   };
 }
 
-export const planLevelLabels: Record<PlanLevel, string> = {
-  no_ritmo: "Cabe no seu ritmo",
-  acelerar: "Dá, acelerando um pouco",
-  puxado: "Puxado: bem acima do seu ritmo",
-  inviavel: "Não é realista",
-};
-
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }

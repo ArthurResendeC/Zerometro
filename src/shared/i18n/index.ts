@@ -1,5 +1,6 @@
 import { createInstance } from "i18next";
 import { personality as enPersonality } from "./locales/en/personality";
+import { mcp as enMcp } from "./locales/en/mcp";
 import { ratings as enRatings } from "./locales/en/ratings";
 import { recap as enRecap } from "./locales/en/recap";
 import { suggest as enSuggest } from "./locales/en/suggest";
@@ -7,6 +8,7 @@ import { themeTokens as enThemeTokens } from "./locales/en/themeTokens";
 import { server as enServer } from "./locales/en/server";
 import { validation as enValidation } from "./locales/en/validation";
 import { personality as ptPersonality } from "./locales/pt-BR/personality";
+import { mcp as ptMcp } from "./locales/pt-BR/mcp";
 import { ratings as ptRatings } from "./locales/pt-BR/ratings";
 import { recap as ptRecap } from "./locales/pt-BR/recap";
 import { suggest as ptSuggest } from "./locales/pt-BR/suggest";
@@ -51,6 +53,7 @@ void i18n.init({
       personality: ptPersonality,
       themeTokens: ptThemeTokens,
       ratings: ptRatings,
+      mcp: ptMcp,
     },
     en: {
       server: enServer,
@@ -60,11 +63,12 @@ void i18n.init({
       personality: enPersonality,
       themeTokens: enThemeTokens,
       ratings: enRatings,
+      mcp: enMcp,
     },
   },
   lng: DEFAULT_LOCALE,
   fallbackLng: DEFAULT_LOCALE,
-  ns: ["server", "validation", "recap", "suggest", "personality", "themeTokens", "ratings"],
+  ns: ["server", "validation", "recap", "suggest", "personality", "themeTokens", "ratings", "mcp"],
   defaultNS: "server",
   // Chaves planas ("theme.notFound"), sem aninhar nem separar namespace por ":".
   keySeparator: false,
@@ -125,7 +129,7 @@ export function localizeZodError(locale: Locale, error: z.ZodError): z.ZodError 
 }
 
 /** Os catálogos de texto do shared (os que também saem no servidor e no MCP). */
-export type SharedTextNs = "recap" | "suggest" | "personality" | "themeTokens" | "ratings";
+export type SharedTextNs = "recap" | "suggest" | "personality" | "themeTokens" | "ratings" | "mcp";
 
 /**
  * Um tradutor dos textos do shared no idioma pedido (o padrão é o português, como o servidor e o

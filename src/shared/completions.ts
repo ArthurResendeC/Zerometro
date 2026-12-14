@@ -3,7 +3,6 @@ import { z } from "zod";
 import { isoDateSchema } from "./dates";
 import {
   type CompletionType,
-  completionTypeLabels,
   completionTypes,
   completionTypeSchema,
   type GameStatus,
@@ -34,8 +33,6 @@ export interface CompletionSummary {
 
 /** O que aparece para o usuário: o status, ou "pós-jogo" (jogando um jogo já zerado). */
 export type DisplayState = GameStatus | "postgame";
-
-export const displayStateLabels = { postgame: "Pós-jogo" } as const;
 
 export function displayStateOf(status: GameStatus, completion: CompletionSummary | null) {
   return status === "playing" && completion ? "postgame" : status;
@@ -75,13 +72,6 @@ export const ttbByType: Record<CompletionType, keyof TimeToBeat> = {
 export const progressGoals = ["achievements", ...completionTypes, "hours", "none"] as const;
 export const progressGoalSchema = z.enum(progressGoals);
 export type ProgressGoal = z.infer<typeof progressGoalSchema>;
-
-export const progressGoalLabels: Record<ProgressGoal, string> = {
-  achievements: "Conquistas",
-  ...completionTypeLabels,
-  hours: "Horas",
-  none: "Sem barra",
-};
 
 /** Teto do alvo em horas (o mesmo do tempo antes do Zerômetro). */
 export const MAX_GOAL_MINUTES = 9999 * 60;

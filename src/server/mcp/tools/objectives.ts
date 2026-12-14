@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
+import type { Locale } from "../../../shared/i18n";
 import { z } from "zod";
 import {
   addObjectiveSchema,
@@ -22,12 +23,12 @@ import {
   gameRefSchema,
   objectiveSummary,
   readOnly,
-  run,
   type ToolContext,
   write,
 } from "../lib";
+import { mcpText } from "../lib";
 
-export function registerObjectivesTools(server: McpServer, { ctx }: ToolContext) {
+export function registerObjectivesTools(server: McpServer, { ctx, run, locale }: ToolContext) {
   server.registerTool(
     "list_objectives",
     {
@@ -68,7 +69,10 @@ export function registerObjectivesTools(server: McpServer, { ctx }: ToolContext)
       run(() => {
         const scope = ctx();
         const { gameId } = resolveLibraryGame(scope, game);
-        return objectiveWritten(addObjective(scope, gameId, { title, target, description }));
+        return objectiveWritten(
+          addObjective(scope, gameId, { title, target, description }),
+          locale,
+        );
       }),
   );
 
@@ -113,7 +117,7 @@ export function registerObjectivesTools(server: McpServer, { ctx }: ToolContext)
         if (Object.keys(patch).length > 0) result = updateObjective(scope, id, patch);
         if (increment !== undefined) result = incrementObjective(scope, id, increment);
         if (done !== undefined) result = setObjectiveDone(scope, id, done);
-        return objectiveWritten(result ?? updateObjective(scope, id, {}));
+        return objectiveWritten(result ?? updateObjective(scope, id, {}), locale);
       }),
   );
 
@@ -133,7 +137,7 @@ export function registerObjectivesTools(server: McpServer, { ctx }: ToolContext)
       run(() => {
         const scope = ctx();
         if (confirm !== true) {
-          return confirmationNeeded(objectiveSummary(getObjective(scope, objective_id)));
+          return confirmationNeeded(objectiveSummary(getObjective(scope, objective_id)), locale);
         }
         const { deleted, summary } = deleteObjective(scope, objective_id);
         return { deleted: objectiveSummary(deleted), summary };
@@ -141,14 +145,14 @@ export function registerObjectivesTools(server: McpServer, { ctx }: ToolContext)
   );
 }
 
-function objectiveWritten(result: ObjectiveWriteResult) {
+function objectiveWritten(result: ObjectiveWriteResult, locale: Locale) {
   return {
     objective: objectiveSummary(result.objective),
     summary: result.summary,
     allDoneNow: result.allDoneNow,
     suggestFullCompletion: result.suggestFullCompletion,
     ...(result.suggestFullCompletion && {
-      hint: "Todos os objetivos concluídos: pergunte se o usuário quer marcar o jogo como 100% (mark_completed com type full).",
+      hint: mcpText(locale)("objectives.allDoneHint"),
     }),
   };
 }

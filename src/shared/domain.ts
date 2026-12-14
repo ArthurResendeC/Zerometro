@@ -20,17 +20,6 @@ export const gameStatuses = [
 export const gameStatusSchema = z.enum(gameStatuses);
 export type GameStatus = z.infer<typeof gameStatusSchema>;
 
-export const gameStatusLabels: Record<GameStatus, string> = {
-  playing: "Jogando",
-  endless: "Sem fim",
-  finished: "Zerado",
-  backlog: "Próximos",
-  wishlist: "Desejos",
-  paused: "Pausado",
-  dropped: "Abandonado",
-  archived: "Arquivado",
-};
-
 /** De onde veio a sessão: registrada (manual, timer, MCP) ou a diferença de uma conta ligada. */
 export const sessionSources = ["manual", "timer", "mcp", "steam", "psn"] as const;
 const sessionSourceSchema = z.enum(sessionSources);
