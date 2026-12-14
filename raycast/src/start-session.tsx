@@ -3,6 +3,7 @@ import { showFailureToast, useCachedPromise } from "@raycast/utils";
 import { type GameStatus, type LibraryItem, gameStatusLabels } from "./api/types";
 import { getTimer, listLibrary } from "./api/zerometro";
 import { coverUrl, gameUrl } from "./lib/format";
+import { LogSessionAction } from "./lib/log-session";
 import { startGame } from "./lib/start-game";
 import { SyncSteamAction } from "./lib/sync-steam";
 
@@ -48,6 +49,7 @@ export default function Command() {
               actions={
                 <ActionPanel>
                   <Action title="Start Session" icon={Icon.Play} onAction={() => startGame(game)} />
+                  <LogSessionAction game={game} />
                   <SyncSteamAction game={game} onSynced={library.revalidate} />
                   <Action.OpenInBrowser title="Open Page" url={gameUrl(game.igdbId)} />
                 </ActionPanel>

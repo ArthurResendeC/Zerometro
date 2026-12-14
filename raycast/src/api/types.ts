@@ -75,12 +75,36 @@ export const progressGoalLabels: Record<ProgressGoal, string> = {
   none: "No Bar",
 };
 
+// Sessão registrada à mão (POST /api/sessions; contrato em src/shared/sessions.ts).
+
+export interface LogSessionInput {
+  gameId: number;
+  minutes: number;
+  /** YYYY-MM-DD, no fuso do usuário. */
+  playedOn: string;
+  note?: string;
+  platform?: string;
+  /** UUID do aparelho: reenviar o mesmo id não duplica a sessão. */
+  clientId: string;
+}
+
+export interface LogSessionResult {
+  session: { gameId: number; minutes: number; playedOn: string; platform: string | null };
+  dayTotalMinutes: number;
+  gameTotalMinutes: number;
+  statusChangedTo: GameStatus | null;
+  streak: { before: number; current: number };
+  alreadySaved?: boolean;
+}
+
 export interface LibraryItem {
   gameId: number;
   igdbId: number;
   name: string;
   coverImageId: string | null;
   status: GameStatus;
+  /** Plataformas do jogo (do IGDB): as opções de "Onde jogou". */
+  platforms: string[];
   /** O status, ou "postgame" quando está jogando um jogo já zerado. */
   displayState: GameStatus | "postgame";
   platformPlayed: string | null;

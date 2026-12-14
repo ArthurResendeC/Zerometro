@@ -11,11 +11,11 @@ extension talks to its API.
 
 | Command              | What it does                                                                                                                                        |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Start Session**    | Pick a game from your library and start the timer. Playing, Endless, Backlog and Paused come first. If another game is running, it asks first.      |
+| **Start Session**    | Pick a game from your library and start the timer. Playing, Endless, Backlog and Paused come first. If another game is running, it asks first. ⌘K has **Log Session** to add a session by hand.      |
 | **Stop Session**     | Stop the timer without opening anything. A HUD shows what was logged, today's total and your streak.                                               |
 | **Current Session**  | The timer in the menu bar: the game and how long it's been running, updated every minute, with Stop Session and Switch Game.                        |
 | **Add Game**         | Search IGDB and add a game to your library. Enter adds it to the Backlog, ⌘↵ starts playing right away and ⌘S picks another status.                |
-| **Search Library**   | Your games by status, with a detail panel: time played, progress, time to beat, achievements and where you left off. Change status, mark as finished. |
+| **Search Library**   | Your games by status, with a detail panel: time played, progress, time to beat, achievements and where you left off. Change status, mark as finished, log a session by hand (⌘K). |
 | **Forecast Backlog** | When you'll finish what you're playing and your backlog, at your pace over the last 8 weeks, with an optimistic–pessimistic range.                  |
 
 In any list, ⌘R syncs the selected game with Steam (hours and achievements).

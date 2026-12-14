@@ -7,6 +7,8 @@ import type {
   IgdbGameSummary,
   LibraryItem,
   LibraryList,
+  LogSessionInput,
+  LogSessionResult,
   StartTimerResult,
   SteamGameSync,
   StopTimerResult,
@@ -26,6 +28,10 @@ export const listLibrary = (status?: GameStatus) => api<LibraryList>(status ? `/
 
 export const setStatus = (gameId: number, status: GameStatus) =>
   api<{ item: LibraryItem }>(`/library/${gameId}`, { method: "PATCH", body: { status } });
+
+/** Registra uma sessão à mão (o mesmo que o modal "Registrar sessão" do site). */
+export const logSession = (input: LogSessionInput) =>
+  api<LogSessionResult>("/sessions", { method: "POST", body: input });
 
 /** Registra a conclusão (hoje) e move o jogo para Zerados. */
 export const markCompleted = (gameId: number, type: CompletionType) =>

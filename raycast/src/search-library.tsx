@@ -10,6 +10,7 @@ import {
 } from "./api/types";
 import { listLibrary, markCompleted, setStatus } from "./api/zerometro";
 import { coverUrl, formatDate, formatMinutes, formatSeconds, gameUrl } from "./lib/format";
+import { LogSessionAction } from "./lib/log-session";
 import { startGame } from "./lib/start-game";
 import { SyncSteamAction } from "./lib/sync-steam";
 
@@ -81,6 +82,7 @@ export default function Command() {
           actions={
             <ActionPanel>
               <Action title="Start Session" icon={Icon.Play} onAction={() => startGame(game)} />
+              <LogSessionAction game={game} onLogged={revalidate} />
               <Action
                 title={showDetail ? "Hide Details" : "Show Details"}
                 icon={Icon.Sidebar}
