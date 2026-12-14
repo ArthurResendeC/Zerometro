@@ -13,7 +13,7 @@ O código fica em [`raycast/`](../raycast), como um pacote à parte do app.
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Start Session**    | Escolher um jogo da biblioteca e ligar o timer. Jogando, Sem fim, Próximos e Pausado aparecem primeiro, e o jogo que está rodando vem marcado. Se outro jogo estiver rodando, pergunta antes de trocar (a sessão anterior é encerrada e registrada).   |
 | **Stop Session**     | Parar o timer sem abrir nada. Um aviso rápido mostra o que foi registrado, o total do dia e a ofensiva ("Elden Ring · 47min logged · today 2h · streak 13 🔥"). Sessões de menos de 1 minuto são descartadas.                                          |
-| **Current Session**  | O timer na barra de menus: o jogo e há quanto tempo está rodando, atualizado a cada minuto. O menu tem Stop Session, Switch Game e Open in Zerômetro.                                                                                                  |
+| **Current Session**  | O timer na barra de menus: o jogo e há quanto tempo está rodando, atualizado a cada minuto. O menu tem Stop Session, Switch Game e Open in Zerômetro. Só no macOS: o Raycast do Windows não tem barra de menus.                                        |
 | **Add Game**         | Buscar no IGDB e pôr na biblioteca. Mostra capa, ano, plataformas e o tipo (Remaster, Port…), para escolher a versão certa. O que já está na biblioteca vem marcado com o status.                                                                      |
 | **Search Library**   | Os jogos por status, abrindo em Jogando (o filtro fica lembrado), com um painel de detalhes: tempo jogado e sessões, última sessão, progresso rumo à meta, tempo para zerar do IGDB, conquistas, objetivos, conclusão, nota e "onde parei".            |
 | **Forecast Backlog** | Quando você termina o que está jogando e a fila de Próximos, no ritmo das últimas 8 semanas: a data final com a faixa otimista–pessimista, as horas que faltam, o seu ritmo por dia e a data de cada jogo. É a mesma conta da página Previsão do site. |
@@ -22,18 +22,19 @@ O código fica em [`raycast/`](../raycast), como um pacote à parte do app.
 
 No Raycast, Enter faz a ação principal e ⌘K abre todas as ações do item.
 
-| Onde             | Atalho | O que faz                                                                                                                                             |
-| ---------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Add Game         | Enter  | **Add to Backlog**: adiciona em Próximos                                                                                                              |
-| Add Game         | ⌘↵     | **Start Now**: adiciona em Jogando e liga o timer                                                                                                     |
-| Add Game         | ⌘S     | **Add as…**: escolhe outro status                                                                                                                     |
-| Start Session    | ⌘K     | **Log Session**: registra uma sessão à mão, com o jogo já escolhido                                                                                   |
-| Search Library   | Enter  | **Start Session**: inicia a jogatina                                                                                                                  |
-| Search Library   | ⌘D     | **Show/Hide Details**: o painel de detalhes                                                                                                           |
-| Search Library   | ⌘S     | **Change Status**                                                                                                                                     |
-| Search Library   | ⌘K     | **Log Session** (registra uma sessão à mão, com o jogo já escolhido), **Mark as Finished** (história, + extras ou 100%), **Open Page**, **Copy Name** |
-| Forecast Backlog | Enter  | **Exclude from Forecast**: recalcula sem o jogo ("e se eu largar esse?"); de novo, volta para a conta                                                 |
-| Todas as listas  | ⌘R     | **Sync with Steam**: traz as horas e as conquistas do jogo; o tempo novo vira sessões                                                                 |
+| Onde                                             | Atalho | O que faz                                                                                             |
+| ------------------------------------------------ | ------ | ----------------------------------------------------------------------------------------------------- |
+| Add Game                                         | Enter  | **Add to Backlog**: adiciona em Próximos                                                              |
+| Add Game                                         | ⌘↵     | **Start Now**: adiciona em Jogando e liga o timer                                                     |
+| Add Game                                         | ⌘S     | **Add as…**: escolhe outro status                                                                     |
+| Start Session                                    | ⌘L     | **Log Session**: registra uma sessão à mão, com o jogo já escolhido                                   |
+| Search Library                                   | Enter  | **Start Session**: inicia a jogatina                                                                  |
+| Search Library                                   | ⌘D     | **Show/Hide Details**: o painel de detalhes                                                           |
+| Search Library                                   | ⌘S     | **Change Status**                                                                                     |
+| Search Library                                   | ⌘L     | **Log Session**: registra uma sessão à mão, com o jogo já escolhido                                   |
+| Search Library                                   | ⌘K     | **Mark as Finished** (história, + extras ou 100%), **Open Page**, **Copy Name**                       |
+| Forecast Backlog                                 | Enter  | **Exclude from Forecast**: recalcula sem o jogo ("e se eu largar esse?"); de novo, volta para a conta |
+| Start Session, Search Library e Forecast Backlog | ⌘R     | **Sync with Steam**: traz as horas e as conquistas do jogo; o tempo novo vira sessões                 |
 
 O filtro no canto da busca muda o que cada lista mostra: o status na Search Library e, na
 Forecast Backlog, se os Pausados entram e se a meta é só a história. Os jogos tirados da conta voltam
@@ -149,7 +150,7 @@ cd raycast
 npm install --include=dev   # --include=dev: com NODE_ENV=production o npm pula as devDependencies
 npm run dev                 # instala no Raycast e recarrega a cada mudança
 npm run lint                # ray lint: ESLint, Prettier e o package.json
-npm run typecheck           # tsc --noEmit
+npm run typecheck           # ray build (gera o raycast-env.d.ts) e tsc --noEmit
 npm run build               # ray build
 ```
 
