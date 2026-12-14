@@ -7,7 +7,7 @@ import { resources } from "@/locales";
 // aparelho ou o padrão; depois, o dos ajustes da conta (ver `LocaleSync`). Trocar de idioma
 // remonta as telas (ver `main.tsx`), então formatar fora do React com `currentLocale()` é seguro.
 
-const STORAGE_KEY = "zerometro:locale";
+export const LOCALE_STORAGE_KEY = "zerometro:locale";
 
 /**
  * Sem escolha nos ajustes, seguir o idioma do navegador. Desligado enquanto o site não estiver todo
@@ -35,7 +35,7 @@ export function siteLocale(chosen: Locale | null): Locale {
 
 function storedLocale(): Locale | null {
   try {
-    const value = localStorage.getItem(STORAGE_KEY);
+    const value = localStorage.getItem(LOCALE_STORAGE_KEY);
     return locales.find((locale) => locale === value) ?? null;
   } catch {
     return null;
@@ -70,7 +70,7 @@ export function intlLocale(): string {
 /** Troca o idioma (e lembra neste aparelho, para a próxima abertura já começar nele). */
 export async function setLocale(locale: Locale): Promise<void> {
   try {
-    localStorage.setItem(STORAGE_KEY, locale);
+    localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   } catch {
     // Sem armazenamento (aba anônima): vale até fechar.
   }
