@@ -40,7 +40,7 @@ export function getProfile(scope: UserScope, options: PersonalityOptions): Gamer
     gameModes: rank(items, (i) => tags(i.gameModes)),
     // "Switch (emulado no PC)" fica separado do Switch de verdade.
     platforms: rank(items, (i) => {
-      const label = platformLabel(i);
+      const label = platformLabel(i, options.locale);
       return tags(label ? [label] : []);
     }),
     // Todas as avaliações com critérios (mesmo de jogos ainda sem tempo registrado).

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { genreLabel } from "@shared/genres";
+import { genreName } from "@/lib/igdb-labels";
 import type { Recap } from "@shared/recap";
 import type { RecapSlideId } from "@shared/recap-slides";
 import {
@@ -270,7 +270,7 @@ function GenresSlide({ recap }: { recap: Recap }) {
       <Kicker>{t("genres.kicker")}</Kicker>
       <Title>{t("genres.title")}</Title>
       <p className="mt-3 font-pixel text-[22px] leading-tight break-words">
-        {genreLabel(first.genre)}
+        {genreName(first.genre)}
       </p>
 
       <ol className="mt-8 space-y-4">
@@ -279,7 +279,7 @@ function GenresSlide({ recap }: { recap: Recap }) {
             <div className="flex items-baseline justify-between gap-2 text-lg">
               <span className="min-w-0 truncate">
                 <span className="mr-2 font-pixel text-[10px]">{i + 1}</span>
-                {genreLabel(genre.genre)}
+                {genreName(genre.genre)}
               </span>
               <span className="shrink-0 tabular-nums opacity-80">
                 {formatMinutes(genre.minutes)}
@@ -517,7 +517,7 @@ function SummarySlide({ recap }: { recap: Recap }) {
         />
         <SummaryStat
           label={t("summary.topGenre")}
-          value={topGenre ? genreLabel(topGenre.genre) : "—"}
+          value={topGenre ? genreName(topGenre.genre) : "—"}
         />
         <SummaryStat label={t("summary.games")} value={recap.gamesPlayed} />
         <SummaryStat label={t("summary.finished")} value={recap.finished.length} />

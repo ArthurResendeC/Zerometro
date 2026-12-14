@@ -57,7 +57,7 @@ function recapImageQuery(
         headers: { "Accept-Language": currentLocale() },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const name = recapImageFileName(recap, slide ?? format);
+      const name = recapImageFileName(recap, slide ?? format, currentLocale());
       const file = new File([await res.blob()], name, { type: "image/png" });
       return { file, url: URL.createObjectURL(file) };
     },

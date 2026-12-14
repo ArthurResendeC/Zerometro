@@ -10,7 +10,13 @@ import {
   userThemePriceProblem,
 } from "../../../shared/theme-schema";
 import { colorFields } from "../../../shared/theme-tokens";
-import { officialThemeIds, officialThemes, type ThemeId } from "../../../shared/themes";
+import {
+  officialFxLabels,
+  officialThemeIds,
+  officialThemeText,
+  type ThemeId,
+} from "../../../shared/themes";
+import { locales } from "../../../shared/i18n";
 import type { DbOrTx } from "../../db/client";
 import { coinLedger, themeSales, themes, userItems } from "../../db/schema";
 import {
@@ -32,6 +38,7 @@ import {
   getTheme,
   resolveDerived,
   themeRow,
+  themeTexts,
   toSummary,
 } from ".";
 import { msg } from "../../../shared/i18n";
@@ -48,7 +55,11 @@ export function nameKey(name: string): string {
   return name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 
-const officialNameKeys = new Set(officialThemeIds.map((id) => nameKey(officialThemes[id].name)));
+const officialNameKeys = new Set(
+  officialThemeIds.flatMap((id) =>
+    locales.map((locale) => nameKey(officialThemeText(id, locale).name)),
+  ),
+);
 
 function assertNameFree(db: DbOrTx, name: string, exceptId?: ThemeId): void {
   const key = nameKey(name);
@@ -181,7 +192,9 @@ export function createTheme(
     const base = baseTheme(tx, input.baseId);
     if (!house) {
       if (!ownedIds({ db: tx, userId: ctx.userId }, "theme").has(base.id)) {
-        throw new ItemNotOwnedError(msg("theme.needsBaseToCreate", { base: base.name }));
+        throw new ItemNotOwnedError(
+          msg("theme.needsBaseToCreate", { base: themeTexts(base, ctx.locale).name }),
+        );
       }
       if (input.price !== null) {
         const problem = userThemePriceProblem(input.price);
@@ -408,11 +421,11 @@ export function getDerivedEditor(
   const base = baseTheme(ctx.db, row.baseThemeId);
   const theme = resolveDerived(row, base);
   const baseTokens = base.colors[base.mode] ?? {};
-  const fxLabels = officialThemes[base.id as keyof typeof officialThemes]?.fxLabels;
+  const fxLabels = officialFxLabels(base.id, ctx.locale);
   return {
     theme: toSummary(ctx, theme, ownedIds(ctx, "theme")),
     status: row.status,
-    colors: colorFields(theme.colors[theme.mode] ?? {}, fxLabels).map((field) =>
+    colors: colorFields(theme.colors[theme.mode] ?? {}, fxLabels, ctx.locale).map((field) =>
       Object.assign(field, {
         defaultValue: baseTokens[field.token] ?? null,
         edited: field.value !== baseTokens[field.token],
@@ -432,11 +445,11 @@ export function getDerivedEditor(
 export function getThemeTemplate(ctx: ServiceContext, baseId: ThemeId): ThemeEditor {
   const base = baseTheme(ctx.db, baseId);
   const tokens = base.colors[base.mode] ?? {};
-  const fxLabels = officialThemes[base.id as keyof typeof officialThemes]?.fxLabels;
+  const fxLabels = officialFxLabels(base.id, ctx.locale);
   return {
     theme: toSummary(ctx, base, ownedIds(ctx, "theme")),
     status: "draft",
-    colors: colorFields(tokens, fxLabels).map((field) =>
+    colors: colorFields(tokens, fxLabels, ctx.locale).map((field) =>
       Object.assign(field, { defaultValue: field.value, edited: false, defaultChanged: false }),
     ),
     defaults: null,

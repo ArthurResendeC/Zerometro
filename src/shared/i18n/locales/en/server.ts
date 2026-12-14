@@ -179,6 +179,7 @@ export const server = {
   "theme.forSaleNeedsPrice": "A theme for sale needs a price",
   "theme.hiddenByAdmin": "The admin removed this theme from the shop",
   "theme.setPriceToPublish": "Set a price to publish",
+  "theme.priceRange": "The price goes from {{min}} to {{max}} coins",
   "theme.notForSale": "This theme isn't for sale",
   "theme.onlyDraftDelete":
     "Only drafts can be deleted; unpublish the theme to remove it from the shop",

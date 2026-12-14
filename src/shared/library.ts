@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale, sharedText } from "./i18n";
 import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import {
@@ -241,13 +242,18 @@ export const emulationTargets = ["PC", "Android", "Steam Deck"] as const;
  * Onde o jogo foi jogado, para mostrar: "Switch", "Switch (emulado no PC)" ou "Emulado no PC"
  * (sem console informado). null sem nenhum dos dois.
  */
-export function platformLabel({
-  platformPlayed,
-  emulatedOn,
-}: Pick<LibraryItem, "platformPlayed" | "emulatedOn">): string | null {
+export function platformLabel(
+  { platformPlayed, emulatedOn }: Pick<LibraryItem, "platformPlayed" | "emulatedOn">,
+  locale: Locale = DEFAULT_LOCALE,
+): string | null {
   if (!emulatedOn) return platformPlayed;
-  const where = `emulado ${(emulationTargets as readonly string[]).includes(emulatedOn) ? "no" : "em"} ${emulatedOn}`;
-  return platformPlayed ? `${platformPlayed} (${where})` : where[0]!.toUpperCase() + where.slice(1);
+  const t = sharedText("labels", locale);
+  const known = (emulationTargets as readonly string[]).includes(emulatedOn);
+  if (!platformPlayed) {
+    return t(known ? "emulated.knownAlone" : "emulated.otherAlone", { device: emulatedOn });
+  }
+  const emulated = t(known ? "emulated.known" : "emulated.other", { device: emulatedOn });
+  return t("emulated.withPlatform", { platform: platformPlayed, emulated });
 }
 
 /** Onde o jogo roda de fato: o aparelho da emulação ou a plataforma (para "onde vou jogar"). */
@@ -280,7 +286,7 @@ const pricePaidCentsSchema = z
 const storeSchema = z.string().trim().min(1).max(50);
 
 /** Sugestões do campo de loja (o campo aceita qualquer texto). */
-export const storeSuggestions = [
+const storeSuggestions = [
   "Steam",
   "Epic Games Store",
   "GOG",
@@ -290,8 +296,13 @@ export const storeSuggestions = [
   "eShop",
   "PlayStation Store",
   "Microsoft Store",
-  "Mídia física",
 ] as const;
+
+/** As sugestões do campo de loja no idioma pedido (a de mídia física é traduzida). */
+export const storeSuggestionsIn = (locale: Locale = DEFAULT_LOCALE): readonly string[] => [
+  ...storeSuggestions,
+  sharedText("labels", locale)("store.physical"),
+];
 export const subscriptionSuggestions = [
   "Game Pass",
   "PS Plus",

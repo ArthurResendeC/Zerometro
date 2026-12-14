@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { isSoundPackId, soundPacks } from "@shared/items";
+import { isSoundPackId } from "@shared/items";
 import type { Settings } from "@shared/settings";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -28,12 +28,12 @@ export function AppearanceCard({ settings }: { settings: Settings }) {
   );
 
   const current = catalog.find((theme) => theme.id === settings.themeId);
-  const themePack = current ? soundPacks[current.soundPack] : null;
+  const themePack = current?.soundPack ?? null;
 
   let themeSoundsLabel: string = t("appearance.themeSounds");
   if (current?.customSounds) themeSoundsLabel = t("appearance.themeOwnSounds");
   else if (themePack)
-    themeSoundsLabel = t("appearance.themePackSounds", { pack: soundPackName(themePack.id) });
+    themeSoundsLabel = t("appearance.themePackSounds", { pack: soundPackName(themePack) });
 
   return (
     <Card>

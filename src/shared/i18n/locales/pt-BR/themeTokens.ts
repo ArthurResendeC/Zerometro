@@ -63,4 +63,11 @@ export const themeTokens = {
   "token.--heat-2": "Médio",
   "token.--heat-3": "Bastante",
   "token.--heat-4": "Muito",
+
+  // As sementes do editor (poucas cores, e o resto sai da base).
+  "seed.background": "Fundo",
+  "seed.card": "Cards",
+  "seed.foreground": "Texto",
+  "seed.primary": "Cor principal",
+  "seed.border": "Bordas",
 } as const;

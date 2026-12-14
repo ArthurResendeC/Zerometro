@@ -1,37 +1,12 @@
-// Os rótulos de status e de conclusão do site, no idioma atual. Ficam no catálogo `common` (o
-// shared só tem o português, que o servidor e o MCP usam).
+// Os rótulos de status e de conclusão do site, no idioma atual (catálogo `common`), e os nomes
+// dos temas oficiais e dos pacotes de som (catálogo `store` do shared, que o servidor também usa).
 
 import type { CompletionType, GameStatus } from "@shared/domain";
-import { i18n, tNs } from "@/lib/i18n";
+import { isSoundPackId, soundPackText } from "@shared/items";
+import { isOfficialThemeId, officialThemeText } from "@shared/themes";
+import { currentLocale, i18n } from "@/lib/i18n";
 
 const common = { ns: "common" } as const;
-
-/** Os ids dos temas oficiais (os nomes deles vêm do catálogo, não do servidor). */
-const OFFICIAL_THEME_IDS: ReadonlySet<string> = new Set([
-  "cartucho",
-  "minimal",
-  "ladrao-fantasma",
-  "fosforo",
-  "tijolinho",
-  "fliperama",
-  "janela-azul",
-  "minimal-claro",
-  "alto-contraste",
-  "caderno",
-  "costa-neon",
-  "cinzas",
-  "reino-esquecido",
-  "noite-neon",
-  "submundo",
-  "pedra-antiga",
-  "mesa-de-cartas",
-  "fazendinha",
-  "ilha",
-  "platina",
-  "abobora",
-  "noite-feliz",
-]);
-const isOfficialId = (id: string) => OFFICIAL_THEME_IDS.has(id);
 
 export const statusName = (status: GameStatus) => i18n.t(`status.${status}`, common);
 
@@ -43,14 +18,16 @@ export const completionBadgeName = (type: CompletionType) =>
 
 /** Nome e descrição de um tema oficial no idioma atual; os temas dos perfis mantêm o próprio nome. */
 export const themeName = (theme: { id?: string; name: string }) =>
-  theme.id !== undefined && isOfficialId(theme.id)
-    ? tNs("misc", `theme.${theme.id}.name`)
-    : theme.name;
+  isOfficialThemeId(theme.id) ? officialThemeText(theme.id, currentLocale()).name : theme.name;
 
 export const themeDescription = (theme: { id?: string; description: string }) =>
-  theme.id !== undefined && isOfficialId(theme.id)
-    ? tNs("misc", `theme.${theme.id}.description`)
+  isOfficialThemeId(theme.id)
+    ? officialThemeText(theme.id, currentLocale()).description
     : theme.description;
 
-/** Nome de um pacote de som oficial no idioma atual. */
-export const soundPackName = (id: string) => tNs("misc", `pack.${id}.name`);
+/** Nome e descrição de um pacote de som no idioma atual. */
+export const soundPackName = (id: string) =>
+  isSoundPackId(id) ? soundPackText(id, currentLocale()).name : id;
+
+export const soundPackDescription = (id: string) =>
+  isSoundPackId(id) ? soundPackText(id, currentLocale()).description : "";

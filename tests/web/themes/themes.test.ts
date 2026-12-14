@@ -83,7 +83,7 @@ describe.each([...officialThemeIds])("tema %s", (id) => {
     const tokens = officialColors[id][def.modes[0]!]!;
     const fx = Object.keys(tokens).filter((name) => FX_TOKEN.test(name));
     expect(fx.toSorted()).toEqual([...used].toSorted());
-    expect(Object.keys(def.fxLabels ?? {}).toSorted()).toEqual([...used].toSorted());
+    expect([...(def.fxTokens ?? [])].toSorted()).toEqual([...used].toSorted());
   });
 
   test.each([...def.modes])("contraste de texto de pelo menos 4.5:1 no modo %s", (mode) => {

@@ -2,7 +2,6 @@ import { jsfxr, type SfxrPreset, sfxr } from "jsfxr";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SoundPackId } from "@shared/items";
-import { soundPacks } from "@shared/items";
 import {
   normalizeSound,
   SOUND_VOLUME_MAX,
@@ -18,6 +17,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { useAudioSettings } from "@/features/audio/audio-settings-store";
 import { loadSoundPack, playDefinition } from "@/features/audio/sounds";
+import { soundPackName } from "@/lib/labels";
 
 // Os sons de um tema: os do pacote da base, ou sons próprios feitos com o jsfxr (sortear um som de
 // um tipo, mutar o atual e ajustar alguns controles). Cada mudança toca o som na hora.
@@ -77,7 +77,7 @@ export function SoundsEditor({
   const { t } = useTranslation("library");
   const [open, setOpen] = useState<SoundName | null>(null);
   const [loading, setLoading] = useState(false);
-  const baseName = soundPacks[basePack].name;
+  const baseName = soundPackName(basePack);
 
   const setCustom = async (on: boolean) => {
     if (!on) {

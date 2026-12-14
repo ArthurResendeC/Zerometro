@@ -21,8 +21,12 @@ import type {
 } from "../../../shared/theme-data";
 import {
   inSeason,
+  isOfficialThemeId,
+  officialFxLabels,
   type OfficialThemeId,
   officialThemeIds,
+  officialThemes,
+  officialThemeText,
   type ThemeCategory,
   type ThemeCreator,
   type ThemeId,
@@ -37,7 +41,7 @@ import { ConflictError, NotFoundError, ValidationError } from "../../errors";
 import { logActivity } from "../activity";
 import type { ServiceContext, UserScope } from "../infra/context";
 import { ownedIds } from "../items";
-import { msg } from "../../../shared/i18n";
+import { type Locale, msg } from "../../../shared/i18n";
 
 // Catálogo de temas: o que vale para cada um (seed + edições do admin, ou o conteúdo do derivado)
 // e o CSS de cores, montado aqui a partir dos dados validados (src/shared/theme-css.ts).
@@ -253,6 +257,25 @@ function creatorOf(db: DbOrTx, ownerId: string | null): ThemeCreator | null {
   return row?.handle ? { handle: row.handle, name: row.name } : null;
 }
 
+/**
+ * Nome e descrição no idioma pedido. Num oficial, o texto do repo sai do catálogo; o que o admin
+ * escreveu por cima fica como ele escreveu.
+ */
+export function themeTexts(
+  theme: Pick<EffectiveTheme, "id" | "kind" | "name" | "description">,
+  locale: Locale,
+): { name: string; description: string } {
+  if (theme.kind !== "official" || !isOfficialThemeId(theme.id)) {
+    return { name: theme.name, description: theme.description };
+  }
+  const seed = officialThemes[theme.id];
+  const text = officialThemeText(theme.id, locale);
+  return {
+    name: theme.name === seed.name ? text.name : theme.name,
+    description: theme.description === seed.description ? text.description : theme.description,
+  };
+}
+
 export function toSummary(
   ctx: ServiceContext,
   theme: EffectiveTheme,
@@ -266,8 +289,7 @@ export function toSummary(
     status: theme.status,
     baseId: theme.baseId,
     variantOf: theme.variantOf,
-    name: theme.name,
-    description: theme.description,
+    ...themeTexts(theme, ctx.locale),
     category: theme.category,
     tier: theme.tier,
     mode: theme.mode,
@@ -417,7 +439,11 @@ export function getOfficialEditor(ctx: ServiceContext, id: ThemeId): ThemeEditor
   return {
     theme: toSummary(ctx, theme, owned),
     status: row.status,
-    colors: colorFields(theme.colors[theme.mode] ?? {}, def.fxLabels).map((field) => {
+    colors: colorFields(
+      theme.colors[theme.mode] ?? {},
+      officialFxLabels(row.id, ctx.locale),
+      ctx.locale,
+    ).map((field) => {
       const override = overrides.colors?.[field.token];
       const defaultValue = seedColors[field.token] ?? null;
       return Object.assign(field, {

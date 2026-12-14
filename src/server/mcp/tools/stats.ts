@@ -2,7 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import type { Locale } from "../../../shared/i18n";
 import { z } from "zod";
 import { isoDateSchema } from "../../../shared/dates";
-import { feedKeys, feedTitles } from "../../../shared/feeds";
+import { feedKeys, feedTitle } from "../../../shared/feeds";
 import { genreLabel } from "../../../shared/genres";
 import { recapImageFormats, recapPeriods } from "../../../shared/recap";
 import { recapSlideIds, recapSlides } from "../../../shared/recap-slides";
@@ -48,7 +48,7 @@ export function registerStatsTools(server: McpServer, { deps, ctx, run, locale }
         return {
           lists: feeds.map((feed) => ({
             list: feed.key,
-            title: feedTitles[feed.key],
+            title: feedTitle(feed.key, locale),
             updatedAt: feed.updatedAt,
             games: feed.games.slice(0, limit).map((game) => {
               const entry = inLibrary.get(game.igdbId);

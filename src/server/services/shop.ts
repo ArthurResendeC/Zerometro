@@ -6,7 +6,7 @@ import {
   isSoundPackId,
   soundPackIds,
   soundPackPrices,
-  soundPacks,
+  soundPackText,
 } from "../../shared/items";
 import { coinLedger, themeSales, user } from "../db/schema";
 import type { DbOrTx } from "../db/client";
@@ -15,7 +15,7 @@ import type { ServiceContext, UserScope } from "./infra/context";
 import { creatorShare } from "../../shared/economy";
 import { reconcileWallet } from "./economy";
 import { grantItemIn, ownedIds } from "./items";
-import { type EffectiveTheme, getTheme, listThemes, priceNow } from "./themes";
+import { type EffectiveTheme, getTheme, listThemes, priceNow, themeTexts } from "./themes";
 import { msg } from "../../shared/i18n";
 
 // Loja: vitrine de temas e pacotes de som, e a compra (débito no livro-razão + posse, numa
@@ -44,14 +44,17 @@ export function getShop(ctx: ServiceContext): Shop {
       price: theme.price,
       owned: theme.owned,
     })),
-    ...soundPackIds.map((id) => ({
-      kind: "sound_pack" as const,
-      id,
-      name: soundPacks[id].name,
-      description: soundPacks[id].description,
-      price: soundPackPrices[id],
-      owned: ownedPacks.has(id),
-    })),
+    ...soundPackIds.map((id) => {
+      const { name, description } = soundPackText(id, ctx.locale);
+      return {
+        kind: "sound_pack" as const,
+        id,
+        name,
+        description,
+        price: soundPackPrices[id],
+        owned: ownedPacks.has(id),
+      };
+    }),
   ].filter((item) => item.price !== null || item.owned);
   return { balance: balanceOf(ctx), items };
 }
@@ -72,12 +75,13 @@ function itemForSale(ctx: ServiceContext, input: PurchaseInput): ForSale {
       throw new ConflictError(msg("shop.yours", { name: theme.name }));
     }
     const price = priceNow(ctx.db, theme, ctx.now, ctx.timeZone);
-    if (price === null) throw new ConflictError(msg("shop.notForSale", { name: theme.name }));
-    return { name: theme.name, price, theme };
+    const { name } = themeTexts(theme, ctx.locale);
+    if (price === null) throw new ConflictError(msg("shop.notForSale", { name }));
+    return { name, price, theme };
   }
   if (!isSoundPackId(input.itemId)) throw new NotFoundError(msg("soundPack.notFound"));
   const price = soundPackPrices[input.itemId];
-  const name = soundPacks[input.itemId].name;
+  const { name } = soundPackText(input.itemId, ctx.locale);
   if (price === null) throw new ConflictError(msg("shop.notForSale", { name }));
   return { name, price };
 }
@@ -101,7 +105,10 @@ export function purchaseItem(ctx: ServiceContext, input: PurchaseInput): Shop {
     if (theme && theme.kind !== "official" && !ownedIds(scope, "theme").has(theme.baseId)) {
       const base = getTheme(tx, theme.baseId);
       throw new ItemNotOwnedError(
-        msg("shop.needsBase", { name, base: base?.name ?? theme.baseId }),
+        msg("shop.needsBase", {
+          name,
+          base: base ? themeTexts(base, ctx.locale).name : theme.baseId,
+        }),
       );
     }
     const balance = balanceOf(scope);

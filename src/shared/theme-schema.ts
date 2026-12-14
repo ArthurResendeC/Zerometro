@@ -1,3 +1,4 @@
+import { type Message, msg } from "./i18n";
 import { vmsg } from "./i18n/validation";
 import { z } from "zod";
 import { THEME_PRICE } from "./economy";
@@ -104,10 +105,10 @@ export const updateThemeSchema = z
 export type UpdateThemeInput = z.infer<typeof updateThemeSchema>;
 
 /** O preço de um tema de perfil fica na faixa da economia. */
-export function userThemePriceProblem(price: number | null): string | null {
-  if (price === null) return "Defina um preço para publicar";
+export function userThemePriceProblem(price: number | null): Message | null {
+  if (price === null) return msg("theme.setPriceToPublish");
   if (price < THEME_PRICE.min || price > THEME_PRICE.max) {
-    return `O preço vai de ${THEME_PRICE.min} a ${THEME_PRICE.max} moedas`;
+    return msg("theme.priceRange", { min: THEME_PRICE.min, max: THEME_PRICE.max });
   }
   return null;
 }

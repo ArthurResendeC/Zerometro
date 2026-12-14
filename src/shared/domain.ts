@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale, sharedText } from "./i18n";
 import { z } from "zod";
 
 // Valores de domínio compartilhados por banco, API, frontend e MCP.
@@ -85,11 +86,9 @@ export const completionTypes = ["main", "extras", "full"] as const;
 export const completionTypeSchema = z.enum(completionTypes);
 export type CompletionType = z.infer<typeof completionTypeSchema>;
 
-export const completionTypeLabels: Record<CompletionType, string> = {
-  main: "História",
-  extras: "História + extras",
-  full: "100%",
-};
+/** O nome de um tipo de conclusão no idioma pedido (História, História + extras, 100%). */
+export const completionTypeLabel = (type: CompletionType, locale: Locale = DEFAULT_LOCALE) =>
+  sharedText("labels", locale)(`completion.${type}`);
 
 /**
  * De onde vem o tempo jogado de um jogo: das sessões (+ o tempo antes do Zerômetro) ou das contas

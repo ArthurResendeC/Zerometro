@@ -5,7 +5,7 @@ import {
   type PlanLevel,
   WEEKEND_WEIGHT_MAX,
   WEEKEND_WEIGHT_MIN,
-  weekdayLabels,
+  weekdayIndexes,
 } from "@shared/forecast";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -226,7 +226,7 @@ function WeekBars({ plan, habit, t }: { plan: number[]; habit: number[]; t: LibT
   return (
     <figure className="space-y-2">
       <div className="grid h-32 grid-cols-7 items-end gap-2" aria-hidden>
-        {weekdayLabels.map((_, w) => (
+        {weekdayIndexes.map((w) => (
           <div key={WEEKDAY_KEYS[w]} className="flex h-full items-end justify-center gap-0.5">
             <div
               className="w-1/3 bg-muted-foreground/40"
@@ -237,8 +237,8 @@ function WeekBars({ plan, habit, t }: { plan: number[]; habit: number[]; t: LibT
         ))}
       </div>
       <div className="grid grid-cols-7 gap-2 text-center text-xs text-muted-foreground">
-        {weekdayLabels.map((_, w) => (
-          <span key={WEEKDAY_KEYS[w]}>{t(WEEKDAY_KEYS[w]!)}</span>
+        {weekdayIndexes.map((w) => (
+          <span key={WEEKDAY_KEYS[w]}>{t(WEEKDAY_KEYS[w])}</span>
         ))}
       </div>
       <figcaption className="flex flex-wrap gap-4 text-xs text-muted-foreground">
@@ -255,9 +255,9 @@ function WeekBars({ plan, habit, t }: { plan: number[]; habit: number[]; t: LibT
         <table>
           <caption>{t("fc.plan.tableCaption")}</caption>
           <tbody>
-            {weekdayLabels.map((_, w) => (
+            {weekdayIndexes.map((w) => (
               <tr key={WEEKDAY_KEYS[w]}>
-                <th scope="row">{t(WEEKDAY_KEYS[w]!)}</th>
+                <th scope="row">{t(WEEKDAY_KEYS[w])}</th>
                 <td>{t("fc.plan.rowPlan", { time: formatMinutes(Math.round(plan[w]!)) })}</td>
                 <td>{t("fc.plan.rowHabit", { time: formatMinutes(Math.round(habit[w]!)) })}</td>
               </tr>

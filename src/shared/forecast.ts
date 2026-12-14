@@ -41,8 +41,8 @@ const PLAN_MAX_WEEKEND_MINUTES = 10 * 60;
 export const WEEKEND_WEIGHT_MIN = 0.5;
 export const WEEKEND_WEIGHT_MAX = 4;
 
-/** Dias da semana de segunda (0) a domingo (6). */
-export const weekdayLabels = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"] as const;
+/** Dias da semana de segunda (0) a domingo (6). Os nomes ficam no catálogo de quem mostra. */
+export const weekdayIndexes = [0, 1, 2, 3, 4, 5, 6] as const;
 
 // ---------------------------------------------------------------------------
 // Contratos
@@ -624,7 +624,7 @@ function buildPlan(
     weekendWeightFromHabit: chosenWeight === undefined,
     weekdayMinutes,
     weekendMinutes,
-    perWeekday: weekdayLabels.map((_, w) => (isWeekend(w) ? unit * weight : unit)),
+    perWeekday: weekdayIndexes.map((w) => (isWeekend(w) ? unit * weight : unit)),
     habitMinutes,
     intensity,
     level,

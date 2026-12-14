@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale, sharedText } from "./i18n";
 import { contrast } from "./theme-contrast";
 import { normalizeHex } from "./theme-css";
 import { type SeedName, seedNames, type ThemeSeeds } from "./theme-schema";
@@ -10,13 +11,9 @@ export { type SeedName, seedNames, type ThemeSeeds, themeSeedsSchema } from "./t
 // Assim as relações da base (sombras, realces, a escala do mapa de calor) continuam valendo.
 // Status, notas e gráficos não seguem semente nenhuma: têm significado e ficam como na base.
 
-export const seedLabels: Record<SeedName, string> = {
-  background: "Fundo",
-  card: "Cards",
-  foreground: "Texto",
-  primary: "Cor principal",
-  border: "Bordas",
-};
+/** O nome de uma semente no editor, no idioma pedido. */
+export const seedLabel = (seed: SeedName, locale: Locale = DEFAULT_LOCALE) =>
+  sharedText("themeTokens", locale)(`seed.${seed}`);
 
 /** O token de onde cada semente sai na base. */
 const seedTokens: Record<SeedName, string> = {

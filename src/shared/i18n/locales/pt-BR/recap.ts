@@ -97,4 +97,8 @@ export const recap = {
   "image.weekday.6": "S",
   "image.weekday.7": "D",
   "image.footer.week": "Semana de {{period}}",
+
+  // O nome do arquivo da imagem: "zerometro-recap-semana-2026-11-09-story.png".
+  "file.week": "semana",
+  "file.month": "mes",
 } as const;

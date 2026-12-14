@@ -64,4 +64,10 @@ export const themeTokens = {
   "token.--heat-2": "Medium",
   "token.--heat-3": "A lot",
   "token.--heat-4": "Lots",
+
+  "seed.background": "Background",
+  "seed.card": "Cards",
+  "seed.foreground": "Text",
+  "seed.primary": "Main color",
+  "seed.border": "Borders",
 } as const satisfies Messages<typeof ptBR>;

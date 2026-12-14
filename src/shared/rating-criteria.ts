@@ -134,9 +134,8 @@ export const ratingPresets = [
 export const ratingPresetSchema = z.enum(ratingPresets);
 export type RatingPreset = z.infer<typeof ratingPresetSchema>;
 
+/** Nome e descrição de cada preset: catálogos `mcp` do shared e `info` do site (`preset.<id>.*`). */
 interface PresetDef {
-  label: string;
-  description: string;
   multipliers: Partial<Record<CriterionId, number>>;
   /** Critérios que começam como "Não se aplica" (além dos opcionais). */
   notApplicable?: CriterionId[];
@@ -144,31 +143,23 @@ interface PresetDef {
   active?: CriterionId[];
 }
 
-export const presetDefs: Record<RatingPreset, PresetDef> = {
-  default: { label: "Padrão", description: "Os pesos do método, sem ajustes", multipliers: {} },
+const presetDefs: Record<RatingPreset, PresetDef> = {
+  default: { multipliers: {} },
   rpg: {
-    label: "RPG / aventura narrativa",
-    description: "Mais peso para narrativa, significado e imersão",
     multipliers: { narrative: 1.5, meaning: 1.3, immersion: 1.2 },
   },
   platformer: {
-    label: "Plataforma / ação",
-    description: "Mais peso para controles e desafio; menos para a história",
     multipliers: { controls: 1.5, challenge: 1.3, narrative: 0.5 },
   },
   racing_sports: {
-    label: "Corrida / esporte",
-    description: "Mais peso para controles e feedback; narrativa começa fora",
     multipliers: { controls: 1.5, feedback: 1.2 },
     notApplicable: ["narrative"],
   },
   multiplayer: {
-    label: "Multiplayer / live service",
-    description: "Social ativo; mais peso para domínio e autonomia",
     multipliers: { mastery: 1.3, autonomy: 1.2, narrative: 0.5 },
     active: ["social"],
   },
-  custom: { label: "Personalizado", description: "Pesos ajustados à mão", multipliers: {} },
+  custom: { multipliers: {} },
 };
 
 /** Arredonda pesos a 1 casa (os multiplicadores geram 15.6, 9.6…). */
