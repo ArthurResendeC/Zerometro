@@ -9,6 +9,7 @@ import { pwa as enPwa } from "./en/pwa";
 import { recap as enRecap } from "./en/recap";
 import { library as enLibrary } from "./en/library";
 import { sessions as enSessions } from "./en/sessions";
+import { suggest as enSuggest } from "./en/suggest";
 import { settings as enSettings } from "./en/settings";
 import { shell as enShell } from "./en/shell";
 import { account } from "./pt-BR/account";
@@ -22,6 +23,7 @@ import { pwa } from "./pt-BR/pwa";
 import { recap } from "./pt-BR/recap";
 import { library } from "./pt-BR/library";
 import { sessions } from "./pt-BR/sessions";
+import { suggest } from "./pt-BR/suggest";
 import { settings } from "./pt-BR/settings";
 import { shell } from "./pt-BR/shell";
 
@@ -39,6 +41,7 @@ export const ptBR = {
   pwa,
   recap,
   sessions,
+  suggest,
   shell,
   settings,
 };
@@ -57,6 +60,7 @@ export const resources = {
     pwa: enPwa,
     recap: enRecap,
     sessions: enSessions,
+    suggest: enSuggest,
     shell: enShell,
     settings: enSettings,
   },

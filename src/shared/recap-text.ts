@@ -1,5 +1,7 @@
-import { DEFAULT_LOCALE, type Locale, recapTranslator } from "./i18n";
+import { DEFAULT_LOCALE, type Locale, sharedText } from "./i18n";
 import type { DayPart, RecapPeriod, RecapProfile } from "./recap";
+
+const recapTranslator = (locale: Locale) => sharedText("recap", locale);
 
 // Textos do recap, usados pelos slides (web) e pela imagem para compartilhar (servidor). Os
 // textos ficam no catálogo `recap` (`./i18n`); sem idioma, vale o português, como o servidor e o

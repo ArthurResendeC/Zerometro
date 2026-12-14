@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { todayIn } from "@shared/dates";
 import { deviceOf } from "@shared/library";
+import { sharedText } from "@shared/i18n";
 import {
   type AvailableTime,
-  availableTimeLabels,
   availableTimes,
   type Mood,
-  moodLabels,
   moods,
   pickSuggestion,
   type Suggestion,
@@ -19,6 +19,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { libraryListQuery } from "@/features/library/queries";
+import { currentLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Roulette } from "./roulette";
 import { useSuggestPrefs } from "./suggest-prefs-store";
@@ -33,6 +34,8 @@ interface SuggestPanelProps {
 }
 
 export function SuggestPanel({ onPlay, disabled }: SuggestPanelProps) {
+  const { t } = useTranslation("suggest");
+  const locale = currentLocale();
   const library = useQuery(libraryListQuery());
   const prefs = useSuggestPrefs();
   /** Sorteio em andamento ou concluído (a `round` remonta a roleta a cada sorteio). */
@@ -62,8 +65,9 @@ export function SuggestPanel({ onPlay, disabled }: SuggestPanelProps) {
         mood: prefs.mood ?? undefined,
         platform: platform ?? undefined,
         today: todayIn(),
+        locale,
       }),
-    [items, prefs.available, prefs.mood, platform],
+    [items, prefs.available, prefs.mood, platform, locale],
   );
 
   const spin = () => {
@@ -71,13 +75,16 @@ export function SuggestPanel({ onPlay, disabled }: SuggestPanelProps) {
     if (picked) setDraw({ picked, round: (draw?.round ?? 0) + 1, done: false });
   };
 
-  if (library.isPending) return <p className="text-muted-foreground">Carregando…</p>;
+  if (library.isPending) return <p className="text-muted-foreground">{t("loading")}</p>;
 
   return (
     <div className="grid min-w-0 gap-4">
       <ChipRow
-        label="Quanto tempo você tem?"
-        options={availableTimes.map((value) => ({ value, label: availableTimeLabels[value] }))}
+        label={t("time")}
+        options={availableTimes.map((value) => ({
+          value,
+          label: sharedText("suggest", locale)(`time.${value}`),
+        }))}
         value={prefs.available}
         onToggle={(value: AvailableTime) => {
           prefs.toggleAvailable(value);
@@ -85,8 +92,11 @@ export function SuggestPanel({ onPlay, disabled }: SuggestPanelProps) {
         }}
       />
       <ChipRow
-        label="Clima"
-        options={moods.map((value) => ({ value, label: moodLabels[value] }))}
+        label={t("mood")}
+        options={moods.map((value) => ({
+          value,
+          label: sharedText("suggest", locale)(`mood.${value}`),
+        }))}
         value={prefs.mood}
         onToggle={(value: Mood) => {
           prefs.toggleMood(value);
@@ -95,7 +105,7 @@ export function SuggestPanel({ onPlay, disabled }: SuggestPanelProps) {
       />
       {platforms.length > 1 && (
         <NativeSelect
-          aria-label="Plataforma"
+          aria-label={t("platform")}
           value={platform ?? ""}
           onChange={(e) => {
             prefs.setPlatform(e.target.value || null);
@@ -103,7 +113,7 @@ export function SuggestPanel({ onPlay, disabled }: SuggestPanelProps) {
           }}
           className="w-60 max-w-full"
         >
-          <option value="">Qualquer plataforma</option>
+          <option value="">{t("anyPlatform")}</option>
           {platforms.map((p) => (
             <option key={p} value={p}>
               {p}
@@ -114,9 +124,7 @@ export function SuggestPanel({ onPlay, disabled }: SuggestPanelProps) {
 
       {top.length === 0 ? (
         <p className="py-2 text-muted-foreground">
-          {prefs.mood === "coop"
-            ? "Nenhum jogo com coop em andamento ou nos próximos."
-            : "Nenhum jogo em andamento, nos próximos ou pausado combina com isso."}
+          {prefs.mood === "coop" ? t("coopEmpty") : t("moodEmpty")}
         </p>
       ) : draw ? (
         <div className="grid min-w-0 gap-3">
@@ -131,10 +139,10 @@ export function SuggestPanel({ onPlay, disabled }: SuggestPanelProps) {
           )}
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={spin} disabled={!draw.done}>
-              Sortear de novo
+              {t("drawAgain")}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setDraw(null)}>
-              Ver as sugestões
+              {t("seeSuggestions")}
             </Button>
           </div>
         </div>
@@ -149,7 +157,7 @@ export function SuggestPanel({ onPlay, disabled }: SuggestPanelProps) {
           </ul>
           {pool.length > 1 && (
             <Button size="sm" variant="outline" className="justify-self-start" onClick={spin}>
-              🎰 Sortear
+              {t("draw")}
             </Button>
           )}
         </div>
@@ -201,6 +209,7 @@ function SuggestionRow({
   disabled?: boolean;
   highlight?: boolean;
 }) {
+  const { t } = useTranslation("suggest");
   return (
     <div
       className={cn(
@@ -226,7 +235,7 @@ function SuggestionRow({
         )}
       </div>
       <Button size="sm" onClick={() => onPlay(item.gameId)} disabled={disabled}>
-        <PlayIcon /> <span className="max-sm:sr-only">Jogar este</span>
+        <PlayIcon /> <span className="max-sm:sr-only">{t("playThis")}</span>
       </Button>
     </div>
   );

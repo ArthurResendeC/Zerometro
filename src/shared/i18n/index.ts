@@ -1,8 +1,10 @@
 import { createInstance } from "i18next";
 import { recap as enRecap } from "./locales/en/recap";
+import { suggest as enSuggest } from "./locales/en/suggest";
 import { server as enServer } from "./locales/en/server";
 import { validation as enValidation } from "./locales/en/validation";
 import { recap as ptRecap } from "./locales/pt-BR/recap";
+import { suggest as ptSuggest } from "./locales/pt-BR/suggest";
 import { server as ptServer } from "./locales/pt-BR/server";
 import { validation as ptValidation } from "./locales/pt-BR/validation";
 import { matchValidationMessage } from "./validation";
@@ -35,12 +37,12 @@ export const msg = (key: ServerMessageKey, params?: Message["params"]): Message 
 const i18n = createInstance();
 void i18n.init({
   resources: {
-    "pt-BR": { server: ptServer, validation: ptValidation, recap: ptRecap },
-    en: { server: enServer, validation: enValidation, recap: enRecap },
+    "pt-BR": { server: ptServer, validation: ptValidation, recap: ptRecap, suggest: ptSuggest },
+    en: { server: enServer, validation: enValidation, recap: enRecap, suggest: enSuggest },
   },
   lng: DEFAULT_LOCALE,
   fallbackLng: DEFAULT_LOCALE,
-  ns: ["server", "validation", "recap"],
+  ns: ["server", "validation", "recap", "suggest"],
   defaultNS: "server",
   // Chaves planas ("theme.notFound"), sem aninhar nem separar namespace por ":".
   keySeparator: false,
@@ -100,11 +102,15 @@ export function localizeZodError(locale: Locale, error: z.ZodError): z.ZodError 
   );
 }
 
-export type RecapTextKey = keyof typeof ptRecap;
+/** Os catálogos de texto do shared (os que também saem no servidor e no MCP). */
+export type SharedTextNs = "recap" | "suggest";
 
-/** Os textos do recap no idioma pedido (o padrão é o português, como o servidor e o MCP usam). */
-export function recapTranslator(locale: Locale) {
+/**
+ * Um tradutor dos textos do shared no idioma pedido (o padrão é o português, como o servidor e o
+ * MCP usam). Os nomes das chaves ficam nos catálogos de cada área.
+ */
+export function sharedText(ns: SharedTextNs, locale: Locale = DEFAULT_LOCALE) {
   const t = i18n.t as unknown as (key: string, options: object) => string;
-  return (key: RecapTextKey, values?: Record<string, string | number>) =>
-    t(key, { ns: "recap", lng: locale, ...values });
+  return (key: string, values?: Record<string, string | number>) =>
+    t(key, { ns, lng: locale, ...values });
 }
