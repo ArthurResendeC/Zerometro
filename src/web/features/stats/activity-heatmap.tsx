@@ -30,7 +30,8 @@ const monthText = (date: string) =>
   new Intl.DateTimeFormat(intlLocale(), { month: "short", timeZone: "UTC" })
     .format(utc(date))
     .replace(".", "");
-const dayText = (date: string) =>
+/** "dom., 14 de dez. de 2026": a data de um dia do heatmap (no balão e no modal do dia). */
+export const dayText = (date: string) =>
   new Intl.DateTimeFormat(intlLocale(), {
     weekday: "short",
     day: "numeric",
@@ -93,9 +94,16 @@ interface ActivityHeatmapProps {
   actions?: ReactNode;
   /** Recarregando outro período: mantém o desenho anterior, apagado. */
   stale?: boolean;
+  /** Clicar num dia jogado (ex.: abrir os jogos do dia). Sem isso, o dia só tem o balão. */
+  onDayClick?: (date: string) => void;
 }
 
-export function ActivityHeatmap({ heatmap, actions, stale = false }: ActivityHeatmapProps) {
+export function ActivityHeatmap({
+  heatmap,
+  actions,
+  stale = false,
+  onDayClick,
+}: ActivityHeatmapProps) {
   const { t } = useTranslation("library");
   const weeks = buildWeeks(heatmap);
   const months = monthLabels(weeks, heatmap.from, heatmap.to);
@@ -170,25 +178,34 @@ export function ActivityHeatmap({ heatmap, actions, stale = false }: ActivityHea
               </span>
             ))}
             {weeks.flatMap((week, column) =>
-              week.map((cell, weekday) => (
-                <span
-                  key={cell.date}
-                  {...(cell.visible && tooltip.mark(cell.date, cell))}
-                  data-today={cell.date === heatmap.today || undefined}
-                  style={{
-                    gridRow: weekday + 2,
-                    gridColumn: column + 1,
-                    background: cell.visible ? heatColors[cell.level] : undefined,
-                  }}
-                  className={cn(
-                    "size-(--cell)",
-                    cell.visible && "hover:brightness-125",
-                    cell.date === heatmap.today && "frame-inset",
-                    tooltip.isPinned(cell.date) &&
-                      "brightness-125 outline-2 outline-offset-1 outline-foreground",
-                  )}
-                />
-              )),
+              week.map((cell, weekday) => {
+                const clickable = Boolean(onDayClick) && cell.visible && cell.minutes > 0;
+                return (
+                  <span
+                    key={cell.date}
+                    {...(cell.visible &&
+                      tooltip.mark(
+                        cell.date,
+                        cell,
+                        clickable ? () => onDayClick?.(cell.date) : undefined,
+                      ))}
+                    data-today={cell.date === heatmap.today || undefined}
+                    style={{
+                      gridRow: weekday + 2,
+                      gridColumn: column + 1,
+                      background: cell.visible ? heatColors[cell.level] : undefined,
+                    }}
+                    className={cn(
+                      "size-(--cell)",
+                      cell.visible && "hover:brightness-125",
+                      clickable && "cursor-pointer",
+                      cell.date === heatmap.today && "frame-inset",
+                      tooltip.isPinned(cell.date) &&
+                        "brightness-125 outline-2 outline-offset-1 outline-foreground",
+                    )}
+                  />
+                );
+              }),
             )}
           </div>
         </div>

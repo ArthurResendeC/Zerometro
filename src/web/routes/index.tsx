@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Stats, StreakStats } from "@shared/stats";
 import { GameCard, GameGrid } from "@/components/game-card";
@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { DiscoverSection } from "@/features/feeds/discover-section";
 import { ForecastCard } from "@/features/forecast/forecast-card";
 import { ActivityHeatmap } from "@/features/stats/activity-heatmap";
+import { DayGamesDialog } from "@/features/stats/day-games-dialog";
 import { WeeksChart } from "@/features/stats/weeks-chart";
 import { formatMinutes } from "@/lib/format";
 import { libraryListQuery } from "@/features/library/queries";
@@ -35,6 +36,7 @@ function Dashboard() {
   const { data: playing } = useSuspenseQuery(playingQuery);
   const { data: stats } = useSuspenseQuery(statsQuery());
   const { data: heatmap } = useSuspenseQuery(heatmapQuery());
+  const [openDay, setOpenDay] = useState<string | null>(null);
 
   return (
     <div className="space-y-10">
@@ -70,7 +72,8 @@ function Dashboard() {
           <ForecastCard />
         </div>
         <WeeksChart weeks={stats.weeks} />
-        <ActivityHeatmap heatmap={heatmap} />
+        <ActivityHeatmap heatmap={heatmap} onDayClick={setOpenDay} />
+        <DayGamesDialog date={openDay} onClose={() => setOpenDay(null)} />
       </section>
 
       <section className="space-y-4">
