@@ -218,6 +218,8 @@ describe("listSessions", () => {
       listSessions(ctx, { from: "2026-11-15", to: "2026-11-16" }).map((s) => s.minutes),
     ).toEqual([30, 20]);
     expect(listSessions(ctx, { limit: 1 })).toHaveLength(1);
+    // O id do IGDB vem junto, para linkar a página do jogo.
+    expect(listSessions(ctx, { gameId: undertale })[0]?.igdbId).toBe(12517);
   });
 
   test("a sessão da véspera que passou da meia-noite entra no período", () => {

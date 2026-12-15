@@ -69,8 +69,11 @@ export function useMarkTooltip<T>() {
 
   return {
     active,
-    /** Props de uma marca. */
-    mark: (key: string, item: T) => ({
+    /**
+     * Props de uma marca. Com `onSelect`, clicar ou tocar na marca chama ele em vez de fixar o
+     * balão (o hover do mouse continua mostrando o balão).
+     */
+    mark: (key: string, item: T, onSelect?: () => void) => ({
       [MARK_ATTR]: "",
       onPointerEnter: (event: ReactPointerEvent) => {
         // No toque o pointerenter vem junto do tap; quem decide é o pointerup.
@@ -78,8 +81,14 @@ export function useMarkTooltip<T>() {
         show(event.currentTarget, key, item, false);
       },
       onPointerUp: (event: ReactPointerEvent) => {
-        // Com mouse o hover já basta. No toque, arrastar para rolar vira pointercancel, então
-        // só um tap de verdade chega aqui.
+        // No toque, arrastar para rolar vira pointercancel, então só um tap de verdade chega aqui.
+        if (onSelect) {
+          if (event.button !== 0) return;
+          setActive(null);
+          onSelect();
+          return;
+        }
+        // Com mouse o hover já basta.
         if (event.pointerType === "mouse") return;
         if (active?.pinned && active.key === key) setActive(null);
         else show(event.currentTarget, key, item, true);

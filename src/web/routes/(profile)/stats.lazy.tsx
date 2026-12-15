@@ -1,12 +1,14 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
 import { ActivityHeatmap } from "@/features/stats/activity-heatmap";
 import { GamesCard, GenresCard } from "@/features/stats/breakdown-cards";
+import { DayGamesDialog } from "@/features/stats/day-games-dialog";
 import { PurchasesSection } from "@/features/stats/purchases-section";
 import { RhythmSection } from "@/features/stats/rhythm-section";
 import { TimelineSection } from "@/features/stats/timeline-section";
@@ -25,6 +27,7 @@ function StatsPage() {
   const { year } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: heatmap } = useSuspenseQuery(heatmapQuery(year));
+  const [openDay, setOpenDay] = useState<string | null>(null);
   const { data: breakdown } = useSuspenseQuery(breakdownQuery(year));
   const { data: rhythm } = useSuspenseQuery(rhythmQuery(year));
   // const { data: records } = useSuspenseQuery(recordsQuery(year));
@@ -61,7 +64,8 @@ function StatsPage() {
         ))}
       </NativeSelect>
 
-      <ActivityHeatmap key={year ?? "rolling"} heatmap={heatmap} />
+      <ActivityHeatmap key={year ?? "rolling"} heatmap={heatmap} onDayClick={setOpenDay} />
+      <DayGamesDialog date={openDay} onClose={() => setOpenDay(null)} />
 
       <div className="grid grid-cols-1 gap-x-4 gap-y-6 lg:grid-cols-2">
         <GenresCard breakdown={breakdown} />

@@ -69,6 +69,7 @@ function selectSessions(db: DbOrTx) {
       id: playSessions.id,
       gameId: playSessions.gameId,
       gameName: games.name,
+      igdbId: games.igdbId,
       coverImageId: games.coverImageId,
       playedOn: playSessions.playedOn,
       // Só sessões encerradas passam pelos filtros, então os minutos nunca são nulos aqui.

@@ -10,6 +10,7 @@ function session(overrides: Partial<PlaySessionItem>): PlaySessionItem {
     id: nextId++,
     gameId: 10,
     gameName: "Ocarina of Time",
+    igdbId: 1029,
     coverImageId: null,
     playedOn: "2026-11-28",
     minutes: 60,

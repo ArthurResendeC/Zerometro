@@ -36,6 +36,8 @@ export interface PlaySessionItem {
   id: number;
   gameId: number;
   gameName: string;
+  /** Id do jogo no IGDB (endereço da página do jogo). */
+  igdbId: number;
   coverImageId: string | null;
   /** YYYY-MM-DD no fuso do usuário. */
   playedOn: string;
