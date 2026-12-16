@@ -129,14 +129,19 @@ Para quem cuida da instância ou quer mexer na extensão:
 - **API:** a extensão usa a API REST do site (`/api/timer`, `/api/library`, `/api/sessions`,
   `/api/igdb/search`, `/api/stats/forecast`). Nada é calculado na extensão: a previsão vem pronta
   do servidor, a mesma conta do `forecast_backlog` do MCP.
-- **Login (OAuth 2.1 com PKCE):** a extensão se registra sozinha na instância
-  (`POST /register`), abre o `/authorize` e troca o código no `/token`, como os conectores do MCP.
-  A diferença é o recurso: ela pede tokens para `<PUBLIC_URL>/api`, que valem na API REST e não
-  no `/mcp` (e os tokens do MCP não valem na API).
+- **Login (OAuth 2.1 com PKCE):** a extensão abre um servidor local em `127.0.0.1`, numa porta
+  livre, só durante o login. Ela se registra na instância (`POST /register`) com o retorno
+  `http://127.0.0.1:<porta>/callback`, abre o `/authorize` no navegador, recebe o código nesse
+  endereço e o troca no `/token`, como os clientes locais do MCP (RFC 8252). Ela não usa o
+  `authorize` do `OAuth.PKCEClient` do Raycast, cujo retorno pelo `raycast.com/redirect` não
+  chegava à extensão; o `PKCEClient` só guarda os tokens. A diferença para o MCP é o recurso: ela
+  pede tokens para `<PUBLIC_URL>/api`, que valem na API REST e não no `/mcp` (e os tokens do MCP
+  não valem na API).
 - **Segurança:** o servidor só devolve o código de aprovação para o claude.ai, para endereços
-  locais e para o endereço fixo do Raycast (`https://raycast.com/redirect?packageName=Extension`),
-  que é o mesmo para todas as extensões. Quem pegar o código ali não consegue usá-lo: falta o
-  verifier do PKCE, que fica só com a extensão que começou o login.
+  locais e para o endereço fixo do Raycast (`https://raycast.com/redirect?packageName=Extension`,
+  usado pelas versões antigas da extensão). Quem pegar o código não consegue usá-lo: falta o
+  verifier do PKCE, que fica só com a extensão que começou o login. O servidor local da extensão
+  só aceita o retorno com o `state` daquele login, e fecha ao terminar ou depois de 5 minutos.
 - **Idioma:** a extensão é só em inglês, porque a Raycast Store não aceita extensões traduzidas.
   Ela manda `Accept-Language: en`, e a API devolve as mensagens de erro em inglês.
 
