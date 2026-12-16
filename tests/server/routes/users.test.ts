@@ -154,4 +154,26 @@ describe("/api/admin", () => {
       handle: "joao",
     });
   });
+
+  test("o admin gera o próprio link de senha nova e entra como @owner", async () => {
+    const { app, request } = await createTestApp();
+    const res = await request("/api/admin/users/owner/reset-link", send("POST"));
+    expect(res.status).toBe(201);
+    const code = ((await res.json()) as CreatedInvite).url.split("/").at(-1)!;
+    expect(await (await app.request(`/api/auth/invites/${code}`)).json()).toMatchObject({
+      kind: "reset",
+      handle: "owner",
+    });
+
+    const accepted = await app.request(
+      `/api/auth/invites/${code}/reset`,
+      send("POST", { password: "senha-do-admin-123" }),
+    );
+    expect(accepted.status).toBe(200);
+    const login = await app.request(
+      "/api/auth/login",
+      send("POST", { handle: "owner", password: "senha-do-admin-123" }),
+    );
+    expect(login.status).toBe(200);
+  });
 });

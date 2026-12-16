@@ -173,22 +173,23 @@ function UsersList({
                   : t("users.noSessions")}
               </p>
             </div>
-            {user.role !== "admin" && (
-              <div className="flex gap-1">
-                {!user.disabled && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={resetLink.isPending}
-                    onClick={() =>
-                      resetLink.mutate(user.userId, {
-                        onSuccess: (invite) => onResetLink(user, invite),
-                      })
-                    }
-                  >
-                    {t("users.reset")}
-                  </Button>
-                )}
+            <div className="flex gap-1">
+              {/* O admin também: quem entrou só com o token define ou recupera a senha por aqui. */}
+              {!user.disabled && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={resetLink.isPending}
+                  onClick={() =>
+                    resetLink.mutate(user.userId, {
+                      onSuccess: (invite) => onResetLink(user, invite),
+                    })
+                  }
+                >
+                  {t("users.reset")}
+                </Button>
+              )}
+              {user.role !== "admin" && (
                 <Button
                   size="sm"
                   variant="ghost"
@@ -199,8 +200,8 @@ function UsersList({
                 >
                   {user.disabled ? t("users.reactivate") : t("users.suspend")}
                 </Button>
-              </div>
-            )}
+              )}
+            </div>
           </li>
         ))}
       </ul>
