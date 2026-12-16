@@ -1,6 +1,11 @@
 # Zerômetro Changelog
 
-## [Fix sign-in] - {PR_MERGE_DATE}
+## [Sign-in hardening] - {PR_MERGE_DATE}
+
+- The browser page shown after you approve no longer says you're signed in before Raycast finishes signing in.
+- A sign-in in progress can only be completed or cancelled by the browser response that belongs to it.
+
+## [Fix sign-in] - 2026-12-16
 
 - Signing in with your profile no longer gets stuck after you approve in the browser: the browser now hands the sign-in back to the extension directly.
 

@@ -158,12 +158,22 @@ async function startCallbackServer(state: string) {
       response.writeHead(404).end();
       return;
     }
+    // Só a resposta com o `state` deste login conta: outra (de um programa local que achou a porta,
+    // por exemplo) recebe um erro e não encerra o login em andamento.
+    if (url.searchParams.get("state") !== state) {
+      response.writeHead(400, HTML).end(callbackPage("invalid"));
+      return;
+    }
     const error = url.searchParams.get("error");
     const received = url.searchParams.get("code");
-    const ok = !error && received !== null && url.searchParams.get("state") === state;
-    response.writeHead(ok ? 200 : 400, { "content-type": "text/html; charset=utf-8" }).end(callbackPage(ok));
-    if (ok) resolve(received);
-    else if (error === "access_denied") reject(new Error("Signing in to Zerômetro was cancelled"));
+    if (!error && received) {
+      // O login só termina depois do /token: a confirmação fica com o toast do Raycast.
+      response.writeHead(200, HTML).end(callbackPage("received"));
+      resolve(received);
+      return;
+    }
+    response.writeHead(400, HTML).end(callbackPage("failed"));
+    if (error === "access_denied") reject(new Error("Signing in to Zerômetro was cancelled"));
     else
       reject(
         new Error(
@@ -190,13 +200,24 @@ async function startCallbackServer(state: string) {
   };
 }
 
-const callbackPage = (ok: boolean) => `<!doctype html>
+const HTML = { "content-type": "text/html; charset=utf-8" };
+
+const CALLBACK_PAGES = {
+  received: ["Authorization received", "Go back to Raycast to finish signing in to Zerômetro."],
+  failed: ["Couldn't sign in to Zerômetro", "Go back to Raycast and try again."],
+  invalid: ["This sign-in link isn't valid", "It doesn't match the sign-in in progress in Raycast."],
+} as const;
+
+const callbackPage = (kind: keyof typeof CALLBACK_PAGES) => {
+  const [title, text] = CALLBACK_PAGES[kind];
+  return `<!doctype html>
 <meta charset="utf-8">
 <title>Zerômetro</title>
 <body style="font-family: system-ui, sans-serif; text-align: center; padding: 4rem 1rem">
-<h1>${ok ? "Signed in to Zerômetro" : "Couldn't sign in to Zerômetro"}</h1>
-<p>${ok ? "You can close this tab and go back to Raycast." : "Go back to Raycast and try again."}</p>
+<h1>${title}</h1>
+<p>${text}</p>
 </body>`;
+};
 
 /** Registra a extensão na instância (registro dinâmico) com o endereço de retorno deste login. */
 async function registerClient(server: string, redirectUri: string): Promise<string> {
