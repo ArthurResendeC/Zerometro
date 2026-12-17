@@ -60,6 +60,8 @@ function summary(entry: GroupGameEntry): string {
       entry.achievements.total > 0 &&
       `🏆\u00a0${entry.achievements.unlocked}/${entry.achievements.total}`,
     entry.rating !== null && `★\u00a0${formatScore(entry.rating, currentLocale())}`,
+    entry.gameOfYear.length > 0 &&
+      i18n.t("gp.electedGameOfYear", { ns: "library", years: entry.gameOfYear.join(", ") }),
   ]
     .filter(Boolean)
     .join(" · ");

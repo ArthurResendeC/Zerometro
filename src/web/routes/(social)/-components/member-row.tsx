@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type { GroupMemberStats, GroupMetric } from "@shared/group";
 import { GameCover } from "@/components/game-cover";
-import { PlayIcon, TrophyIcon } from "@/components/icons";
+import { PlayIcon, StarIcon, TrophyIcon } from "@/components/icons";
 import { Card } from "@/components/ui/card";
 import { ProfileAvatar } from "@/features/profile/avatars";
 import { formatMinutes } from "@/lib/format";
@@ -67,7 +67,7 @@ export function MemberRow({
       <div className="h-2 bg-muted" aria-hidden>
         <div className="h-full bg-primary" style={{ width: `${Math.round(ratio * 100)}%` }} />
       </div>
-      {(member.playingNow || member.topGame || member.rarestAchievement) && (
+      {(member.playingNow || member.topGame || member.rarestAchievement || member.gameOfYear) && (
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
           {member.playingNow ? (
             <GameChip
@@ -82,6 +82,13 @@ export function MemberRow({
                 prefix={t("gp.top", { time: formatMinutes(member.topGame.minutes) })}
               />
             )
+          )}
+          {member.gameOfYear && (
+            <GameChip
+              game={member.gameOfYear}
+              prefix={t("gp.gameOfYear")}
+              icon={<StarIcon className="text-primary" />}
+            />
           )}
           {member.rarestAchievement && (
             <span className="flex items-center gap-1">

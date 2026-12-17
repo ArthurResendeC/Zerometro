@@ -113,6 +113,7 @@ export function registerSocialTools(server: McpServer, { ctx, run, locale }: Too
               streakDays: m.streak,
               topGame: m.topGame?.name ?? null,
               playingNow: m.playingNow?.name ?? null,
+              gameOfYear: m.gameOfYear?.name ?? null,
             })),
         };
       }),

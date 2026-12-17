@@ -543,6 +543,8 @@ export const library = {
   "gp.rank": "{{n}}º",
   "gp.you": " (você)",
   "gp.now": "Jogando agora",
+  "gp.gameOfYear": "Jogo do ano",
+  "gp.electedGameOfYear": "Jogo do ano de {{years}}",
   "gp.top": "Mais jogado ({{time}})",
 
   // A página de amigo (resumo, estatísticas e perfil), o tema dele e os recordes.

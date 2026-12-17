@@ -61,6 +61,11 @@ export interface GroupMemberStats extends GroupMember {
   topGame: (GroupGameRef & { minutes: number }) | null;
   /** O timer está rodando agora neste jogo. */
   playingNow: GroupGameRef | null;
+  /**
+   * No ranking do ano: o jogo do ano que a pessoa elegeu na retrospectiva desse ano (null fora do
+   * ano, sem voto ou com a seção desligada).
+   */
+  gameOfYear: GroupGameRef | null;
 }
 
 export interface GroupLeaderboard {
@@ -158,4 +163,6 @@ export interface GroupGameEntry {
   completion: { best: CompletionType; lastCompletedOn: string | null } | null;
   rating: number | null;
   achievements: AchievementsSummary | null;
+  /** Anos em que a pessoa elegeu este jogo o jogo do ano (vazio com a seção desligada). */
+  gameOfYear: number[];
 }

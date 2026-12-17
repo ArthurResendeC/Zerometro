@@ -228,15 +228,27 @@ describe("perfil de alguém do grupo", () => {
 
   test("jogos do ano: aparecem por padrão e somem quando a seção é desligada", () => {
     logSession(ana, { gameId, minutes: 60, playedOn: "2025-03-02" });
+    logSession(ana, { gameId, minutes: 60, playedOn: "2026-03-02" });
     setYearAward(ana, { year: 2025, gameId });
+    setYearAward({ ...ana, today: "2026-12-17" }, { year: 2026, gameId });
     expect(getMemberProfile(bia, "ana").yearAwards).toMatchObject([
+      { year: 2026, name: "Persona 5 Royal" },
       { year: 2025, name: "Persona 5 Royal" },
     ]);
+    // O ranking do ano mostra o jogo do ano; os outros períodos, não.
+    expect(byHandle(bia, "year").ana?.gameOfYear).toMatchObject({ igdbId: 114283 });
+    expect(byHandle(bia, "month").ana?.gameOfYear).toBeNull();
+    expect(byHandle(bia, "year").bia?.gameOfYear).toBeNull();
+    // Na página do jogo, quem elegeu aparece com os anos.
+    const entry = () => getGameInGroup(bia, 114283).find((e) => e.member.handle === "ana");
+    expect(entry()?.gameOfYear).toEqual([2025, 2026]);
 
     updateSettings(ana, { groupSections: { yearAwards: false } });
     const profile = getMemberProfile(bia, "ana");
     expect(profile.yearAwards).toBeNull();
     expect(profile.sections).not.toContain("yearAwards");
+    expect(byHandle(bia, "year").ana?.gameOfYear).toBeNull();
+    expect(entry()?.gameOfYear).toEqual([]);
   });
 
   test("estatísticas: linha do tempo do ano e o que está desligado vem null", () => {
