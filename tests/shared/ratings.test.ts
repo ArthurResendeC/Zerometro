@@ -11,6 +11,8 @@ import {
   type ComputeRatingInput,
   enjoymentSchema,
   formatScore,
+  roundScore,
+  SCORE_DECIMALS,
   ratingInputSchema,
   type RatingScores,
   toTenScale,
@@ -142,7 +144,17 @@ describe("validação", () => {
   });
 });
 
-test("formatScore: 1 casa decimal com vírgula", () => {
+test("formatScore: SCORE_DECIMALS casas fixas, com o separador do idioma", () => {
+  expect(SCORE_DECIMALS).toBe(1);
   expect(formatScore(8.46)).toBe("8,5");
   expect(formatScore(10)).toBe("10,0");
+  // Uma nota calculada pelos critérios tem muitas casas: nunca aparece crua.
+  expect(formatScore(4.851257)).toBe("4,9");
+  expect(formatScore(4.851257, "en")).toBe("4.9");
+});
+
+test("roundScore: o mesmo arredondamento, como número (médias e respostas da API)", () => {
+  expect(roundScore(4.851257)).toBe(4.9);
+  expect(roundScore(7.25)).toBe(7.3);
+  expect(roundScore(9)).toBe(9);
 });

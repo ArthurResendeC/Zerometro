@@ -180,11 +180,23 @@ export function computeRating({
   };
 }
 
-/** Nota para exibir: 1 casa decimal, vírgula ("8,5"). */
+/** Casas decimais de uma nota em todo o app: na tela, nas imagens, nas médias e no MCP. */
+export const SCORE_DECIMALS = 1;
+
+/** Uma nota (ou média de notas) arredondada para `SCORE_DECIMALS` casas, para guardar ou devolver. */
+export function roundScore(score: number): number {
+  const factor = 10 ** SCORE_DECIMALS;
+  return Math.round(score * factor) / factor;
+}
+
+/**
+ * Nota para exibir, com `SCORE_DECIMALS` casas fixas e o separador do idioma ("8,5", "8,0"). Toda
+ * nota que aparece para alguém passa por aqui.
+ */
 export function formatScore(score: number, locale: Locale = DEFAULT_LOCALE): string {
-  return (Math.round(score * 10) / 10).toLocaleString(locale === "en" ? "en-US" : "pt-BR", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
+  return roundScore(score).toLocaleString(locale === "en" ? "en-US" : "pt-BR", {
+    minimumFractionDigits: SCORE_DECIMALS,
+    maximumFractionDigits: SCORE_DECIMALS,
   });
 }
 

@@ -1,3 +1,4 @@
+import { roundScore } from "../../shared/ratings";
 import { addDays } from "../../shared/dates";
 import type { Locale } from "../../shared/i18n";
 import type { LibraryItem } from "../../shared/library";
@@ -122,7 +123,7 @@ function personalitySignals(
       rated.length > 0
         ? {
             count: rated.length,
-            average: Math.round(avg(rated.map((i) => i.rating!)) * 10) / 10,
+            average: roundScore(avg(rated.map((i) => i.rating!))),
           }
         : null,
     backlog: library.filter((i) => i.status === "backlog").length,

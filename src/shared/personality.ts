@@ -1,3 +1,4 @@
+import { formatScore } from "./ratings";
 import { formatMinutes } from "./format";
 import { formatBrl } from "./money";
 import { DEFAULT_LOCALE, type Locale, sharedText } from "./i18n";
@@ -143,7 +144,6 @@ function archetypesFor(locale: Locale): Archetype[] {
   const pct = pctOf;
   const hours = hoursOf;
   const games = (n: number) => countGames(locale, n);
-  const numberLocale = locale === "en" ? "en-US" : "pt-BR";
   const archetype = (id: ArchetypeId, emoji: string, match: Archetype["match"]): Archetype => ({
     id,
     emoji,
@@ -282,7 +282,7 @@ function archetypesFor(locale: Locale): Archetype[] {
         ? null
         : when(strength(r.average, 6.5, 4.5), () =>
             t("ratings.fact", {
-              average: r.average.toLocaleString(numberLocale),
+              average: formatScore(r.average, locale),
               count: r.count,
             }),
           ),
@@ -292,7 +292,7 @@ function archetypesFor(locale: Locale): Archetype[] {
         ? null
         : when(strength(r.average, 8.5, 9.5), () =>
             t("ratings.fact", {
-              average: r.average.toLocaleString(numberLocale),
+              average: formatScore(r.average, locale),
               count: r.count,
             }),
           ),
