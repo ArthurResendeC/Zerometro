@@ -1,3 +1,4 @@
+import { roundScore } from "../../shared/ratings";
 import { sql } from "drizzle-orm";
 import type { TopGame } from "../../shared/stats";
 import {
@@ -253,9 +254,9 @@ function yearRatings({ db, userId }: UserScope, year: number): YearRecap["rating
   const average = rows.reduce((sum, r) => sum + r.rating, 0) / rows.length;
   return {
     count: rows.length,
-    average: Math.round(average * 10) / 10,
-    best: rows[0]!,
-    worst: rows.length > 1 ? rows.at(-1)! : null,
+    average: roundScore(average),
+    best: { ...rows[0]!, rating: roundScore(rows[0]!.rating) },
+    worst: rows.length > 1 ? { ...rows.at(-1)!, rating: roundScore(rows.at(-1)!.rating) } : null,
   };
 }
 
@@ -331,7 +332,7 @@ export function yearCandidates(
       coverImageId: game.coverImageId,
       minutes: minutes.get(game.gameId) ?? 0,
       finished: finishedIds.has(game.gameId),
-      rating: ratings.get(game.gameId) ?? null,
+      rating: ratings.has(game.gameId) ? roundScore(ratings.get(game.gameId)!) : null,
     });
   };
 
