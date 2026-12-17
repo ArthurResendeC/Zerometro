@@ -94,6 +94,7 @@ export function textProblems(root: Locator): Promise<TextProblem[]> {
       const area = visibleBox(el);
       const clipOk = intentionallyClipped(el);
       const range = document.createRange();
+      let clippedReported = false;
       for (let i = 0; i < content.length; i++) {
         const char = content[i]!;
         if (!char.trim()) continue;
@@ -121,15 +122,17 @@ export function textProblems(root: Locator): Promise<TextProblem[]> {
           glyph.left < area.left - 0.5 && `esquerda ${px(area.left - glyph.left)}px`,
           glyph.right > area.right + 0.5 && `direita ${px(glyph.right - area.right)}px`,
         ].filter(Boolean);
-        if (outside.length > 0) {
-          // Escondido de propósito (depois das reticências, além do line-clamp): não aparece.
-          if (clipOk) continue;
+        if (outside.length > 0 && !clipOk && !clippedReported) {
+          // Uma vez por texto: a primeira letra fora já diz o quanto ele passou.
+          clippedReported = true;
           problems.push({
             kind: "clipped",
             text: label,
             detail: `"${char}" sai da área: ${outside.join(", ")}`,
           });
         }
+        // Escondido de propósito (depois das reticências, além do line-clamp): não aparece.
+        if (outside.length > 0 && clipOk) continue;
         glyphs.push(glyph);
       }
     }

@@ -3,7 +3,7 @@
 // exemplo, pede quase o dobro de altura de linha de uma fonte comum), e os slides têm texto que
 // quebra: nomes longos, piadas, perguntas do quiz. A conferência é pelo DOM (text-layout.ts), slide
 // a slide, com o quiz respondido e o mata-mata decidido, para ver também o que aparece depois.
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { beforeAll, expect, test } from "bun:test";
 
 import { describeE2E, useApp } from "@tests/e2e/support";
 import { type TextProblem, textProblems } from "@tests/e2e/text-layout";
@@ -87,11 +87,51 @@ async function seed(db: Db) {
   return latestRecapYear(today);
 }
 
+/** Passa por todos os slides de `path` e devolve o que achou, slide a slide. */
+async function walk(page: Page, path: string): Promise<string[]> {
+  const found: string[] = [];
+  const frame = page.locator('section[aria-roledescription="carrossel"]');
+  const check = async (where: string) => {
+    const problems: TextProblem[] = await textProblems(frame);
+    for (const p of problems) found.push(`${path} ${where}: ${p.text} (${p.detail})`);
+  };
+
+  await page.goto(path);
+  await frame.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.getByRole("button", { name: "Pausar" }).click();
+  const next = page.getByRole("button", { name: "Próximo slide" });
+
+  // Um passo depende do anterior (o clique muda o slide): recursão, como em support.ts.
+  const duels = async (slide: number, duel: number): Promise<void> => {
+    // O mata-mata: um duelo por clique, até o campeão (no máximo 7 duelos com 8 candidatos).
+    const pick = frame.getByRole("button", { name: /^Fica / });
+    if (duel > 7 || (await pick.count()) === 0) return;
+    await pick.first().click();
+    await check(`slide ${slide} (duelo ${duel})`);
+    return duels(slide, duel + 1);
+  };
+  const visit = async (slide: number): Promise<void> => {
+    if (slide > 30) throw new Error(`${path}: mais de 30 slides, o avançar nunca desabilitou`);
+    await check(`slide ${slide}`);
+    const options = frame.locator("button[aria-pressed]");
+    const unanswered = (await frame.locator('[aria-pressed="true"]').count()) === 0;
+    if ((await options.count()) > 0 && unanswered) {
+      await options.first().click();
+      await check(`slide ${slide} (respondido)`);
+    }
+    await duels(slide, 1);
+    if (await next.isDisabled()) return;
+    await next.click();
+    return visit(slide + 1);
+  };
+  await visit(1);
+  return found;
+}
+
 describeE2E("recaps em cada tema", () => {
   const app = useApp();
   let year: number;
-  let context: BrowserContext;
-  let page: Page;
 
   beforeAll(async () => {
     const db = createDb(app.dbPath);
@@ -100,76 +140,36 @@ describeE2E("recaps em cada tema", () => {
     } finally {
       db.$client.close();
     }
-    context = await app.context();
+  }, 60_000);
+
+  /** Um navegador logado no tema `theme` (o support fecha o contexto depois de cada teste). */
+  async function openIn(theme: string): Promise<{ context: BrowserContext; page: Page }> {
+    const context = await app.context();
     await app.signInAsAdmin(context);
+    const res = await context.request.patch("/api/settings", { data: { themeId: theme } });
+    expect(res.ok()).toBe(true);
     // O convite para instalar o app cobriria o fim do slide.
     await context.addInitScript(() =>
       localStorage.setItem("zerometro:install-toast-dismissed", "true"),
     );
-    page = await context.newPage();
+    const page = await context.newPage();
     // Sem animação: o slide é medido parado, e a barra de progresso não troca de slide sozinha.
     await page.emulateMedia({ reducedMotion: "reduce" });
-  }, 60_000);
-
-  afterAll(async () => {
-    await context?.close();
-  });
-
-  /** Passa por todos os slides de `path` e devolve o que achou, slide a slide. */
-  async function walk(path: string): Promise<string[]> {
-    const found: string[] = [];
-    const frame = page.locator('section[aria-roledescription="carrossel"]');
-    const check = async (where: string) => {
-      const problems: TextProblem[] = await textProblems(frame);
-      for (const p of problems) found.push(`${path} ${where}: ${p.text} (${p.detail})`);
-    };
-
-    await page.goto(path);
-    await frame.waitFor();
-    await page.evaluate(() => document.fonts.ready);
-    await page.getByRole("button", { name: "Pausar" }).click();
-    const next = page.getByRole("button", { name: "Próximo slide" });
-
-    // Um passo depende do anterior (o clique muda o slide): recursão, como em support.ts.
-    const duels = async (slide: number, duel: number): Promise<void> => {
-      // O mata-mata: um duelo por clique, até o campeão (no máximo 7 duelos com 8 candidatos).
-      const pick = frame.getByRole("button", { name: /^Fica / });
-      if (duel > 7 || (await pick.count()) === 0) return;
-      await pick.first().click();
-      await check(`slide ${slide} (duelo ${duel})`);
-      return duels(slide, duel + 1);
-    };
-    const visit = async (slide: number): Promise<void> => {
-      if (slide > 30) throw new Error(`${path}: mais de 30 slides, o avançar nunca desabilitou`);
-      await check(`slide ${slide}`);
-      const options = frame.locator("button[aria-pressed]");
-      const unanswered = (await frame.locator('[aria-pressed="true"]').count()) === 0;
-      if ((await options.count()) > 0 && unanswered) {
-        await options.first().click();
-        await check(`slide ${slide} (respondido)`);
-      }
-      await duels(slide, 1);
-      if (await next.isDisabled()) return;
-      await next.click();
-      return visit(slide + 1);
-    };
-    await visit(1);
-    return found;
+    return { context, page };
   }
 
   for (const theme of officialThemeIds) {
     test(
       theme,
       async () => {
-        const res = await context.request.patch("/api/settings", { data: { themeId: theme } });
-        expect(res.ok()).toBe(true);
+        const { context, page } = await openIn(theme);
         // O voto do ano anterior a este tema sai, para o mata-mata aparecer de novo.
         await context.request.delete(`/api/stats/year-recap/award?year=${year}`);
 
         const found = [
-          ...(await walk(`/year-recap?year=${year}`)),
-          ...(await walk("/recap?period=week")),
-          ...(await walk("/recap?period=month")),
+          ...(await walk(page, `/year-recap?year=${year}`)),
+          ...(await walk(page, "/recap?period=week")),
+          ...(await walk(page, "/recap?period=month")),
         ];
         expect(await page.evaluate(() => document.documentElement.dataset.themeBase)).toBe(theme);
         expect(found).toEqual([]);
