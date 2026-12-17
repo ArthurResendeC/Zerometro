@@ -45,8 +45,17 @@ comando (por exemplo, ⌥⌘P para Stop Session) ou um alias.
 
 ## Instalando
 
-A extensão não está na Raycast Store: ela é instalada a partir do código, uma vez. Depois disso
-continua no Raycast, mesmo com o terminal fechado.
+A extensão está na [Raycast Store](https://www.raycast.com/arthurresendec/zerometro). Abra a página e
+clique em **Install Extension**, ou procure por Zerômetro no próprio Raycast (⌘ Space, depois Store).
+Depois de instalada, ela continua no Raycast, sem precisar de terminal.
+
+Você também precisa de uma instância do Zerômetro para apontar na **Server URL** (veja
+[Configurando](#configurando)).
+
+### A partir do código
+
+Para desenvolver ou testar uma versão que ainda não saiu na Store, dá para instalar a partir do código.
+Essa instalação é feita uma vez e também continua no Raycast, mesmo com o terminal fechado.
 
 Precisa de:
 
