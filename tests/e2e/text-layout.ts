@@ -146,8 +146,10 @@ export function textProblems(root: Locator): Promise<TextProblem[]> {
         if (a.line === b.line) continue;
         const horizontal = Math.min(a.right, b.right) - Math.max(a.left, b.left);
         const vertical = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-        // Meio pixel de folga: arredondamento de subpixel não é encostar.
-        if (horizontal <= 0.5 || vertical <= 0.5) continue;
+        // Um pixel de folga na vertical: a caixa medida arredonda a tinta para cima, e nas fontes
+        // pixeladas um pixel do desenho passa de um pixel de tela (1,25px na Thin Sans de 10px).
+        // Cruzar até 1px é a medida, não letra encostando.
+        if (horizontal <= 0.5 || vertical <= 1) continue;
         const pair = [a.line, b.line].toSorted().join("|");
         if (reported.has(pair)) continue;
         reported.add(pair);
