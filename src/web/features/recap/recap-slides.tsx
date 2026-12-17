@@ -209,19 +209,20 @@ export function MiniStat({ label, value }: { label: string; value: ReactNode }) 
 function GamesSlide({ recap }: { recap: Recap }) {
   const { t } = useTranslation("recap");
   const words = usePeriodWords(recap);
-  const [first, ...rest] = recap.topGames;
+  // Até o 4º lugar, uma linha por jogo: com 5 jogos e o título, o slide passava da moldura.
+  const [first, ...rest] = recap.topGames.slice(0, 4);
   if (!first) return null;
   return (
     <>
       <Kicker>{t("games.kicker")}</Kicker>
       <Title>{t("games.title", { period: words.of })}</Title>
 
-      <div className="mt-5 flex gap-4">
+      <div className="mt-4 flex gap-4">
         <GameCover
           name={first.name}
           imageId={first.coverImageId}
           size="cover_big"
-          className="w-28 shrink-0"
+          className="w-24 shrink-0"
         />
         <div className="min-w-0">
           <p className="display-xs opacity-80">#1</p>
@@ -232,7 +233,7 @@ function GamesSlide({ recap }: { recap: Recap }) {
       </div>
 
       {rest.length > 0 && (
-        <ol className="mt-6 space-y-3">
+        <ol className="mt-5 space-y-2.5">
           {rest.map((game, i) => (
             <li key={game.gameId} className="flex items-center gap-3">
               <span className="w-5 shrink-0 font-pixel text-[12px]">{i + 2}</span>
@@ -240,14 +241,12 @@ function GamesSlide({ recap }: { recap: Recap }) {
                 name={game.name}
                 imageId={game.coverImageId}
                 size="thumb"
-                className="w-9 shrink-0"
+                className="w-8 shrink-0"
               />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-lg leading-tight">{game.name}</p>
-                <p className="text-sm leading-tight tabular-nums opacity-80">
-                  {formatMinutes(game.minutes)}
-                </p>
-              </div>
+              <p className="min-w-0 flex-1 truncate text-lg leading-tight">{game.name}</p>
+              <span className="shrink-0 text-sm tabular-nums opacity-80">
+                {formatMinutes(game.minutes)}
+              </span>
             </li>
           ))}
         </ol>

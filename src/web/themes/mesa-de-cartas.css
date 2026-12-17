@@ -38,12 +38,15 @@
   --display-lg: 24px;
   --display-lg-lh: 34px;
   --display-md: 16px;
-  --display-md-lh: 26px;
+  --display-md-lh: 30px;
   --display-sm: 12px;
-  --display-sm-lh: 20px;
+  --display-sm-lh: 24px;
   --display-xs: 8px;
   --display-xs-lh: 14px;
   --display-xs-tracking: 0.06em;
+  /* A altura de linha "justa" do Tailwind (1.25) encavala a Thin Sans: aqui ela fica na mesma
+     proporção das linhas do tema (os slides do recap usam leading-tight em texto que quebra). */
+  --leading-tight: 2;
   --display-weight: 400;
   --display-style: normal;
   --btn-sm-size: 10px;
@@ -117,6 +120,10 @@
 }
 :root[data-theme-base="mesa-de-cartas"] [data-slot="heatmap-month"] {
   line-height: 1.25rem;
+}
+/* leading-none (os números grandes) não usa variável: a linha de 1 em corta o topo da Thin Sans. */
+:root[data-theme-base="mesa-de-cartas"] .leading-none {
+  line-height: 1.375;
 }
 
 /* Cada card é uma carta do baralho: o naipe no canto de cima e, de ponta-cabeça, no de baixo,
