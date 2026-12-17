@@ -27,6 +27,8 @@ const TEST_TOKEN = crypto.randomUUID().replaceAll("-", "");
 
 export type App = {
   url: string;
+  /** O banco SQLite do servidor de teste (para semear dados com os services, sem passar pela API). */
+  dbPath: string;
   browser: Browser;
   /** Um contexto de navegador próprio (cookies e localStorage próprios), com o idioma pt-BR. */
   context: (width?: number) => Promise<BrowserContext>;
@@ -67,7 +69,7 @@ function serverEnv(port: number, dbPath: string): Record<string, string> {
   };
 }
 
-type Server = { url: string; stop: () => Promise<void> };
+type Server = { url: string; dbPath: string; stop: () => Promise<void> };
 
 /** Espera o servidor responder em `/api/health`; falso se ele cair ou o prazo acabar. */
 async function untilHealthy(url: string, proc: Bun.Subprocess, deadline: number): Promise<boolean> {
@@ -86,10 +88,11 @@ async function startServer(): Promise<Server> {
   const dir = mkdtempSync(join(tmpdir(), "zerometro-e2e-"));
   const log = join(dir, "server.log");
   const port = await freePort();
+  const dbPath = join(dir, "zerometro.db");
   // O registro vai para um arquivo: um pipe que ninguém lê travaria o servidor quando enchesse.
   const proc = Bun.spawn(["bun", "src/server/index.ts"], {
     cwd: ROOT,
-    env: serverEnv(port, join(dir, "zerometro.db")),
+    env: serverEnv(port, dbPath),
     stdout: Bun.file(log),
     stderr: Bun.file(log),
   });
@@ -103,6 +106,7 @@ async function startServer(): Promise<Server> {
   }
   return {
     url,
+    dbPath,
     stop: async () => {
       proc.kill();
       await proc.exited;
@@ -125,6 +129,7 @@ export function useApp(): App {
   beforeAll(async () => {
     server = await startServer();
     app.url = server.url;
+    app.dbPath = server.dbPath;
     app.browser = await chromium.launch({
       executablePath: chrome!,
       ignoreDefaultArgs: ["--hide-scrollbars"],
