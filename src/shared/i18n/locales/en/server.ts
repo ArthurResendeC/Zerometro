@@ -195,4 +195,7 @@ export const server = {
   "settings.soundPackNotOwned": "You don't own the {{name}} sound pack yet",
 
   "recap.slideNotFound": "The slide \"{{slide}}\" doesn't exist in this period's recap",
+  "yearAward.notOpen": "The {{year}} year in review isn't open yet",
+  "yearAward.notCandidate": "That game isn't in the running for {{year}}'s game of the year",
+  "yearRecap.slideNotFound": 'The slide "{{slide}}" doesn\'t exist in that year in review',
 } as const satisfies Messages<typeof ptBR>;

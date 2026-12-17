@@ -198,4 +198,7 @@ export const server = {
   "settings.soundPackNotOwned": "Você ainda não tem o pacote de sons {{name}}",
 
   "recap.slideNotFound": 'O slide "{{slide}}" não existe no recap desse período',
+  "yearAward.notOpen": "A retrospectiva de {{year}} ainda não abriu",
+  "yearAward.notCandidate": "Esse jogo não está na disputa do jogo do ano de {{year}}",
+  "yearRecap.slideNotFound": 'O slide "{{slide}}" não existe na retrospectiva desse ano',
 } as const;

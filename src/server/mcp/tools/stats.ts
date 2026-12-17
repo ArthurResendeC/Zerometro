@@ -10,10 +10,12 @@ import { profileTitle } from "../../../shared/recap-text";
 import { sessionLengthBuckets } from "../../../shared/stats";
 import { timelinePauses } from "../../../shared/timeline";
 import { formatBrl } from "../../../shared/money";
-import { listLibrary } from "../../services/library";
+import { listLibrary, resolveLibraryGame } from "../../services/library";
 import { getStreakMinMinutes } from "../../services/instance-settings";
 import { getWallet } from "../../services/economy";
 import { getRecap } from "../../services/recap";
+import { getYearRecap } from "../../services/year-recap";
+import { setYearAward } from "../../services/year-awards";
 import { recapImageTheme, renderRecapImage } from "../../services/recap-image/api";
 import {
   getHeatmap,
@@ -25,7 +27,7 @@ import {
 import { getTimeline } from "../../services/timeline";
 import { getPurchaseStats } from "../../services/purchases";
 import type { PurchaseStats } from "../../../shared/purchases";
-import { json, readOnly, reais, type ToolContext } from "../lib";
+import { gameRefSchema, json, readOnly, reais, type ToolContext, write } from "../lib";
 import { mcpText } from "../lib";
 
 export function registerStatsTools(server: McpServer, { deps, ctx, run, locale }: ToolContext) {
@@ -279,6 +281,59 @@ export function registerStatsTools(server: McpServer, { deps, ctx, run, locale }
         ],
       };
     },
+  );
+
+  server.registerTool(
+    "get_year_recap",
+    {
+      title: "Retrospectiva do ano",
+      description:
+        'A retrospectiva de um ano ("como foi meu 2026?"): total jogado comparado ao ano anterior, minutos por mês, o melhor mês e o dia da semana favorito (0 = segunda), dias jogados e a maior sequência, top 10 jogos, gêneros e plataformas, estreias e retornos, o primeiro jogo do ano e o mais antigo, recordes, zerados (por mês e o mais rápido contra o tempo da história no IGDB), as notas dadas no ano, compras (em reais), conquistas, moedas ganhas, os candidatos ao jogo do ano e o jogo do ano já eleito (award). O ano atual abre em 1º de dezembro; sem ano, o mais recente aberto. O quiz e o mata-mata ficam no site.',
+      inputSchema: z.object({
+        year: z.number().int().min(2000).max(2100).optional().describe("Sem ano, o mais recente"),
+      }),
+      annotations: readOnly,
+    },
+    ({ year }) =>
+      run(() => {
+        const scope = ctx();
+        const {
+          quiz: _quiz,
+          seed: _seed,
+          purchases,
+          ...recap
+        } = getYearRecap(scope, { today: scope.today, timeZone: scope.timeZone, year });
+        return {
+          ...recap,
+          topGenres: recap.topGenres.map((g) => ({ ...g, genre: genreLabel(g.genre, locale) })),
+          profile: { ...recap.profile, title: profileTitle(recap.profile) },
+          purchases: {
+            ...purchases,
+            spent: reais(purchases.spentCents),
+            spentLabel: formatBrl(purchases.spentCents, locale),
+          },
+        };
+      }),
+  );
+
+  server.registerTool(
+    "set_game_of_year",
+    {
+      title: "Eleger o jogo do ano",
+      description:
+        'Elege (ou troca) o jogo do ano do usuário ("meu jogo do ano de 2026 é o Hades"). Só vale um dos candidatos do ano (os mais jogados e os zerados no ano; veja candidates em get_year_recap) e um ano com a retrospectiva aberta. No site a escolha é um mata-mata; aqui, direto.',
+      inputSchema: z.object({
+        year: z.number().int().min(2000).max(2100).describe("O ano"),
+        game: gameRefSchema,
+      }),
+      annotations: write,
+    },
+    ({ year, game }) =>
+      run(() => {
+        const scope = ctx();
+        const { gameId } = resolveLibraryGame(scope, game);
+        return setYearAward(scope, { year, gameId });
+      }),
   );
 }
 

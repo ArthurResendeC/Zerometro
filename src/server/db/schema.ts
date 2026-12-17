@@ -663,6 +663,28 @@ export const coinLedger = sqliteTable(
   ],
 );
 
+/**
+ * O jogo do ano que cada um elegeu na retrospectiva (o mata-mata). Um por ano; votar de novo
+ * troca o jogo.
+ */
+export const yearAwards = sqliteTable(
+  "year_awards",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: userId(),
+    year: integer("year").notNull(),
+    gameId: integer("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("year_awards_user_year_idx").on(t.userId, t.year),
+    index("year_awards_user_game_idx").on(t.userId, t.gameId),
+  ],
+);
+
 /** Chave-valor para estado interno (token do IGDB, ajustes por usuário em `settings:<userId>`). */
 export const kv = sqliteTable("kv", {
   key: text("key").primaryKey(),
