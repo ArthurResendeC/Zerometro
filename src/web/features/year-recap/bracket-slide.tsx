@@ -1,3 +1,4 @@
+import { StarIcon } from "@/components/icons";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { YearCandidate, YearRecap } from "@shared/year-recap";
@@ -51,9 +52,7 @@ export function BracketSlide({
         <Kicker>{t("bracket.kicker")}</Kicker>
         <p className="mt-2 display-xs opacity-80">{shared("award.kicker")}</p>
         <div className="my-auto flex flex-col items-center py-4 text-center">
-          <span aria-hidden className="font-pixel text-[28px]">
-            ★
-          </span>
+          <StarIcon aria-hidden className="size-8" />
           <GameCover
             name={recap.award!.name}
             imageId={recap.award!.coverImageId}
@@ -92,8 +91,9 @@ export function BracketSlide({
       {step.kind === "match" ? (
         <div className="my-auto py-3">
           <p className="text-center display-xs opacity-80">
-            {t(`bracket.round.${step.round}`)} ·{" "}
-            {t("bracket.match", { match: step.match + 1, matches: step.matches })}
+            {t(`bracket.round.${step.round}`)}
+            {step.matches > 1 &&
+              ` · ${t("bracket.match", { match: step.match + 1, matches: step.matches })}`}
           </p>
           <div className="mt-3 flex items-stretch gap-2">
             <Contender game={candidates[step.a]!} onPick={() => choose(step.a)} />

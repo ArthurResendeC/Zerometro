@@ -100,6 +100,8 @@ export const yearRecap = {
   "summary.games": "Games",
   "summary.finished": "Finished",
   "summary.achievements": "Achievements",
+  "summary.genre": "Favorite genre",
+  "summary.sessions": "Sessions",
   "summary.coins": "Coins",
   "summary.quiz": "Got {{score}} of {{total}} right in the quiz",
   "quiz.perfect": "You know yourself by heart.",

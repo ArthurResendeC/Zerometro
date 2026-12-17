@@ -1,3 +1,4 @@
+import { CheckIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { pick, type YearQuizQuestion, type YearRecap } from "@shared/year-recap";
 import { monthName, weekdayName } from "@shared/year-recap-text";
@@ -65,11 +66,7 @@ export function QuizSlide({
                   />
                 )}
                 <span className="line-clamp-2">{label(index)}</span>
-                {answered && isAnswer && (
-                  <span aria-hidden className="ml-auto font-pixel text-[12px]">
-                    ✓
-                  </span>
-                )}
+                {answered && isAnswer && <CheckIcon aria-hidden className="ml-auto shrink-0" />}
               </button>
             );
           })}

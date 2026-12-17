@@ -111,6 +111,8 @@ export const yearRecap = {
   "summary.games": "Jogos",
   "summary.finished": "Zerados",
   "summary.achievements": "Conquistas",
+  "summary.genre": "Gênero favorito",
+  "summary.sessions": "Sessões",
   "summary.coins": "Moedas",
   "summary.quiz": "Acertou {{score}} de {{total}} no quiz",
   "quiz.perfect": "Você se conhece de cor.",

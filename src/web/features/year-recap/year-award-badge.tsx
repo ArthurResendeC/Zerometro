@@ -1,3 +1,4 @@
+import { StarIcon } from "@/components/icons";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +11,9 @@ export function YearAwardBadge({ igdbId }: { igdbId: number }) {
   const years = (awards ?? []).filter((a) => a.igdbId === igdbId).map((a) => a.year);
   if (years.length === 0) return null;
   return (
-    <Badge>★ {t("awards.badge", { years: years.toSorted((a, b) => a - b).join(", ") })}</Badge>
+    <Badge>
+      <StarIcon aria-hidden />
+      {t("awards.badge", { years: years.toSorted((a, b) => a - b).join(", ") })}
+    </Badge>
   );
 }

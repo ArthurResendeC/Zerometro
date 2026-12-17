@@ -1,3 +1,4 @@
+import { StarIcon } from "@/components/icons";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type { YearAward } from "@shared/year-recap";
@@ -20,7 +21,10 @@ export function YearAwardsStrip({ awards }: { awards: readonly YearAward[] }) {
               title={award.name}
             >
               <GameCover name={award.name} imageId={award.coverImageId} />
-              <p className="font-pixel text-[12px]">★ {award.year}</p>
+              <p className="flex items-center gap-1.5 font-pixel text-[12px]">
+                <StarIcon aria-hidden className="size-3" />
+                {award.year}
+              </p>
               <p className="truncate text-sm">{award.name}</p>
             </Link>
           </li>

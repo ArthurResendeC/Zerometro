@@ -1,3 +1,4 @@
+import { StarIcon } from "@/components/icons";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { YearRecap } from "@shared/year-recap";
@@ -101,7 +102,7 @@ export function HoursSlide({ recap }: { recap: YearRecap }) {
       </div>
       <dl className="grid grid-cols-2 gap-3 border-t-2 border-current/30 pt-4">
         <MiniStat label={s("summary.games")} value={recap.gamesPlayed} />
-        <MiniStat label={s("hours.title")} value={hoursLabel(recap.totalMinutes, locale)} />
+        <MiniStat label={s("summary.sessions")} value={recap.sessions} />
       </dl>
       <p className="mt-3 text-sm opacity-80">
         {s("hours.days", { played: recap.playedDays, total: recap.daysInYear })} ·{" "}
@@ -423,7 +424,10 @@ export function SummarySlide({
             className="w-20 shrink-0"
           />
           <div className="min-w-0">
-            <p className="display-xs opacity-80">★ {s("award.title")}</p>
+            <p className="flex items-center gap-1.5 display-xs opacity-80">
+              <StarIcon aria-hidden className="size-3" />
+              {s("award.title")}
+            </p>
             <p className="mt-1 line-clamp-2 text-xl leading-tight">{award.name}</p>
           </div>
         </div>
@@ -435,7 +439,10 @@ export function SummarySlide({
         <SummaryStat label={s("summary.games")} value={recap.gamesPlayed} />
         <SummaryStat label={s("summary.finished")} value={recap.finishedSummary.games} />
         <SummaryStat label={s("summary.achievements")} value={recap.achievements.unlocked} />
-        <SummaryStat label={s("genres.title")} value={topGenre ? genreName(topGenre.genre) : "—"} />
+        <SummaryStat
+          label={s("summary.genre")}
+          value={topGenre ? genreName(topGenre.genre) : "—"}
+        />
         <SummaryStat label={s("summary.coins")} value={recap.coinsEarned} />
       </dl>
       {score.total > 0 && (
