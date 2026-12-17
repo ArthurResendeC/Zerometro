@@ -91,13 +91,13 @@ export function getRecap(scope: UserScope, { today, timeZone, period, date }: Re
   };
 }
 
-function eachDay(from: string, to: string): string[] {
+export function eachDay(from: string, to: string): string[] {
   const out: string[] = [];
   for (let day = from; day <= to; day = addDays(day, 1)) out.push(day);
   return out;
 }
 
-function longestRun(days: { minutes: number }[]): number {
+export function longestRun(days: { minutes: number }[]): number {
   let best = 0;
   let run = 0;
   for (const { minutes } of days) {
@@ -108,7 +108,7 @@ function longestRun(days: { minutes: number }[]): number {
 }
 
 /** Em empate, o mais recente (como nos recordes). */
-function bestDay(days: { date: string; minutes: number }[]): Records["bestDay"] {
+export function bestDay(days: { date: string; minutes: number }[]): Records["bestDay"] {
   let best: Records["bestDay"] = null;
   for (const day of days) {
     if (day.minutes > 0 && (!best || day.minutes >= best.minutes)) best = { ...day };
@@ -119,7 +119,7 @@ function bestDay(days: { date: string; minutes: number }[]): Records["bestDay"] 
 // ---------------------------------------------------------------------------
 // Jogos do período
 
-interface PeriodGameRow extends RecapGame {
+export interface PeriodGameRow extends RecapGame {
   /** Primeira sessão dentro do período. */
   firstOn: string;
   /** Última sessão antes do período (null se nunca tinha jogado no Zerômetro). */
@@ -129,7 +129,7 @@ interface PeriodGameRow extends RecapGame {
   accountsBefore: number;
 }
 
-function periodGames({ db, userId }: UserScope, from: string, to: string): PeriodGameRow[] {
+export function periodGames({ db, userId }: UserScope, from: string, to: string): PeriodGameRow[] {
   const rows = db.all<Omit<PeriodGameRow, "accountsBefore">>(sql`
     select g.id as gameId, g.igdb_id as igdbId, g.name as name, g.cover_image_id as coverImageId,
       sum(s.minutes) as minutes,
@@ -162,7 +162,14 @@ function periodGames({ db, userId }: UserScope, from: string, to: string): Perio
   );
 }
 
-function toRecapGame({ gameId, igdbId, name, coverImageId, minutes, sessions }: PeriodGameRow) {
+export function toRecapGame({
+  gameId,
+  igdbId,
+  name,
+  coverImageId,
+  minutes,
+  sessions,
+}: PeriodGameRow) {
   return { gameId, igdbId, name, coverImageId, minutes, sessions } satisfies RecapGame;
 }
 
@@ -170,7 +177,7 @@ function toRecapGame({ gameId, igdbId, name, coverImageId, minutes, sessions }: 
  * Estreia: a primeira sessão no Zerômetro caiu no período e não havia tempo de antes (nem o
  * informado, nem o que as contas já tinham na primeira sincronização).
  */
-function isFirstTime(game: PeriodGameRow): boolean {
+export function isFirstTime(game: PeriodGameRow): boolean {
   return (
     game.lastBefore === null &&
     !game.priorMinutes &&
@@ -178,7 +185,7 @@ function isFirstTime(game: PeriodGameRow): boolean {
   );
 }
 
-function returningGames(games: PeriodGameRow[]): ReturningGame[] {
+export function returningGames(games: PeriodGameRow[]): ReturningGame[] {
   return games
     .flatMap((game) => {
       if (!game.lastBefore) return [];
@@ -204,7 +211,7 @@ interface UnlockRow {
 }
 
 /** Desbloqueios no período, pelo dia local (o banco guarda o instante em UTC). */
-function periodAchievements(
+export function periodAchievements(
   { db, userId }: UserScope,
   from: string,
   to: string,
@@ -263,7 +270,7 @@ const DAY_PART_OF_HOUR: DayPart[] = Array.from(
   (_, hour) => dayParts[Math.floor(hour / 6)]!,
 );
 
-function profile(
+export function profile(
   scope: UserScope,
   from: string,
   to: string,

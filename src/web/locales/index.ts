@@ -12,6 +12,7 @@ import { offline as enOffline } from "./en/offline";
 import { pwa as enPwa } from "./en/pwa";
 import { psn as enPsn } from "./en/psn";
 import { recap as enRecap } from "./en/recap";
+import { yearRecap as enYearRecap } from "./en/yearRecap";
 import { steam as enSteam } from "./en/steam";
 import { library as enLibrary } from "./en/library";
 import { sessions as enSessions } from "./en/sessions";
@@ -32,6 +33,7 @@ import { offline } from "./pt-BR/offline";
 import { pwa } from "./pt-BR/pwa";
 import { psn } from "./pt-BR/psn";
 import { recap } from "./pt-BR/recap";
+import { yearRecap } from "./pt-BR/yearRecap";
 import { steam } from "./pt-BR/steam";
 import { library } from "./pt-BR/library";
 import { sessions } from "./pt-BR/sessions";
@@ -57,6 +59,7 @@ export const ptBR = {
   pwa,
   psn,
   recap,
+  yearRecap,
   sessions,
   steam,
   suggest,
@@ -82,6 +85,7 @@ export const resources = {
     pwa: enPwa,
     psn: enPsn,
     recap: enRecap,
+    yearRecap: enYearRecap,
     steam: enSteam,
     sessions: enSessions,
     suggest: enSuggest,

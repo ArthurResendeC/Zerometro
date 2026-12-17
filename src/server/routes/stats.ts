@@ -9,8 +9,21 @@ import { getTimeline } from "../services/timeline";
 import { getBacklogForecast, getForecastHistory } from "../services/forecast";
 import { DEFAULT_FORECAST_STATUSES, forecastQuerySchema } from "../../shared/forecast";
 import { getPurchaseStats } from "../services/purchases";
-import { recapImageTheme, renderRecapImage } from "../services/recap-image/api";
+import {
+  recapImageTheme,
+  renderRecapImage,
+  renderYearRecapImage,
+} from "../services/recap-image/api";
 import { getHeatmap, getPeriodBreakdown, getRecords, getRhythm, getStats } from "../services/stats";
+import {
+  yearAwardInputSchema,
+  yearAwardQuerySchema,
+  yearRecapImageFileName,
+  yearRecapImageQuerySchema,
+  yearRecapQuerySchema,
+} from "../../shared/year-recap";
+import { getYearRecap } from "../services/year-recap";
+import { clearYearAward, listYearAwards, setYearAward } from "../services/year-awards";
 
 export function createStatsRoutes(deps: AppDeps) {
   return (
@@ -96,6 +109,40 @@ export function createStatsRoutes(deps: AppDeps) {
           // Muda a cada sessão registrada: cache curto, só no aparelho.
           "Cache-Control": "private, max-age=60",
         });
+      })
+      .get("/year-recap", validate("query", yearRecapQuerySchema), (c) => {
+        const ctx = webContext(deps, c);
+        const { year } = c.req.valid("query");
+        return c.json(getYearRecap(ctx, { today: ctx.today, timeZone: ctx.timeZone, year }));
+      })
+      .get("/year-recap/image", validate("query", yearRecapImageQuerySchema), async (c) => {
+        const ctx = webContext(deps, c);
+        const { year, format, slide, theme } = c.req.valid("query");
+        const recap = getYearRecap(ctx, { today: ctx.today, timeZone: ctx.timeZone, year });
+        const png = await renderYearRecapImage(deps.recapImages, recap, {
+          format,
+          slide,
+          theme: recapImageTheme(ctx, theme),
+          locale: ctx.locale,
+        });
+        const name = yearRecapImageFileName(recap.year, slide ?? format);
+        return c.body(png, 200, {
+          "Content-Type": "image/png",
+          "Content-Disposition": `inline; filename="${name}"`,
+          "Cache-Control": "private, max-age=60",
+        });
+      })
+      // Os jogos do ano de quem pede (perfil e página do jogo).
+      .get("/year-awards", (c) => c.json(listYearAwards(webContext(deps, c))))
+      // O jogo do ano eleito no mata-mata (votar de novo troca; o DELETE desfaz).
+      .put("/year-recap/award", validate("json", yearAwardInputSchema), (c) => {
+        const ctx = webContext(deps, c);
+        return c.json(setYearAward(ctx, c.req.valid("json")));
+      })
+      .delete("/year-recap/award", validate("query", yearAwardQuerySchema), (c) => {
+        const ctx = webContext(deps, c);
+        clearYearAward(ctx, c.req.valid("query").year);
+        return c.body(null, 204);
       })
   );
 }

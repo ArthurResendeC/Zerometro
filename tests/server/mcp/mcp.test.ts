@@ -204,6 +204,7 @@ describe("tools", () => {
       "get_theme",
       "get_timeline",
       "get_wallet",
+      "get_year_recap",
       "list_achievements",
       "list_library",
       "list_objectives",

@@ -9,6 +9,7 @@ const groupSections = [
   "playing",
   "finished",
   "ratings",
+  "yearAwards",
   // Estatísticas
   "heatmap",
   "breakdown",
@@ -58,7 +59,7 @@ export type GroupTab = (typeof groupTabs)[number];
 
 /** As seções de cada aba, na ordem da tela (e dos ajustes). Os nomes e as explicações ficam no site. */
 export const groupSectionsByTab: Record<GroupTab, GroupSection[]> = {
-  summary: ["totals", "playing", "finished", "ratings"],
+  summary: ["totals", "playing", "finished", "ratings", "yearAwards"],
   stats: ["heatmap", "breakdown", "timeline", "rhythm", "records", "purchases"],
   profile: [
     "personality",

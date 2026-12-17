@@ -18,8 +18,8 @@ import { type ThemeRef, useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { currentLocale } from "@/lib/i18n";
 
-// Imagem do recap para compartilhar: o servidor gera o PNG (o recap geral em stories ou paisagem,
-// ou um slide só, em stories) no tema que está na tela, a prévia mostra exatamente o arquivo que
+// Imagem do recap (e da retrospectiva do ano) para compartilhar: o servidor gera o PNG (o geral em
+// stories ou paisagem, ou um slide só, em stories) no tema que está na tela, a prévia mostra exatamente o arquivo que
 // vai sair, e o botão usa a
 // folha de compartilhar do celular (Web Share com arquivo) ou baixa o arquivo quando ela não
 // existe (desktop).
@@ -31,34 +31,20 @@ const formats: { value: RecapImageFormat; label: "share.stories" | "share.wide";
   ];
 
 /**
- * O PNG do recap. Fora da chave "stats" de propósito: tudo sob ela vai para o cache offline
- * (IndexedDB), e um File não é JSON. A URL de objeto vive enquanto a página estiver aberta.
+ * O PNG para compartilhar. Fora da chave "stats" de propósito: tudo sob ela vai para o cache
+ * offline (IndexedDB), e um File não é JSON. A URL de objeto vive enquanto a página estiver aberta.
  */
-function recapImageQuery(
-  recap: Recap,
-  theme: ThemeRef,
-  format: RecapImageFormat,
-  slide?: RecapSlideId,
-) {
+function imageQuery(key: readonly unknown[], href: string, fileName: string, theme: ThemeRef) {
   return queryOptions({
     // Com a versão do tema: cores editadas geram outra imagem.
-    queryKey: ["recap-image", recap.period, recap.from, slide ?? format, theme.id, theme.version],
+    queryKey: [...key, theme.id, theme.version],
     queryFn: async ({ signal }) => {
-      const href = api.stats.recap.image.$path({
-        query: {
-          period: recap.period,
-          date: recap.from,
-          theme: theme.id,
-          ...(slide ? { slide } : { format }),
-        },
-      });
       const res = await fetch(href, {
         signal,
         headers: { "Accept-Language": currentLocale() },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const name = recapImageFileName(recap, slide ?? format, currentLocale());
-      const file = new File([await res.blob()], name, { type: "image/png" });
+      const file = new File([await res.blob()], fileName, { type: "image/png" });
       return { file, url: URL.createObjectURL(file) };
     },
     staleTime: 60_000,
@@ -95,27 +81,75 @@ export function ShareRecapDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation("recap");
+  const slideTitle = slide && t(`slide.${slide}`);
+  return (
+    <ShareImageDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={slideTitle ? t("share.slideTitle", { title: slideTitle }) : t("share.title")}
+      description={slide ? t("share.slideDescription") : t("share.description")}
+      previewAlt={slideTitle ? t("share.previewSlide", { title: slideTitle }) : t("share.preview")}
+      chooseFormat={!slide}
+      image={(format, theme) => ({
+        key: ["recap-image", recap.period, recap.from, slide ?? format],
+        href: api.stats.recap.image.$path({
+          query: {
+            period: recap.period,
+            date: recap.from,
+            theme: theme.id,
+            ...(slide ? { slide } : { format }),
+          },
+        }),
+        fileName: recapImageFileName(recap, slide ?? format, currentLocale()),
+      })}
+    />
+  );
+}
+
+/**
+ * O diálogo de uma imagem gerada no servidor (recap, retrospectiva): a prévia, a escolha de formato
+ * (se houver) e os botões de baixar e compartilhar.
+ */
+export function ShareImageDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  previewAlt,
+  chooseFormat,
+  image: describe,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description: string;
+  previewAlt: string;
+  /** Com escolha de formato (stories ou paisagem); sem ela, stories. */
+  chooseFormat: boolean;
+  image: (
+    format: RecapImageFormat,
+    theme: ThemeRef,
+  ) => { key: readonly unknown[]; href: string; fileName: string };
+}) {
+  const { t } = useTranslation("recap");
   const [chosenFormat, setFormat] = useState<RecapImageFormat>("story");
-  const format = slide ? "story" : chosenFormat;
+  const format = chooseFormat ? chosenFormat : "story";
   // O tema na tela (uma prévia da loja também vale, se o perfil tiver o tema; senão o servidor usa
   // o dos ajustes).
   const theme = useTheme((s) => s.preview ?? s.visit ?? s.account);
-  const image = useQuery({ ...recapImageQuery(recap, theme, format, slide), enabled: open });
+  const { key, href, fileName } = describe(format, theme);
+  const image = useQuery({ ...imageQuery(key, href, fileName, theme), enabled: open });
   const shareable = image.data !== undefined && canShareFile(image.data.file);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            {slide ? t("share.slideTitle", { title: t(`slide.${slide}`) }) : t("share.title")}
-          </DialogTitle>
-          <DialogDescription>
-            {slide ? t("share.slideDescription") : t("share.description")}
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        {!slide && (
+        {chooseFormat && (
           <fieldset className="flex flex-wrap gap-3">
             <legend className="sr-only">{t("share.format")}</legend>
             {formats.map((f) => (
@@ -143,9 +177,7 @@ export function ShareRecapDialog({
           {image.data && (
             <img
               src={image.data.url}
-              alt={
-                slide ? t("share.previewSlide", { title: t(`slide.${slide}`) }) : t("share.preview")
-              }
+              alt={previewAlt}
               className="size-full object-contain frame-ring"
             />
           )}

@@ -20,6 +20,7 @@ import { Route as profileProfileRouteImport } from "./routes/(profile)/profile"
 import { Route as profileRecapRouteImport } from "./routes/(profile)/recap"
 import { Route as profileStatsRouteImport } from "./routes/(profile)/stats"
 import { Route as profileWalletRouteImport } from "./routes/(profile)/wallet"
+import { Route as profileYearRecapRouteImport } from "./routes/(profile)/year-recap"
 import { Route as shopShopRouteImport } from "./routes/(shop)/shop"
 import { Route as socialGroupRouteImport } from "./routes/(social)/group"
 import { Route as GamesGameIdRouteImport } from "./routes/games/$gameId"
@@ -99,6 +100,13 @@ const profileWalletRoute = profileWalletRouteImport
     getParentRoute: () => rootRouteImport,
   } as any)
   .lazy(() => import("./routes/(profile)/wallet.lazy").then((d) => d.Route))
+const profileYearRecapRoute = profileYearRecapRouteImport
+  .update({
+    id: "/(profile)/year-recap",
+    path: "/year-recap",
+    getParentRoute: () => rootRouteImport,
+  } as any)
+  .lazy(() => import("./routes/(profile)/year-recap.lazy").then((d) => d.Route))
 const shopShopRoute = shopShopRouteImport
   .update({
     id: "/(shop)/shop",
@@ -171,6 +179,7 @@ export interface FileRoutesByFullPath {
   "/recap": typeof profileRecapRoute
   "/stats": typeof profileStatsRoute
   "/wallet": typeof profileWalletRoute
+  "/year-recap": typeof profileYearRecapRoute
   "/shop": typeof shopShopRoute
   "/group": typeof socialGroupRoute
   "/games/$gameId": typeof GamesGameIdRoute
@@ -193,6 +202,7 @@ export interface FileRoutesByTo {
   "/recap": typeof profileRecapRoute
   "/stats": typeof profileStatsRoute
   "/wallet": typeof profileWalletRoute
+  "/year-recap": typeof profileYearRecapRoute
   "/shop": typeof shopShopRoute
   "/group": typeof socialGroupRoute
   "/games/$gameId": typeof GamesGameIdRoute
@@ -216,6 +226,7 @@ export interface FileRoutesById {
   "/(profile)/recap": typeof profileRecapRoute
   "/(profile)/stats": typeof profileStatsRoute
   "/(profile)/wallet": typeof profileWalletRoute
+  "/(profile)/year-recap": typeof profileYearRecapRoute
   "/(shop)/shop": typeof shopShopRoute
   "/(social)/group": typeof socialGroupRoute
   "/games/$gameId": typeof GamesGameIdRoute
@@ -240,6 +251,7 @@ export interface FileRouteTypes {
     | "/recap"
     | "/stats"
     | "/wallet"
+    | "/year-recap"
     | "/shop"
     | "/group"
     | "/games/$gameId"
@@ -262,6 +274,7 @@ export interface FileRouteTypes {
     | "/recap"
     | "/stats"
     | "/wallet"
+    | "/year-recap"
     | "/shop"
     | "/group"
     | "/games/$gameId"
@@ -284,6 +297,7 @@ export interface FileRouteTypes {
     | "/(profile)/recap"
     | "/(profile)/stats"
     | "/(profile)/wallet"
+    | "/(profile)/year-recap"
     | "/(shop)/shop"
     | "/(social)/group"
     | "/games/$gameId"
@@ -307,6 +321,7 @@ export interface RootRouteChildren {
   profileRecapRoute: typeof profileRecapRoute
   profileStatsRoute: typeof profileStatsRoute
   profileWalletRoute: typeof profileWalletRoute
+  profileYearRecapRoute: typeof profileYearRecapRoute
   shopShopRoute: typeof shopShopRoute
   socialGroupRoute: typeof socialGroupRoute
   GamesGameIdRoute: typeof GamesGameIdRoute
@@ -397,6 +412,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof profileWalletRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/(profile)/year-recap": {
+      id: "/(profile)/year-recap"
+      path: "/year-recap"
+      fullPath: "/year-recap"
+      preLoaderRoute: typeof profileYearRecapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/(shop)/shop": {
       id: "/(shop)/shop"
       path: "/shop"
@@ -475,6 +497,7 @@ const rootRouteChildren: RootRouteChildren = {
   profileRecapRoute: profileRecapRoute,
   profileStatsRoute: profileStatsRoute,
   profileWalletRoute: profileWalletRoute,
+  profileYearRecapRoute: profileYearRecapRoute,
   shopShopRoute: shopShopRoute,
   socialGroupRoute: socialGroupRoute,
   GamesGameIdRoute: GamesGameIdRoute,

@@ -37,6 +37,7 @@ import {
 import { SlideLayout } from "./slides";
 import { DEFAULT_LOCALE, type Locale, sharedText } from "../../../shared/i18n";
 import type { RecapImageRenderer } from "./api";
+import { yearCoverGames, YearSlideLayout, YearStoryLayout, YearWideLayout } from "./year";
 
 // Imagens do recap para compartilhar, no tema do usuário (cores, fontes e forma; ver look.ts): a
 // geral (stories 9:16 ou paisagem 16:9) e a de cada slide (stories). O Satori monta o SVG a partir
@@ -45,7 +46,7 @@ import type { RecapImageRenderer } from "./api";
 
 type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
 
-export { type RecapImageRenderer, renderRecapImage } from "./api";
+export { type RecapImageRenderer, renderRecapImage, renderYearRecapImage } from "./api";
 
 interface RendererOptions {
   fetch?: FetchFn;
@@ -145,6 +146,30 @@ export function createRecapImageRenderer({
       const { width, height } = recapImageSizes.story;
       return toPng(
         <SlideLayout id={slide} recap={recap} covers={covers} look={look} achievementIcon={icon} />,
+        width,
+        height,
+        fonts,
+      );
+    },
+
+    async renderYear(recap, format, theme, locale = DEFAULT_LOCALE) {
+      const [covers, [look, fonts]] = await Promise.all([
+        loadCovers(yearCoverGames(recap)),
+        loadLook(theme, locale),
+      ]);
+      const { width, height } = recapImageSizes[format];
+      const Layout = format === "story" ? YearStoryLayout : YearWideLayout;
+      return toPng(<Layout recap={recap} covers={covers} look={look} />, width, height, fonts);
+    },
+
+    async renderYearSlide(recap, slide, theme, locale = DEFAULT_LOCALE) {
+      const [covers, [look, fonts]] = await Promise.all([
+        loadCovers(yearCoverGames(recap)),
+        loadLook(theme, locale),
+      ]);
+      const { width, height } = recapImageSizes.story;
+      return toPng(
+        <YearSlideLayout id={slide} recap={recap} covers={covers} look={look} />,
         width,
         height,
         fonts,

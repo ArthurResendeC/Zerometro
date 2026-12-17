@@ -1,6 +1,8 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { todayIn } from "@shared/dates";
+import { latestRecapYear } from "@shared/year-recap";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -86,6 +88,8 @@ function StatsPage() {
 /** Atalho para o recap em slides do último período fechado. */
 function RecapCard() {
   const { t } = useTranslation("library");
+  const { t: ty } = useTranslation("yearRecap");
+  const year = latestRecapYear(todayIn());
   return (
     <Card className="flex-row flex-wrap items-center justify-between gap-4">
       <div>
@@ -101,6 +105,11 @@ function RecapCard() {
         <Button asChild size="sm" variant="outline">
           <Link to="/recap" search={{ period: "month" }}>
             {t("st.lastMonth")}
+          </Link>
+        </Button>
+        <Button asChild size="sm" variant="outline">
+          <Link to="/year-recap" search={{ year }}>
+            {ty("open", { year })}
           </Link>
         </Button>
       </div>

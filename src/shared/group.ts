@@ -1,3 +1,4 @@
+import type { YearAward } from "./year-recap";
 import { z } from "zod";
 import type { Avatar } from "./auth";
 import type { AchievementsSummary } from "./achievements";
@@ -60,6 +61,11 @@ export interface GroupMemberStats extends GroupMember {
   topGame: (GroupGameRef & { minutes: number }) | null;
   /** O timer está rodando agora neste jogo. */
   playingNow: GroupGameRef | null;
+  /**
+   * No ranking do ano: o jogo do ano que a pessoa elegeu na retrospectiva desse ano (null fora do
+   * ano, sem voto ou com a seção desligada).
+   */
+  gameOfYear: GroupGameRef | null;
 }
 
 export interface GroupLeaderboard {
@@ -122,6 +128,8 @@ export interface GroupMemberProfile {
   recentlyFinished: (GroupMemberGame & { completedOn: string; type: CompletionType })[] | null;
   /** Os jogos com nota, da maior para a menor. */
   ratings: GroupMemberGame[] | null;
+  /** O jogo do ano eleito em cada retrospectiva, do ano mais recente ao mais antigo. */
+  yearAwards: YearAward[] | null;
 }
 
 /** A aba Estatísticas de alguém do grupo, no mesmo recorte das Estatísticas (ano ou 12 meses). */
@@ -155,4 +163,6 @@ export interface GroupGameEntry {
   completion: { best: CompletionType; lastCompletedOn: string | null } | null;
   rating: number | null;
   achievements: AchievementsSummary | null;
+  /** Anos em que a pessoa elegeu este jogo o jogo do ano (vazio com a seção desligada). */
+  gameOfYear: number[];
 }

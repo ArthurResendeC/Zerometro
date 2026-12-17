@@ -10,6 +10,8 @@ export const groupSettings = {
   "section.finished": "Zerou por último",
   "section.ratings": "Notas",
   "section.ratings.hint": "A nota de cada jogo, em todo lugar do grupo",
+  "section.yearAwards": "Jogos do ano",
+  "section.yearAwards.hint": "O jogo do ano que você elegeu em cada retrospectiva",
   "section.heatmap": "Atividade",
   "section.heatmap.hint": "Quanto jogou em cada dia",
   "section.breakdown": "Gêneros e jogos mais jogados",

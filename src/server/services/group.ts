@@ -1,6 +1,7 @@
 // O grupo: o ranking entre os perfis da instância e o que cada um deixa os amigos verem. Quem
 // desligou "Aparecer no grupo" ou está suspenso fica de fora. As notas das sessões e o "onde
 // parei" nunca saem daqui; as seções do /friend (e a nota dos jogos), cada um escolhe.
+import { getYearAward, listYearAwards, yearsAwarded } from "./year-awards";
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, min, sql } from "drizzle-orm";
 import { type Avatar, avatars, DEFAULT_AVATAR } from "../../shared/auth";
 import { isSectionShared, sharedSections } from "../../shared/group-sections";
@@ -245,7 +246,15 @@ function memberStats(
     streak: currentStreak(scope, ctx.today),
     topGame: library ? topLibraryGame(library) : topGameIn(scope, from, to),
     playingNow: playingNow(scope),
+    gameOfYear: period === "year" ? gameOfYear(scope, Number(from.slice(0, 4))) : null,
   };
+}
+
+/** O jogo do ano eleito por alguém do grupo, se a pessoa compartilha os jogos do ano. */
+function gameOfYear(scope: UserScope, year: number): GroupGameRef | null {
+  if (!isSectionShared(getSettings(scope).groupSections, "yearAwards")) return null;
+  const award = getYearAward(scope, year);
+  return award && gameRef(award);
 }
 
 /** O ranking do grupo no período: a tela ordena pela métrica escolhida. */
@@ -361,6 +370,7 @@ export function getMemberProfile(ctx: ServiceContext, handle: string): GroupMemb
         .toSorted((a, b) => b.rating! - a.rating! || a.name.localeCompare(b.name))
         .map(memberGame),
     ),
+    yearAwards: when(shared.has("yearAwards"), () => listYearAwards(scope)),
   };
 }
 
@@ -465,6 +475,9 @@ export function getGameInGroup(ctx: ServiceContext, igdbId: number): GroupGameEn
         completion,
         rating: isSectionShared(groupSections, "ratings") ? rest.rating : null,
         achievements: item.achievements,
+        gameOfYear: isSectionShared(groupSections, "yearAwards")
+          ? yearsAwarded(scope, game.id).toSorted((a, b) => a - b)
+          : [],
       };
     })
     .toSorted((a, b) => b.minutesPlayed - a.minutesPlayed);

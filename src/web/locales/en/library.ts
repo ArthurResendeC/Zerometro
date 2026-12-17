@@ -545,6 +545,8 @@ export const library = {
   "gp.rank": "#{{n}}",
   "gp.you": " (you)",
   "gp.now": "Playing now",
+  "gp.gameOfYear": "Game of the year",
+  "gp.electedGameOfYear": "Game of the year {{years}}",
   "gp.top": "Most played ({{time}})",
 
   // The friend page (summary, stats and profile), their theme and the records.
