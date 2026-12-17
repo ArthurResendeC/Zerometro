@@ -96,7 +96,8 @@ const percent = (ratio: number) => `${Math.round(ratio * 100)}%`;
 
 export function introLine(recap: YearRecap, locale: Locale = DEFAULT_LOCALE): string {
   const key = pick(["intro.1", "intro.2", "intro.3"] as const, recap.seed, "intro");
-  return yearText(locale)(key, { hours: hoursLabel(recap.totalMinutes, locale) });
+  // Sem as horas: a primeira pergunta do quiz, logo depois, é justamente quantas horas foram.
+  return yearText(locale)(key, { year: recap.year });
 }
 
 /** Comparação com o ano anterior. */

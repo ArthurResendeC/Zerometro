@@ -5,9 +5,9 @@ export const yearRecap = {
   kicker: "Your year in review",
   title: "Your {{year}}",
   partial: "Partial: {{year}} isn't over yet.",
-  "intro.1": "Grab a snack: we're about to relive {{hours}} of your life.",
-  "intro.2": "That's {{hours}} with a controller in hand. Let's see how it went.",
-  "intro.3": "{{hours}} later, here we are. Deep breath.",
+  "intro.1": "Grab a snack: we're about to relive your {{year}} with a controller in hand.",
+  "intro.2": "A whole year of gaming. Let's see how it went.",
+  "intro.3": "Deep breath: your gaming year is about to flash before your eyes.",
 
   "hours.title": "Time played",
   "hours.days": "{{played}} of {{total}} days with a controller in hand",
