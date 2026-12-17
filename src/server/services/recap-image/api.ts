@@ -6,6 +6,8 @@ import { getSettings } from "../settings";
 import { canUseTheme, getTheme } from "../themes";
 import type { LookTheme } from "./look";
 import { type Locale, msg } from "../../../shared/i18n";
+import type { YearRecap, YearRecapImageSlideId } from "../../../shared/year-recap";
+import { yearRecapSlides } from "../../../shared/year-recap-text";
 
 // O que o servidor usa das imagens do recap, sem carregar o desenho: o Satori (com o yoga em wasm)
 // e os layouts só são importados no processo filho (recap-worker.ts) e nos testes. Importar o
@@ -23,6 +25,20 @@ export interface RecapImageRenderer {
   renderSlide(
     recap: Recap,
     slide: RecapSlideId,
+    theme?: LookTheme,
+    locale?: Locale,
+  ): Promise<Uint8Array<ArrayBuffer>>;
+  /** A imagem geral da retrospectiva do ano. */
+  renderYear(
+    recap: YearRecap,
+    format: RecapImageFormat,
+    theme?: LookTheme,
+    locale?: Locale,
+  ): Promise<Uint8Array<ArrayBuffer>>;
+  /** Um slide da retrospectiva do ano, em stories (9:16). */
+  renderYearSlide(
+    recap: YearRecap,
+    slide: YearRecapImageSlideId,
     theme?: LookTheme,
     locale?: Locale,
   ): Promise<Uint8Array<ArrayBuffer>>;
@@ -54,4 +70,27 @@ export function renderRecapImage(
     throw new NotFoundError(msg("recap.slideNotFound", { slide }));
   }
   return renderer.renderSlide(recap, slide, theme, locale);
+}
+
+/** A imagem da retrospectiva: a de um slide (que precisa existir nesse ano) ou a geral. */
+export function renderYearRecapImage(
+  renderer: RecapImageRenderer,
+  recap: YearRecap,
+  {
+    format,
+    slide,
+    theme,
+    locale,
+  }: {
+    format: RecapImageFormat;
+    slide?: YearRecapImageSlideId;
+    theme?: LookTheme;
+    locale?: Locale;
+  },
+): Promise<Uint8Array<ArrayBuffer>> {
+  if (!slide) return renderer.renderYear(recap, format, theme, locale);
+  if (!yearRecapSlides(recap).includes(slide)) {
+    throw new NotFoundError(msg("yearRecap.slideNotFound", { slide }));
+  }
+  return renderer.renderYearSlide(recap, slide, theme, locale);
 }

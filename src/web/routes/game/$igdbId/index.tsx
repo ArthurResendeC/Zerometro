@@ -13,6 +13,7 @@ import { AboutTab } from "@/features/game/about-tab";
 import { GameInGroup } from "@/features/group/game-in-group";
 import { AchievementsTab } from "@/features/game/achievements-tab";
 import { GameHero, type HeroGame } from "@/features/game/game-hero";
+import { YearAwardBadge } from "@/features/year-recap/year-award-badge";
 import { LastNoteBlock } from "@/components/last-note";
 import { MySessions } from "@/features/game/my-sessions";
 import {
@@ -117,6 +118,7 @@ function GamePage() {
               {completionAddsInfo(item.status, item.completion) && item.completion && (
                 <CompletionBadge completion={item.completion} />
               )}
+              <YearAwardBadge igdbId={igdbId} />
             </>
           )
         }

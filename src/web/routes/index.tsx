@@ -14,6 +14,7 @@ import { ForecastCard } from "@/features/forecast/forecast-card";
 import { ActivityHeatmap } from "@/features/stats/activity-heatmap";
 import { DayGamesDialog } from "@/features/stats/day-games-dialog";
 import { WeeksChart } from "@/features/stats/weeks-chart";
+import { YearRecapBanner } from "@/features/year-recap/year-recap-banner";
 import { formatMinutes } from "@/lib/format";
 import { libraryListQuery } from "@/features/library/queries";
 import { heatmapQuery, statsQuery } from "@/features/stats/queries";
@@ -45,6 +46,7 @@ function Dashboard() {
           <h1 className="display-lg">{t("title")}</h1>
           <p className="mt-2 text-muted-foreground">{t("subtitle")}</p>
         </div>
+        <YearRecapBanner />
         <div className="grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-4">
           <StreakCard streak={stats.streak} />
           <StatCard

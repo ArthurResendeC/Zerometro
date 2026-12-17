@@ -101,6 +101,10 @@ export function createIsolatedRecapImageRenderer({
       request({ kind: "render", recap, format, theme: plainTheme(theme), locale }),
     renderSlide: (recap, slide, theme, locale) =>
       request({ kind: "slide", recap, slide, theme: plainTheme(theme), locale }),
+    renderYear: (recap, format, theme, locale) =>
+      request({ kind: "year", recap, format, theme: plainTheme(theme), locale }),
+    renderYearSlide: (recap, slide, theme, locale) =>
+      request({ kind: "yearSlide", recap, slide, theme: plainTheme(theme), locale }),
     get alive() {
       return child !== null;
     },

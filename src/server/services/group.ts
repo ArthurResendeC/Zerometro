@@ -1,6 +1,7 @@
 // O grupo: o ranking entre os perfis da instância e o que cada um deixa os amigos verem. Quem
 // desligou "Aparecer no grupo" ou está suspenso fica de fora. As notas das sessões e o "onde
 // parei" nunca saem daqui; as seções do /friend (e a nota dos jogos), cada um escolhe.
+import { listYearAwards } from "./year-awards";
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, min, sql } from "drizzle-orm";
 import { type Avatar, avatars, DEFAULT_AVATAR } from "../../shared/auth";
 import { isSectionShared, sharedSections } from "../../shared/group-sections";
@@ -361,6 +362,7 @@ export function getMemberProfile(ctx: ServiceContext, handle: string): GroupMemb
         .toSorted((a, b) => b.rating! - a.rating! || a.name.localeCompare(b.name))
         .map(memberGame),
     ),
+    yearAwards: when(shared.has("yearAwards"), () => listYearAwards(scope)),
   };
 }
 

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { currentLocale } from "@/lib/i18n";
 import { formatDate, formatMinutes } from "@/lib/format";
+import { YearAwardsStrip } from "@/features/year-recap/year-awards-strip";
 
 /** Notas mostradas antes do "Ver todas". */
 const RATINGS_SHOWN = 18;
@@ -79,6 +80,8 @@ export function SummaryTab({ profile }: { profile: GroupMemberProfile }) {
           )}
         </section>
       )}
+
+      {profile.yearAwards && <YearAwardsStrip awards={profile.yearAwards} />}
 
       {profile.ratings && <RatingsSection ratings={profile.ratings} t={t} />}
     </div>

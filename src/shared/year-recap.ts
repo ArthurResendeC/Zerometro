@@ -1,12 +1,15 @@
 import { z } from "zod";
+import { recapImageFormats } from "./recap";
+import { themeIdSchema } from "./themes";
 import type { GenreStat, FinishedGame, Records, TopGame } from "./stats";
 import type { RecapAchievement, RecapGame, RecapProfile, ReturningGame } from "./recap";
+import type { YearSlide } from "./year-recap-text";
 
 // Retrospectiva do ano: os números do ano inteiro, um quiz para a pessoa tentar adivinhar os
 // próprios números e a eleição do jogo do ano (um mata-mata entre os mais jogados e os zerados).
 
 /** O ano corrente abre a retrospectiva neste dia (MM-DD); os anteriores ficam sempre abertos. */
-export const YEAR_RECAP_OPENS_ON = "12-01";
+const YEAR_RECAP_OPENS_ON = "12-01";
 /** No máximo tantos candidatos no mata-mata (uma chave de 8). */
 export const YEAR_CANDIDATES_MAX = 8;
 /** Os mais jogados que entram sempre na disputa, antes dos zerados. */
@@ -75,7 +78,7 @@ export function pick<T>(list: readonly T[], seed: number, salt: string): T {
 // Quiz
 
 /** As perguntas, na ordem em que aparecem (cada uma só entra com dados para ela). */
-export const yearQuizIds = ["hours", "topGame", "month", "finished", "weekday"] as const;
+const yearQuizIds = ["hours", "topGame", "month", "finished", "weekday"] as const;
 export type YearQuizId = (typeof yearQuizIds)[number];
 
 /** Uma faixa de horas: [min, max). */
@@ -199,23 +202,6 @@ export interface YearRecap {
   quiz: YearQuizQuestion[];
 }
 
-/** Os slides (em ordem). Os interativos (`quiz`, `bracket`) param até a pessoa responder. */
-export const yearRecapSlideIds = [
-  "intro",
-  "hours",
-  "rhythm",
-  "games",
-  "genres",
-  "discoveries",
-  "trophies",
-  "critic",
-  "shopping",
-  "bracket",
-  "summary",
-  "empty",
-] as const;
-export type YearRecapSlideId = (typeof yearRecapSlideIds)[number];
-
 /** Os slides que viram imagem (sem compras: dinheiro não sai da tela de quem é). */
 export const yearRecapImageSlideIds = [
   "intro",
@@ -227,10 +213,19 @@ export const yearRecapImageSlideIds = [
   "trophies",
   "critic",
   "summary",
-] as const satisfies readonly YearRecapSlideId[];
+] as const satisfies readonly YearSlide[];
 export type YearRecapImageSlideId = (typeof yearRecapImageSlideIds)[number];
 
 /** "zerometro-retrospectiva-2026-story.png". */
 export function yearRecapImageFileName(year: number, variant: string): string {
   return `zerometro-retrospectiva-${year}-${variant}.png`;
 }
+
+export const yearRecapImageQuerySchema = z.object({
+  year: yearSchema,
+  format: z.enum(recapImageFormats).default("story"),
+  /** Só um slide (sempre em stories); sem ele, a imagem geral. */
+  slide: z.enum(yearRecapImageSlideIds).optional(),
+  /** O tema na tela; vale se o perfil puder usar o tema, senão entra o dos ajustes. */
+  theme: themeIdSchema.optional(),
+});

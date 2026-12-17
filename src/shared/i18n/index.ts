@@ -4,6 +4,7 @@ import { mcp as enMcp } from "./locales/en/mcp";
 import { criteria as enCriteria } from "./locales/en/criteria";
 import { ratings as enRatings } from "./locales/en/ratings";
 import { recap as enRecap } from "./locales/en/recap";
+import { yearRecap as enYearRecap } from "./locales/en/yearRecap";
 import { suggest as enSuggest } from "./locales/en/suggest";
 import { themeTokens as enThemeTokens } from "./locales/en/themeTokens";
 import { server as enServer } from "./locales/en/server";
@@ -16,6 +17,7 @@ import { mcp as ptMcp } from "./locales/pt-BR/mcp";
 import { criteria as ptCriteria } from "./locales/pt-BR/criteria";
 import { ratings as ptRatings } from "./locales/pt-BR/ratings";
 import { recap as ptRecap } from "./locales/pt-BR/recap";
+import { yearRecap as ptYearRecap } from "./locales/pt-BR/yearRecap";
 import { suggest as ptSuggest } from "./locales/pt-BR/suggest";
 import { themeTokens as ptThemeTokens } from "./locales/pt-BR/themeTokens";
 import { server as ptServer } from "./locales/pt-BR/server";
@@ -57,6 +59,7 @@ void i18n.init({
       server: ptServer,
       validation: ptValidation,
       recap: ptRecap,
+      yearRecap: ptYearRecap,
       suggest: ptSuggest,
       personality: ptPersonality,
       themeTokens: ptThemeTokens,
@@ -71,6 +74,7 @@ void i18n.init({
       server: enServer,
       validation: enValidation,
       recap: enRecap,
+      yearRecap: enYearRecap,
       suggest: enSuggest,
       personality: enPersonality,
       themeTokens: enThemeTokens,
@@ -88,6 +92,7 @@ void i18n.init({
     "server",
     "validation",
     "recap",
+    "yearRecap",
     "suggest",
     "personality",
     "themeTokens",
@@ -160,6 +165,7 @@ export function localizeZodError(locale: Locale, error: z.ZodError): z.ZodError 
 /** Os catálogos de texto do shared (os que também saem no servidor e no MCP). */
 export type SharedTextNs =
   | "recap"
+  | "yearRecap"
   | "suggest"
   | "personality"
   | "themeTokens"

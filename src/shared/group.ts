@@ -1,3 +1,4 @@
+import type { YearAward } from "./year-recap";
 import { z } from "zod";
 import type { Avatar } from "./auth";
 import type { AchievementsSummary } from "./achievements";
@@ -122,6 +123,8 @@ export interface GroupMemberProfile {
   recentlyFinished: (GroupMemberGame & { completedOn: string; type: CompletionType })[] | null;
   /** Os jogos com nota, da maior para a menor. */
   ratings: GroupMemberGame[] | null;
+  /** O jogo do ano eleito em cada retrospectiva, do ano mais recente ao mais antigo. */
+  yearAwards: YearAward[] | null;
 }
 
 /** A aba Estatísticas de alguém do grupo, no mesmo recorte das Estatísticas (ano ou 12 meses). */

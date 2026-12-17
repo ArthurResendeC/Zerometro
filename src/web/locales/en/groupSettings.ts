@@ -11,6 +11,8 @@ export const groupSettings = {
   "section.finished": "Finished last",
   "section.ratings": "Ratings",
   "section.ratings.hint": "Each game's rating, everywhere in the group",
+  "section.yearAwards": "Games of the year",
+  "section.yearAwards.hint": "The game of the year you picked in each year in review",
   "section.heatmap": "Activity",
   "section.heatmap.hint": "How much they played each day",
   "section.breakdown": "Genres and most played games",

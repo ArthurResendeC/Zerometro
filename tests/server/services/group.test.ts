@@ -25,6 +25,7 @@ import { updateInstanceSettings } from "@server/services/instance-settings";
 import { addToLibrary } from "@server/services/library";
 import { logSession } from "@server/services/sessions";
 import { updateSettings } from "@server/services/settings";
+import { setYearAward } from "@server/services/year-awards";
 import { startTimer } from "@server/services/timer";
 
 // TEST_TODAY é 2026-11-19 (quinta-feira).
@@ -223,6 +224,19 @@ describe("perfil de alguém do grupo", () => {
     const gamer = getMemberGamerProfile(bia, "ana");
     expect(gamer.ratingsShared).toBe(false);
     expect(JSON.stringify(gamer)).not.toContain('"avgRating":9');
+  });
+
+  test("jogos do ano: aparecem por padrão e somem quando a seção é desligada", () => {
+    logSession(ana, { gameId, minutes: 60, playedOn: "2025-03-02" });
+    setYearAward(ana, { year: 2025, gameId });
+    expect(getMemberProfile(bia, "ana").yearAwards).toMatchObject([
+      { year: 2025, name: "Persona 5 Royal" },
+    ]);
+
+    updateSettings(ana, { groupSections: { yearAwards: false } });
+    const profile = getMemberProfile(bia, "ana");
+    expect(profile.yearAwards).toBeNull();
+    expect(profile.sections).not.toContain("yearAwards");
   });
 
   test("estatísticas: linha do tempo do ano e o que está desligado vem null", () => {

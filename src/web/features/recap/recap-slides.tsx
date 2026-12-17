@@ -58,7 +58,7 @@ export function RecapSlide({ id, recap }: { id: RecapSlideId; recap: Recap }) {
 // ---------------------------------------------------------------------------
 // Peças
 
-function Kicker({ children }: { children: ReactNode }) {
+export function Kicker({ children }: { children: ReactNode }) {
   return <p className="display-xs opacity-80">{children}</p>;
 }
 
@@ -67,7 +67,7 @@ function Title({ children, className }: { children: ReactNode; className?: strin
 }
 
 /** "12h 40min" com as horas grandes e os minutos menores (cabe na largura do celular). */
-function BigTime({ minutes, className }: { minutes: number; className?: string }) {
+export function BigTime({ minutes, className }: { minutes: number; className?: string }) {
   const h = Math.floor(minutes / 60);
   const m = Math.round(minutes % 60);
   return (
@@ -81,7 +81,7 @@ function BigTime({ minutes, className }: { minutes: number; className?: string }
 }
 
 /** Uma barra horizontal na cor do texto. */
-function Bar({ ratio }: { ratio: number }) {
+export function Bar({ ratio }: { ratio: number }) {
   return (
     <div className="h-2 bg-current/20" aria-hidden>
       <div className="h-full bg-current" style={{ width: `${Math.max(ratio, 0.02) * 100}%` }} />
@@ -197,7 +197,7 @@ function IntroSlide({ recap }: { recap: Recap }) {
   );
 }
 
-function MiniStat({ label, value }: { label: string; value: ReactNode }) {
+export function MiniStat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
       <dt className="display-xs opacity-80">{label}</dt>
@@ -531,7 +531,7 @@ function SummarySlide({ recap }: { recap: Recap }) {
   );
 }
 
-function SummaryStat({ label, value }: { label: string; value: ReactNode }) {
+export function SummaryStat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="min-w-0">
       <dt className="display-xs text-muted-foreground">{label}</dt>
