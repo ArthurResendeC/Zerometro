@@ -13,6 +13,7 @@ import {
   yearsAwarded,
 } from "@server/services/year-awards";
 import { buildQuiz, getYearRecap, recapYears, yearCandidates } from "@server/services/year-recap";
+import { hoursLabel, introLine } from "@shared/year-recap-text";
 import { eq } from "drizzle-orm";
 
 // Hoje: 17/12/2026, então a retrospectiva de 2026 já abriu (abre em 1º de dezembro).
@@ -289,6 +290,20 @@ describe("quiz", () => {
 
     const finished = r.quiz.find((q) => q.id === "finished")!;
     expect(finished.options[finished.answer]).toBe(1);
+  });
+
+  test("a abertura não entrega a resposta da pergunta das horas, logo depois dela", () => {
+    for (const day of ["02", "03", "04", "05", "06", "07"]) play(`2026-03-${day}`, 910);
+    const r = yearRecap(2026);
+    expect(r.quiz[0]?.id).toBe("hours");
+    // Cada semente sorteia uma das variantes da frase: todas passam pela conferência.
+    for (const seed of Array.from({ length: 30 }, (_, i) => i)) {
+      for (const locale of ["pt-BR", "en"] as const) {
+        const line = introLine({ ...r, seed }, locale);
+        expect(line).not.toContain(hoursLabel(r.totalMinutes, locale));
+        expect(line).not.toMatch(/\d+\s?h/);
+      }
+    }
   });
 
   test("determinístico: a mesma semente traz as mesmas opções", () => {

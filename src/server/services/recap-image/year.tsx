@@ -1,3 +1,4 @@
+import { formatScore } from "../../../shared/ratings";
 import type { CSSProperties } from "react";
 import { formatMinutes } from "../../../shared/format";
 import { genreLabel } from "../../../shared/genres";
@@ -397,15 +398,19 @@ function slideContent(id: YearRecapImageSlideId, recap: YearRecap, look: RecapLo
     case "critic":
       return {
         kicker: s("critic.title"),
-        big: recap.ratings.average === null ? undefined : String(recap.ratings.average),
+        big:
+          recap.ratings.average === null ? undefined : formatScore(recap.ratings.average, locale),
         lines: [
           s("critic.count", { count: recap.ratings.count }),
           recap.ratings.best &&
-            s("critic.best", { game: recap.ratings.best.name, rating: recap.ratings.best.rating }),
+            s("critic.best", {
+              game: recap.ratings.best.name,
+              rating: formatScore(recap.ratings.best.rating, locale),
+            }),
           recap.ratings.worst &&
             s("critic.worst", {
               game: recap.ratings.worst.name,
-              rating: recap.ratings.worst.rating,
+              rating: formatScore(recap.ratings.worst.rating, locale),
             }),
         ].filter((line): line is string => Boolean(line)),
         jokes: [criticJoke(recap, locale)].filter((j): j is string => j !== null),

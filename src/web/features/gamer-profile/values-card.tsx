@@ -1,17 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { criteriaHighlights, MIN_CRITERION_GAMES } from "@shared/profile";
-import type { CriterionAverage } from "@shared/ratings";
+import { type CriterionAverage, formatScore } from "@shared/ratings";
 import { SCORE_MAX } from "@shared/rating-criteria";
 import { Card } from "@/components/ui/card";
 import { currentLocale } from "@/lib/i18n";
 import { tNs } from "@/lib/i18n";
 
-const score = (value: number) =>
-  value.toLocaleString(currentLocale() === "en" ? "en-US" : "pt-BR", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
+const score = (value: number) => formatScore(value, currentLocale());
 
 /**
  * "Onde seus jogos se destacam": os critérios de maior média e o de menor, sem gráfico. Some se

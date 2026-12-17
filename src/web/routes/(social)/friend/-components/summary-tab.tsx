@@ -1,3 +1,4 @@
+import { formatScore } from "@shared/ratings";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -71,7 +72,8 @@ export function SummaryTab({ profile }: { profile: GroupMemberProfile }) {
                 [
                   t(`fr.done.${g.type}`),
                   formatDate(g.completedOn),
-                  g.rating !== null && t("fr.s.rated", { score: formatRating(g.rating) }),
+                  g.rating !== null &&
+                    t("fr.s.rated", { score: formatScore(g.rating, currentLocale()) }),
                 ]
                   .filter(Boolean)
                   .join(" · ")
@@ -87,9 +89,6 @@ export function SummaryTab({ profile }: { profile: GroupMemberProfile }) {
     </div>
   );
 }
-
-const formatRating = (rating: number) =>
-  rating.toLocaleString(currentLocale() === "en" ? "en-US" : "pt-BR", { maximumFractionDigits: 1 });
 
 /** A nota de cada jogo, da maior para a menor. */
 function RatingsSection({ ratings, t }: { ratings: GroupMemberGame[]; t: FrT }) {
@@ -108,7 +107,7 @@ function RatingsSection({ ratings, t }: { ratings: GroupMemberGame[]; t: FrT }) 
             keyOf={(g) => String(g.igdbId)}
             detail={(g) =>
               t("fr.s.ratingDetail", {
-                score: formatRating(g.rating!),
+                score: formatScore(g.rating!, currentLocale()),
                 status: tc(`status.${g.status}`),
               })
             }

@@ -1,3 +1,4 @@
+import { roundScore } from "../../shared/ratings";
 import { and, eq, inArray } from "drizzle-orm";
 import { type LibraryItem, platformLabel } from "../../shared/library";
 import {
@@ -104,7 +105,7 @@ function toRow(key: string, name: string, members: LibraryItem[]): ProfileRow {
     minutes: members.reduce((sum, m) => sum + m.minutesPlayed, 0),
     games: members.length,
     finished: members.filter(isFinished).length,
-    avgRating: avg === null ? null : Math.round(avg * 10) / 10,
+    avgRating: avg === null ? null : roundScore(avg),
     ratedGames: ratings.length,
     topGames: members
       .toSorted((a, b) => b.minutesPlayed - a.minutesPlayed)

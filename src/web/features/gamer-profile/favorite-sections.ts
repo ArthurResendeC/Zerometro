@@ -1,3 +1,4 @@
+import { formatScore } from "@shared/ratings";
 import type { TFunction } from "i18next";
 import { genreName, gameModeName } from "@/lib/igdb-labels";
 import {
@@ -36,8 +37,6 @@ export const favoriteSections: FavoriteSectionInfo[] = [
 ];
 
 /** A nota no idioma do site (ex.: "8,5" em português, "8.5" em inglês). */
-const scoreText = (value: number) =>
-  value.toLocaleString(currentLocale() === "en" ? "en-US" : "pt-BR");
 
 /** O número que decide a ordem, em destaque: "32h", "4 zerados", "nota 8,5". */
 export function rowHeadline(row: ProfileRow, sort: ProfileSort, t: PfT): string {
@@ -47,7 +46,7 @@ export function rowHeadline(row: ProfileRow, sort: ProfileSort, t: PfT): string 
     case "finished":
       return t("pf.head.finished", { count: row.finished, n: row.finished });
     case "rating":
-      return t("pf.head.rating", { score: scoreText(row.avgRating ?? 0) });
+      return t("pf.head.rating", { score: formatScore(row.avgRating ?? 0, currentLocale()) });
   }
 }
 

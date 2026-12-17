@@ -1,3 +1,4 @@
+import { formatScore } from "@shared/ratings";
 import { StarIcon } from "@/components/icons";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -166,7 +167,8 @@ function Contender({ game, onPick }: { game: YearCandidate; onPick: () => void }
       <span className="text-xs leading-tight opacity-80">
         {[
           game.finished && t("bracket.finished"),
-          game.rating !== null && t("bracket.rating", { rating: game.rating }),
+          game.rating !== null &&
+            t("bracket.rating", { rating: formatScore(game.rating, currentLocale()) }),
         ]
           .filter(Boolean)
           .join(" · ")}

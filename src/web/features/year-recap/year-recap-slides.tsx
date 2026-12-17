@@ -1,3 +1,4 @@
+import { formatScore } from "@shared/ratings";
 import { StarIcon } from "@/components/icons";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -345,15 +346,20 @@ export function TrophiesSlide({ recap }: { recap: YearRecap }) {
 export function CriticSlide({ recap }: { recap: YearRecap }) {
   const s = useShared();
   const { ratings } = recap;
-  const joke = criticJoke(recap, currentLocale());
+  const locale = currentLocale();
+  const joke = criticJoke(recap, locale);
   return (
     <>
       <Kicker>{s("critic.title")}</Kicker>
       <div className="my-auto space-y-5 py-4">
-        <p className="font-pixel text-[40px] leading-none">{ratings.average}</p>
+        <p className="font-pixel text-[40px] leading-none">
+          {ratings.average === null ? "—" : formatScore(ratings.average, locale)}
+        </p>
         <p className="text-lg">
-          {s("critic.average", { average: ratings.average ?? "—" })} ·{" "}
-          {s("critic.count", { count: ratings.count })}
+          {s("critic.average", {
+            average: ratings.average === null ? "—" : formatScore(ratings.average, locale),
+          })}{" "}
+          · {s("critic.count", { count: ratings.count })}
         </p>
         {ratings.best && (
           <div className="flex items-center gap-3">
@@ -364,13 +370,19 @@ export function CriticSlide({ recap }: { recap: YearRecap }) {
               className="w-10 shrink-0"
             />
             <p className="text-lg leading-tight">
-              {s("critic.best", { game: ratings.best.name, rating: ratings.best.rating })}
+              {s("critic.best", {
+                game: ratings.best.name,
+                rating: formatScore(ratings.best.rating, locale),
+              })}
             </p>
           </div>
         )}
         {ratings.worst && (
           <p className="text-lg leading-tight opacity-80">
-            {s("critic.worst", { game: ratings.worst.name, rating: ratings.worst.rating })}
+            {s("critic.worst", {
+              game: ratings.worst.name,
+              rating: formatScore(ratings.worst.rating, locale),
+            })}
           </p>
         )}
       </div>
