@@ -3,6 +3,10 @@
 // numa pasta temporária. O que um DOM falso não mostra (layout, redirecionamentos, cookies de
 // sessão) é testado aqui. Sem Chrome, estes testes são pulados, não falham: `bun test` continua
 // funcionando em qualquer lugar; defina CHROME com o caminho de um Chrome para rodá-los.
+//
+// Para ver os testes rodando, com a janela do Chrome aberta e cada passo mais devagar:
+//   E2E_HEADED=1 bun test tests/e2e/day-games-dialog.test.ts
+// E2E_SLOWMO muda a pausa entre os passos (em ms; 200 por padrão com a janela aberta).
 import { afterAll, afterEach, beforeAll, describe, setDefaultTimeout } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -13,6 +17,11 @@ import { type Browser, type BrowserContext, chromium, type Page } from "playwrig
 
 const ROOT = join(import.meta.dir, "..", "..");
 const chrome = findChrome();
+const headed = Boolean(process.env["E2E_HEADED"]);
+const slowMo = Number(process.env["E2E_SLOWMO"] ?? (headed ? 200 : 0));
+
+/** O limite de um teste: com a janela aberta e os passos mais lentos, ele cresce junto. */
+export const e2eTimeout = (ms: number) => (headed || slowMo > 0 ? ms * 10 : ms);
 
 if (!chrome)
   console.warn(
@@ -31,7 +40,7 @@ export type App = {
   dbPath: string;
   browser: Browser;
   /** Um contexto de navegador próprio (cookies e localStorage próprios), com o idioma pt-BR. */
-  context: (width?: number) => Promise<BrowserContext>;
+  context: (width?: number, height?: number) => Promise<BrowserContext>;
   /** Uma página já no app, em `path`; sem login, o app manda para a tela de entrada. */
   open: (path?: string, width?: number) => Promise<Page>;
   /** Entra pela API com o token do admin, no mesmo contexto (o cookie de sessão fica no navegador). */
@@ -124,7 +133,7 @@ export function useApp(): App {
   let server: Server;
   const contexts: BrowserContext[] = [];
   // Um teste de navegador passa do limite padrão do bun (5 s) numa primeira carga fria.
-  setDefaultTimeout(20_000);
+  setDefaultTimeout(e2eTimeout(20_000));
 
   beforeAll(async () => {
     server = await startServer();
@@ -133,6 +142,8 @@ export function useApp(): App {
     app.browser = await chromium.launch({
       executablePath: chrome!,
       ignoreDefaultArgs: ["--hide-scrollbars"],
+      headless: !headed,
+      slowMo,
     });
   }, 60_000);
 
@@ -146,10 +157,10 @@ export function useApp(): App {
     await server?.stop();
   });
 
-  app.context = async (width = 1280) => {
+  app.context = async (width = 1280, height = 800) => {
     const context = await app.browser.newContext({
       baseURL: app.url,
-      viewport: { width, height: 800 },
+      viewport: { width, height },
       locale: "pt-BR",
       timezoneId: "America/Sao_Paulo",
       // O app tem service worker; estes testes são sobre o app, não sobre o cache dele.

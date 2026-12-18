@@ -29,8 +29,9 @@ function RecapPage() {
     <div className="fixed inset-0 z-50 flex flex-col bg-background">
       <header className="mx-auto w-full max-w-xl px-4 pt-3">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="display-sm">{t("title")}</h1>
-          <fieldset className="flex gap-3">
+          {/* No celular o título só fica para leitores de tela: com ele, o fechar saía da tela. */}
+          <h1 className="display-sm max-sm:sr-only">{t("title")}</h1>
+          <fieldset className="flex shrink-0 gap-3">
             <legend className="sr-only">{t("periodLabel")}</legend>
             {recapPeriods.map((param) => (
               <Button
@@ -44,7 +45,7 @@ function RecapPage() {
               </Button>
             ))}
           </fieldset>
-          <div className="flex items-center">
+          <div className="flex shrink-0 items-center">
             <Button
               variant="ghost"
               size="icon"

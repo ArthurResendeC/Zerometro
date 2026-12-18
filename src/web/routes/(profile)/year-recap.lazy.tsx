@@ -27,9 +27,11 @@ function YearRecapPage() {
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background">
       <header className="mx-auto w-full max-w-xl px-4 pt-3">
-        <div className="flex items-center justify-between gap-3">
+        {/* No celular os anos descem para uma linha só deles: na mesma linha do título, eles
+            empurravam o compartilhar e o fechar para fora da tela. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <h1 className="display-sm">{t("title")}</h1>
-          <div className="flex items-center gap-1">
+          <div className="order-last flex w-full items-center justify-center gap-1 sm:order-none sm:w-auto">
             <Button
               variant="ghost"
               size="icon"
@@ -53,7 +55,7 @@ function YearRecapPage() {
               <ArrowRightIcon />
             </Button>
           </div>
-          <div className="flex items-center">
+          <div className="flex shrink-0 items-center">
             <Button
               variant="ghost"
               size="icon"

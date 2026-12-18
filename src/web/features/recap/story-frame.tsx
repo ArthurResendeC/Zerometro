@@ -1,4 +1,13 @@
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import {
   ArrowLeftIcon,
@@ -18,9 +27,45 @@ import { cn } from "@/lib/utils";
 // Um slide interativo (o quiz, o mata-mata) diz `waiting`: enquanto espera a resposta, a barra
 // não corre e o toque não avança (os botões de baixo continuam pulando). Toques em botões dentro do
 // slide são do slide, não da moldura.
+//
+// A moldura acompanha a tela (cabe na largura e na altura que sobram), mas o slide precisa de um
+// mínimo para o texto caber: abaixo de SLIDE_MIN_WIDTH, ele é montado nesse tamanho e encolhido
+// por inteiro (useSlideScale), como uma foto, em vez de cortar o rodapé num celular baixo.
 
 /** Toque mais curto que isso navega; mais longo só pausou. */
 const TAP_MS = 300;
+
+/**
+ * A menor largura em que os slides são montados (a altura segue o 9:16). É a largura da moldura
+ * da retrospectiva numa tela de 1280×800, onde tests/e2e/recap-themes confere o texto de cada
+ * tema: assim o pior caso de qualquer tela é o caso testado.
+ */
+const SLIDE_MIN_WIDTH = 350;
+
+/**
+ * O tamanho em que o slide é montado e a escala para caber na moldura: 1 quando a moldura tem
+ * pelo menos SLIDE_MIN_WIDTH; menos que isso, o slide fica nesse mínimo e é reduzido.
+ */
+function useSlideScale(frame: RefObject<HTMLElement | null>): CSSProperties | undefined {
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const measure = () => setSize({ width: el.clientWidth, height: el.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [frame]);
+  if (!size || size.width === 0 || size.width >= SLIDE_MIN_WIDTH) return undefined;
+  const scale = size.width / SLIDE_MIN_WIDTH;
+  return {
+    width: SLIDE_MIN_WIDTH,
+    height: size.height / scale,
+    transform: `scale(${scale})`,
+    transformOrigin: "top left",
+  };
+}
 
 /** O toque começou num controle do slide (botão, link): não é da moldura. */
 const onControl = (target: EventTarget) =>
@@ -60,6 +105,8 @@ export function StoryFrame<Id extends string>({
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
   const press = useRef<number | null>(null);
+  const frame = useRef<HTMLElement>(null);
+  const slideScale = useSlideScale(frame);
   const last = slides.length - 1;
   const current = slides[Math.min(index, last)]!;
 
@@ -93,6 +140,7 @@ export function StoryFrame<Id extends string>({
       {/* A moldura cabe no espaço que sobra (largura e altura), com folga para a sombra. */}
       <div className="flex min-h-0 w-full flex-1 items-center justify-center [container-type:size]">
         <section
+          ref={frame}
           aria-roledescription="carrossel"
           aria-label={label}
           className={cn(
@@ -148,12 +196,15 @@ export function StoryFrame<Id extends string>({
             ))}
           </div>
 
-          <div
-            key={current}
-            aria-live="polite"
-            className="relative flex h-full flex-col px-5 pt-11 pb-6 duration-300 animate-in fade-in"
-          >
-            {children}
+          {/* A escala fica fora do slide: a animação de entrada dele também mexe no transform. */}
+          <div className="relative h-full" style={slideScale}>
+            <div
+              key={current}
+              aria-live="polite"
+              className="relative flex h-full flex-col px-5 pt-11 pb-6 duration-300 animate-in fade-in"
+            >
+              {children}
+            </div>
           </div>
         </section>
       </div>
