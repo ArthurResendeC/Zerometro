@@ -321,7 +321,7 @@ export const library = {
   "st.col.sessions_other": "{{n}} sessões",
   "st.col.games_one": "{{n}} jogo",
   "st.col.games_other": "{{n}} jogos",
-  "st.weeks.title": "Últimas 8 semanas",
+  "st.weeks.title": "Últimas {{count}} semanas",
   "st.weeks.caption": "Minutos jogados por semana",
   "st.weeks.current": "Esta semana",
   "st.weeks.of": "Semana de {{date}}",
