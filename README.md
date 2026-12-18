@@ -233,6 +233,7 @@ Outras tarefas (`bun run` lista todas):
 | `bun run check`                       | formatação + lint + typecheck + testes + knip (código e dependências sem uso)                                                      |
 | `bun run test`                        | testes de unidade e de servidor (`tests/`, sem navegador)                                                                          |
 | `bun run test:e2e`                    | testes no navegador (`tests/e2e`): sobe o servidor num banco novo e usa o Chrome                                                   |
+| `E2E_HEADED=1 bun test tests/e2e/…`   | os mesmos testes com a janela do Chrome aberta e os passos mais lentos (`E2E_SLOWMO` em ms), para ver o que eles fazem             |
 | `bun run token`                       | gera um token de acesso novo                                                                                                       |
 | `bun run fmt` / `bun run lint:fix`    | formata (oxfmt) e corrige lint (oxlint)                                                                                            |
 | `bun run build` / `bun run start`     | build de produção em `dist/` e execução                                                                                            |

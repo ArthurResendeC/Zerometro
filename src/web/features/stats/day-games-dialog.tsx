@@ -87,7 +87,8 @@ function DayGamesBody({ date }: { date: string }) {
       ) : day && day.games.length > 0 ? (
         <>
           <ShareBar games={day.games} total={day.totalMinutes} />
-          <ul className="grid gap-3">
+          {/* minmax(0, 1fr): o nome truncado não alarga a coluna (e o modal) até caber inteiro. */}
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
             {day.games.map((game, index) => (
               <li key={game.gameId}>
                 <GameRow game={game} total={day.totalMinutes} color={colorOf(index)} />
@@ -119,7 +120,10 @@ function ShareBar({ games, total }: { games: DayGame[]; total: number }) {
 
 function GameRow({ game, total, color }: { game: DayGame; total: number; color: string }) {
   const { t } = useTranslation("library");
-  const ranges = game.sessions.map(timeRange).filter(Boolean);
+  const ranges = game.sessions.flatMap((session) => {
+    const range = timeRange(session);
+    return range ? [{ id: session.id, range }] : [];
+  });
   return (
     <Link
       to="/game/$igdbId"
@@ -145,10 +149,20 @@ function GameRow({ game, total, color }: { game: DayGame; total: number; color: 
             {formatPercent(game.minutes / total)}
           </span>
         </div>
-        <p className="text-xs text-muted-foreground">
-          {t("st.day.sessions", { count: game.sessions.length })}
-          {ranges.length > 0 && ` · ${ranges.join(" · ")}`}
-        </p>
+        <div className="text-xs text-muted-foreground">
+          <p>{t("st.day.sessions", { count: game.sessions.length })}</p>
+          {/* Um horário por item, quebrando entre eles (nunca no meio de um): com muitas sessões
+              no dia, a lista desce em linhas em vez de passar da largura do modal. */}
+          {ranges.length > 0 && (
+            <ul className="mt-0.5 flex flex-wrap gap-x-3 tabular-nums">
+              {ranges.map(({ id, range }) => (
+                <li key={id} className="whitespace-nowrap">
+                  {range}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         {game.note && (
           <p className="line-clamp-2 text-xs text-muted-foreground italic">“{game.note}”</p>
         )}

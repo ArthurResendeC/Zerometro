@@ -183,6 +183,7 @@ export function ActivityHeatmap({
                 return (
                   <span
                     key={cell.date}
+                    data-date={cell.date}
                     {...(cell.visible &&
                       tooltip.mark(
                         cell.date,
