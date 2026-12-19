@@ -46,6 +46,10 @@ const router = createRouter({
   defaultPreload: "intent",
   // O Query já cuida do cache; o loader do Router só dispara o fetch.
   defaultPreloadStaleTime: 0,
+  // Voltar (o botão do app ou o do navegador) devolve a página à rolagem em que estava; abrir uma
+  // tela nova começa do topo. A restauração acontece dentro da troca de tela, antes do snapshot
+  // da tela nova: assim a capa do jogo volta para o card certo (src/web/lib/motion.ts).
+  scrollRestoration: true,
 });
 
 // Troca de tela com View Transitions só quando o tema (ou o ajuste) pede e o caminho muda: trocar
