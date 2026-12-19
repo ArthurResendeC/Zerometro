@@ -54,6 +54,7 @@
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "embla-carousel-react": "^8.6.0",
+    "embla-carousel-wheel-gestures": "^8.1.0",
     "hono": "^4.13.19",
     "i18next": "^27.2.12",
     "idb-keyval": "^6.3.0",

@@ -1,12 +1,15 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react";
+import { WheelGesturesPlugin as wheelGestures } from "embla-carousel-wheel-gestures";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { tNs } from "@/lib/i18n";
 
 // Carrossel do shadcn (Embla). Diferenças do original: ícones pixelados, rótulos em português e
 // botões sem posição absoluta (quem usa decide onde ficam; no Descobrir, ao lado do título).
+// Todo carrossel também anda com a rolagem lateral do trackpad (ou roda do mouse), pelo plugin
+// de gestos de roda do Embla; os plugins de quem usa entram depois dele.
 
 type CarouselApi = UseEmblaCarouselType[1];
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>;
@@ -50,12 +53,14 @@ function Carousel({
   children,
   ...props
 }: React.ComponentProps<"section"> & CarouselProps) {
+  // Memorizado para o Embla não reiniciar a cada render por receber uma lista nova.
+  const allPlugins = React.useMemo(() => [wheelGestures(), ...(plugins ?? [])], [plugins]);
   const [carouselRef, api] = useEmblaCarousel(
     {
       ...opts,
       axis: orientation === "horizontal" ? "x" : "y",
     },
-    plugins,
+    allPlugins,
   );
   // Lido direto do Embla, que avisa quando muda (select/reInit), em vez de copiado num estado.
   const subscribe = React.useCallback(
