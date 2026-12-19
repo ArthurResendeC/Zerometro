@@ -1,8 +1,10 @@
 // Troca de tela com View Transitions (src/web/lib/motion.ts). Os temas clássicos trocam de tela de
-// uma vez; os modernos (e os clássicos com o ajuste "Animações fluidas") animam, e a capa do card
-// clicado voa até a página do jogo: o card e o hero, e só eles, levam o nome "game-cover" (um de
-// cada lado da troca). Trocar de aba (só a busca muda) não anima, e "reduzir movimento" desliga
-// tudo. Para ver as chamadas, o `document.startViewTransition` é embrulhado antes de o app subir.
+// uma vez; os modernos (e os clássicos com o ajuste "Animações fluidas") animam. Na ida, a capa do
+// card clicado voa até a página do jogo: o card e o hero, e só eles, levam o nome "game-cover" (um
+// de cada lado da troca). Ao sair da página do jogo, voltando ou indo para qualquer outra tela
+// (mesmo uma com o card do jogo), ninguém leva o nome: a página toda só faz o fade. Trocar de aba
+// (só a busca muda) não anima, e "reduzir movimento" desliga tudo. Para ver as chamadas, o
+// `document.startViewTransition` é embrulhado antes de o app subir.
 import { beforeAll, expect, test } from "bun:test";
 import type { BrowserContext, Page } from "playwright-core";
 
@@ -129,7 +131,7 @@ describeE2E("troca de tela fluida (View Transitions)", () => {
     expect(Number(await rootVar(page, "--dialog-scale"))).toBe(1);
   });
 
-  test("num tema moderno, a capa voa do card ao hero e volta; trocar de aba não anima", async () => {
+  test("num tema moderno, a capa voa do card ao hero; trocar de aba não anima; a volta é só fade", async () => {
     const page = await (await setup({ themeId: "minimal", fluidMotion: false })).newPage();
     await openGame(page, "minimal");
 
@@ -143,15 +145,33 @@ describeE2E("troca de tela fluida (View Transitions)", () => {
     await page.waitForURL(/tab=about/);
     expect(await transitions(page)).toHaveLength(1);
 
-    // Voltando (as abas trocam com replace: um passo só), o mesmo card leva o nome de novo e a
-    // capa faz o caminho inverso.
+    // Voltando (as abas trocam com replace: um passo só), a página faz o fade, sem a capa.
     await page.getByRole("button", { name: "Voltar" }).click();
     await page.waitForURL(/\/library/);
     await page.waitForFunction(() => window.zmTransitions.at(-1)?.after !== null);
-    expect((await transitions(page)).at(-1)).toEqual({ before: 1, after: 1 });
+    expect((await transitions(page)).at(-1)).toEqual({ before: 0, after: 0 });
   });
 
-  test("voltar devolve a biblioteca à rolagem de antes, e a capa volta ao card", async () => {
+  test("sair da página do jogo para outra tela com o card dele é só fade", async () => {
+    const page = await (await setup({ themeId: "minimal", fluidMotion: false })).newPage();
+    await openGame(page, "minimal");
+    await page.waitForFunction(() => window.zmTransitions[0]?.after !== null);
+
+    // Pelo menu, não pela volta: a biblioteca tem o card do jogo, mas ele não recebe a capa.
+    await page.getByRole("link", { name: "Biblioteca" }).first().click();
+    await page.waitForURL(/\/library/);
+    await page.getByRole("link").filter({ hasText: GAMES[0] }).first().waitFor();
+    await page.waitForFunction(() => window.zmTransitions[1]?.after !== null);
+    expect((await transitions(page))[1]).toEqual({ before: 0, after: 0 });
+
+    // E abrir o jogo de novo pelo card volta a animar a capa.
+    await page.getByRole("link").filter({ hasText: GAMES[0] }).first().click();
+    await page.getByRole("heading", { level: 1, name: GAMES[0] }).waitFor();
+    await page.waitForFunction(() => window.zmTransitions[2]?.after !== null);
+    expect((await transitions(page))[2]).toEqual({ before: 1, after: 1 });
+  });
+
+  test("voltar devolve a biblioteca à rolagem de antes", async () => {
     const page = await (await setup({ themeId: "minimal", fluidMotion: false })).newPage();
     await page.goto("/library");
     await page.waitForFunction(() => document.documentElement.dataset.theme === "minimal");
@@ -173,13 +193,9 @@ describeE2E("troca de tela fluida (View Transitions)", () => {
     await page.getByRole("button", { name: "Voltar" }).click();
     await page.waitForURL(/\/library/);
     await page.waitForFunction(() => window.zmTransitions[1]?.after !== null);
-    // Já na rolagem de antes quando a tela nova vira snapshot: o card nomeado está à vista.
+    // Já na rolagem de antes quando a tela nova vira snapshot; a volta é só o fade.
     expect(await page.evaluate(() => scrollY)).toBe(scrolled);
-    expect((await transitions(page))[1]).toEqual({ before: 1, after: 1 });
-    const frame = page.locator("[data-cover-transition]");
-    const box = await frame.boundingBox();
-    expect(box && box.y >= 0 && box.y + box.height <= 800).toBe(true);
-    expect(await frame.evaluate((el) => el.closest("a")?.textContent)).toContain(name);
+    expect((await transitions(page))[1]).toEqual({ before: 0, after: 0 });
   });
 
   test("com o ajuste ligado, o Cartucho também anima", async () => {

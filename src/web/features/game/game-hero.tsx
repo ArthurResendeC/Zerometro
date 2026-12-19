@@ -3,13 +3,14 @@ import type { GameReleaseStatus } from "@shared/game-page";
 import { genreName, releaseStatusName } from "@/lib/igdb-labels";
 import { coverUrl } from "@shared/igdb";
 import { GameCover } from "@/components/game-cover";
-import { COVER_TRANSITION_NAME } from "@/features/game/cover-transition";
+import { useHeroCoverTransition } from "@/features/game/cover-transition";
 import { Badge } from "@/components/ui/badge";
 
 // Cabeçalho da página do jogo, igual nas duas abas: banner (artwork do IGDB), capa sobreposta,
 // nome, ano, gêneros, quem fez e as plataformas.
 
 export interface HeroGame {
+  igdbId: number;
   name: string;
   coverImageId: string | null;
   releaseYear: number | null;
@@ -32,6 +33,7 @@ interface GameHeroProps {
 }
 
 export function GameHero({ game, badges, children }: GameHeroProps) {
+  const coverRef = useHeroCoverTransition<HTMLDivElement>(game.igdbId);
   const studios = creditLine(game.developers ?? [], game.publishers ?? []);
   const meta = [game.releaseYear, ...game.genres.map(genreName)].filter(Boolean).join(" · ");
 
@@ -43,7 +45,7 @@ export function GameHero({ game, badges, children }: GameHeroProps) {
       {/* O card clicado voa até aqui (cover-transition.ts); a capa pequena, já em cache, fica por
           baixo da grande para a transição não chegar num quadro vazio. */}
       <div
-        style={{ viewTransitionName: COVER_TRANSITION_NAME }}
+        ref={coverRef}
         className="relative z-10 mx-auto -mt-24 w-36 self-start bg-card p-2 pixel-frame pixel-drop sm:-mt-28 sm:w-44 md:mx-0 md:-mt-36 md:w-full md:p-2.5"
       >
         <GameCover
