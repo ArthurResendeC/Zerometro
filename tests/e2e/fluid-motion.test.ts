@@ -16,6 +16,11 @@ import type { UpdateSettingsInput } from "@shared/settings";
 import { todayIn } from "@shared/dates";
 
 const GAMES = ["Cartucho Perdido", "Ilha das Capas"] as const;
+/** Enchimento da biblioteca, para ela rolar (o card aberto fica lá embaixo). */
+const PILE = Array.from(
+  { length: 30 },
+  (_, i) => `Pilha de Jogos ${String(i + 1).padStart(2, "0")}`,
+);
 
 /** Cada troca de tela animada: quantos elementos tinham o nome da capa antes e depois. */
 type Transition = { before: number; after: number | null };
@@ -80,7 +85,7 @@ describeE2E("troca de tela fluida (View Transitions)", () => {
       });
       // Sem capa (coverImageId null): o teste não depende das imagens do IGDB.
       const igdb = createFakeIgdb(
-        GAMES.map((name, i) =>
+        [...GAMES, ...PILE].map((name, i) =>
           fakeIgdbGame({
             igdbId: 920_001 + i,
             name,
@@ -91,7 +96,9 @@ describeE2E("troca de tela fluida (View Transitions)", () => {
         ),
       );
       await Promise.all(
-        GAMES.map((_, i) => addToLibrary(ctx, igdb, { igdbId: 920_001 + i, status: "playing" })),
+        [...GAMES, ...PILE].map((_, i) =>
+          addToLibrary(ctx, igdb, { igdbId: 920_001 + i, status: "playing" }),
+        ),
       );
       grantItem(ctx, OWNER_ID, { kind: "theme", itemId: "minimal" }, "grant");
     } finally {
@@ -142,6 +149,37 @@ describeE2E("troca de tela fluida (View Transitions)", () => {
     await page.waitForURL(/\/library/);
     await page.waitForFunction(() => window.zmTransitions.at(-1)?.after !== null);
     expect((await transitions(page)).at(-1)).toEqual({ before: 1, after: 1 });
+  });
+
+  test("voltar devolve a biblioteca à rolagem de antes, e a capa volta ao card", async () => {
+    const page = await (await setup({ themeId: "minimal", fluidMotion: false })).newPage();
+    await page.goto("/library");
+    await page.waitForFunction(() => document.documentElement.dataset.theme === "minimal");
+
+    // O card mais baixo da lista, rolado até a tela.
+    const cards = page.getByRole("link").filter({ hasText: /Pilha de Jogos/ });
+    await cards.first().waitFor();
+    const last = cards.nth((await cards.count()) - 1);
+    const name = (await last.innerText()).match(/Pilha de Jogos \d+/)![0];
+    await last.scrollIntoViewIfNeeded();
+    const scrolled = await page.evaluate(() => scrollY);
+    expect(scrolled).toBeGreaterThan(300);
+
+    await last.click();
+    await page.getByRole("heading", { level: 1, name }).waitFor();
+    await page.waitForFunction(() => window.zmTransitions[0]?.after !== null);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+
+    await page.getByRole("button", { name: "Voltar" }).click();
+    await page.waitForURL(/\/library/);
+    await page.waitForFunction(() => window.zmTransitions[1]?.after !== null);
+    // Já na rolagem de antes quando a tela nova vira snapshot: o card nomeado está à vista.
+    expect(await page.evaluate(() => scrollY)).toBe(scrolled);
+    expect((await transitions(page))[1]).toEqual({ before: 1, after: 1 });
+    const frame = page.locator("[data-cover-transition]");
+    const box = await frame.boundingBox();
+    expect(box && box.y >= 0 && box.y + box.height <= 800).toBe(true);
+    expect(await frame.evaluate((el) => el.closest("a")?.textContent)).toContain(name);
   });
 
   test("com o ajuste ligado, o Cartucho também anima", async () => {
