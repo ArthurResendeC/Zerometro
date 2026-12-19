@@ -66,4 +66,7 @@ export const settings = {
   "appearance.themeSounds": "Theme's sounds",
   "appearance.themeOwnSounds": "Theme's own (custom)",
   "appearance.themePackSounds": "Theme's ({{pack}})",
+  "appearance.fluidMotion": "Smooth animations on classic themes",
+  "appearance.fluidMotionHint":
+    "Smooth transitions between screens and windows, like the modern themes. The look stays pixelated.",
 } as const satisfies Messages<typeof ptBR>;

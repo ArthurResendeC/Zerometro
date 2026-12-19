@@ -5,6 +5,7 @@ import { officialColors } from "@shared/theme-colors";
 import { contrastProblems, officialContrastExemptions } from "@shared/theme-contrast";
 import { colorTokenNames, FX_TOKEN, HEX_COLOR } from "@shared/theme-css";
 import { officialThemeIds, officialThemes } from "@shared/themes";
+import { FLUID_THEME_BASES } from "@/lib/motion";
 
 // Contrato de temas (docs/gamificacao/temas-contrato.md §6 e §9): todo tema oficial tem CSS
 // importado (forma, tipografia e efeitos, em [data-theme-base]; os de paleta podem não ter), o seed
@@ -99,4 +100,40 @@ describe.each([...officialThemeIds])("tema %s", (id) => {
   test("tem cor da barra do navegador em cada modo", () => {
     for (const mode of def.modes) expect(def.themeColor[mode]).toMatch(/^#[\da-f]{6}$/i);
   });
+});
+
+// Troca de tela (§3.5): quem se move em curvas troca de tela com morph e abre modais com zoom; quem
+// se move em degraus troca seco (só o ajuste "Animações fluidas" muda isso, em data-motion).
+describe("--page-transition segue a curva do tema", () => {
+  test("o Cartucho troca de tela seco", () => {
+    // A primeira declaração de cada um é a do :root (a de data-motion="fluid" vem depois).
+    expect(baseCss.match(/--page-transition:\s*([^;]+);/)?.[1]).toBe("none");
+    expect(baseCss.match(/--dialog-scale:\s*([^;]+);/)?.[1]).toBe("1");
+  });
+
+  for (const id of officialThemeIds) {
+    const css = cssFor(id);
+    const ease = css.match(/--ease-ui:\s*([^;]+);/)?.[1]?.trim();
+    if (!ease || id === "cartucho") continue;
+    const transition = css.match(/--page-transition:\s*([^;]+);/)?.[1]?.trim();
+    test(id, () => {
+      if (ease.startsWith("cubic-bezier")) {
+        expect(transition).toBe("morph");
+        expect(css).toMatch(/--dialog-scale:\s*0\.96;/);
+      } else {
+        expect(transition).toBeUndefined();
+      }
+    });
+  }
+});
+
+test("FLUID_THEME_BASES (o switch de Aparência) são as bases que declaram morph no CSS", () => {
+  const morph = new Set<string>();
+  for (const id of officialThemeIds) {
+    for (const [, selector, body] of cssFor(id).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/--page-transition:\s*morph;/.test(body!)) continue;
+      for (const [, base] of selector!.matchAll(/data-theme-base="([\w-]+)"/g)) morph.add(base!);
+    }
+  }
+  expect([...morph].toSorted()).toEqual([...FLUID_THEME_BASES].toSorted());
 });

@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { setSoundSource } from "@/features/audio/sounds";
 import { settingsQuery } from "@/features/settings/queries";
 import { themesQuery } from "@/features/theme/queries";
+import { setFluidMotion } from "@/lib/motion";
 import { activeSoundSource, toThemeRef, useTheme } from "@/lib/theme";
 
 /**
@@ -25,6 +26,11 @@ export function ThemeSync() {
   useEffect(() => {
     void setSoundSource(sounds);
   }, [sounds]);
+
+  const fluidMotion = settings?.fluidMotion;
+  useEffect(() => {
+    if (fluidMotion !== undefined) setFluidMotion(fluidMotion);
+  }, [fluidMotion]);
 
   return null;
 }

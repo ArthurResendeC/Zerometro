@@ -86,3 +86,10 @@
   --ease-reveal: steps(5);
   --ease-progress: steps(12);
 }
+
+/* Com o ajuste "Animações fluidas", os degraus próprios dão lugar às curvas (ver styles.css). */
+:root[data-theme-base="fazendinha"][data-motion="fluid"] {
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-reveal: ease-out;
+  --ease-progress: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

@@ -85,6 +85,8 @@
   --ease-ui: cubic-bezier(0.3, 0.7, 0.2, 1);
   --ease-reveal: ease-out;
   --ease-progress: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --page-transition: morph;
+  --dialog-scale: 0.96;
   --animate-blink: zm-submundo-flame 1.2s ease-in-out infinite;
 }
 

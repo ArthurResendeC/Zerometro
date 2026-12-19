@@ -35,6 +35,11 @@ export const settingsSchema = z.object({
   themeId: themeIdSchema,
   /** Pacote de sons; null = o do tema. */
   soundPackId: z.enum(soundPackIds).nullable(),
+  /**
+   * Animações fluidas (troca de tela com morph, modais com zoom) também nos temas clássicos, que
+   * por padrão mudam de tela de uma vez. Nos temas modernos já vem ligado.
+   */
+  fluidMotion: z.boolean(),
   /** Ver o /friend de cada um no tema que a pessoa usa (padrão: sim). */
   showFriendThemes: z.boolean(),
   /** Na biblioteca, "Todos" deixa de fora os arquivados (eles seguem na aba deles). */
@@ -55,6 +60,7 @@ export const DEFAULT_SETTINGS: Settings = {
   groupSections: {},
   themeId: DEFAULT_THEME,
   soundPackId: null,
+  fluidMotion: false,
   showFriendThemes: true,
   libraryHideArchived: true,
   libraryPlatformBadges: false,

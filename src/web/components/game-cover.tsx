@@ -7,6 +7,11 @@ interface GameCoverProps {
   name: string;
   imageId: string | null;
   size?: CoverSize;
+  /**
+   * Uma capa menor (já em cache, a dos cards) por baixo enquanto a grande carrega. Também tira o
+   * `loading="lazy"`: é para capas que aparecem de cara, como a do hero.
+   */
+  placeholderSize?: CoverSize;
   className?: string;
 }
 
@@ -15,7 +20,13 @@ interface GameCoverProps {
  * Sem capa (ou se ela não carregar, ex.: offline sem cache): xadrez de 4px com as iniciais
  * do jogo em fonte pixelada.
  */
-export function GameCover({ name, imageId, size = "cover_big", className }: GameCoverProps) {
+export function GameCover({
+  name,
+  imageId,
+  size = "cover_big",
+  placeholderSize,
+  className,
+}: GameCoverProps) {
   const { t } = useTranslation("common");
   const [failedId, setFailedId] = useState<string | null>(null);
   if (!imageId || failedId === imageId) {
@@ -41,9 +52,14 @@ export function GameCover({ name, imageId, size = "cover_big", className }: Game
     <img
       src={coverUrl(imageId, size)}
       alt={`Capa de ${name}`}
-      loading="lazy"
+      loading={placeholderSize ? undefined : "lazy"}
       onError={() => setFailedId(imageId)}
-      className={cn("aspect-3/4 w-full bg-muted object-cover frame-ring", className)}
+      style={
+        placeholderSize
+          ? { backgroundImage: `url(${coverUrl(imageId, placeholderSize)})` }
+          : undefined
+      }
+      className={cn("aspect-3/4 w-full bg-muted bg-cover object-cover frame-ring", className)}
     />
   );
 }

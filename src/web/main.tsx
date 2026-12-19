@@ -9,6 +9,7 @@ import { listenForInstallPrompt } from "@/features/pwa/install-prompt";
 import { registerServiceWorker } from "@/features/pwa/service-worker";
 import { ApiError } from "@/lib/api";
 import { authKeys } from "@/lib/auth";
+import { fluidNavigation } from "@/lib/motion";
 import { legacyRedirect } from "@shared/legacy-routes";
 import { routeTree } from "./routeTree.gen";
 
@@ -45,6 +46,13 @@ const router = createRouter({
   defaultPreload: "intent",
   // O Query já cuida do cache; o loader do Router só dispara o fetch.
   defaultPreloadStaleTime: 0,
+});
+
+// Troca de tela com View Transitions só quando o tema (ou o ajuste) pede e o caminho muda: trocar
+// de aba ou de filtro (só a busca) não anima. A primeira carga também não. O router lê a opção
+// na hora de trocar, e este evento vem antes.
+router.subscribe("onBeforeNavigate", ({ fromLocation, pathChanged }) => {
+  router.options.defaultViewTransition = !!fromLocation && pathChanged && fluidNavigation();
 });
 
 declare module "@tanstack/react-router" {

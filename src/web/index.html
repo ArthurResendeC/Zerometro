@@ -31,6 +31,9 @@
             document.head.appendChild(l);
           }
         }
+        // Ajuste "Animações fluidas" (src/web/lib/motion.ts).
+        if (localStorage.getItem("zerometro:motion") === "fluid")
+          document.documentElement.dataset.motion = "fluid";
       } catch (e) {}
     </script>
     <meta

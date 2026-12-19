@@ -66,4 +66,7 @@ export const settings = {
   "appearance.themeSounds": "Os do tema",
   "appearance.themeOwnSounds": "Os do tema (próprios)",
   "appearance.themePackSounds": "Os do tema ({{pack}})",
+  "appearance.fluidMotion": "Animações fluidas nos temas clássicos",
+  "appearance.fluidMotionHint":
+    "Transições suaves entre telas e janelas, como nos temas modernos. O visual continua pixelado.",
 } as const;
