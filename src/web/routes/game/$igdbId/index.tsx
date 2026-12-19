@@ -86,6 +86,7 @@ function GamePage() {
   const base = item ?? page.data;
   if (!base) return <PageFallback error={page.error} loading={page.isPending} />;
   const game: HeroGame = {
+    igdbId,
     name: base.name,
     coverImageId: base.coverImageId,
     releaseYear: base.releaseYear,

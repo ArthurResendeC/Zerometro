@@ -1,45 +1,62 @@
 import { useLayoutEffect, useRef } from "react";
 
-// A capa que voa do card até a página do jogo (e volta) na troca de tela com View Transitions
-// (src/web/lib/motion.ts). O nome da transição precisa ser único na tela, e o mesmo jogo pode
-// estar em dois carrosséis: por isso só um card por vez leva o nome, e o hero leva o mesmo.
-// - No clique, o card clicado pega o nome (e tira de quem tinha).
-// - Na volta, o primeiro card daquele jogo a montar pega o nome (no layout effect: antes do
-//   snapshot da tela nova), e a capa faz o caminho inverso. Se o jogo não estiver na tela, a
-//   página só faz o fade. (Não dá para lembrar o card exato: num app só de cliente, o `useId`
-//   muda a cada montagem.)
-// O nome vai direto no elemento, fora do React: o `style` do card não passa por ele.
+// A capa que voa do card até a página do jogo na troca de tela com View Transitions
+// (src/web/lib/motion.ts). Só na ida: ao sair da página do jogo (voltar ou ir para outra tela,
+// mesmo uma em que o card do jogo apareça), a página toda faz um fade, sem a capa.
+// - No clique, o card clicado pega o nome e marca o jogo que está sendo aberto.
+// - O hero da página desse jogo pega o nome ao montar (layout effect: antes do snapshot da tela
+//   nova), e o jogo deixa de estar "sendo aberto".
+// - Toda navegação que não saiu de um card tira o nome de quem o tinha antes de a troca começar
+//   (`releaseCoverUnlessOpening`, chamado pelo router).
+// O nome precisa ser único na tela: só um elemento por vez o leva. Ele vai direto no elemento,
+// fora do React.
 
-export const COVER_TRANSITION_NAME = "game-cover";
+const COVER_TRANSITION_NAME = "game-cover";
 const MARK = "data-cover-transition";
 
-/** O jogo aberto pelo último card clicado. */
-let openedIgdbId: number | null = null;
+/** O jogo cujo card acabou de ser clicado, até o hero dele montar. */
+let opening: number | null = null;
+
+function release(except?: HTMLElement) {
+  for (const el of document.querySelectorAll<HTMLElement>(`[${MARK}]`)) {
+    if (el === except) continue;
+    el.style.viewTransitionName = "";
+    el.removeAttribute(MARK);
+  }
+}
 
 function claim(el: HTMLElement) {
-  for (const other of document.querySelectorAll<HTMLElement>(`[${MARK}]`)) {
-    if (other === el) continue;
-    other.style.viewTransitionName = "";
-    other.removeAttribute(MARK);
-  }
+  release(el);
   el.style.viewTransitionName = COVER_TRANSITION_NAME;
   el.setAttribute(MARK, "");
+}
+
+/** Antes de cada navegação: se ela não saiu de um card, ninguém leva a capa (só o fade). */
+export function releaseCoverUnlessOpening() {
+  if (opening === null) release();
 }
 
 /** Para o quadro da capa de um card que abre a página do jogo. */
 export function useCoverTransition<T extends HTMLElement>(igdbId: number) {
   const ref = useRef<T>(null);
-
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (el && igdbId === openedIgdbId && !document.querySelector(`[${MARK}]`)) claim(el);
-  }, [igdbId]);
-
   return {
     ref,
     onClick: () => {
-      openedIgdbId = igdbId;
-      if (ref.current) claim(ref.current);
+      if (!ref.current) return;
+      opening = igdbId;
+      claim(ref.current);
     },
   };
+}
+
+/** Para o quadro da capa no hero da página do jogo: recebe a capa do card clicado. */
+export function useHeroCoverTransition<T extends HTMLElement>(igdbId: number) {
+  const ref = useRef<T>(null);
+  useLayoutEffect(() => {
+    if (ref.current && opening === igdbId) {
+      claim(ref.current);
+      opening = null;
+    }
+  }, [igdbId]);
+  return ref;
 }

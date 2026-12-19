@@ -10,6 +10,7 @@ import { registerServiceWorker } from "@/features/pwa/service-worker";
 import { ApiError } from "@/lib/api";
 import { authKeys } from "@/lib/auth";
 import { fluidNavigation } from "@/lib/motion";
+import { releaseCoverUnlessOpening } from "@/features/game/cover-transition";
 import { legacyRedirect } from "@shared/legacy-routes";
 import { routeTree } from "./routeTree.gen";
 
@@ -48,15 +49,17 @@ const router = createRouter({
   defaultPreloadStaleTime: 0,
   // Voltar (o botão do app ou o do navegador) devolve a página à rolagem em que estava; abrir uma
   // tela nova começa do topo. A restauração acontece dentro da troca de tela, antes do snapshot
-  // da tela nova: assim a capa do jogo volta para o card certo (src/web/lib/motion.ts).
+  // da tela nova, então o fade da volta já mostra a página onde ela estava.
   scrollRestoration: true,
 });
 
 // Troca de tela com View Transitions só quando o tema (ou o ajuste) pede e o caminho muda: trocar
 // de aba ou de filtro (só a busca) não anima. A primeira carga também não. O router lê a opção
 // na hora de trocar, e este evento vem antes.
+// A capa do jogo só voa na ida (card → página do jogo); qualquer outra troca é só o fade.
 router.subscribe("onBeforeNavigate", ({ fromLocation, pathChanged }) => {
   router.options.defaultViewTransition = !!fromLocation && pathChanged && fluidNavigation();
+  releaseCoverUnlessOpening();
 });
 
 declare module "@tanstack/react-router" {
