@@ -13,6 +13,7 @@ import {
   StatusBadge,
 } from "@/components/status-badge";
 import { XpBar } from "@/components/ui/progress";
+import { useCoverTransition } from "@/features/game/cover-transition";
 import { formatMinutes, formatPercent } from "@/lib/format";
 import { currentLocale } from "@/lib/i18n";
 
@@ -45,14 +46,19 @@ export function GameCard({
   const { completion } = item;
   const completionShown =
     completion !== null && (!statusShown || completionAddsInfo(item.status, completion));
+  const { ref: coverRef, onClick: openCover } = useCoverTransition<HTMLDivElement>(item.igdbId);
 
   return (
     <Link
       to="/game/$igdbId"
       params={{ igdbId: item.igdbId }}
+      onClick={openCover}
       className="group flex flex-col gap-2.5 focus-visible:outline-none select-none"
     >
-      <div className="relative frame-space bg-card px-2.5 pt-3.5 pb-2.5 pixel-frame transition-transform ease-(--ease-ui) group-hover:-translate-y-1 group-hover:pixel-drop group-focus-visible:-translate-y-1 group-focus-visible:outline-[3px] group-focus-visible:outline-offset-[7px] group-focus-visible:outline-ring group-focus-visible:outline-solid before:absolute before:inset-x-6 before:top-1 before:h-1.5 before:bg-(image:--card-ridge)">
+      <div
+        ref={coverRef}
+        className="relative frame-space bg-card px-2.5 pt-3.5 pb-2.5 pixel-frame transition-transform ease-(--ease-ui) group-hover:-translate-y-1 group-hover:pixel-drop group-focus-visible:-translate-y-1 group-focus-visible:outline-[3px] group-focus-visible:outline-offset-[7px] group-focus-visible:outline-ring group-focus-visible:outline-solid before:absolute before:inset-x-6 before:top-1 before:h-1.5 before:bg-(image:--card-ridge)"
+      >
         <div className="relative">
           <GameCover name={item.name} imageId={item.coverImageId} />
           {/* Empilhados: lado a lado não cabem na capa estreita do celular. */}

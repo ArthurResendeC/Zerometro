@@ -3,6 +3,7 @@ import type { GameReleaseStatus } from "@shared/game-page";
 import { genreName, releaseStatusName } from "@/lib/igdb-labels";
 import { coverUrl } from "@shared/igdb";
 import { GameCover } from "@/components/game-cover";
+import { COVER_TRANSITION_NAME } from "@/features/game/cover-transition";
 import { Badge } from "@/components/ui/badge";
 
 // Cabeçalho da página do jogo, igual nas duas abas: banner (artwork do IGDB), capa sobreposta,
@@ -39,8 +40,18 @@ export function GameHero({ game, badges, children }: GameHeroProps) {
       <Banner game={game} />
 
       {/* A capa sobe por cima do banner. */}
-      <div className="relative z-10 mx-auto -mt-24 w-36 self-start bg-card p-2 pixel-frame pixel-drop sm:-mt-28 sm:w-44 md:mx-0 md:-mt-36 md:w-full md:p-2.5">
-        <GameCover name={game.name} imageId={game.coverImageId} size="720p" />
+      {/* O card clicado voa até aqui (cover-transition.ts); a capa pequena, já em cache, fica por
+          baixo da grande para a transição não chegar num quadro vazio. */}
+      <div
+        style={{ viewTransitionName: COVER_TRANSITION_NAME }}
+        className="relative z-10 mx-auto -mt-24 w-36 self-start bg-card p-2 pixel-frame pixel-drop sm:-mt-28 sm:w-44 md:mx-0 md:-mt-36 md:w-full md:p-2.5"
+      >
+        <GameCover
+          name={game.name}
+          imageId={game.coverImageId}
+          size="720p"
+          placeholderSize="cover_big"
+        />
       </div>
 
       <div className="mt-5 space-y-2 text-center md:mt-6 md:text-left">

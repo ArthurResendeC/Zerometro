@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useId } from "react";
 import { GameCover } from "@/components/game-cover";
+import { useCoverTransition } from "@/features/game/cover-transition";
 import {
   Carousel,
   CarouselContent,
@@ -80,14 +81,19 @@ export function GameCarouselCard(props: GameRowCardProps) {
 }
 
 function GameRowCardBody({ game, tag, meta, footer }: GameRowCardProps) {
+  const { ref: coverRef, onClick: openCover } = useCoverTransition<HTMLDivElement>(game.igdbId);
   return (
     <>
       <Link
         to="/game/$igdbId"
         params={{ igdbId: game.igdbId }}
+        onClick={openCover}
         className="group flex flex-col gap-2 focus-visible:outline-none"
       >
-        <div className="frame-space bg-card p-2 pixel-frame transition-transform ease-(--ease-ui) group-hover:-translate-y-1 group-hover:pixel-drop group-focus-visible:-translate-y-1 group-focus-visible:outline-[3px] group-focus-visible:outline-offset-[7px] group-focus-visible:outline-ring group-focus-visible:outline-solid">
+        <div
+          ref={coverRef}
+          className="frame-space bg-card p-2 pixel-frame transition-transform ease-(--ease-ui) group-hover:-translate-y-1 group-hover:pixel-drop group-focus-visible:-translate-y-1 group-focus-visible:outline-[3px] group-focus-visible:outline-offset-[7px] group-focus-visible:outline-ring group-focus-visible:outline-solid"
+        >
           <div className="relative">
             <GameCover name={game.name} imageId={game.coverImageId} />
             {tag}

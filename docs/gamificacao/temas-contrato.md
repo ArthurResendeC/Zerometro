@@ -175,6 +175,15 @@ fica reto por cima. É a única mudança estrutural, e ela fica restrita a `card
 Os 9 arquivos com `steps(...)` passam a usar `var(--ease)`. A regra de `prefers-reduced-motion` continua
 valendo para todos.
 
+**Troca de tela e modais.** `--page-transition: none | morph` diz como a navegação muda de tela:
+`none` (o padrão, no `:root` do Cartucho) troca de uma vez; `morph` usa View Transitions, com fade da
+página e a capa do card clicado voando até o hero do jogo. `--dialog-scale` é a escala de onde os
+modais surgem (1 = só fade; 0.96 nos fluidos). Os temas com curvas declaram `morph` e 0.96; os
+clássicos ficam em `none`. O ajuste da conta "Animações fluidas" (`fluidMotion`) põe
+`data-motion="fluid"` no `<html>`, que dá curvas, `morph` e o zoom aos clássicos (um tema com
+degraus próprios repete a regra no CSS dele, como o Fazendinha). Quem liga o router é
+`src/web/lib/motion.ts`, só quando o caminho muda e o sistema não pede movimento reduzido.
+
 ### 3.6 Atributos no `<html>`
 
 ```html

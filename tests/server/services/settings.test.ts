@@ -18,6 +18,7 @@ describe("settings", () => {
       groupSections: {},
       themeId: "cartucho",
       soundPackId: null,
+      fluidMotion: false,
       showFriendThemes: true,
       libraryHideArchived: true,
       libraryPlatformBadges: false,

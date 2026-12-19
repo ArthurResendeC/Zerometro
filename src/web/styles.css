@@ -261,6 +261,24 @@
   --ease-ui: steps(2);
   --ease-reveal: steps(4);
   --ease-progress: steps(10);
+  /* Troca de tela: "none" (seca, como um cartucho) ou "morph" (a capa do jogo voa até a página
+     dele e o resto faz fade). Os temas fluidos declaram "morph"; os clássicos ganham com o ajuste
+     "Animações fluidas" (data-motion="fluid", abaixo). Lido em src/web/lib/motion.ts. */
+  --page-transition: none;
+  /* Escala de onde os modais surgem (1 = só fade; os temas fluidos usam um leve zoom). */
+  --dialog-scale: 1;
+}
+
+/* Ajuste "Animações fluidas" nos temas clássicos: o visual continua pixelado, só o movimento fica
+   suave. `html[...]` pesa (0,1,1): ganha do :root do Cartucho e perde para os temas que têm
+   curvas próprias (:root[data-theme-base=...], 0,2,0). O Fazendinha, que tem degraus próprios,
+   repete a regra no CSS dele. */
+html[data-motion="fluid"] {
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-reveal: ease-out;
+  --ease-progress: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --page-transition: morph;
+  --dialog-scale: 0.96;
 }
 
 @theme inline {
@@ -547,6 +565,34 @@
     clip-path: var(--menu-cursor-shape);
     animation: var(--animate-blink);
   }
+}
+
+/* ---------- Troca de tela (View Transitions) ----------
+   Só acontece nos temas com --page-transition: morph (src/web/lib/motion.ts liga no router). A
+   página faz fade; a capa do jogo clicado (view-transition-name: game-cover) voa até o hero. */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease-ui);
+}
+::view-transition-group(game-cover) {
+  animation-duration: 340ms;
+  z-index: 1;
+}
+/* A capa sai de um card pequeno e chega a um quadro grande: as duas imagens se esticam juntas
+   (sem o fade cruzado padrão, que deixaria a capa transparente no meio do caminho). */
+::view-transition-old(game-cover),
+::view-transition-new(game-cover) {
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(game-cover) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(game-cover) {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

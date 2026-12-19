@@ -78,6 +78,8 @@
   --ease-ui: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-reveal: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-progress: cubic-bezier(0.4, 0, 0.2, 1);
+  --page-transition: morph;
+  --dialog-scale: 0.96;
   --animate-blink: zm-cinzas-ember 2.6s ease-in-out infinite;
   --animate-flicker: none;
 }

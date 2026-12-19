@@ -86,6 +86,8 @@
   --ease-ui: cubic-bezier(0.7, 0, 0.2, 1);
   --ease-reveal: cubic-bezier(0.7, 0, 0.2, 1);
   --ease-progress: cubic-bezier(0.7, 0, 0.2, 1);
+  --page-transition: morph;
+  --dialog-scale: 0.96;
 
   /* Arte dos painéis (9-slice): preto com contorno branco, cantos chanfrados e uma camada vermelha
      deslocada. Os cantos (40px) ficam fixos e as bordas esticam: serve para qualquer tamanho. */

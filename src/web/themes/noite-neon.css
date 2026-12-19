@@ -75,6 +75,8 @@
   --ease-ui: cubic-bezier(0.8, 0, 0.2, 1);
   --ease-reveal: cubic-bezier(0.8, 0, 0.2, 1);
   --ease-progress: cubic-bezier(0.8, 0, 0.2, 1);
+  --page-transition: morph;
+  --dialog-scale: 0.96;
 
   /* Painel 9-slice: fundo escuro, contorno ciano, canto de cima à esquerda e de baixo à direita
      cortados, e um traço amarelo no topo. Cantos de 24px fixos; as bordas esticam. */

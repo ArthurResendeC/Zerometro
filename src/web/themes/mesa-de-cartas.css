@@ -106,6 +106,8 @@
   --ease-ui: cubic-bezier(0.34, 1.4, 0.64, 1);
   --ease-reveal: cubic-bezier(0.34, 1.4, 0.64, 1);
   --ease-progress: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --page-transition: morph;
+  --dialog-scale: 0.96;
 }
 
 :root[data-theme-base="mesa-de-cartas"] body {

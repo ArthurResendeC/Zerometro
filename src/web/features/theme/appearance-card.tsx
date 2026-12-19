@@ -7,18 +7,24 @@ import type { Settings } from "@shared/settings";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+import { Switch } from "@/components/ui/switch";
 import { itemsQuery, useUpdateSettings } from "@/features/settings/queries";
 import { themesQuery } from "@/features/theme/queries";
+import { FLUID_THEME_BASES } from "@/lib/motion";
 import { ThemeOption } from "./theme-option";
 import { soundPackName } from "@/lib/labels";
 
-/** Aparência: o tema e o pacote de sons da conta, entre os que o perfil tem; mais na loja. */
+/**
+ * Aparência: o tema e o pacote de sons da conta, entre os que o perfil tem (mais na loja), e, num
+ * tema clássico, as animações fluidas.
+ */
 export function AppearanceCard({ settings }: { settings: Settings }) {
   const { t } = useTranslation("settings");
   const { data: items = [] } = useQuery(itemsQuery());
   const { data: catalog = [] } = useQuery(themesQuery());
   const update = useUpdateSettings();
   const soundId = useId();
+  const motionId = useId();
 
   const owned = new Set(catalog.filter((theme) => theme.owned).map((theme) => theme.id));
   // Um derivado só vale com a base.
@@ -78,6 +84,23 @@ export function AppearanceCard({ settings }: { settings: Settings }) {
               </option>
             ))}
           </NativeSelect>
+        </div>
+      )}
+      {/* Só nos clássicos: os temas fluidos já animam, e o ajuste não mudaria nada neles. */}
+      {!(current && FLUID_THEME_BASES.has(current.baseId)) && (
+        <div className="space-y-1">
+          <div className="flex items-center justify-between gap-4">
+            <Label htmlFor={motionId} className="font-normal">
+              {t("appearance.fluidMotion")}
+            </Label>
+            <Switch
+              id={motionId}
+              checked={settings.fluidMotion}
+              disabled={update.isPending}
+              onCheckedChange={(checked) => update.mutate({ fluidMotion: checked })}
+            />
+          </div>
+          <p className="text-sm text-muted-foreground">{t("appearance.fluidMotionHint")}</p>
         </div>
       )}
     </Card>
