@@ -210,7 +210,7 @@ function EndlessNote({ forecast }: { forecast: BacklogForecast }) {
   const saved =
     finish.days !== null && withoutEndless?.days != null ? finish.days - withoutEndless.days : null;
   return (
-    <Card className="gap-2 pt-4 [--px-frame-color:var(--status-endless)]">
+    <Card className="gap-2 pt-4">
       <h2 className="display-xs text-muted-foreground">{t("fc.endlessTitle")}</h2>
       <p>
         {t("fc.endlessTakes", { list, count: names.length })}{" "}
