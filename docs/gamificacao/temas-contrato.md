@@ -184,6 +184,15 @@ clássicos ficam em `none`. O ajuste da conta "Animações fluidas" (`fluidMotio
 degraus próprios repete a regra no CSS dele, como o Fazendinha). Quem liga o router é
 `src/web/lib/motion.ts`, só quando o caminho muda e o sistema não pede movimento reduzido.
 
+**Efeitos interativos.** Um tema pode ter, além do CSS, uma camada React por cima da página
+(`src/web/features/theme-effects/`), baixada só quando a base dele está ativa (os derivados herdam).
+O Noite Feliz usa isso para a neve: um canvas fixo que não pega clique, onde os flocos se acumulam
+no pé da tela (até ~16% da altura; ~10% no celular) e o cursor ou o dedo varre o monte. Com o efeito na tela, o
+`<html>` ganha `data-theme-fx="snow"` (o CSS esconde a neve dele) e `--fx-pile` (a altura máxima do
+monte, que vira respiro no fim do `<main>`). As bases com efeito ficam em `THEME_EFFECT_BASES`; o
+ajuste da conta "Efeitos do tema" (`themeEffects`, ligado por padrão) e "reduzir movimento" no
+sistema desligam a camada, e o tema volta a ser só o CSS.
+
 ### 3.6 Atributos no `<html>`
 
 ```html

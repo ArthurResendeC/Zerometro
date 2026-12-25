@@ -69,4 +69,7 @@ export const settings = {
   "appearance.fluidMotion": "Smooth animations on classic themes",
   "appearance.fluidMotionHint":
     "Smooth transitions between screens and windows, like the modern themes. The look stays pixelated.",
+  "appearance.themeEffects": "Theme effects",
+  "appearance.themeEffectsHint":
+    "Snow piles up at the bottom of the screen and your cursor (or finger) sweeps it away. Off, it just falls in the background.",
 } as const satisfies Messages<typeof ptBR>;

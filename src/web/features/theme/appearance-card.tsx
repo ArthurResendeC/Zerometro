@@ -10,13 +10,14 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { itemsQuery, useUpdateSettings } from "@/features/settings/queries";
 import { themesQuery } from "@/features/theme/queries";
+import { THEME_EFFECT_BASES } from "@/features/theme-effects/bases";
 import { FLUID_THEME_BASES } from "@/lib/motion";
 import { ThemeOption } from "./theme-option";
 import { soundPackName } from "@/lib/labels";
 
 /**
  * Aparência: o tema e o pacote de sons da conta, entre os que o perfil tem (mais na loja), e, num
- * tema clássico, as animações fluidas.
+ * tema clássico, as animações fluidas; num tema com efeitos (a neve do Noite Feliz), o ajuste deles.
  */
 export function AppearanceCard({ settings }: { settings: Settings }) {
   const { t } = useTranslation("settings");
@@ -25,6 +26,7 @@ export function AppearanceCard({ settings }: { settings: Settings }) {
   const update = useUpdateSettings();
   const soundId = useId();
   const motionId = useId();
+  const effectsId = useId();
 
   const owned = new Set(catalog.filter((theme) => theme.owned).map((theme) => theme.id));
   // Um derivado só vale com a base.
@@ -101,6 +103,22 @@ export function AppearanceCard({ settings }: { settings: Settings }) {
             />
           </div>
           <p className="text-sm text-muted-foreground">{t("appearance.fluidMotionHint")}</p>
+        </div>
+      )}
+      {current && THEME_EFFECT_BASES.has(current.baseId) && (
+        <div className="space-y-1">
+          <div className="flex items-center justify-between gap-4">
+            <Label htmlFor={effectsId} className="font-normal">
+              {t("appearance.themeEffects")}
+            </Label>
+            <Switch
+              id={effectsId}
+              checked={settings.themeEffects}
+              disabled={update.isPending}
+              onCheckedChange={(checked) => update.mutate({ themeEffects: checked })}
+            />
+          </div>
+          <p className="text-sm text-muted-foreground">{t("appearance.themeEffectsHint")}</p>
         </div>
       )}
     </Card>

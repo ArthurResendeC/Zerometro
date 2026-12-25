@@ -122,6 +122,15 @@
   text-shadow: 0 0 16px rgb(from var(--fx-gold) r g b / 0.35);
 }
 
+/* Com o efeito de neve ligado (theme-effects), a neve do canvas cai no lugar desta e se acumula no
+   pé da tela; a página ganha um respiro no fim do tamanho do monte, para o fim subir acima dele. */
+:root[data-theme-base="noite-feliz"][data-theme-fx="snow"] body::before {
+  display: none;
+}
+:root[data-theme-fx="snow"] main {
+  padding-bottom: calc(var(--fx-pile, 0px) + 2rem);
+}
+
 @keyframes zm-natal-snow {
   to {
     transform: translateY(330px);
