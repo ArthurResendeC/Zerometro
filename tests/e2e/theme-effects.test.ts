@@ -106,7 +106,9 @@ describeE2E("efeitos do tema Noite Feliz", () => {
     ]);
     expect(Math.abs(left!.y - (header.y + header.height))).toBeLessThan(4);
     expect(left!.x).toBe(0);
-    expect(right!.x + right!.width).toBeCloseTo(WIDTH, 0);
+    // A borda direita da página, sem a barra de rolagem (que aparece no Linux do CI).
+    const pageRight = await page.evaluate(() => document.documentElement.clientWidth);
+    expect(right!.x + right!.width).toBeCloseTo(pageRight, 0);
 
     // Na neve, na árvore e nas luzes, o clique cai na página de baixo.
     const box = (await tree(page).boundingBox())!;
