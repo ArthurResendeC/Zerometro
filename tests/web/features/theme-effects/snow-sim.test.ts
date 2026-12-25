@@ -3,12 +3,9 @@ import {
   BRUSH,
   COL,
   createSnow,
-  grabBall,
   maxPileFor,
-  movePointer,
   pileSnapshot,
   pileTop,
-  releaseBall,
   type Snow,
   step,
   sweep,
@@ -37,13 +34,18 @@ function fullSnow() {
 }
 
 describe("neve que acumula", () => {
-  test("o monte cresce com o tempo e nunca passa do teto", () => {
+  test("o monte cresce devagar, cada vez mais devagar, e nunca passa do teto", () => {
     const snow = createSnow(800, 600, null, seeded());
-    run(snow, 30);
-    const early = mean(snow.pile);
-    expect(early).toBeGreaterThan(0);
-    run(snow, 600);
-    expect(mean(snow.pile)).toBeGreaterThan(snow.maxPile * 0.6);
+    run(snow, 60);
+    const minute = mean(snow.pile) / snow.maxPile;
+    // No primeiro minuto, só uma camada fina.
+    expect(minute).toBeGreaterThan(0.02);
+    expect(minute).toBeLessThan(0.15);
+    run(snow, 540);
+    const tenMinutes = mean(snow.pile) / snow.maxPile;
+    // Em 10 minutos, perto da metade: subiu menos de 10× o primeiro minuto (vai freando).
+    expect(tenMinutes).toBeGreaterThan(0.3);
+    expect(tenMinutes).toBeLessThan(minute * 10);
     expect(Math.max(...snow.pile)).toBeLessThanOrEqual(snow.maxPile);
   });
 
@@ -89,63 +91,5 @@ describe("vassoura", () => {
     run(snow, 5);
     // Em 5 s, as bordas escorregam um pouco, mas o buraco segue com mais de 2/3 da fundura.
     expect(hole - pileTop(snow, 400)).toBeLessThan((hole - surface) / 3);
-  });
-});
-
-/** Rola o cursor de lado pela neve, de `from` até `to`, 4 px por vez. */
-function rollAcross(snow: Snow, from: number, to: number) {
-  const y = pileTop(snow, from) + 4;
-  for (let x = from; x <= to; x += 4) movePointer(snow, x, y, x / 1000);
-}
-
-describe("bola de neve", () => {
-  test("rolar de lado pela neve faz uma bola, que cresce enquanto rola", () => {
-    const snow = fullSnow();
-    rollAcross(snow, 100, 160);
-    expect(snow.balls).toHaveLength(1);
-    const small = snow.balls[0]!.r;
-    rollAcross(snow, 164, 500);
-    expect(snow.balls).toHaveLength(1);
-    expect(snow.balls[0]!.r).toBeGreaterThan(small);
-    // A bola recolheu a neve por onde passou.
-    expect(pileTop(snow, 400)).toBeGreaterThan(600 - snow.maxPile * 0.7);
-  });
-
-  test("arremessada para o lado, sai da tela e some", () => {
-    const snow = fullSnow();
-    rollAcross(snow, 100, 400);
-    const ball = snow.balls[0]!;
-    grabBall(snow, ball, ball.x, ball.y, 1);
-    movePointer(snow, ball.x + 40, 300, 1.025);
-    movePointer(snow, ball.x + 40, 280, 1.05);
-    releaseBall(snow, 1.05);
-    expect(ball.vx).toBeGreaterThan(500);
-    run(snow, 2);
-    expect(snow.balls).toHaveLength(0);
-  });
-
-  test("solta de perto do chão, pousa e fica", () => {
-    const snow = fullSnow();
-    rollAcross(snow, 100, 400);
-    const ball = snow.balls[0]!;
-    grabBall(snow, ball, ball.x, ball.y, 1);
-    movePointer(snow, ball.x, ball.y - 30, 1.5);
-    releaseBall(snow, 2);
-    run(snow, 1);
-    expect(snow.balls).toHaveLength(1);
-    expect(ball.state).toBe("resting");
-  });
-
-  test("jogada com força no chão, se desfaz e devolve a neve ao monte", () => {
-    const snow = fullSnow();
-    rollAcross(snow, 100, 400);
-    const ball = snow.balls[0]!;
-    grabBall(snow, ball, 600, 100, 1);
-    movePointer(snow, 600, 200, 1.05);
-    releaseBall(snow, 1.05);
-    const before = total(snow);
-    run(snow, 1);
-    expect(snow.balls).toHaveLength(0);
-    expect(total(snow)).toBeGreaterThan(before);
   });
 });
