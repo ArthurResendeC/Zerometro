@@ -186,12 +186,23 @@ degraus próprios repete a regra no CSS dele, como o Fazendinha). Quem liga o ro
 
 **Efeitos interativos.** Um tema pode ter, além do CSS, uma camada React por cima da página
 (`src/web/features/theme-effects/`), baixada só quando a base dele está ativa (os derivados herdam).
-O Noite Feliz usa isso para a neve: um canvas fixo que não pega clique, onde os flocos se acumulam
-no pé da tela (até ~16% da altura; ~10% no celular) e o cursor ou o dedo varre o monte. Com o efeito na tela, o
-`<html>` ganha `data-theme-fx="snow"` (o CSS esconde a neve dele) e `--fx-pile` (a altura máxima do
-monte, que vira respiro no fim do `<main>`). As bases com efeito ficam em `THEME_EFFECT_BASES`; o
-ajuste da conta "Efeitos do tema" (`themeEffects`, ligado por padrão) e "reduzir movimento" no
-sistema desligam a camada, e o tema volta a ser só o CSS.
+O Noite Feliz usa isso para:
+
+- **A neve:** um canvas fixo que não pega clique, onde os flocos se acumulam no pé da tela (até ~16%
+  da altura; ~10% no celular), devagar e cada vez mais devagar. O cursor ou o dedo varre o monte.
+  Com a neve na tela, o `<html>` ganha
+  `data-theme-fx="snow"` (o CSS esconde a neve dele) e `--fx-pile` (a altura máxima do monte, que
+  vira respiro no fim do `<main>`).
+- **Os adornos:** um fio de pisca-pisca em cada canto de cima, pendurado na borda do cabeçalho
+  (`--fx-header`, medido com `ResizeObserver`), e uma mini-árvore no canto de baixo à direita. As
+  cores vêm do tema (`--primary`, `--fx-gold`, `--chart-3`, `--info`).
+- **O que fica em pé na neve:** um elemento com `data-snow-anchor`, como a árvore, recebe da neve
+  `--fx-ground`, a altura do monte embaixo dele.
+
+As bases com efeito ficam em `THEME_EFFECT_BASES`. O ajuste da conta "Efeitos do tema"
+(`themeEffects`, ligado por padrão) tira a camada toda, e o tema volta a ser só o CSS. Com
+"reduzir movimento" no sistema, o efeito recebe `reducedMotion` e tira o que se mexe: a neve volta a
+ser a do CSS, parada, e os adornos ficam, com as luzes acesas.
 
 ### 3.6 Atributos no `<html>`
 

@@ -4,13 +4,18 @@ import { settingsQuery } from "@/features/settings/queries";
 import { useTheme } from "@/lib/theme";
 import { THEME_EFFECT_BASES } from "./bases";
 
-// Efeitos de tema: uma camada interativa por cima da página (neve que acumula e o cursor varre,
-// no Noite Feliz), além do CSS do tema. Cada efeito é baixado só quando o tema dele está ativo; os
-// derivados seguem a base. Desliga com o ajuste "Efeitos do tema" (themeEffects) e com "reduzir
-// movimento" no sistema: aí fica só o CSS do tema (a neve do Noite Feliz parada no fundo).
+// Efeitos de tema: uma camada por cima da página, além do CSS do tema (no Noite Feliz, a neve que
+// acumula e o cursor varre, os pisca-piscas e a árvore). Cada efeito é baixado só quando o tema
+// dele está ativo; os derivados seguem a base. O ajuste "Efeitos do tema" (themeEffects) desliga
+// tudo, e fica só o CSS. Com "reduzir movimento" no sistema, o efeito recebe `reducedMotion` e
+// tira o que se mexe (a neve volta a ser a do CSS, parada; as luzes ficam acesas).
 
-const effects: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
-  "noite-feliz": lazy(() => import("./snowfall").then((m) => ({ default: m.Snowfall }))),
+export interface ThemeEffectProps {
+  reducedMotion: boolean;
+}
+
+const effects: Record<string, React.LazyExoticComponent<React.ComponentType<ThemeEffectProps>>> = {
+  "noite-feliz": lazy(() => import("./noite-feliz").then((m) => ({ default: m.NoiteFeliz }))),
 };
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
@@ -27,10 +32,10 @@ export function ThemeEffects() {
   const reduced = useSyncExternalStore(subscribeMotion, reducedMotion);
   const Effect = THEME_EFFECT_BASES.has(baseId) ? effects[baseId] : undefined;
 
-  if (!Effect || reduced || settings?.themeEffects === false) return null;
+  if (!Effect || settings?.themeEffects === false) return null;
   return (
     <Suspense fallback={null}>
-      <Effect />
+      <Effect reducedMotion={reduced} />
     </Suspense>
   );
 }
