@@ -69,4 +69,7 @@ export const settings = {
   "appearance.fluidMotion": "Animações fluidas nos temas clássicos",
   "appearance.fluidMotionHint":
     "Transições suaves entre telas e janelas, como nos temas modernos. O visual continua pixelado.",
+  "appearance.themeEffects": "Efeitos do tema",
+  "appearance.themeEffectsHint":
+    "A neve se acumula no pé da tela e o cursor (ou o dedo) varre. Desligada, ela só cai no fundo.",
 } as const;

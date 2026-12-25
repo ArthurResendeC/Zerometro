@@ -25,6 +25,7 @@ import { useSteamAutoSync } from "@/features/steam/use-steam-auto-sync";
 import { ProfileAvatar } from "@/features/profile/avatars";
 import type { AuthSession } from "@/lib/auth";
 import { ThemeSync } from "@/features/theme/theme-sync";
+import { ThemeEffects } from "@/features/theme-effects/theme-effects";
 import { LocaleSync } from "@/features/settings/locale-sync";
 import { CoinBalance } from "@/features/wallet/coin-balance";
 import { PreviewBar } from "@/features/shop/preview-bar";
@@ -137,6 +138,7 @@ function SignedInLayout({ session: initial }: { session: AuthSession }) {
         <Outlet />
       </main>
       <PreviewBar />
+      <ThemeEffects />
       <LogSessionDialog />
       <SessionNoteDialog />
       <Toaster position="bottom-right" />

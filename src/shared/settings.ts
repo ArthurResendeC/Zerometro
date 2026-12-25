@@ -40,6 +40,8 @@ export const settingsSchema = z.object({
    * por padrão mudam de tela de uma vez. Nos temas modernos já vem ligado.
    */
   fluidMotion: z.boolean(),
+  /** Os efeitos interativos do tema (a neve que acumula no Noite Feliz). Padrão: ligados. */
+  themeEffects: z.boolean(),
   /** Ver o /friend de cada um no tema que a pessoa usa (padrão: sim). */
   showFriendThemes: z.boolean(),
   /** Na biblioteca, "Todos" deixa de fora os arquivados (eles seguem na aba deles). */
@@ -61,6 +63,7 @@ export const DEFAULT_SETTINGS: Settings = {
   themeId: DEFAULT_THEME,
   soundPackId: null,
   fluidMotion: false,
+  themeEffects: true,
   showFriendThemes: true,
   libraryHideArchived: true,
   libraryPlatformBadges: false,

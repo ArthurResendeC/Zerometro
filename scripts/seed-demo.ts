@@ -45,6 +45,8 @@ import type { IgdbGamePage } from "../src/shared/game-page";
 import { GAMES, type GameKey, type GameRow } from "./demo-library";
 import { DEMO_PASSWORD, seedDemoFriends } from "./seed-demo-friends";
 import { setKv } from "../src/server/services/infra/kv";
+import { grantItemIn } from "../src/server/services/items";
+import { officialThemeIds } from "../src/shared/themes";
 import type { Locale } from "../src/shared/i18n";
 import { seedDemoMeta } from "./seed-demo-meta";
 // Listas da home (IGDB, nov/2026) congeladas: o demo roda sem credenciais do IGDB.
@@ -579,6 +581,18 @@ for (const { game, set } of demoAchievements as { game: GameKey; set: FetchedAch
   }
 }
 
+// Todos os temas oficiais (e os sons deles) já comprados, para testar qualquer um sem a loja:
+// inclusive os sazonais fora da época.
+for (const itemId of officialThemeIds) {
+  grantItemIn(
+    db,
+    { actor: "job", userId: OWNER_ID, now },
+    OWNER_ID,
+    { kind: "theme", itemId },
+    "grant",
+  );
+}
+
 const friends = seedDemoFriends(db, { today, now, tz: TZ });
 if (LOCALE !== "pt-BR") {
   // O dono vem das migrations como "Dono".
@@ -603,7 +617,7 @@ const totalHours = Math.round(sessions.reduce((sum, s) => sum + (s.minutes ?? 0)
 console.log(
   `Banco de demonstração em ${path}: ${Object.keys(GAMES).length} jogos, ` +
     `${sessions.length} sessões (~${totalHours}h, ${crossedMidnight} passando da meia-noite), ` +
-    `ofensiva de ${STREAK_DAYS} dias e timer rodando.`,
+    `ofensiva de ${STREAK_DAYS} dias, timer rodando e ${officialThemeIds.length} temas.`,
 );
 console.log("Entre com o ZEROMETRO_TOKEN do .env para ver os dados.");
 console.log(`Amigos no grupo: ${friends.join(", ")} (senha: ${DEMO_PASSWORD}).`);
