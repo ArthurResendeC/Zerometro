@@ -198,8 +198,13 @@ export const libraryEntries = sqliteTable(
     /** Tempo jogado antes de registrar no Zerômetro: conta no total do jogo, não nas estatísticas. */
     priorMinutes: integer("prior_minutes").notNull().default(0),
     /**
+     * Jogado em outra plataforma, fora das contas ligadas: soma ao total só no modo contas (no
+     * modo sessões vale o `priorMinutes`). Sem data, fora das estatísticas.
+     */
+    outsideMinutes: integer("outside_minutes").notNull().default(0),
+    /**
      * De onde vem o total jogado: sessões (+ `priorMinutes`) ou as contas ligadas
-     * (`account_playtimes`: o "antes" de cada conta + todas as sessões).
+     * (`account_playtimes`: o "antes" de cada conta + todas as sessões, + `outsideMinutes`).
      */
     playtimeSource: text("playtime_source", { enum: playtimeSources })
       .notNull()

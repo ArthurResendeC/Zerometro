@@ -124,7 +124,8 @@ export interface PeriodGameRow extends RecapGame {
   firstOn: string;
   /** Última sessão antes do período (null se nunca tinha jogado no Zerômetro). */
   lastBefore: string | null;
-  priorMinutes: number | null;
+  /** O tempo sem data informado: de antes do Zerômetro e em outra plataforma. */
+  undatedMinutes: number | null;
   /** O que as contas ligadas já tinham antes da primeira sincronização (`beforeMinutes`). */
   accountsBefore: number;
 }
@@ -139,7 +140,7 @@ export function periodGames({ db, userId }: UserScope, from: string, to: string)
         select max(p.day) from play_session_days p
         where p.user_id = s.user_id and p.game_id = g.id and p.day < ${from}
       ) as lastBefore,
-      e.prior_minutes as priorMinutes
+      e.prior_minutes + e.outside_minutes as undatedMinutes
     from play_session_days s
     join games g on g.id = s.game_id
     left join library_entries e on e.user_id = s.user_id and e.game_id = g.id
@@ -180,7 +181,7 @@ export function toRecapGame({
 export function isFirstTime(game: PeriodGameRow): boolean {
   return (
     game.lastBefore === null &&
-    !game.priorMinutes &&
+    !game.undatedMinutes &&
     game.accountsBefore <= ACCOUNT_BASELINE_SLACK_MINUTES
   );
 }

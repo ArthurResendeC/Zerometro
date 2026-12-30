@@ -224,6 +224,7 @@ interface EntryFormValues {
   startedAt: string;
   notes: string;
   priorMinutes: number;
+  outsideMinutes: number;
   acquiredOn: string;
   /** Como digitado ("59,90"); vira centavos no envio. */
   price: string;
@@ -247,6 +248,7 @@ function toFormValues(item: LibraryItem): EntryFormValues {
     startedAt: item.startedAt ?? "",
     notes: item.notes ?? "",
     priorMinutes: item.priorMinutes,
+    outsideMinutes: item.outsideMinutes,
     acquiredOn: item.purchase?.acquiredOn ?? "",
     price: priceText(item.purchase?.pricePaidCents ?? null),
     store: item.purchase?.store ?? "",
@@ -270,6 +272,8 @@ function toPatch(values: EntryFormValues, initial: EntryFormValues): UpdateLibra
   if (values.startedAt !== initial.startedAt) patch.startedAt = orNull(values.startedAt);
   if (values.notes !== initial.notes) patch.notes = orNull(values.notes);
   if (values.priorMinutes !== initial.priorMinutes) patch.priorMinutes = values.priorMinutes;
+  if (values.outsideMinutes !== initial.outsideMinutes)
+    patch.outsideMinutes = values.outsideMinutes;
   if (values.acquiredOn !== initial.acquiredOn) patch.acquiredOn = orNull(values.acquiredOn);
   if (values.store !== initial.store) patch.store = orNull(values.store);
   if (values.viaSubscription !== initial.viaSubscription) {
@@ -280,6 +284,48 @@ function toPatch(values: EntryFormValues, initial: EntryFormValues): UpdateLibra
     patch.pricePaidCents = values.price.trim() === "" ? null : parseBrl(values.price);
   }
   return patch;
+}
+
+/** Horas e minutos de um tempo sem data (antes do Zerômetro ou em outra plataforma). */
+function UndatedTimeField({
+  title,
+  help,
+  value,
+  onChange,
+  errors,
+}: {
+  title: string;
+  help: string;
+  value: number;
+  onChange: (minutes: number) => void;
+  errors: unknown[];
+}) {
+  const { t } = useTranslation("game");
+  const hours = Math.floor(value / 60);
+  const minutes = value % 60;
+  return (
+    <fieldset className="space-y-2">
+      <legend className="display-xs text-muted-foreground">{title}</legend>
+      <p className="text-sm text-muted-foreground">{help}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <DurationInput
+          label={t("form.hours")}
+          max={MAX_PRIOR_MINUTES / 60}
+          value={hours}
+          onChange={(h) => onChange(h * 60 + minutes)}
+          invalid={errors.length > 0}
+        />
+        <DurationInput
+          label={t("form.minutes")}
+          max={59}
+          value={minutes}
+          onChange={(m) => onChange(hours * 60 + Math.min(m, 59))}
+          invalid={errors.length > 0}
+        />
+      </div>
+      <FieldErrors errors={errors} />
+    </fieldset>
+  );
 }
 
 /**
@@ -443,33 +489,29 @@ function EntryForm({
           </form.Subscribe>
         </div>
 
-        {/* Com o tempo vindo da Steam, não conta: fica guardado e volta com as sessões. */}
-        {item.playtimeSource === "sessions" && (
+        {/* Cada modo tem o seu tempo sem data; o do outro fica guardado e não conta. */}
+        {item.playtimeSource === "sessions" ? (
           <form.Field name="priorMinutes" validators={{ onSubmit: priorMinutesSchema }}>
             {(field) => (
-              <div className="space-y-2">
-                <Label>{t("form.priorTitle")}</Label>
-                <p className="text-sm text-muted-foreground">{t("form.priorHelp")}</p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <DurationInput
-                    label={t("form.hours")}
-                    max={MAX_PRIOR_MINUTES / 60}
-                    value={Math.floor(field.state.value / 60)}
-                    onChange={(h) => field.handleChange(h * 60 + (field.state.value % 60))}
-                    invalid={field.state.meta.errors.length > 0}
-                  />
-                  <DurationInput
-                    label={t("form.minutes")}
-                    max={59}
-                    value={field.state.value % 60}
-                    onChange={(m) =>
-                      field.handleChange(Math.floor(field.state.value / 60) * 60 + Math.min(m, 59))
-                    }
-                    invalid={field.state.meta.errors.length > 0}
-                  />
-                </div>
-                <FieldErrors errors={field.state.meta.errors} />
-              </div>
+              <UndatedTimeField
+                title={t("form.priorTitle")}
+                help={t("form.priorHelp")}
+                value={field.state.value}
+                onChange={field.handleChange}
+                errors={field.state.meta.errors}
+              />
+            )}
+          </form.Field>
+        ) : (
+          <form.Field name="outsideMinutes" validators={{ onSubmit: priorMinutesSchema }}>
+            {(field) => (
+              <UndatedTimeField
+                title={t("form.outsideTitle")}
+                help={t("form.outsideHelp")}
+                value={field.state.value}
+                onChange={field.handleChange}
+                errors={field.state.meta.errors}
+              />
             )}
           </form.Field>
         )}

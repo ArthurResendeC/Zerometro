@@ -384,7 +384,7 @@ export function registerLibraryTools(server: McpServer, { deps, ctx, run, locale
     {
       title: "Tempo jogado antes do Zerômetro",
       description:
-        'Define quanto o usuário jogou de um jogo antes de começar a registrar no Zerômetro ("já tenho 39h de Witcher 3"). Substitui o valor anterior (não soma). Esse tempo não tem data: entra no total e no progresso do jogo, mas não nas estatísticas (ofensiva, médias, semanas, mais jogados). Para tempo jogado num dia específico, use log_session. Se o jogo usa o tempo das contas ligadas (playtimeSource accounts), este valor fica guardado mas só conta quando voltar para as sessões (set_playtime_source).',
+        'Define quanto o usuário jogou de um jogo antes de começar a registrar no Zerômetro ("já tenho 39h de Witcher 3"). Substitui o valor anterior (não soma). Esse tempo não tem data: entra no total e no progresso do jogo, mas não nas estatísticas (ofensiva, médias, semanas, mais jogados). Para tempo jogado num dia específico, use log_session. Se o jogo usa o tempo das contas ligadas (playtimeSource accounts), este valor fica guardado mas só conta quando voltar para as sessões (set_playtime_source); para somar ao tempo das contas, use set_outside_playtime.',
       inputSchema: z.object({
         game: gameRefSchema,
         minutes: priorMinutesSchema.describe("Total de minutos jogados antes (0 para limpar)"),
@@ -397,6 +397,31 @@ export function registerLibraryTools(server: McpServer, { deps, ctx, run, locale
         const { gameId } = resolveLibraryGame(scope, game);
         return gameSummary(
           updateLibraryEntry(scope, gameId, { priorMinutes: minutes }).item,
+          locale,
+        );
+      }),
+  );
+
+  server.registerTool(
+    "set_outside_playtime",
+    {
+      title: "Tempo jogado em outra plataforma",
+      description:
+        'Define quanto o usuário jogou de um jogo fora das contas ligadas, para somar ao total da Steam/PlayStation ("joguei 26h30 em outra plataforma antes de comprar na Steam"). Substitui o valor anterior (não soma). Só conta nos jogos que usam o tempo das contas (playtimeSource accounts); nos de sessões, use set_prior_playtime. Esse tempo não tem data: entra no total e no progresso, mas não na ofensiva nem nas médias. Não inclua sessões já registradas aqui.',
+      inputSchema: z.object({
+        game: gameRefSchema,
+        minutes: priorMinutesSchema.describe(
+          "Total de minutos jogados em outra plataforma (0 para limpar)",
+        ),
+      }),
+      annotations: { ...write, idempotentHint: true },
+    },
+    ({ game, minutes }) =>
+      run(() => {
+        const scope = ctx();
+        const { gameId } = resolveLibraryGame(scope, game);
+        return gameSummary(
+          updateLibraryEntry(scope, gameId, { outsideMinutes: minutes }).item,
           locale,
         );
       }),

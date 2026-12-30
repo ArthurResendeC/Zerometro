@@ -90,6 +90,9 @@ export const game = {
   "form.priorTitle": "Before Zerômetro",
   "form.priorHelp":
     "Time you had already played before logging it here. It counts in the total and in the game's progress, but not in the streak or the averages.",
+  "form.outsideTitle": "Played on another platform",
+  "form.outsideHelp":
+    "Time you played outside Steam and PlayStation. It's added to the accounts' total and counts in the game's progress, but not in the streak or the averages.",
   "form.hours": "hours",
   "form.minutes": "min",
   "form.purchase": "Purchase",

@@ -730,6 +730,12 @@ describe("tools", () => {
       source: "steam",
     });
     expect(steam.data).toMatchObject({ playtimeSource: "accounts", minutesPlayed: 3000 });
+    const outside = await callJson(client, "set_outside_playtime", {
+      game: "persona",
+      minutes: 1590,
+    });
+    expect(outside.data).toMatchObject({ outsideMinutes: 1590, minutesPlayed: 4590 });
+    await callJson(client, "set_outside_playtime", { game: "persona", minutes: 0 });
 
     const before = await callJson(client, "sync_steam", { progress: true });
     expect(before.data).toMatchObject({ status: null });

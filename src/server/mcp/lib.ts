@@ -118,6 +118,8 @@ export function gameSummary(item: LibraryItem, locale: Locale) {
     minutesPlayed: item.minutesPlayed,
     sessionMinutes: item.sessionMinutes,
     priorMinutes: item.priorMinutes,
+    /** Jogado em outra plataforma: soma ao total quando playtimeSource é accounts. */
+    outsideMinutes: item.outsideMinutes,
     /** sessions = controle manual; accounts = o total vem das contas ligadas (Steam, PlayStation). */
     playtimeSource: item.playtimeSource,
     /** O jogo em cada conta: total na última sincronização e quanto dele é "antes do Zerômetro". */
