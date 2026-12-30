@@ -118,6 +118,21 @@ describe("duas contas no mesmo jogo", () => {
     expect(item()).toMatchObject({ minutesPlayed: 660, priorMinutes: 90 });
   });
 
+  test("jogado em outra plataforma soma ao total das contas, e só no modo contas", () => {
+    sync(0, "steam", 600);
+    useAccounts();
+    updateLibraryEntry(ctx, gameId, { outsideMinutes: 1590 }); // 26h30
+    expect(item()).toMatchObject({ minutesPlayed: 600 + 1590, outsideMinutes: 1590 });
+
+    // A Steam continua sincronizando por cima, sem mexer nele nem contar duas vezes.
+    expect(sync(30, "steam", 660).minutes).toBe(60);
+    expect(item()).toMatchObject({ minutesPlayed: 660 + 1590, sessionMinutes: 60 });
+
+    // Pelas sessões, fica guardado e não conta.
+    updateLibraryEntry(ctx, gameId, { playtimeSource: "sessions" });
+    expect(item()).toMatchObject({ minutesPlayed: 60, outsideMinutes: 1590 });
+  });
+
   test("sem plataforma: conta para a conta, se o jogo só tem uma", () => {
     sync(0, "steam", 600);
     useAccounts();

@@ -333,12 +333,12 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
     const accounts: AccountPlaytime[] = (accountsByGame.get(game.id) ?? []).map(
       ({ gameId: _game, ...account }) => account,
     );
-    // Modo contas: o "antes" de cada conta + todas as sessões. Sem nenhuma conta com base ainda
+    // Modo contas: o "antes" de cada conta + todas as sessões + o de outra plataforma. Sem nenhuma conta com base ainda
     // (importada e nunca sincronizada não conta: tem base), vale o modo sessões.
     const counted = accounts.filter((a) => a.beforeMinutes !== null);
     const minutesPlayed =
       entry.playtimeSource === "accounts" && counted.length > 0
-        ? counted.reduce((sum, a) => sum + (a.beforeMinutes ?? 0), minutes)
+        ? counted.reduce((sum, a) => sum + (a.beforeMinutes ?? 0), minutes + entry.outsideMinutes)
         : minutes + entry.priorMinutes;
     const steamPlaytime = syncedPlaytime({ accounts }, "steam");
     const achievementsSummary = row.achievementsTotal
@@ -407,6 +407,7 @@ function selectItems({ db, userId }: UserScope, filters: SQL[]): LibraryItem[] {
       minutesPlayed,
       sessionMinutes: minutes,
       priorMinutes: entry.priorMinutes,
+      outsideMinutes: entry.outsideMinutes,
       playtimeSource: entry.playtimeSource,
       accounts,
       onSteam,
@@ -564,6 +565,7 @@ export function updateLibraryEntry(
     ...(patch.platformPlayed !== undefined && { platformPlayed: patch.platformPlayed }),
     ...(patch.emulatedOn !== undefined && { emulatedOn: patch.emulatedOn }),
     ...(patch.priorMinutes !== undefined && { priorMinutes: patch.priorMinutes }),
+    ...(patch.outsideMinutes !== undefined && { outsideMinutes: patch.outsideMinutes }),
     ...(patch.playtimeSource !== undefined && { playtimeSource: patch.playtimeSource }),
     ...(patch.acquiredOn !== undefined && { acquiredOn: patch.acquiredOn }),
     ...(patch.pricePaidCents !== undefined && { pricePaidCents: patch.pricePaidCents }),

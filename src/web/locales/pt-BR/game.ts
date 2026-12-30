@@ -89,6 +89,9 @@ export const game = {
   "form.priorTitle": "Antes do Zerômetro",
   "form.priorHelp":
     "Tempo que você já tinha jogado antes de registrar aqui. Conta no total e no progresso do jogo, mas não na ofensiva nem nas médias.",
+  "form.outsideTitle": "Jogado em outra plataforma",
+  "form.outsideHelp":
+    "Tempo que você jogou fora da Steam e da PlayStation. Soma ao total das contas e conta no progresso do jogo, mas não na ofensiva nem nas médias.",
   "form.hours": "horas",
   "form.minutes": "min",
   "form.purchase": "Compra",

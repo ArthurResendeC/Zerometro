@@ -267,7 +267,7 @@ function purchases({ db, userId }: UserScope, from: string, to: string): YearRec
       coalesce(sum(e.price_paid_cents = 0 and e.via_subscription = 0), 0) as free,
       coalesce(sum(e.via_subscription), 0) as viaSubscription,
       coalesce(sum(
-        e.prior_minutes = 0
+        e.prior_minutes = 0 and e.outside_minutes = 0
         and not exists (
           select 1 from play_sessions s where s.user_id = e.user_id and s.game_id = e.game_id
         )

@@ -67,13 +67,15 @@ export interface LibraryItem {
   /**
    * Total jogado, o que vale para o progresso: sessões + `priorMinutes` ou, quando
    * `playtimeSource` é "accounts" (e alguma conta já tem base), o "antes" de cada conta + todas as
-   * sessões (o total de cada conta + o jogado fora delas).
+   * sessões (o total de cada conta + o jogado fora delas) + `outsideMinutes`.
    */
   minutesPlayed: number;
   /** Só o das sessões registradas no Zerômetro (inclui as das contas). */
   sessionMinutes: number;
   /** Tempo jogado antes de registrar no Zerômetro (sem data, fora das estatísticas). */
   priorMinutes: number;
+  /** Jogado em outra plataforma (sem data): soma ao total das contas; não vale no modo sessões. */
+  outsideMinutes: number;
   /** De onde vem `minutesPlayed`: sessões (controle manual) ou as contas ligadas. */
   playtimeSource: PlaytimeSource;
   /** O jogo nas contas ligadas (Steam, PlayStation), na ordem de `accountSources`. */
@@ -321,6 +323,7 @@ export const updateLibraryEntrySchema = z
     startedAt: isoDateSchema.nullable(),
     finishedAt: isoDateSchema.nullable(),
     priorMinutes: priorMinutesSchema,
+    outsideMinutes: priorMinutesSchema,
     playtimeSource: playtimeSourceSchema,
     acquiredOn: isoDateSchema.nullable(),
     pricePaidCents: pricePaidCentsSchema.nullable(),

@@ -1,0 +1,1 @@
+ALTER TABLE `library_entries` ADD `outside_minutes` integer DEFAULT 0 NOT NULL;

@@ -152,6 +152,10 @@ describe("estreias e retornos", () => {
     const r = recap();
     expect(r.newGames.map((g) => g.name)).toEqual(["The Witcher 3"]);
     expect(r.returningGames.map((g) => [g.name, g.daysAway])).toEqual([["Persona 5 Royal", 70]]);
+
+    // Já tinha jogado em outra plataforma: também não é estreia.
+    updateLibraryEntry(ctx, witcher, { outsideMinutes: 90 });
+    expect(recap().newGames).toEqual([]);
   });
 
   test("o que a Steam já tinha antes da primeira sincronização não é estreia", async () => {
