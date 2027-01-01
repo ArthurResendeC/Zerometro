@@ -84,7 +84,11 @@
 }
 
 :root[data-theme-base="noite-neon"]
-  :is([data-slot="card"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  :is(
+    [data-slot="card"]:not([data-highlight]),
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"]
+  ) {
   background-color: transparent;
   box-shadow: none;
   border-style: solid;

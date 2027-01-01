@@ -96,7 +96,11 @@
 
 /* Superfícies redesenhadas: cards e dialogs viram painéis recortados (a arte faz moldura e sombra). */
 :root[data-theme-base="ladrao-fantasma"]
-  :is([data-slot="card"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  :is(
+    [data-slot="card"]:not([data-highlight]),
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"]
+  ) {
   background-color: transparent;
   box-shadow: none;
   border-style: solid;
