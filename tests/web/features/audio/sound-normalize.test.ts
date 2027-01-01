@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { jsfxr, type SfxrPreset, sfxr } from "jsfxr";
 import { soundPackIds } from "@shared/items";
 import { normalizeSound, SOUND_SECONDS_MAX, sfxrSoundSchema, soundSeconds } from "@shared/sounds";
-import { soundNames, soundPackLoaders } from "@/features/audio/sounds";
+import { editorPack, loadEditorPack, soundNames } from "@/features/audio/sounds";
 
 // O editor de sons do tema sorteia e muta sons com o jsfxr; o que sai de normalizeSound tem de
 // passar no schema do servidor (senão salvar falha) sem mudar o som que a pessoa ouviu.
@@ -60,10 +60,10 @@ describe("normalizeSound", () => {
     expect("extra" in sound).toBe(false);
   });
 
-  test.each([...soundPackIds])(
+  test.each(soundPackIds.filter((id) => editorPack(id) === id))(
     "o pacote %s quase não muda (ponto de partida dos sons próprios)",
     async (id) => {
-      const pack = await soundPackLoaders[id]();
+      const pack = await loadEditorPack(id);
       for (const name of soundNames) {
         const original = pack[name] as unknown as Record<string, number>;
         const normalized = normalizeSound(original) as unknown as Record<string, number>;
@@ -75,4 +75,13 @@ describe("normalizeSound", () => {
       }
     },
   );
+
+  test("todo pacote dá um ponto de partida que o editor edita (os em acordes, o do Minimal)", async () => {
+    const packs = await Promise.all(soundPackIds.map(loadEditorPack));
+    for (const pack of packs) {
+      for (const name of soundNames)
+        expect(sfxrSoundSchema.safeParse(normalizeSound(pack[name])).success).toBe(true);
+    }
+    expect(editorPack("vidro")).toBe("minimal");
+  });
 });

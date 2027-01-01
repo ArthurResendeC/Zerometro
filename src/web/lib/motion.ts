@@ -24,6 +24,8 @@ export const FLUID_THEME_BASES: ReadonlySet<string> = new Set([
   "pedra-antiga",
   "mesa-de-cartas",
   "ilha",
+  "vidro",
+  "vaporwave",
   "platina",
   "abobora",
   "noite-feliz",

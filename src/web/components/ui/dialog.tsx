@@ -31,7 +31,10 @@ function DialogContent({
       >
         {children}
         {showClose && (
-          <DialogPrimitive.Close className="absolute top-3 right-3 grid size-9 cursor-pointer place-items-center text-muted-foreground hover:bg-accent hover:text-foreground">
+          <DialogPrimitive.Close
+            data-slot="dialog-close"
+            className="absolute top-3 right-3 grid size-9 cursor-pointer place-items-center text-muted-foreground hover:bg-accent hover:text-foreground"
+          >
             <CloseIcon />
             <span className="sr-only">{t("dialog.close")}</span>
           </DialogPrimitive.Close>

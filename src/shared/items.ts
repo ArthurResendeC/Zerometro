@@ -17,8 +17,15 @@ const itemKindSchema = z.enum(itemKinds);
 export const itemSources = ["purchase", "badge", "gift", "founder", "grant", "creator"] as const;
 export type ItemSource = (typeof itemSources)[number];
 
-/** Pacotes de som (jsfxr): os de cada tema. O do tema base é o padrão de todo mundo. */
-export const soundPackIds = ["cartucho", "minimal", "ladrao-fantasma"] as const;
+/** Pacotes de som: os de cada tema. O do tema base é o padrão de todo mundo. */
+export const soundPackIds = [
+  "cartucho",
+  "minimal",
+  "ladrao-fantasma",
+  "vidro",
+  "colina",
+  "multimidia",
+] as const;
 export type SoundPackId = (typeof soundPackIds)[number];
 export const DEFAULT_SOUND_PACK: SoundPackId = "cartucho";
 
@@ -76,6 +83,9 @@ export const soundPackPrices: Record<SoundPackId, number | null> = {
   cartucho: null,
   minimal: 80,
   "ladrao-fantasma": 80,
+  vidro: 80,
+  colina: 80,
+  multimidia: 80,
 };
 
 /** Um item na vitrine. */

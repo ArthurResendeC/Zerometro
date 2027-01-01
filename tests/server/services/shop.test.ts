@@ -56,10 +56,13 @@ describe("vitrine", () => {
       ["theme", "fosforo", 250, false],
     ]);
     expect(rows).toContainEqual(["theme", "alto-contraste", null, true]);
-    expect(rows.slice(-3)).toEqual([
+    expect(rows.slice(-6)).toEqual([
       ["sound_pack", "cartucho", null, true],
       ["sound_pack", "minimal", 80, false],
       ["sound_pack", "ladrao-fantasma", 80, false],
+      ["sound_pack", "vidro", 80, false],
+      ["sound_pack", "colina", 80, false],
+      ["sound_pack", "multimidia", 80, false],
     ]);
   });
 

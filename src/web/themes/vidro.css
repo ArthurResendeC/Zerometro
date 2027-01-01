@@ -1,0 +1,214 @@
+/* Tema Vidro (retrô): o computador de 2009. Janelas com moldura de vidro azul, botões com brilho e
+   luzes suaves no fundo; a barra de tarefas é do efeito (theme-effects/desktop.tsx). Só o clima:
+   sem nome, logo, ícone, papel de parede ou som de nenhum sistema. */
+
+:root[data-theme-base="vidro"] {
+  --body-font: "Open Sans", "Segoe UI", sans-serif;
+  --display-font: "Open Sans", "Segoe UI", sans-serif;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 15px;
+  --text-base--line-height: 22px;
+  --text-lg: 17px;
+  --text-lg--line-height: 25px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 25px;
+  --text-2xl--line-height: 32px;
+  --display-xl: 32px;
+  --display-xl-lh: 40px;
+  --display-lg: 25px;
+  --display-lg-lh: 32px;
+  --display-md: 18px;
+  --display-md-lh: 24px;
+  --display-sm: 14px;
+  --display-sm-lh: 20px;
+  --display-xs: 12px;
+  --display-xs-lh: 16px;
+  --display-weight: 600;
+  --display-style: normal;
+  --display-xs-case: none;
+  --display-xs-tracking: 0;
+  --btn-sm-size: 13px;
+  --btn-sm-lh: 18px;
+  --btn-lg-size: 17px;
+  --btn-lg-lh: 22px;
+
+  --radius: 8px;
+  --control-radius: 4px;
+  --frame-offset: 0px;
+  --frame-spread: 1px;
+  --frame-thin-offset: 0px;
+  --frame-thin-spread: 1px;
+  --drop: 0 2px 6px -1px rgb(from var(--pixel-shadow) r g b / 0.35);
+  --bevel-size: 0px;
+  --sunken-size: 0px;
+  --press-translate: 0 1px;
+  --rule: 1px;
+  --rule-thick: 1px;
+  --frame-gap: 1px;
+  --drop-gap: 6px;
+  --inner-line: 0px;
+  --focus-width: 2px;
+  --focus-offset: 3px;
+
+  --page-texture:
+    radial-gradient(
+      60% 45% at 50% 40% in srgb,
+      rgb(from var(--fx-shine) r g b / 0.55),
+      transparent 70%
+    ),
+    radial-gradient(70% 60% at 0% 0% in srgb, rgb(from var(--fx-sky) r g b / 0.4), transparent 70%),
+    radial-gradient(
+      60% 50% at 100% 100% in srgb,
+      rgb(from var(--fx-leaf) r g b / 0.35),
+      transparent 70%
+    );
+  --overlay-texture: none;
+  --card-ridge: linear-gradient(90deg, transparent, var(--border) 20% 80%, transparent);
+  --xp-gap: 0px;
+  --menu-cursor-width: 7px;
+  --menu-cursor-height: 10px;
+  --menu-cursor-shape: polygon(0 0, 100% 50%, 0 100%);
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-reveal: ease-out;
+  --ease-progress: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --page-transition: morph;
+  --dialog-scale: 0.96;
+  --animate-blink: none;
+  --animate-flicker: none;
+
+  --vd-gloss: linear-gradient(
+    180deg in srgb,
+    rgb(from var(--fx-shine) r g b / 0.42) 0%,
+    rgb(from var(--fx-shine) r g b / 0.14) 49%,
+    transparent 50%
+  );
+  --vd-bar: linear-gradient(
+    100deg in srgb,
+    rgb(from var(--fx-glass) r g b / 0.95) 0%,
+    rgb(from var(--fx-shine) r g b / 0.85) 30%,
+    rgb(from var(--fx-glass) r g b / 0.9) 46%,
+    rgb(from var(--fx-glass) r g b / 0.65) 100%
+  );
+}
+
+:root[data-theme-base="vidro"] body {
+  background-attachment: fixed;
+}
+
+/* A barra de título de vidro: cheia nas janelas e nos cards grandes, um filete nos pequenos. */
+:root[data-theme-base="vidro"] [data-slot="card"] {
+  background-image: var(--vd-bar);
+  background-size: 100% 5px;
+  background-repeat: no-repeat;
+  --px-drop: 0 6px 18px -8px rgb(from var(--pixel-shadow) r g b / 0.45);
+}
+:root[data-theme-base="vidro"] [data-slot="card"].p-4 {
+  padding-top: calc(1rem + 18px);
+  background-size: 100% 20px;
+}
+:root[data-theme-base="vidro"]
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  padding-top: calc(1.25rem + 36px);
+  background-image: var(--vd-bar);
+  background-size: 100% 36px;
+  background-repeat: no-repeat;
+  background-attachment: local;
+  --px-frame-color: var(--border);
+}
+:root[data-theme-base="vidro"] [data-slot="dialog-close"] {
+  top: 0;
+  right: 0;
+  color: var(--foreground);
+}
+
+:root[data-theme-base="vidro"]
+  [data-slot="button"]:is([data-variant="default"], [data-variant="destructive"]) {
+  background-image: var(--vd-gloss);
+  --px-frame-color: var(--primary-shade);
+}
+:root[data-theme-base="vidro"] [data-slot="button"][data-variant="destructive"] {
+  --px-frame-color: var(--destructive);
+}
+:root[data-theme-base="vidro"]
+  [data-slot="button"]:is([data-variant="outline"], [data-variant="secondary"]) {
+  color: var(--secondary-foreground);
+  background-color: var(--secondary);
+  background-image: linear-gradient(
+    180deg in srgb,
+    rgb(from var(--fx-shine) r g b / 0.9) 0 49%,
+    rgb(from var(--fx-shine) r g b / 0.25) 50%
+  );
+  --px-frame-color: var(--input);
+}
+
+/* Campos brancos, e não da cor do fundo da página. */
+:root[data-theme-base="vidro"] .bg-background.pixel-sunken {
+  background-color: var(--popover);
+}
+
+/* A barra de tarefas (theme-effects/desktop.tsx): só enfeite, não pega clique. */
+:root[data-theme-base="vidro"] .zm-taskbar {
+  color: var(--foreground);
+  background: var(--vd-gloss), rgb(from var(--fx-glass) r g b / 0.72);
+  border-top: 1px solid rgb(from var(--fx-shine) r g b / 0.8);
+  box-shadow: 0 -1px 0 var(--border);
+  backdrop-filter: blur(10px) saturate(150%);
+}
+:root[data-theme-base="vidro"] .zm-taskbar-start {
+  width: 34px;
+  height: 34px;
+  margin-left: 8px;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--primary-foreground);
+  background: var(--vd-gloss), var(--primary);
+  box-shadow:
+    0 0 0 1px var(--primary-shade),
+    0 0 10px rgb(from var(--fx-shine) r g b / 0.9);
+}
+:root[data-theme-base="vidro"] .zm-taskbar-clock {
+  padding: 0 14px;
+}
+
+/* Comum às barras de tarefas (Vidro e Colina). */
+.zm-taskbar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 29;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  pointer-events: none;
+  user-select: none;
+  font-size: 13px;
+  line-height: 1;
+}
+.zm-taskbar-start,
+.zm-taskbar-clock {
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+}
+.zm-taskbar-clock {
+  height: 100%;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+main:has(~ .zm-taskbar, ~ .zm-homepage) {
+  padding-bottom: 6rem;
+}
+@media (width < 640px) {
+  .zm-taskbar {
+    height: 28px;
+    font-size: 12px;
+  }
+  :root[data-theme-base="vidro"] .zm-taskbar-start {
+    width: 24px;
+    height: 24px;
+  }
+}
