@@ -30,6 +30,43 @@ export const store = {
   "theme.janela-azul.fx.--fx-bar-top": "Window gradient (top)",
   "theme.janela-azul.fx.--fx-bar-bottom": "Window gradient (bottom)",
 
+  "theme.vidro.name": "Glass",
+  "theme.vidro.description":
+    "Blue glass windows, glossy buttons and a taskbar with a clock, like a 2009 computer.",
+  "theme.vidro.fx.--fx-sky": "Blue background light",
+  "theme.vidro.fx.--fx-leaf": "Green background light",
+  "theme.vidro.fx.--fx-glass": "Window glass",
+  "theme.vidro.fx.--fx-shine": "Shine",
+
+  "theme.colina.name": "Hillside",
+  "theme.colina.description":
+    "Blue title bars, a green button and a hill under the sky, like the family computer in 2001.",
+  "theme.colina.fx.--fx-bar-top": "Window bar (top)",
+  "theme.colina.fx.--fx-bar-bottom": "Window bar (bottom)",
+  "theme.colina.fx.--fx-close": "Close button",
+  "theme.colina.fx.--fx-hill": "Front hill",
+  "theme.colina.fx.--fx-hill-far": "Far hill",
+  "theme.colina.fx.--fx-cloud": "Clouds",
+
+  "theme.pagina-pessoal.name": "Personal Page",
+  "theme.pagina-pessoal.description":
+    "Tiled background, blue links, raised buttons and a visitor counter. Always under construction.",
+  "theme.pagina-pessoal.fx.--fx-tile": "Background tile",
+  "theme.pagina-pessoal.fx.--fx-face": "Button face",
+  "theme.pagina-pessoal.fx.--fx-light": "Bevel light",
+  "theme.pagina-pessoal.fx.--fx-hazard": "Construction stripe",
+  "theme.pagina-pessoal.fx.--fx-led": "Counter digits",
+
+  "theme.vaporwave.name": "Vaporwave",
+  "theme.vaporwave.description":
+    "Lilac and cyan, 90s windows and an endless grid under a striped sun.",
+  "theme.vaporwave.fx.--fx-grid": "Grid",
+  "theme.vaporwave.fx.--fx-sun-top": "Sun (top)",
+  "theme.vaporwave.fx.--fx-sun-bottom": "Sun (bottom)",
+  "theme.vaporwave.fx.--fx-bar-start": "Window bar (start)",
+  "theme.vaporwave.fx.--fx-bar-end": "Window bar (end)",
+  "theme.vaporwave.fx.--fx-face": "Window buttons",
+
   "theme.minimal-claro.name": "Light Minimal",
   "theme.minimal-claro.description":
     "Minimal by day: light background, rounded corners and soft shadows.",
@@ -113,4 +150,11 @@ export const store = {
   "pack.minimal.description": "Soft sine waves, like discreet notifications.",
   "pack.ladrao-fantasma.name": "Phantom Thief Sounds",
   "pack.ladrao-fantasma.description": "Dry sawtooth and heavy bass with impact.",
+  "pack.vidro.name": "Glass Bells",
+  "pack.vidro.description": "Clear bells over a soft layer, like a computer starting up.",
+  "pack.colina.name": "Hillside Piano",
+  "pack.colina.description": "Piano and strings, like an afternoon at the family computer.",
+  "pack.multimidia.name": "Multimedia Kit",
+  "pack.multimidia.description":
+    "Brass from a 90s sound card, with a fanfare when you finish a game.",
 } as const satisfies Messages<typeof ptBR>;

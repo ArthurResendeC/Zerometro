@@ -798,6 +798,8 @@ export const library = {
   "se.usesBase": "Usa os sons da base ({{base}}).",
   "se.startHint":
     "Comece de um tipo de som e vá mutando até gostar; os controles afinam. Quem comprar o tema leva os sons junto.",
+  "se.chordBase":
+    "Os sons da base ({{base}}) são em acordes, que este editor não edita: os próprios começam de {{pack}}.",
   "se.ownDesc": "Sons próprios deste tema.",
   "se.listen": "Ouvir",
   "se.listenAria": "Ouvir: {{name}}",

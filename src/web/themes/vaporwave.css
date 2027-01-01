@@ -1,0 +1,178 @@
+/* Tema Vaporwave (retrô): lilás e ciano, janelas dos anos 90 com barra em degradê e relevo. A grade
+   em perspectiva e o sol listrado são do efeito (theme-effects/vaporwave.tsx). */
+
+:root[data-theme-base="vaporwave"] {
+  --body-font: "Space Grotesk", ui-sans-serif, sans-serif;
+  --display-font: "Space Mono", ui-monospace, monospace;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 23px;
+  --text-lg: 18px;
+  --text-lg--line-height: 26px;
+  --text-xl: 21px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 26px;
+  --text-2xl--line-height: 33px;
+  --display-xl: 32px;
+  --display-xl-lh: 40px;
+  --display-lg: 24px;
+  --display-lg-lh: 32px;
+  --display-md: 17px;
+  --display-md-lh: 24px;
+  --display-sm: 14px;
+  --display-sm-lh: 20px;
+  --display-xs: 12px;
+  --display-xs-lh: 16px;
+  --display-weight: 700;
+  --display-style: normal;
+  --display-xs-tracking: 0.06em;
+  --btn-sm-size: 13px;
+  --btn-sm-lh: 18px;
+  --btn-lg-size: 17px;
+  --btn-lg-lh: 22px;
+
+  --radius: 0px;
+  --control-radius: 0px;
+  --frame-offset: 0px;
+  --frame-spread: 2px;
+  --frame-thin-offset: 0px;
+  --frame-thin-spread: 1px;
+  --drop: 5px 5px 0 0 rgb(from var(--fx-bar-start) r g b / 0.4);
+  --bevel-size: 3px;
+  --sunken-size: 2px;
+  --press-translate: 2px 2px;
+  --rule: 1px;
+  --rule-thick: 2px;
+  --frame-gap: 2px;
+  --drop-gap: 8px;
+  --inner-line: 0px;
+  --focus-width: 2px;
+  --focus-offset: 4px;
+
+  --page-texture: linear-gradient(
+    180deg in srgb,
+    rgb(from var(--fx-sun-bottom) r g b / 0.3),
+    transparent 55%
+  );
+  --overlay-texture: none;
+  --card-ridge: var(--vw-bar);
+  --xp-gap: 2px;
+  --menu-cursor-width: 8px;
+  --menu-cursor-height: 12px;
+  --menu-cursor-shape: polygon(0 0, 100% 50%, 0 100%);
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-reveal: ease-out;
+  --ease-progress: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --page-transition: morph;
+  --dialog-scale: 0.96;
+  --animate-blink: none;
+  --animate-flicker: none;
+
+  --vw-bar: linear-gradient(90deg in srgb, var(--fx-bar-start), var(--fx-bar-end));
+}
+
+:root[data-theme-base="vaporwave"] body {
+  background-attachment: fixed;
+}
+:root[data-theme-base="vaporwave"] :is(.display-xl, .display-lg) {
+  text-shadow:
+    1px 0 0 rgb(from var(--fx-bar-start) r g b / 0.7),
+    -1px 0 0 rgb(from var(--fx-bar-end) r g b / 0.7);
+}
+
+/* A barra de título em degradê, com os botões cinza-lilás nos cards grandes. */
+:root[data-theme-base="vaporwave"] [data-slot="card"] {
+  background-image: var(--vw-bar);
+  background-size: 100% 4px;
+  background-repeat: no-repeat;
+}
+:root[data-theme-base="vaporwave"] [data-slot="card"].p-4 {
+  padding-top: calc(1rem + 18px);
+  background-image:
+    linear-gradient(var(--fx-face) 0 0), linear-gradient(var(--fx-face) 0 0),
+    linear-gradient(var(--fx-face) 0 0), var(--vw-bar);
+  background-position:
+    right 4px top 4px,
+    right 20px top 4px,
+    right 34px top 4px,
+    0 0;
+  background-size:
+    12px 11px,
+    12px 11px,
+    12px 11px,
+    100% 19px;
+}
+:root[data-theme-base="vaporwave"]
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  padding-top: calc(1.25rem + 36px);
+  background-image: var(--vw-bar);
+  background-size: 100% 36px;
+  background-repeat: no-repeat;
+  background-attachment: local;
+  --px-frame-color: var(--border);
+}
+:root[data-theme-base="vaporwave"] [data-slot="dialog-close"] {
+  top: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  color: var(--background);
+  background: var(--fx-face);
+}
+:root[data-theme-base="vaporwave"] [data-slot="button"] {
+  --px-frame-color: var(--border);
+}
+
+/* O horizonte (theme-effects/vaporwave.tsx), atrás de tudo. Só transform: não repinta. */
+.zm-horizon {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 70vh;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.25;
+}
+.zm-horizon-sun {
+  position: absolute;
+  bottom: 30vh;
+  left: 50%;
+  width: min(44vh, 70vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% 35%;
+  background: linear-gradient(180deg in srgb, var(--fx-sun-top), var(--fx-sun-bottom));
+  mask: repeating-linear-gradient(0deg, #000 0 14px, transparent 14px 19px);
+}
+.zm-horizon-floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 30vh;
+  overflow: hidden;
+  perspective: 22vh;
+  perspective-origin: 50% 0;
+  background: var(--background);
+  border-top: 2px solid var(--fx-grid);
+}
+.zm-horizon-grid {
+  position: absolute;
+  inset: -60px -100% 0;
+  height: calc(100% + 360px);
+  transform-origin: 50% 60px;
+  transform: rotateX(62deg);
+  background:
+    linear-gradient(90deg, var(--fx-grid) 2px, transparent 2px) 50% 0 / 60px 60px,
+    linear-gradient(0deg, var(--fx-grid) 2px, transparent 2px) 0 0 / 60px 60px;
+  animation: zm-horizon-move 3s linear infinite;
+}
+@keyframes zm-horizon-move {
+  from {
+    transform: rotateX(62deg) translateY(-60px);
+  }
+  to {
+    transform: rotateX(62deg);
+  }
+}

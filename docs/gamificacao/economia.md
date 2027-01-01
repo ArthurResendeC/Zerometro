@@ -61,6 +61,7 @@ como ajuste para todo mundo.
   | ------------------------------------------------------------ | ------------------------ |
   | Paleta (só cores): Tijolinho, Minimal Claro                  | 150                      |
   | Completo: Minimal, Fósforo, Fliperama, Janela Azul, Caderno  | 250                      |
+  | Completo: Vidro, Colina, Página Pessoal, Vaporwave           | 250                      |
   | Inspirados em jogos: Ladrão Fantasma, Costa Neon e os outros | 400                      |
   | Sazonais: Abóbora (outubro), Noite Feliz (dezembro)          | 300, só no mês           |
   | Alto Contraste                                               | grátis para todos        |

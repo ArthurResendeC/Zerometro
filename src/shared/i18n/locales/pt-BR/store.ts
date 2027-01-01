@@ -34,6 +34,43 @@ export const store = {
   "theme.janela-azul.fx.--fx-bar-top": "Degradê das janelas (topo)",
   "theme.janela-azul.fx.--fx-bar-bottom": "Degradê das janelas (base)",
 
+  "theme.vidro.name": "Vidro",
+  "theme.vidro.description":
+    "Janelas de vidro azul, brilho nos botões e uma barra de tarefas com relógio, como no computador de 2009.",
+  "theme.vidro.fx.--fx-sky": "Luz azul do fundo",
+  "theme.vidro.fx.--fx-leaf": "Luz verde do fundo",
+  "theme.vidro.fx.--fx-glass": "Vidro das janelas",
+  "theme.vidro.fx.--fx-shine": "Brilho",
+
+  "theme.colina.name": "Colina",
+  "theme.colina.description":
+    "Barras azuis, botão verde e uma colina sob o céu, como no computador da sala em 2001.",
+  "theme.colina.fx.--fx-bar-top": "Barra das janelas (topo)",
+  "theme.colina.fx.--fx-bar-bottom": "Barra das janelas (base)",
+  "theme.colina.fx.--fx-close": "Botão de fechar",
+  "theme.colina.fx.--fx-hill": "Colina da frente",
+  "theme.colina.fx.--fx-hill-far": "Colina do fundo",
+  "theme.colina.fx.--fx-cloud": "Nuvens",
+
+  "theme.pagina-pessoal.name": "Página Pessoal",
+  "theme.pagina-pessoal.description":
+    "Fundo ladrilhado, links azuis, botões em relevo e contador de visitas. Sempre em construção.",
+  "theme.pagina-pessoal.fx.--fx-tile": "Ladrilho do fundo",
+  "theme.pagina-pessoal.fx.--fx-face": "Face dos botões",
+  "theme.pagina-pessoal.fx.--fx-light": "Luz do relevo",
+  "theme.pagina-pessoal.fx.--fx-hazard": "Faixa de obras",
+  "theme.pagina-pessoal.fx.--fx-led": "Números do contador",
+
+  "theme.vaporwave.name": "Vaporwave",
+  "theme.vaporwave.description":
+    "Lilás e ciano, janelas dos anos 90 e uma grade sem fim sob o sol listrado.",
+  "theme.vaporwave.fx.--fx-grid": "Grade",
+  "theme.vaporwave.fx.--fx-sun-top": "Sol (topo)",
+  "theme.vaporwave.fx.--fx-sun-bottom": "Sol (base)",
+  "theme.vaporwave.fx.--fx-bar-start": "Barra das janelas (início)",
+  "theme.vaporwave.fx.--fx-bar-end": "Barra das janelas (fim)",
+  "theme.vaporwave.fx.--fx-face": "Botões das janelas",
+
   "theme.minimal-claro.name": "Minimal Claro",
   "theme.minimal-claro.description":
     "O Minimal de dia: fundo claro, cantos arredondados e sombras suaves.",
@@ -118,4 +155,11 @@ export const store = {
   "pack.minimal.description": "Senoides suaves, como notificações discretas.",
   "pack.ladrao-fantasma.name": "Golpes do Ladrão Fantasma",
   "pack.ladrao-fantasma.description": "Dente de serra seco e graves com impacto.",
+  "pack.vidro.name": "Sinos de Vidro",
+  "pack.vidro.description": "Sinos claros sobre uma camada suave, como um computador ligando.",
+  "pack.colina.name": "Piano da Colina",
+  "pack.colina.description": "Piano e cordas, no clima de uma tarde no computador da sala.",
+  "pack.multimidia.name": "Kit Multimídia",
+  "pack.multimidia.description":
+    "Metais de placa de som dos anos 90, com fanfarra ao zerar um jogo.",
 } as const;

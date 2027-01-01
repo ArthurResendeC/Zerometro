@@ -63,6 +63,8 @@ export const common = {
   "duration.hours": "horas",
   "duration.minutes": "min",
   "duration.range": "{{description}} De {{min}} a {{max}}.",
+  "homepage.work": "Página em construção",
+  "homepage.visits": "Visitas:",
   "dialog.close": "Fechar",
   "completionType.main": "História",
   "completionType.extras": "História + extras",

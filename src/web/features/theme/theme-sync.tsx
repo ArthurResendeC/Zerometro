@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { setSoundSource } from "@/features/audio/sounds";
+import { loadCustomSounds } from "@/features/audio/custom-sounds";
+import { setCustomSoundsEnabled, setSoundSource } from "@/features/audio/sounds";
 import { settingsQuery } from "@/features/settings/queries";
 import { themesQuery } from "@/features/theme/queries";
 import { setFluidMotion } from "@/lib/motion";
@@ -16,6 +17,7 @@ export function ThemeSync() {
   const { data: catalog } = useQuery(themesQuery());
   const setAccount = useTheme((state) => state.setAccount);
   const sounds = useTheme(activeSoundSource);
+  const previewing = useTheme((state) => state.preview !== null);
 
   useEffect(() => {
     if (!settings || !catalog) return;
@@ -26,6 +28,13 @@ export function ThemeSync() {
   useEffect(() => {
     void setSoundSource(sounds);
   }, [sounds]);
+
+  useEffect(() => {
+    void loadCustomSounds();
+  }, []);
+  useEffect(() => {
+    setCustomSoundsEnabled(!previewing);
+  }, [previewing]);
 
   const fluidMotion = settings?.fluidMotion;
   useEffect(() => {

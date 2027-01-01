@@ -16,6 +16,12 @@ export interface ThemeEffectProps {
 
 const effects: Record<string, React.LazyExoticComponent<React.ComponentType<ThemeEffectProps>>> = {
   "noite-feliz": lazy(() => import("./noite-feliz").then((m) => ({ default: m.NoiteFeliz }))),
+  vidro: lazy(() => import("./desktop").then((m) => ({ default: m.Vidro }))),
+  colina: lazy(() => import("./desktop").then((m) => ({ default: m.Colina }))),
+  "pagina-pessoal": lazy(() =>
+    import("./pagina-pessoal").then((m) => ({ default: m.PaginaPessoal })),
+  ),
+  vaporwave: lazy(() => import("./vaporwave").then((m) => ({ default: m.Vaporwave }))),
 };
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";

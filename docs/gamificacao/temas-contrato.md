@@ -496,11 +496,23 @@ os testes de completude e contraste.
 > livre). Exemplo: a Pricedown dos GTAs antigos tem licença desktop gratuita, mas ela proíbe
 > webfont e uso em app; só valeria um gráfico estático já desenhado, sem a fonte.
 >
+> **Computadores de outros tempos (01/01/2027):** quatro temas retrô, cada um com enfeites que o
+> ajuste "Efeitos do tema" desliga (`theme-effects/`):
+>
+> - Vidro (2009: janelas de vidro azul e barra de tarefas com relógio) e Colina (2001: barra de
+>   título azul, botão verde, colina e nuvens), em `desktop.tsx`;
+> - Página Pessoal (web 1.0: fundo ladrilhado, relevo, faixa de obras e um contador de visitas que é
+>   só deste navegador) e Vaporwave (janelas dos anos 90, sol listrado e grade em perspectiva).
+>
+> A barra de título é CSS nos `data-slot`: cheia nos diálogos e nos cards com o respiro padrão
+> (`.p-4`), um filete nos menores. A regra de propriedade intelectual vale igual para sistemas
+> operacionais: nada de nome, logo, ícone, papel de parede ou som original.
+>
 > **Ainda fica para depois:**
 >
 > - temas claros e escuros do mesmo tema na interface (hoje cada um usa o primeiro modo; por isso
 >   o Minimal Claro é um tema à parte);
-> - pacotes de som próprios dos temas novos (hoje usam o pacote mais parecido: `themeSoundPack`);
+> - pacotes de som próprios dos outros temas (hoje usam o mais parecido: `themeSoundPack`);
 > - microtexto e celebrações (fase 5), que fariam o "Zerado!" com cara de missão cumprida no
 >   Costa Neon ou o "Você desistiu" no Cinzas.
 
@@ -558,6 +570,14 @@ Os temas deixaram de ser só CSS no bundle. Cada tema tem duas camadas:
 - **Sons próprios.** O editor sorteia (presets do jsfxr), muta e ajusta cada som; `normalizeSound`
   deixa tudo dentro do schema. O app baixa os sons de `GET /api/themes/<id>/sounds?v=<soundsVersion>`.
   A ordem: pacote escolhido nos ajustes > sons do tema > pacote da base.
+- **Pacotes em acordes.** O jsfxr toca uma voz por vez. Os pacotes `vidro`, `colina` e `multimidia`
+  são listas de notas com timbre (`features/audio/chords.ts`), com melodias originais. Só os pacotes
+  oficiais usam esse formato: o editor de sons continua no jsfxr e, numa base com acordes, começa do
+  pacote `minimal` (`editorPack`).
+- **Sons importados.** Em Ajustes, a pessoa troca cada som por um arquivo dela
+  (`features/audio/custom-sounds.ts`). Ele fica no IndexedDB do navegador e nunca vai para o servidor.
+  Vale por cima da ordem acima, menos na prévia de um tema. É o caminho para quem quer os sons
+  originais de um sistema: eles têm dono e não podem entrar no repositório.
 - **Camadas na tela** (`src/web/lib/theme.ts`): prévia (loja, editor) > visita > conta. A visita é o
   tema de quem está no `/friend/<handle>` aberto (`settings.showFriendThemes`, padrão ligado): muda
   cores, forma e fontes, mas não os sons, e não vai para o `localStorage`. O servidor libera o CSS

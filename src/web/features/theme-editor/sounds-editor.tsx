@@ -16,7 +16,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { useAudioSettings } from "@/features/audio/audio-settings-store";
-import { loadSoundPack, playDefinition } from "@/features/audio/sounds";
+import { editorPack, loadEditorPack, playDefinition } from "@/features/audio/sounds";
 import { soundPackName } from "@/lib/labels";
 
 // Os sons de um tema: os do pacote da base, ou sons próprios feitos com o jsfxr (sortear um som de
@@ -117,6 +117,11 @@ export function SoundsEditor({
             ? t("se.startHint")
             : t("se.ownDesc")}
       </p>
+      {editable && editorPack(basePack) !== basePack && (
+        <p className="text-sm text-muted-foreground">
+          {t("se.chordBase", { base: baseName, pack: soundPackName(editorPack(basePack)) })}
+        </p>
+      )}
       {sounds && (
         <ul className="flex flex-col divide-y divide-border">
           {soundNames.map((name) => (
@@ -138,7 +143,7 @@ export function SoundsEditor({
 }
 
 async function baseSounds(pack: SoundPackId): Promise<SoundPack> {
-  const loaded = await loadSoundPack(pack);
+  const loaded = await loadEditorPack(pack);
   return Object.fromEntries(
     soundNames.map((name) => [name, normalizeSound(loaded[name])]),
   ) as SoundPack;
