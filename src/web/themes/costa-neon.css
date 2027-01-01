@@ -101,7 +101,11 @@
 
 /* Vidro fosco: o céu aparece atrás dos cards. */
 :root[data-theme-base="costa-neon"]
-  :is([data-slot="card"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  :is(
+    [data-slot="card"]:not([data-highlight]),
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"]
+  ) {
   background-color: color-mix(in srgb, var(--card) 78%, transparent);
   backdrop-filter: blur(14px) saturate(140%);
 }

@@ -81,6 +81,7 @@ export const yearRecap = {
   "home.title": "Your {{year}} in review",
   "home.body": "Guess your numbers, have a laugh and pick your game of the year.",
   "home.cta": "Open",
+  "home.hide": "Hide the year in review",
   "home.done": "Game of the year: {{game}}",
 
   "awards.title": "My games of the year",

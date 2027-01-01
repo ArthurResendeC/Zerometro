@@ -90,7 +90,11 @@
 
 /* A janela: degradê azul de cima para baixo, atrás do conteúdo. */
 :root[data-theme-base="janela-azul"]
-  :is([data-slot="card"], [data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  :is(
+    [data-slot="card"]:not([data-highlight]),
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"]
+  ) {
   background-image: linear-gradient(
     180deg,
     var(--fx-bar-top) 0%,
